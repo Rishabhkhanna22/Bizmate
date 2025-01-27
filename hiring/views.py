@@ -7,6 +7,9 @@ from .forms import SignUpForm
 def landing(request):
     return render(request, 'landing.html')
 
+def dashboard(request):
+    return render(request, 'dashboard.html')
+
 def signup(request):
     if request.method == 'POST':
         form = SignUpForm(request.POST)
