@@ -1,3 +1,5 @@
 from django.db import models
+from django.contrib.auth.models import User
 
-# Create your models here.
+class Jobseeker(models.Model):
+    name = models.Charfield(max_length=100)
