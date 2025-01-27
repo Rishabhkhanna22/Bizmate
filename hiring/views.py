@@ -4,6 +4,9 @@ from django.contrib.auth.models import User
 from .models import Jobseeker, Employer
 from .forms import SignUpForm
 
+def landing(request):
+    return render(request, 'landing.html')
+
 def signup(request):
     if request.method == 'POST':
         form = SignUpForm(request.POST)
