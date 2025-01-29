@@ -67,5 +67,5 @@ class JobsView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data()
         context["job_types"] = Job.JobType.choices
-        context["sort_options"] = (("listed_on", "Most Recent"), ("-salary", "Salary (High to Low)"), ("salary", "Salary (Low to High)"))
+        context["sort_options"] = (("-listed_on", "Most Recent"), ("listed_on", "Oldest First"), ("-salary", "Salary (High to Low)"), ("salary", "Salary (Low to High)"))
         return context
