@@ -39,4 +39,32 @@ class JobsView(ListView):
     model = Job
     template_name = "jobs.html"
     paginate_by = 25
-    ordering = ["listed_on"]
+
+    def get_ordering(self):
+        return self.request.GET.get("sort", "listed_on")
+
+    def get_queryset(self):
+        queryset = super().get_queryset().select_related("company")
+
+        # Description
+        query = self.request.GET.get("query")
+        if query is not None:
+            queryset = queryset.filter(description__icontains=query)
+
+        # Location
+        location = self.request.GET.get("location")
+        if location is not None:
+            queryset = queryset.filter(location__icontains=location)
+
+        # Job Type
+        job_type = self.request.GET.get("job_type")
+        if job_type is not None:
+            queryset = queryset.filter(job_type=job_type)
+
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data()
+        context["job_types"] = Job.JobType.choices
+        context["sort_options"] = (("listed_on", "Most Recent"), ("-salary", "Salary (High to Low)"), ("salary", "Salary (Low to High)"))
+        return context
