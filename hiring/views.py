@@ -1,8 +1,9 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login
 from django.urls import reverse
+from django.views.generic.list import ListView
 
-from hiring.models import User
+from hiring.models import User, JobListing
 from hiring.forms import SignUpForm
 
 
@@ -30,3 +31,12 @@ def signup(request):
     else:
         form = SignUpForm()
     return render(request, 'signup.html', {'form': form})
+
+
+class JobsView(ListView):
+    """Show job listings to job seekers."""
+
+    model = JobListing
+    template_name = "jobs.html"
+    paginate_by = 25
+    ordering = ["listed_on"]

@@ -28,5 +28,5 @@ class JobListing(models.Model):
     city = models.CharField(max_length=50, blank=False)
     country = models.CharField(max_length=50, blank=False)
 
-    def get_location(self):
+    def location(self):
         return f"{self.city}, {self.country}"
