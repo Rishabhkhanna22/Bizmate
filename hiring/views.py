@@ -42,7 +42,7 @@ class JobsView(ListView):
     paginate_by = 25
 
     def get_ordering(self):
-        return self.request.GET.get("sort", "listed_on")
+        return self.request.GET.get("sort", "-created_at")
 
     def get_queryset(self):
         queryset = super().get_queryset().select_related("company")
@@ -67,5 +67,5 @@ class JobsView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data()
         context["job_types"] = Job.JobType.choices
-        context["sort_options"] = (("-listed_on", "Most Recent"), ("listed_on", "Oldest First"), ("-salary", "Salary (High to Low)"), ("salary", "Salary (Low to High)"))
+        context["sort_options"] = (("-created_at", "Newest First"), ("created_at", "Oldest First"), ("-salary", "Salary (High to Low)"), ("salary", "Salary (Low to High)"))
         return context

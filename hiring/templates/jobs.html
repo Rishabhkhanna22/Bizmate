@@ -61,7 +61,7 @@
                     <span class="badge text-bg-info">{{ job.get_job_type_display }}</span>
                 </h6>
                 <p class="card-text">{{ job.description|truncatechars:"200" }}</p>
-                <p class="card-text text-muted">Listed {{ job.listed_on|date:"d/m/y" }}</p>
+                <p class="card-text text-muted">Created {{ job.created_at|date:"d/m/y" }}</p>
             </div>
         </div>
     </a>

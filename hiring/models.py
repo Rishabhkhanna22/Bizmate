@@ -24,8 +24,9 @@ class Company(models.Model):
 class Job(models.Model):
     title = models.CharField(max_length=50, blank=False)
     company = models.ForeignKey(Company, on_delete=models.CASCADE)
-    listed_by = models.ForeignKey(User, on_delete=models.CASCADE)
-    listed_on = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(User, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
     description = models.TextField(max_length=1000)
     location = models.CharField(max_length=50, blank=False)
     salary = models.PositiveIntegerField()
