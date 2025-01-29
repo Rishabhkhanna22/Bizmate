@@ -4,22 +4,26 @@
 <h1>Jobs</h1>
 <!-- Search filters -->
 <form method="get">
-    <!-- Search bar, filter button, and search button -->
     <div class="input-group mb-3">
+        <!-- Search bar -->
         <input name="query" value="{{ request.GET.query }}" type="text" class="form-control" placeholder="Search">
+        <!-- Show/hide filters -->
         <button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFilter">
             <i class="bi bi-sliders"></i> Filters
         </button>
+        <!-- Search button -->
         <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i></button>
     </div>
-    <!-- Filter location, filter job types, sort -->
+    <!-- Filters -->
     <div class="collapse mb-3" id="collapseFilter">
         <div class="card card-body">
             <h6 class="mb-3">Search Filters</h6>
+            <!-- Location filter -->
             <div class="mb-3">
                 <label for="locationFilter" class="form-label">Location</label>
                 <input name="location" type="text" class="form-control" id="locationFilter" value="{{ request.GET.location }}">
             </div>
+            <!-- Job type filter -->
             <div class="mb-3">
                 <label for="jobTypeFilter" class="form-label">Job Type</label>
                 <select name="job_type" id="jobTypeFilter" class="form-select">
@@ -29,6 +33,7 @@
                     {% endfor %}
                 </select>
             </div>
+            <!-- Sort -->
             <div class="mb-3">
                 <label for="sortFilter" class="form-label">Job Type</label>
                 <select name="sort" id="sortFilter" class="form-select">
@@ -37,6 +42,7 @@
                     {% endfor %}
                 </select>
             </div>
+            <!-- Apply filters -->
             <div>
                 <button class="btn btn-primary" type="submit">Apply</button>
             </div>
@@ -47,7 +53,7 @@
 {% for job in object_list %}
     <div class="card mb-2">
         <div class="card-body">
-            <h5 class="card-title">{{ job.company.name }}</h5>
+            <h5 class="card-title">{{ job.company.name }} - {{ job.title }}</h5>
             <h6 class="card-subtitle mb-2 text-body-secondary">{{ job.location }}</h6>
             <h6 class="card-subtitle mb-2 text-body-secondary">
                 <span class="badge text-bg-info">{{ job.salary_display }}</span>

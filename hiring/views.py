@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import login
 from django.urls import reverse
 from django.views.generic.list import ListView
+from django.db.models import Q
 
 from hiring.models import User, Job
 from hiring.forms import SignUpForm
@@ -46,10 +47,10 @@ class JobsView(ListView):
     def get_queryset(self):
         queryset = super().get_queryset().select_related("company")
 
-        # Description
+        # Title and description
         query = self.request.GET.get("query")
         if query is not None:
-            queryset = queryset.filter(description__icontains=query)
+            queryset = queryset.filter(Q(title__icontains=query) | Q(description__icontains=query))
 
         # Location
         location = self.request.GET.get("location")
@@ -58,7 +59,7 @@ class JobsView(ListView):
 
         # Job Type
         job_type = self.request.GET.get("job_type")
-        if job_type is not None:
+        if job_type:
             queryset = queryset.filter(job_type=job_type)
 
         return queryset

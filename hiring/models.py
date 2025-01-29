@@ -22,6 +22,7 @@ class Company(models.Model):
 
 
 class Job(models.Model):
+    title = models.CharField(max_length=50, blank=False)
     company = models.ForeignKey(Company, on_delete=models.CASCADE)
     listed_by = models.ForeignKey(User, on_delete=models.CASCADE)
     listed_on = models.DateTimeField(auto_now_add=True)
