@@ -6,8 +6,12 @@
     <div class="card mb-2">
         <div class="card-body">
             <h5 class="card-title">{{ job.company.name }}</h5>
-            <h6 class="card-subtitle mb-3 text-body-secondary">{{ job.location }}</h6>
-            <p class="card-text">{{ job.description }}</p>
+            <h6 class="card-subtitle mb-2 text-body-secondary">{{ job.location }}</h6>
+            <h6 class="card-subtitle mb-2 text-body-secondary">
+                <span class="badge text-bg-info">{{ job.salary_display }}</span>
+                <span class="badge text-bg-info">{{ job.get_job_type_display }}</span>
+            </h6>
+            <p class="card-text">{{ job.description|truncatechars:"200" }}</p>
         </div>
     </div>
 {% endfor %}

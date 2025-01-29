@@ -36,3 +36,6 @@ class Job(models.Model):
         PLACEMENT = "placement", _("Placement")
         GRADUATE = "graduate", _("Graduate")
     job_type = models.CharField(max_length=10, choices=JobType, default=JobType.FULL_TIME)
+
+    def salary_display(self):
+        return f"£{self.salary:,}"
