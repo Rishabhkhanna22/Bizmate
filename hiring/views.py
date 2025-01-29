@@ -3,7 +3,7 @@ from django.contrib.auth import login
 from django.urls import reverse
 from django.views.generic.list import ListView
 
-from hiring.models import User, JobListing
+from hiring.models import User, Job
 from hiring.forms import SignUpForm
 
 
@@ -36,7 +36,7 @@ def signup(request):
 class JobsView(ListView):
     """Show job listings to job seekers."""
 
-    model = JobListing
+    model = Job
     template_name = "jobs.html"
     paginate_by = 25
     ordering = ["listed_on"]

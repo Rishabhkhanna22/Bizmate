@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
+from django.utils.translation import gettext_lazy as _
 
 
 class User(AbstractUser):
@@ -20,13 +21,18 @@ class Company(models.Model):
     name = models.CharField(max_length=100, blank=False)
 
 
-class JobListing(models.Model):
+class Job(models.Model):
     company = models.ForeignKey(Company, on_delete=models.CASCADE)
     listed_by = models.ForeignKey(User, on_delete=models.CASCADE)
     listed_on = models.DateTimeField(auto_now_add=True)
     description = models.TextField(max_length=1000)
-    city = models.CharField(max_length=50, blank=False)
-    country = models.CharField(max_length=50, blank=False)
+    location = models.CharField(max_length=50, blank=False)
+    salary = models.PositiveIntegerField()
 
-    def location(self):
-        return f"{self.city}, {self.country}"
+    class JobType(models.TextChoices):
+        FULL_TIME = "full_time", _("Full-Time")
+        PART_TIME = "part_time", _("Part-Time")
+        INTERNSHIP = "internship", _("Internship")
+        PLACEMENT = "placement", _("Placement")
+        GRADUATE = "graduate", _("Graduate")
+    job_type = models.CharField(max_length=10, choices=JobType, default=JobType.FULL_TIME)
