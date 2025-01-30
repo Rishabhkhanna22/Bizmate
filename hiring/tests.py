@@ -70,3 +70,30 @@ class DashboardViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         # Check that the correct template is used
         self.assertTemplateUsed(response, 'dashboard.html')
+
+class SignUpViewTests(TestCase):
+    def test_signup_view_get(self):
+        # Test the signup page view with a GET request
+        response = self.client.get(reverse('signup'))
+        # Check that the response status code is 200
+        self.assertEqual(response.status_code, 200)
+        # Check that the correct template is used
+        self.assertTemplateUsed(response, 'signup.html')
+
+    def test_signup_view_post_valid(self):
+        # Test the signup page view with a valid POST request
+        form_data = {
+            'username': 'testuser',
+            'password1': 'complicatedPassword123',
+            'password2': 'complicatedPassword123',
+            'role': 'jobseeker',
+            'name': 'Test User'
+        }
+        response = self.client.post(reverse('signup'), data=form_data)
+        if response.status_code != 302:
+            print(response.content)
+        # Check that the response status code is 302 (redirect)
+        self.assertEqual(response.status_code, 302)
+        # Check that the user was created successfully
+        self.assertTrue(User.objects.filter(username='testuser').exists())
+        self.assertTrue(Jobseeker.objects.filter(user__username='testuser').exists())
