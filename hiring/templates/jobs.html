@@ -65,6 +65,12 @@
             </div>
         </div>
     </a>
+{% empty %}
+    <div class="card mb-2">
+        <div class="card-body text-center">
+            No jobs found.
+        </div>
+    </div>
 {% endfor %}
 {% include "partials/paginator.html" %}
 {% endblock %}
