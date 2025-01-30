@@ -1,28 +1,71 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login
-from django.contrib.auth.models import User
-from .models import Jobseeker, Employer
-from .forms import SignUpForm
+from django.urls import reverse
+from django.views.generic.list import ListView
+from django.db.models import Q
+
+from hiring.models import User, Job
+from hiring.forms import SignUpForm
+
 
 def landing(request):
     return render(request, 'landing.html')
 
+
 def dashboard(request):
     return render(request, 'dashboard.html')
+
 
 def signup(request):
     if request.method == 'POST':
         form = SignUpForm(request.POST)
         if form.is_valid():
             user = User.objects.create_user(username=form.cleaned_data['username'], password=form.cleaned_data['password'])
-            role = form.cleaned_data['role']
-            if role == 'jobseeker':
-                Jobseeker.objects.create(user=user, name=form.cleaned_data['name'])
-            elif role == 'employer':
-                Employer.objects.create(user=user, name=form.cleaned_data['name'])
+            # role = form.cleaned_data['role']
+            # if role == 'jobseeker':
+            #     Jobseeker.objects.create(user=user, name=form.cleaned_data['name'])
+            # elif role == 'employer':
+            #     Employer.objects.create(user=user, name=form.cleaned_data['name'])
             login(request, user)
-            return redirect('jobs' if role == 'jobseeker' else 'adverts')
+            # return redirect('jobs' if role == 'jobseeker' else 'adverts')
+            return redirect(reverse("dashboard"))
     else:
         form = SignUpForm()
     return render(request, 'signup.html', {'form': form})
 
+
+class JobsView(ListView):
+    """Show job listings to job seekers."""
+
+    model = Job
+    template_name = "jobs.html"
+    paginate_by = 25
+
+    def get_ordering(self):
+        return self.request.GET.get("sort", "-created_at")
+
+    def get_queryset(self):
+        queryset = super().get_queryset().select_related("company")
+
+        # Title and description
+        query = self.request.GET.get("query")
+        if query is not None:
+            queryset = queryset.filter(Q(title__icontains=query) | Q(description__icontains=query))
+
+        # Location
+        location = self.request.GET.get("location")
+        if location is not None:
+            queryset = queryset.filter(location__icontains=location)
+
+        # Job Type
+        job_type = self.request.GET.get("job_type")
+        if job_type:
+            queryset = queryset.filter(job_type=job_type)
+
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data()
+        context["job_types"] = Job.JobType.choices
+        context["sort_options"] = (("-created_at", "Newest First"), ("created_at", "Oldest First"), ("-salary", "Salary (High to Low)"), ("salary", "Salary (Low to High)"))
+        return context
