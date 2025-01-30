@@ -1,4 +1,5 @@
 from django.test import TestCase
+from django.urls import reverse
 from django.contrib.auth.models import User
 from .models import Jobseeker, Employer
 from .forms import SignUpForm
@@ -48,3 +49,24 @@ class SignUpFormTests(TestCase):
         form = SignUpForm(data=form_data)
         # Check that the form is invalid
         self.assertFalse(form.is_valid())
+
+class LandingViewTests(TestCase):
+    def test_landing_view(self):
+        # Test the landing page view
+        response = self.client.get(reverse('landing'))
+        # Check that the response status code is 200
+        self.assertEqual(response.status_code, 200)
+        # Check that the correct template is used
+        self.assertTemplateUsed(response, 'landing.html')
+
+class DashboardViewTests(TestCase):
+    def test_dashboard_view(self):
+        # Create a new user and log them in
+        user = User.objects.create_user(username='testuser', password='password')
+        self.client.login(username='testuser', password='password')
+        # Test the dashboard page view
+        response = self.client.get(reverse('dashboard'))
+        # Check that the response status code is 200
+        self.assertEqual(response.status_code, 200)
+        # Check that the correct template is used
+        self.assertTemplateUsed(response, 'dashboard.html')
