@@ -1,6 +1,7 @@
 from django.test import TestCase
 from django.contrib.auth.models import User
 from .models import Jobseeker, Employer
+from .forms import SignUpForm
 
 class UserProfileTests(TestCase):
     def test_create_jobseeker(self):
@@ -20,3 +21,30 @@ class UserProfileTests(TestCase):
         # Check that the user and Employer profile were created successfully
         self.assertEqual(user.username, 'employer')
         self.assertEqual(employer.name, 'Employer')
+
+class SignUpFormTests(TestCase):
+    def test_valid_form(self):
+        # Create a valid form
+        form_data = {
+            'username': 'testuser',
+            'password1': 'complicatedPassword123',
+            'password2': 'complicatedPassword123',
+            'role': 'jobseeker',
+            'name': 'Test User'
+        }
+        form = SignUpForm(data=form_data)
+        # Check that the form is valid
+        self.assertTrue(form.is_valid())
+
+    def test_invalid_form(self):
+        # Create an invalid form with mismatched passwords
+        form_data = {
+            'username': 'testuser',
+            'password1': 'password123',
+            'password2': 'password456',
+            'role': 'jobseeker',
+            'name': 'Test User'
+        }
+        form = SignUpForm(data=form_data)
+        # Check that the form is invalid
+        self.assertFalse(form.is_valid())
