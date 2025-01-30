@@ -21,7 +21,7 @@ def signup(request):
             elif role == 'employer':
                 Employer.objects.create(user=user, name=form.cleaned_data['name'])
             login(request, user)
-            return redirect('jobs' if role == 'jobseeker' else 'adverts')
+            return redirect('login')
     else:
         form = SignUpForm()
     return render(request, 'signup.html', {'form': form})
