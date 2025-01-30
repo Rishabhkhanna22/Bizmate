@@ -28,27 +28,13 @@ class SignUpFormTests(TestCase):
         # Create a valid form
         form_data = {
             'username': 'testuser',
-            'password1': 'complicatedPassword123',
-            'password2': 'complicatedPassword123',
+            'password': 'password123',
             'role': 'jobseeker',
             'name': 'Test User'
         }
         form = SignUpForm(data=form_data)
         # Check that the form is valid
         self.assertTrue(form.is_valid())
-
-    def test_invalid_form(self):
-        # Create an invalid form with mismatched passwords
-        form_data = {
-            'username': 'testuser',
-            'password1': 'password123',
-            'password2': 'password456',
-            'role': 'jobseeker',
-            'name': 'Test User'
-        }
-        form = SignUpForm(data=form_data)
-        # Check that the form is invalid
-        self.assertFalse(form.is_valid())
 
 class LandingViewTests(TestCase):
     def test_landing_view(self):
@@ -84,8 +70,7 @@ class SignUpViewTests(TestCase):
         # Test the signup page view with a valid POST request
         form_data = {
             'username': 'testuser',
-            'password1': 'complicatedPassword123',
-            'password2': 'complicatedPassword123',
+            'password': 'password123',
             'role': 'jobseeker',
             'name': 'Test User'
         }

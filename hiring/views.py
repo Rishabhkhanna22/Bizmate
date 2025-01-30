@@ -18,7 +18,7 @@ def signup(request):
         form = SignUpForm(request.POST)
         if form.is_valid():
             # Create a new user with the submitted username and password
-            user = User.objects.create_user(username=form.cleaned_data['username'], password=form.cleaned_data['password1'])
+            user = User.objects.create_user(username=form.cleaned_data['username'], password=form.cleaned_data['password'])
             role = form.cleaned_data['role']
             # Create a new Jobseeker or Employer profile depending on the role
             if role == 'jobseeker':
