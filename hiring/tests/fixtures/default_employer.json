@@ -1,0 +1,49 @@
+[
+    {
+        "model": "auth.user",
+        "pk": 1,
+        "fields": {
+            "password": "pbkdf2_sha256$870000$sJxOATlbvsiSvcwCwKyVZf$jvqS53kAG6iUf1A/hmH5KuimgIPTW8aoYctwiUHRVRw=",
+            "last_login": "2025-01-29T21:19:33.018Z", 
+            "is_superuser": false,
+            "username": "@johndoe",
+            "first_name": "",
+            "last_name": "",
+            "email": "", 
+            "is_staff": false, 
+            "is_active": true, 
+            "date_joined": "2025-01-29T21:19:32.798Z", 
+            "groups": [],
+            "user_permissions": []
+
+        }
+    },
+    {
+        "model": "hiring.employer",
+        "pk": 1,
+        "fields": {
+            "user": 1,
+            "name": "Doe Company"
+        }
+    },
+    {
+        "model": "hiring.joblisting",
+        "pk": 1,
+        "fields": {
+            "employer": 1,
+            "job_title": "Worker",
+            "description": "Work in our company to earn money and do a job.",
+            "work_type": "F",
+            "sector": "Doing Work",
+            "remote_options": [],
+            "postcode": "ABC",
+            "salary_format": "Y",
+            "salary": 30000,
+            "start_time": "9:00",
+            "end_time": "17:00",
+            "days_of_week": [],
+            "date_created": "2025-01-29T21:10:00:008Z",
+            "date_last_modified": "2025-01-29T21:10:00:008Z"
+        }
+    }
+]
