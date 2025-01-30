@@ -3,9 +3,9 @@ from django.test import TestCase
 
 import datetime
 
-from hiring.models import JobListing, Employer, User, RemoteOptions, DaysOfWeek
+from hiring.models import Job, Company, User, RemoteOptions, DaysOfWeek
 
-class JobListingTestCase(TestCase):
+class JobTestCase(TestCase):
     
     fixtures = [
         'hiring/tests/fixtures/default_employer.json'
@@ -13,46 +13,43 @@ class JobListingTestCase(TestCase):
 
     def setUp(self):
         self.user = User.objects.get(username="@johndoe")
-        self.employer = Employer.objects.get(user=self.user)
-        self.listing = JobListing.objects.get(employer=self.employer)
-        
-        """self.listing.remote_options.set(RemoteOptions.objects.get_or_create(choice='R'))
-        self.listing.days_of_week.set(DaysOfWeek.objects.get_or_create(day='MO'))"""
+        self.company = Company.objects.get(name="Doe Company")
+        self.listing = Job.objects.get(company=self.company)
     
     def test_valid_listing_is_valid(self):
         self._assert_job_listing_is_valid()
     
-    def test_listing_without_employer_is_invalid(self):
-        self.listing.employer = None
+    def test_listing_without_company_is_invalid(self):
+        self.listing.company = None
         self._assert_job_listing_is_invalid()
 
-    def test_delete_employer_deletes_listing(self):
-        self.assertEqual(JobListing.objects.count(), 1)
-        self.user.delete()
-        self.assertEqual(JobListing.objects.count(), 0)
+    def test_delete_company_deletes_listing(self):
+        self.assertEqual(Job.objects.count(), 1)
+        self.company.delete()
+        self.assertEqual(Job.objects.count(), 0)
     
-    def test_listing_blank_job_title_invalid(self):
-        self.listing.job_title = ""
+    def test_listing_blank_title_invalid(self):
+        self.listing.title = ""
         self._assert_job_listing_is_invalid()
     
-    def test_listing_no_job_title_invalid(self):
-        self.listing.job_title = None
+    def test_listing_no_title_invalid(self):
+        self.listing.title = None
         self._assert_job_listing_is_invalid()
     
-    def test_listing_job_title_lt_4_invalid(self):
-        self.listing.job_title = "x" * 3
+    def test_listing_title_lt_4_invalid(self):
+        self.listing.title = "x" * 3
         self._assert_job_listing_is_invalid()
     
-    def test_listing_job_title_equal_4_valid(self):
-        self.listing.job_title = "x" * 4
+    def test_listing_title_equal_4_valid(self):
+        self.listing.title = "x" * 4
         self._assert_job_listing_is_valid()
 
-    def test_listing_job_title_equal_64_valid(self):
-        self.listing.job_title = "x" * 64
+    def test_listing_title_equal_50_valid(self):
+        self.listing.title = "x" * 50
         self._assert_job_listing_is_valid()
 
-    def test_listing_job_title_gt_64_invalid(self):
-        self.listing.job_title = "x" * 65
+    def test_listing_title_gt_50_invalid(self):
+        self.listing.title = "x" * 51
         self._assert_job_listing_is_invalid()
 
     def test_listing_description_null_invalid(self):
@@ -63,12 +60,12 @@ class JobListingTestCase(TestCase):
         self.listing.description = "x" * 10000000
         self._assert_job_listing_is_valid()
 
-    def test_listing_work_type_null_invalid(self):
-        self.listing.work_type = None
+    def test_listing_job_type_null_invalid(self):
+        self.listing.job_type = None
         self._assert_job_listing_is_invalid()
 
-    def test_listing_work_type_invalid_choice_invalid(self):
-        self.listing.work_type = 'S'
+    def test_listing_job_type_invalid_choice_invalid(self):
+        self.listing.job_type = 'S'
         self._assert_job_listing_is_invalid()
 
     def test_listing_sector_null_invalid(self):
@@ -97,6 +94,22 @@ class JobListingTestCase(TestCase):
         self.listing.remote_options.add(RemoteOptions.objects.get_or_create(choice='H')[0])
         self._assert_job_listing_is_valid()
         self.assertEqual(self.listing.remote_options.count(), 2)
+
+    def test_listing_blank_location_invalid(self):
+        self.listing.location = ""
+        self._assert_job_listing_is_invalid()
+
+    def test_listing_null_location_invalid(self):
+        self.listing.location = None
+        self._assert_job_listing_is_invalid()  
+
+    def test_listing_location_lte_50_valid(self):
+        self.listing.location = "x" * 50
+        self._assert_job_listing_is_valid()
+    
+    def test_listing_location_gt_50_invalid(self):
+        self.listing.location = "x" * 51
+        self._assert_job_listing_is_invalid()
 
     def test_listing_postcode_lte_8_valid(self):
         self.listing.postcode = "ABCD EFG"
@@ -189,12 +202,21 @@ class JobListingTestCase(TestCase):
         self.listing.application_is_open = None
         self._assert_job_listing_is_invalid()
 
-    def test_listing_char_date_created_invalid(self):
-        self.listing.date_created = "S"
+    def test_listing_created_by_is_invalid(self):
+        self.listing.created_by = None
         self._assert_job_listing_is_invalid()
 
-    def test_listing_char_date_last_modified_invalid(self):
-        self.listing.date_last_modified= "S"
+    def test_delete_created_by_user_deletes_listing(self):
+        self.assertEqual(Job.objects.count(), 1)
+        self.user.delete()
+        self.assertEqual(Job.objects.count(), 0)
+
+    def test_listing_char_created_at_invalid(self):
+        self.listing.created_at = "S"
+        self._assert_job_listing_is_invalid()
+
+    def test_listing_char_updated_at_invalid(self):
+        self.listing.updated_at = "S"
         self._assert_job_listing_is_invalid()
 
     def _assert_job_listing_is_valid(self):
