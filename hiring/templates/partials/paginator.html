@@ -11,6 +11,13 @@
                 </a>
             </li>
             {% if page_obj.has_previous %}
+                {% if page_obj.number == page_obj.paginator.num_pages and page_obj.number > 2 %}
+                    <li class="page-item">
+                        <a class="page-link" href="{% querystring page=page_obj.number|add:'-2' %}">
+                            {{ page_obj.number|add:"-2" }}
+                        </a>
+                    </li>
+                {% endif %}
                 <li class="page-item">
                     <a class="page-link" href="{% querystring page=page_obj.previous_page_number %}">
                         {{ page_obj.previous_page_number }}
@@ -28,6 +35,11 @@
                         {{ page_obj.next_page_number }}
                     </a>
                 </li>
+                {% if page_obj.number == 1 and page_obj.paginator.num_pages > 2 %}
+                    <li class="page-item">
+                        <a class="page-link" href="{% querystring page=3 %}">3</a>
+                    </li>
+                {% endif %}
             {% endif %}
             <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
                 <a
