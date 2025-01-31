@@ -24,7 +24,7 @@ class Jobseeker(BaseUser):
     
     @property
     def get_fullname(self):
-        return f"{self.usr.first_name} {self.user.last_name}"
+        return f"{self.user.first_name} {self.user.last_name}"
 
 # Employer model inheriting from BaseUser
 class Employer(BaseUser):
