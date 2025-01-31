@@ -8,10 +8,18 @@ class SignUpForm(forms.Form):
         ('employer', 'Employer'),
     ]
     # Name field with a maximum length of 100 characters
-    name = forms.CharField(max_length=100)
+    first_name = forms.CharField(max_length=100)
     # Username field with a maximum length of 100 characters
     username = forms.CharField(max_length=100)
     # Password field with a maximum length of 100 characters
     password = forms.CharField(max_length=100)
     # Role field with the choices above
-    role = forms.ChoiceField(choices=ROLE_CHOICES)
+    role = forms.ChoiceField(choices=ROLE_CHOICES) 
+
+class EmployerSignUpForm(forms.Form):
+    # Name field with a maximum length of 50 characters
+    company_name = forms.CharField(max_length=50)
+    # Username field with a maximum length of 100 characters
+    username = forms.CharField(max_length=100)
+    # Password field with a maximum length of 100 characters
+    password = forms.CharField(max_length=100)
