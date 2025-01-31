@@ -20,12 +20,8 @@ def employer_signup(request):
     if request.method == 'POST':
         form = EmployerSignUpForm(request.POST)
         if form.is_valid():
-            # Create a new user with the submitted username and password
-            user = User.objects.create_user(username=form.cleaned_data['username'], password=form.cleaned_data['password'])
-            # Create a new Employer profile
-            Employer.objects.create(user=user, company_name=form.cleaned_data['company_name'], about='')
-            # Log in the new user
-            login(request, user)
+            employer = form.save()
+            login(request, employer.user)
             return redirect('dashboard')
     else:
         form = EmployerSignUpForm()
@@ -36,12 +32,8 @@ def jobseeker_signup(request):
     if request.method == 'POST':
         form = JobseekerSignUpForm(request.POST)
         if form.is_valid():
-            # Create a new user with the submitted username and password
-            user = User.objects.create_user(username=form.cleaned_data['username'], password=form.cleaned_data['password'])
-            # Create a new Jobseeker profile
-            Jobseeker.objects.create(user=user, first_name=form.cleaned_data['first_name'], last_name=form.cleaned_data['last_name'])
-            # Log in the new user
-            login(request, user)
+            jobseeker = form.save()
+            login(request, jobseeker.user)
             return redirect('dashboard')
     else:
         form = JobseekerSignUpForm()

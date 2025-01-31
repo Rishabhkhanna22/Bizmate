@@ -8,12 +8,8 @@
         <form method="post">
             {% csrf_token %}
             <div class="form-group text-start">
-                <label for="{{ form.first_name.id_for_label }}" class="d-block text-start">First Name</label>
-                {{ form.first_name|add_class:"form-control" }}
-            </div>
-            <div class="form-group text-start">
-                <label for="{{ form.last_name.id_for_label }}" class="d-block text-start">Surname</label>
-                {{ form.last_name|add_class:"form-control" }}
+                <label for="{{ form.fullname.id_for_label }}" class="d-block text-start">Fullname</label>
+                {{ form.fullname|add_class:"form-control" }}
             </div>
             <div class="form-group text-start">
                 <label for="{{ form.username.id_for_label }}" class="d-block text-start">Username</label>

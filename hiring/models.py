@@ -16,20 +16,12 @@ class BaseUser(models.Model):
 
 # Jobseeker model inheriting from BaseUser
 class Jobseeker(BaseUser):
-    # First and last name fields
-    first_name = models.CharField(max_length=20)
-    last_name = models.CharField(max_length=20)
-
     class Meta:
         verbose_name = 'Jobseeker'
         verbose_name_plural = 'Jobseekers'
 
     def __str__(self):
         return f"Jobseeker: {self.get_fullname()}"
-    
-    @property
-    def get_fullname(self):
-        return f"{self.first_name} {self.last_name}"
 
 # Employer model inheriting from BaseUser
 class Employer(BaseUser):

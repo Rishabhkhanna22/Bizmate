@@ -22,19 +22,25 @@ class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
     def save(self, commit=True):
         user = self.save_user()
         employer = Employer(user=user, company_name=self.cleaned_data['company_name'])
-        if commit:
-            employer.save()
+        if commit: employer.save()
         return employer
 
 # Jobseeker sign-up form
 class JobseekerSignUpForm(UserSignUpForm, forms.ModelForm):
+    fullname = forms.CharField(max_length=100)
+
     class Meta:
         model = Jobseeker
-        fields = ['first_name', 'last_name']
+        fields = []
+
+    def split_fullname(self, fullname):
+        first_name, last_name = fullname.split(' ', 1) if ' ' in fullname else (fullname, '')
+        return first_name, last_name
 
     def save(self, commit=True):
         user = self.save_user()
-        jobseeker = Jobseeker(user=user, name=self.cleaned_data['first_name'])
-        if commit:
-            jobseeker.save()
+        fullname = self.cleaned_data['fullname']
+        first_name, last_name = self.split_fullname(fullname)
+        jobseeker = Jobseeker(user=user, first_name=first_name, last_name=last_name)
+        if commit: jobseeker.save()
         return jobseeker
