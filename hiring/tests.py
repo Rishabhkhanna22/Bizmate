@@ -1,4 +1,5 @@
-from django.test import TestCase
+from django.test import TestCase, SimpleTestCase
+import importlib
 from django.urls import reverse
 from django.contrib.auth.models import User
 from .models import Jobseeker, Employer
@@ -8,7 +9,6 @@ class UserProfileTests(TestCase):
     def test_create_jobseeker(self):
         user = User.objects.create_user(username='jobseeker', password='password')
         jobseeker = Jobseeker.objects.create(user=user, first_name='John', last_name='Doe')
-        user.save()
         self.assertEqual(user.username, 'jobseeker')
         self.assertEqual(jobseeker.first_name, 'John')
         self.assertEqual(jobseeker.last_name, 'Doe')

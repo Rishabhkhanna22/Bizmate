@@ -7,11 +7,6 @@ class BaseUser(models.Model):
 
     class Meta:
         abstract = True
-        verbose_name = 'User'
-        verbose_name_plural = 'Users'
-
-    def __str__(self):
-        return self.user.username
 
 # Jobseeker model inheriting from BaseUser
 class Jobseeker(BaseUser):
