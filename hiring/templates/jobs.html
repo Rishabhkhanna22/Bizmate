@@ -35,7 +35,7 @@
             </div>
             <!-- Sort -->
             <div class="mb-3">
-                <label for="sortFilter" class="form-label">Job Type</label>
+                <label for="sortFilter" class="form-label">Sort By</label>
                 <select name="sort" id="sortFilter" class="form-select">
                     {% for s in sort_options %}
                         <option {% if request.GET.sort == s.0 %}selected{% endif %} value="{{ s.0 }}">{{ s.1 }}</option>
@@ -60,6 +60,9 @@
                     <span class="badge text-bg-info">£{{ job.salary }}</span>
                     {% for jt in job.job_types.all %}
                         <span class="badge text-bg-info">{{ jt.get_name_display }}</span>
+                    {% endfor %}
+                    {% for ro in job.remote_options.all %}
+                        <span class="badge text-bg-info">{{ ro.get_choice_display }}</span>
                     {% endfor %}
                 </h6>
                 <p class="card-text">{{ job.description|truncatechars:"200" }}</p>
