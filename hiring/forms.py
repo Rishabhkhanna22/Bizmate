@@ -21,7 +21,7 @@ class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
 
     def save(self, commit=True):
         user = self.save_user()
-        employer = Employer(user=user, company_name=self.cleaned_data['company_name'])
+        employer = Employer(user=user, copmany_name=self.cleaned_data['company_name'])
         if commit: employer.save()
         return employer
 

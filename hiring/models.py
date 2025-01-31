@@ -3,7 +3,6 @@ from django.contrib.auth.models import User
 
 # Abstract base model for users
 class BaseUser(models.Model):
-    # One-to-one relationship with the built-in User model
     user = models.OneToOneField(User, on_delete=models.CASCADE)
 
     class Meta:
@@ -12,7 +11,7 @@ class BaseUser(models.Model):
         verbose_name_plural = 'Users'
 
     def __str__(self):
-        return self.name
+        return self.user.username
 
 # Jobseeker model inheriting from BaseUser
 class Jobseeker(BaseUser):
@@ -22,12 +21,14 @@ class Jobseeker(BaseUser):
 
     def __str__(self):
         return f"Jobseeker: {self.get_fullname()}"
+    
+    @property
+    def get_fullname(self):
+        return f"{self.usr.first_name} {self.user.last_name}"
 
 # Employer model inheriting from BaseUser
 class Employer(BaseUser):
-    # Company name field
     company_name = models.CharField(max_length=50)
-    # Company description field
     about = models.TextField(max_length=500)
 
     class Meta:
