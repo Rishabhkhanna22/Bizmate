@@ -27,6 +27,7 @@ class Jobseeker(BaseUser):
     def __str__(self):
         return f"Jobseeker: {self.get_fullname()}"
     
+    @property
     def get_fullname(self):
         return f"{self.first_name} {self.last_name}"
 
