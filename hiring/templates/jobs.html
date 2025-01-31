@@ -54,11 +54,13 @@
     <a href="/job/{{ job.id }}" class="text-decoration-none">
         <div class="card mb-2">
             <div class="card-body">
-                <h5 class="card-title">{{ job.company.name }} - {{ job.title }}</h5>
+                <h5 class="card-title">{{ job.company }} - {{ job.title }}</h5>
                 <h6 class="card-subtitle mb-2 text-body-secondary">{{ job.location }}</h6>
                 <h6 class="card-subtitle mb-3 text-body-secondary">
-                    <span class="badge text-bg-info">{{ job.salary_display }}</span>
-                    <span class="badge text-bg-info">{{ job.get_job_type_display }}</span>
+                    <span class="badge text-bg-info">£{{ job.salary }}</span>
+                    {% for jt in job.job_types.all %}
+                        <span class="badge text-bg-info">{{ jt.get_name_display }}</span>
+                    {% endfor %}
                 </h6>
                 <p class="card-text">{{ job.description|truncatechars:"200" }}</p>
                 <p class="card-text text-muted">Created {{ job.created_at|date:"d/m/y" }}</p>

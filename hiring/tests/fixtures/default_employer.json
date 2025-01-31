@@ -1,6 +1,6 @@
 [
     {
-        "model": "hiring.user",
+        "model": "auth.user",
         "pk": 1,
         "fields": {
             "password": "pbkdf2_sha256$870000$sJxOATlbvsiSvcwCwKyVZf$jvqS53kAG6iUf1A/hmH5KuimgIPTW8aoYctwiUHRVRw=",
@@ -14,16 +14,7 @@
             "is_active": true, 
             "date_joined": "2025-01-29T21:19:32.798Z", 
             "groups": [],
-            "user_permissions": [],
-            "company": 1
-
-        }
-    },
-    {
-        "model": "hiring.company",
-        "pk": 1,
-        "fields": {
-            "name": "Doe Company"
+            "user_permissions": []
         }
     },
     {
@@ -31,9 +22,9 @@
         "pk": 1,
         "fields": {
             "title": "Worker",
-            "company": 1,
+            "company": "Doe Company",
             "description": "Work in our company to earn money and do a job.",
-            "job_type": "full_time",
+            "job_types": [],
             "sector": "Doing Work",
             "remote_options": [],
             "location": "London, England",

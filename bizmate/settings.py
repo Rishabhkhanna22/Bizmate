@@ -126,5 +126,5 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_REDIRECT_URL = '/dashboard/'  # Replace '/dashboard/' with your desired URL
 
-# User model for authentication and login purposes
-AUTH_USER_MODEL = 'hiring.User'
+# Comma separator for numbers
+USE_THOUSAND_SEPARATOR = True

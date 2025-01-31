@@ -1,11 +1,7 @@
 from django.db import models
+from django.contrib.auth.models import User
 from django.core.validators import MinLengthValidator
-from django.contrib.auth.models import AbstractUser
 from django.utils.translation import gettext_lazy as _
-
-
-class User(AbstractUser):
-    company = models.ForeignKey("Company", related_name="employees", on_delete=models.SET_NULL, null=True)
 
 
 # class Jobseeker(models.Model):
@@ -19,9 +15,6 @@ class User(AbstractUser):
 
 
 
-class Company(models.Model):
-    name = models.CharField(max_length=100, blank=False)
-
 class DaysOfWeek(models.Model):
     days_of_week_choices = {
         'MO': 'Monday',
@@ -33,7 +26,7 @@ class DaysOfWeek(models.Model):
         'SU': 'Sunday'
     }
 
-    day = models.CharField(max_length=2, choices=days_of_week_choices)
+    day = models.CharField(max_length=2, choices=days_of_week_choices, default='MO')
 
 class RemoteOptions(models.Model):
     remote_choices = {
@@ -42,7 +35,17 @@ class RemoteOptions(models.Model):
         'O': 'On-Site'
     }
 
-    choice = models.CharField(max_length=1, choices=remote_choices)
+    choice = models.CharField(max_length=1, choices=remote_choices, default='R')
+
+class JobTypes(models.Model):
+    class Types(models.TextChoices):
+        FULL_TIME = "FT", _("Full-Time")
+        PART_TIME = "PT", _("Part-Time")
+        INTERNSHIP = "IN", _("Internship")
+        PLACEMENT = "PM", _("Placement")
+        GRADUATE = "GR", _("Graduate")
+
+    name = models.CharField(max_length=2, choices=Types, default='FT')
 
 class Job(models.Model):
     salary_format_choices = {
@@ -53,18 +56,11 @@ class Job(models.Model):
         'Y': 'Yearly'
     }
 
-    class JobType(models.TextChoices):
-        FULL_TIME = "full_time", _("Full-Time")
-        PART_TIME = "part_time", _("Part-Time")
-        INTERNSHIP = "internship", _("Internship")
-        PLACEMENT = "placement", _("Placement")
-        GRADUATE = "graduate", _("Graduate")
-
     title = models.CharField(max_length=50, validators=[MinLengthValidator(4)])
-    company = models.ForeignKey(Company, on_delete=models.CASCADE)
+    company = models.CharField(max_length=50, blank=False) #Use CharField for now until other models are done
     description = models.TextField(max_length=1000)
-    
-    job_type = models.CharField(max_length=10, choices=JobType, default=JobType.FULL_TIME)
+
+    job_types = models.ManyToManyField(JobTypes) #May work better as a single choice field
     sector = models.CharField(max_length=64)    #May work better as a choice field. Can also be optional
 
     remote_options = models.ManyToManyField(RemoteOptions) #May work better as a single choice field
@@ -82,6 +78,3 @@ class Job(models.Model):
     created_by = models.ForeignKey(User, on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
-    def salary_display(self):
-        return f"£{self.salary:,}"

@@ -1,9 +1,10 @@
 from django.core.exceptions import ValidationError
 from django.test import TestCase
+from django.contrib.auth.models import User
 
 import datetime
 
-from hiring.models import Job, Company, User, RemoteOptions, DaysOfWeek
+from hiring.models import Job, RemoteOptions, DaysOfWeek, JobTypes
 
 class JobTestCase(TestCase):
     
@@ -13,8 +14,7 @@ class JobTestCase(TestCase):
 
     def setUp(self):
         self.user = User.objects.get(username="@johndoe")
-        self.company = Company.objects.get(name="Doe Company")
-        self.listing = Job.objects.get(company=self.company)
+        self.listing = Job.objects.get(company="Doe Company")
     
     def test_valid_listing_is_valid(self):
         self._assert_job_listing_is_valid()
@@ -22,11 +22,6 @@ class JobTestCase(TestCase):
     def test_listing_without_company_is_invalid(self):
         self.listing.company = None
         self._assert_job_listing_is_invalid()
-
-    def test_delete_company_deletes_listing(self):
-        self.assertEqual(Job.objects.count(), 1)
-        self.company.delete()
-        self.assertEqual(Job.objects.count(), 0)
     
     def test_listing_blank_title_invalid(self):
         self.listing.title = ""
@@ -60,13 +55,20 @@ class JobTestCase(TestCase):
         self.listing.description = "x" * 10000000
         self._assert_job_listing_is_valid()
 
-    def test_listing_job_type_null_invalid(self):
-        self.listing.job_type = None
-        self._assert_job_listing_is_invalid()
+    def test_listing_with_valid_job_type_valid(self):
+        self.listing.job_types.add(JobTypes.objects.get_or_create(name='FT')[0])
+        self._assert_job_listing_is_valid()
 
-    def test_listing_job_type_invalid_choice_invalid(self):
-        self.listing.job_type = 'S'
-        self._assert_job_listing_is_invalid()
+    def test_listing_with_invalid_job_type_invalid(self):
+        job_type = JobTypes.objects.create(name='AA')
+        with self.assertRaises(ValidationError):
+            job_type.full_clean()
+
+    def test_listing_with_many_job_types_valid(self):
+        self.listing.job_types.add(JobTypes.objects.get_or_create(name='FT')[0])
+        self.listing.job_types.add(JobTypes.objects.get_or_create(name='PT')[0])
+        self._assert_job_listing_is_valid()
+        self.assertEqual(self.listing.job_types.count(), 2)
 
     def test_listing_sector_null_invalid(self):
         self.listing.sector = None

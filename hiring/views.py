@@ -1,10 +1,11 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login
+from django.contrib.auth.models import User
 from django.urls import reverse
 from django.views.generic.list import ListView
 from django.db.models import Q
 
-from hiring.models import User, Job
+from hiring.models import Job, JobTypes
 from hiring.forms import SignUpForm
 
 
@@ -45,7 +46,7 @@ class JobsView(ListView):
         return self.request.GET.get("sort", "-created_at")
 
     def get_queryset(self):
-        queryset = super().get_queryset().select_related("company")
+        queryset = super().get_queryset()
 
         # Title and description
         query = self.request.GET.get("query")
@@ -60,12 +61,12 @@ class JobsView(ListView):
         # Job Type
         job_type = self.request.GET.get("job_type")
         if job_type:
-            queryset = queryset.filter(job_type=job_type)
+            queryset = queryset.filter(job_types__name=job_type)
 
         return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data()
-        context["job_types"] = Job.JobType.choices
+        context["job_types"] = JobTypes.Types.choices
         context["sort_options"] = (("-created_at", "Newest First"), ("created_at", "Oldest First"), ("-salary", "Salary (High to Low)"), ("salary", "Salary (Low to High)"))
         return context
