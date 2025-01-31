@@ -4,14 +4,11 @@ from .models import Employer, Jobseeker
 
 # Abstract user sign-up form
 class UserSignUpForm(forms.Form):
-    # Username field with a maximum length of 100 characters
     username = forms.CharField(max_length=100)
-    # Password field with a maximum length of 100 characters
     password = forms.CharField(max_length=100, widget=forms.PasswordInput)
 
     def save_user(self):
-        user = User.objects.create_user(username=self.cleaned_data['username'], password=self.cleaned_data['password'])
-        return user
+        return  User.objects.create_user(username=self.cleaned_data['username'], password=self.cleaned_data['password'])
 
 # Employer sign-up form
 class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
@@ -21,7 +18,7 @@ class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
 
     def save(self, commit=True):
         user = self.save_user()
-        employer = Employer(user=user, copmany_name=self.cleaned_data['company_name'])
+        employer = Employer(user=user, company_name=self.cleaned_data['company_name'])
         if commit: employer.save()
         return employer
 
