@@ -23,7 +23,7 @@ class EmployerSignUpForm(forms.Form):
     # Username field with a maximum length of 100 characters
     username = forms.CharField(max_length=100)
     # Password field with a maximum length of 100 characters
-    password = forms.CharField(max_length=100)
+    password = forms.CharField(max_length=100, widget=forms.PasswordInput)
 
 # Custom jobseeker sign-up form
 class JobseekerSignUpForm(forms.Form):
@@ -33,4 +33,4 @@ class JobseekerSignUpForm(forms.Form):
     # Username field with a maximum length of 100 characters
     username = forms.CharField(max_length=100)
     # Password field with a maximum length of 100 characters
-    password = forms.CharField(max_length=100)
+    password = forms.CharField(max_length=100, widget=forms.PasswordInput)
