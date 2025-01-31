@@ -36,7 +36,7 @@ def signup(request):
     return render(request, 'signup.html', {'form': form})
 
 # View for employer signup page
-def signup(request):
+def employer_signup(request):
     if request.method == 'POST':
         form = EmployerSignUpForm(request.POST)
         if form.is_valid():
@@ -49,4 +49,4 @@ def signup(request):
             return redirect('dashboard')
     else:
         form = EmployerSignUpForm()
-    return render(request, 'signup.html', {'form': form})
+    return render(request, 'employer_signup.html', {'form': form})
