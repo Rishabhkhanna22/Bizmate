@@ -3,10 +3,13 @@
 {% block content %}
 <section class="d-flex align-items-center justify-content-center vh-100">
     <div class="text-center">
-        <h1>Welcome to Bizmate</h1>
+        <div class="d-flex align-items-center justify-content-center">
+            <h1>Welcome to </h1>
+            <h1 class="text-primary ms-2">bizmate.</h1>
+        </div>
         <p class="lead">Your gateway to endless opportunities<br>where jobseekers find careers and employers discover top talent.</p>
         <a class="btn btn-primary" href="{% url 'account_type' %}" role="button">Join Now</a>
-        <a class="btn btn-secondary" href="{% url 'login' %}" role="button">Login</a>
+        <a class="btn btn-secondary" href="{% url 'login' %}" role="button">Sign In</a>
     </div>
 </section>
 {% endblock %}
