@@ -2,14 +2,17 @@ from django.test import TestCase
 from django.urls import reverse
 from django.contrib.auth.models import User
 from .models import Jobseeker, Employer
-from .forms import SignUpForm
+from .forms import JobseekerSignUpForm, EmployerSignUpForm
 
 class UserProfileTests(TestCase):
     def test_create_jobseeker(self):
         # Create a new user
         user = User.objects.create_user(username='jobseeker', password='password')
         # Create a new Jobseeker profile
-        jobseeker = Jobseeker.objects.create(user=user, first_name='John', last_name='Doe')
+        jobseeker = Jobseeker.objects.create(user=user)
+        user.first_name = 'John'
+        user.last_name = 'Doe'
+        user.save()
         # Check that the user and Jobseeker profile were created successfully
         self.assertEqual(user.username, 'jobseeker')
         self.assertEqual(jobseeker.first_name, 'John')
@@ -29,38 +32,41 @@ class UserProfileTests(TestCase):
         self.assertEqual(str(employer), 'Employer: Tech Corp')
 
 class SignUpFormTests(TestCase):
-    def test_valid_form(self):
-        # Create a valid form
+    def test_valid_jobseeker_signup_form(self):
         form_data = {
-            'username': 'testuser',
-            'password': 'password123',
-            'role': 'jobseeker',
-            'name': 'Test User'
+            'username': 'jobseeker',
+            'password': 'password',
+            'fullname': 'John Doe'
         }
-        form = SignUpForm(data=form_data)
-        # Check that the form is valid
+        form = JobseekerSignUpForm(data=form_data)
         self.assertTrue(form.is_valid())
 
-class LandingViewTests(TestCase):
-    def test_landing_view(self):
-        # Test the landing page view
-        response = self.client.get(reverse('landing'))
-        # Check that the response status code is 200
-        self.assertEqual(response.status_code, 200)
-        # Check that the correct template is used
-        self.assertTemplateUsed(response, 'landing.html')
+    def test_valid_employer_signup_form(self):
+        form_data = {
+            'username': 'employer',
+            'password': 'password',
+            'company_name': 'Tech Corp'
+        }
+        form = EmployerSignUpForm(data=form_data)
+        self.assertTrue(form.is_valid())
 
-class DashboardViewTests(TestCase):
-    def test_dashboard_view(self):
-        # Create a new user and log them in
-        user = User.objects.create_user(username='testuser', password='password')
-        self.client.login(username='testuser', password='password')
-        # Test the dashboard page view
-        response = self.client.get(reverse('dashboard'))
-        # Check that the response status code is 200
-        self.assertEqual(response.status_code, 200)
-        # Check that the correct template is used
-        self.assertTemplateUsed(response, 'dashboard.html')
+    def test_invalid_jobseeker_signup_form(self):
+        form_data = {
+            'username': '',
+            'password': 'password',
+            'fullname': 'John Doe'
+        }
+        form = JobseekerSignUpForm(data=form_data)
+        self.assertFalse(form.is_valid())
+
+    def test_invalid_employer_signup_form(self):
+        form_data = {
+            'username': 'employer',
+            'password': '',
+            'company_name': 'Tech Corp'
+        }
+        form = EmployerSignUpForm(data=form_data)
+        self.assertFalse(form.is_valid())
 
 class SignUpViewTests(TestCase):
     def test_signup_view_get(self):
@@ -87,3 +93,24 @@ class SignUpViewTests(TestCase):
         # Check that the user was created successfully
         self.assertTrue(User.objects.filter(username='testuser').exists())
         self.assertTrue(Jobseeker.objects.filter(user__username='testuser').exists())
+
+class LandingViewTests(TestCase):
+    def test_landing_view(self):
+        # Test the landing page view
+        response = self.client.get(reverse('landing'))
+        # Check that the response status code is 200
+        self.assertEqual(response.status_code, 200)
+        # Check that the correct template is used
+        self.assertTemplateUsed(response, 'landing.html')
+
+class DashboardViewTests(TestCase):
+    def test_dashboard_view(self):
+        # Create a new user and log them in
+        user = User.objects.create_user(username='testuser', password='password')
+        self.client.login(username='testuser', password='password')
+        # Test the dashboard page view
+        response = self.client.get(reverse('dashboard'))
+        # Check that the response status code is 200
+        self.assertEqual(response.status_code, 200)
+        # Check that the correct template is used
+        self.assertTemplateUsed(response, 'dashboard.html')
