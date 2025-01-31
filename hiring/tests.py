@@ -9,19 +9,24 @@ class UserProfileTests(TestCase):
         # Create a new user
         user = User.objects.create_user(username='jobseeker', password='password')
         # Create a new Jobseeker profile
-        jobseeker = Jobseeker.objects.create(user=user, name='Jobseeker')
+        jobseeker = Jobseeker.objects.create(user=user, first_name='John', last_name='Doe')
         # Check that the user and Jobseeker profile were created successfully
         self.assertEqual(user.username, 'jobseeker')
-        self.assertEqual(jobseeker.name, 'Jobseeker')
+        self.assertEqual(jobseeker.first_name, 'John')
+        self.assertEqual(jobseeker.last_name, 'Doe')
+        self.assertEqual(jobseeker.get_fullname(), 'John Doe')
+        self.assertEqual(str(jobseeker), 'Jobseeker: John Doe')
 
     def test_create_employer(self):
         # Create a new user
         user = User.objects.create_user(username='employer', password='password')
         # Create a new Employer profile
-        employer = Employer.objects.create(user=user, name='Employer')
+        employer = Employer.objects.create(user=user, company_name='Tech Corp', about='About the company')
         # Check that the user and Employer profile were created successfully
         self.assertEqual(user.username, 'employer')
-        self.assertEqual(employer.name, 'Employer')
+        self.assertEqual(employer.company_name, 'Tech Corp')
+        self.assertEqual(employer.about, 'About the company')
+        self.assertEqual(str(employer), 'Employer: Tech Corp')
 
 class SignUpFormTests(TestCase):
     def test_valid_form(self):

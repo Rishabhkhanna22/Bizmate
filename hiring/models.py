@@ -5,8 +5,6 @@ from django.contrib.auth.models import User
 class BaseUser(models.Model):
     # One-to-one relationship with the built-in User model
     user = models.OneToOneField(User, on_delete=models.CASCADE)
-    # Email field
-    email = models.EmailField(max_length=100, unique=True)
 
     class Meta:
         abstract = True
