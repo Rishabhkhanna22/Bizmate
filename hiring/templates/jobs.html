@@ -2,53 +2,7 @@
 {% block title %}Jobs{% endblock %}
 {% block content %}
 <h1>Jobs</h1>
-<!-- Search filters -->
-<form method="get">
-    <div class="input-group mb-3">
-        <!-- Search bar -->
-        <input name="query" value="{{ request.GET.query }}" type="text" class="form-control" placeholder="Search">
-        <!-- Show/hide filters -->
-        <button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFilter">
-            <i class="bi bi-sliders"></i> Filters
-        </button>
-        <!-- Search button -->
-        <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i></button>
-    </div>
-    <!-- Filters -->
-    <div class="collapse mb-3" id="collapseFilter">
-        <div class="card card-body">
-            <h6 class="mb-3">Search Filters</h6>
-            <!-- Location filter -->
-            <div class="mb-3">
-                <label for="locationFilter" class="form-label">Location</label>
-                <input name="location" type="text" class="form-control" id="locationFilter" value="{{ request.GET.location }}">
-            </div>
-            <!-- Job type filter -->
-            <div class="mb-3">
-                <label for="jobTypeFilter" class="form-label">Job Type</label>
-                <select name="job_type" id="jobTypeFilter" class="form-select">
-                    <option value=""></option>
-                    {% for jt in job_types %}
-                        <option {% if request.GET.job_type == jt.0 %}selected{% endif %} value="{{ jt.0 }}">{{ jt.1 }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <!-- Sort -->
-            <div class="mb-3">
-                <label for="sortFilter" class="form-label">Sort By</label>
-                <select name="sort" id="sortFilter" class="form-select">
-                    {% for s in sort_options %}
-                        <option {% if request.GET.sort == s.0 %}selected{% endif %} value="{{ s.0 }}">{{ s.1 }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <!-- Apply filters -->
-            <div>
-                <button class="btn btn-primary" type="submit">Apply</button>
-            </div>
-        </div>
-    </div>
-</form>
+{% include "filters/job-listings.html" %}
 <!-- Job listings -->
 {% for job in object_list %}
     <a href="/job/{{ job.id }}" class="text-decoration-none">
