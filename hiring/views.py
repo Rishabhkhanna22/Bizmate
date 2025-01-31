@@ -9,10 +9,6 @@ def landing(request):
 def account_type(request):
     return render(request, 'account_type.html')
 
-# View for the dashboard page
-def dashboard(request):
-    return render(request, 'dashboard.html')
-
 # View for employer signup page
 def employer_signup(request):
     if request.method == 'POST':
@@ -36,3 +32,7 @@ def jobseeker_signup(request):
     else:
         form = JobseekerSignUpForm()
     return render(request, 'jobseeker_signup.html', {'form': form})
+
+# View for the dashboard page
+def dashboard(request):
+    return render(request, 'dashboard.html')
