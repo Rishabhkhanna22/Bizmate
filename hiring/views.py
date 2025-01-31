@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import login
 from django.contrib.auth.models import User
 from .models import Jobseeker, Employer
-from .forms import SignUpForm
+from .forms import SignUpForm, EmployerSignUpForm
 
 # View for the landing page
 def landing(request):
@@ -33,4 +33,20 @@ def signup(request):
             return redirect('dashboard')
     else:
         form = SignUpForm()
+    return render(request, 'signup.html', {'form': form})
+
+# View for employer signup page
+def signup(request):
+    if request.method == 'POST':
+        form = EmployerSignUpForm(request.POST)
+        if form.is_valid():
+            # Create a new user with the submitted username and password
+            user = User.objects.create_user(username=form.cleaned_data['username'], password=form.cleaned_data['password'])
+            # Create a new Employer profile
+            Employer.objects.create(user=user, name=form.cleaned_data['name'])
+            # Log in the new user
+            login(request, user)
+            return redirect('dashboard')
+    else:
+        form = EmployerSignUpForm()
     return render(request, 'signup.html', {'form': form})
