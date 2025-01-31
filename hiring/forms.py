@@ -27,7 +27,7 @@ class EmployerSignUpForm(forms.Form):
 
 # Custom jobseeker sign-up form
 class JobseekerSignUpForm(forms.Form):
-    # Name fields with a maximum length of 20 characters
+    # Name fields with a maximum lengths of 20 characters
     first_name = forms.CharField(max_length=20)
     last_name = forms.CharField(max_length=20)
     # Username field with a maximum length of 100 characters
