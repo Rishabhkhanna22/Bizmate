@@ -1,9 +1,10 @@
 {% extends 'base.html' %}
-{% block title %}Landing{% endblock %}
+{% block title %}Select Account Type{% endblock %}
 {% block content %}
 <section class="d-flex align-items-center justify-content-center vh-100">
     <div class="text-center">
-        <h3>Are you a Jobseeker of an Employer?</h3>
+        <h3>Are you a Jobseeker or an Employer?</h3>
+        <p class="lead">Select your account type to get started:</p>
         <a class="btn btn-primary" href="{% url 'signup' %}" role="button">Jobseeker</a>
         <a class="btn btn-primary" href="{% url 'signup' %}" role="button">Employer</a>
     </div>

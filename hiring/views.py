@@ -8,6 +8,9 @@ from .forms import SignUpForm
 def landing(request):
     return render(request, 'landing.html')
 
+def account_type(request):
+    return render(request, 'account_type.html')
+
 # View for the dashboard page
 def dashboard(request):
     return render(request, 'dashboard.html')
