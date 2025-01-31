@@ -42,4 +42,4 @@ class Employer(BaseUser):
         verbose_name_plural = 'Employers'
 
     def __str__(self):
-        return f"Employer: {self.name}"
+        return f"Employer: {self.company_name}"
