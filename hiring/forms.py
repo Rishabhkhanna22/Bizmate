@@ -1,7 +1,6 @@
-from dataclasses import fields
 from django import forms
 from django.contrib.auth.models import User
-from .models import BaseUser, Employer, Jobseeker
+from .models import Employer, Jobseeker
 
 # Abstract user sign-up form
 class UserSignUpForm(forms.Form):
