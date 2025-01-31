@@ -9,13 +9,31 @@ class BaseUser(models.Model):
     name = models.CharField(max_length=100)
 
     class Meta:
-        # Indicate that this is an abstract base class
         abstract = True
+        verbose_name = 'User'
+        verbose_name_plural = 'Users'
+
+    def __str__(self):
+        return self.name
 
 # Jobseeker model inheriting from BaseUser
 class Jobseeker(BaseUser):
     pass
 
+    class Meta:
+        verbose_name = 'Jobseeker'
+        verbose_name_plural = 'Jobseekers'
+
+    def __str__(self):
+        return f"Jobseeker: {self.name}"
+
 # Employer model inheriting from BaseUser
 class Employer(BaseUser):
     pass
+
+    class Meta:
+        verbose_name = 'Employer'
+        verbose_name_plural = 'Employers'
+
+    def __str__(self):
+        return f"Employer: {self.name}"
