@@ -2,7 +2,7 @@
 {% block title %}Jobs{% endblock %}
 {% block content %}
 <h1>Jobs</h1>
-{% include "filters/job-listings.html" %}
+{% include "partials/filters/job_listings.html" %}
 <!-- Job listings -->
 {% for job in object_list %}
     <a href="/job/{{ job.id }}" class="text-decoration-none">
