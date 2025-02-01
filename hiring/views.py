@@ -39,7 +39,7 @@ class JobsView(ListView):
     """Show job listings to job seekers."""
 
     model = Job
-    template_name = "jobs.html"
+    template_name = "job_listings.html"
     paginate_by = 25
 
     def get_ordering(self):

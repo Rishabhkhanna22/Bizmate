@@ -4,7 +4,7 @@
 <h1>Sign Up</h1>
 <form method="post">
     {% csrf_token %}
-    {% include "partials/bootstrap_form.html" %}
-    <button type="submit" class="btn btn-primary">Sign Up</button>
+    {{ form.as_p }}
+    <button type="submit">Sign Up</button>
 </form>
 {% endblock %}

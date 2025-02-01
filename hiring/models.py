@@ -64,7 +64,7 @@ class Job(models.Model):
     sector = models.CharField(max_length=64)    #May work better as a choice field. Can also be optional
 
     remote_options = models.ManyToManyField(RemoteOptions) #May work better as a single choice field
-    location = models.CharField(max_length=50, blank=False)
+    location = models.CharField(max_length=50, blank=False) #May work as a many to many field or choice field too
     postcode = models.CharField(max_length=8, blank=True) #TODO: Not required if and only if remote option available. Helps in knowing distance from applicant to location.
     
     salary_format = models.CharField(max_length=1, choices=salary_format_choices) 
