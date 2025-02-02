@@ -40,3 +40,19 @@ class JobseekerSignUpForm(UserSignUpForm, forms.ModelForm):
         jobseeker = Jobseeker(user=user, first_name=first_name, last_name=last_name)
         if commit: jobseeker.save()
         return jobseeker
+
+#Employer account management form
+class EmployerProfileForm(forms.ModelForm):
+    profile_picture = forms.ImageField(required=False)
+
+    class Meta:
+        model = Employer
+        fields = ['company_name', 'about', 'profile_picture'] 
+
+#Jobseeker account management form
+class JobseekerProfileForm(forms.ModelForm):
+    profile_picture = forms.ImageField(required=False)
+
+    class Meta:
+        model = Jobseeker
+        fields = ['first_name', 'last_name', 'education', 'skills', 'experience', 'profile_picture']

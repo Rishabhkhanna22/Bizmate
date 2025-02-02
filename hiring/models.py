@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 # Abstract base model for users
 class BaseUser(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
+    profile_picture = models.ImageField(upload_to='profile_pics/', null=True, blank=True)
 
     class Meta:
         abstract = True
@@ -12,6 +13,9 @@ class BaseUser(models.Model):
 class Jobseeker(BaseUser):
     first_name = models.CharField(max_length=50)
     last_name = models.CharField(max_length=50)
+    education = models.TextField(blank=True)
+    experience = models.TextField(blank=True)
+    skills = models.TextField(blank=True)
 
     class Meta:
         verbose_name = 'Jobseeker'

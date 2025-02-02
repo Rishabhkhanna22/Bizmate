@@ -1,6 +1,8 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login
-from .forms import EmployerSignUpForm, JobseekerSignUpForm
+from .forms import EmployerSignUpForm, JobseekerSignUpForm, JobseekerProfileForm, EmployerProfileForm
+from .models import Jobseeker, Employer
+from django.contrib.auth.decorators import login_required
 
 # View for the landing page
 def landing(request):
@@ -36,3 +38,27 @@ def jobseeker_signup(request):
 # View for the dashboard page
 def dashboard(request):
     return render(request, 'dashboard.html')
+
+@login_required
+# View for account management
+def edit_profile(request):
+    if Jobseeker.objects.filter(user=request.user).exists():
+        profile = Jobseeker.objects.get(user=request.user)
+        form = JobseekerProfileForm(instance=profile)
+    elif Employer.objects.filter(user=request.user).exists():
+        profile = Employer.objects.get(user=request.user)
+        form = EmployerProfileForm(instance=profile)
+    else:
+        return redirect('dashboard') 
+
+    if request.method == 'POST':
+        if Jobseeker.objects.filter(user=request.user).exists():
+            form = JobseekerProfileForm(request.POST, request.FILES, instance=profile)
+        else:
+            form = EmployerProfileForm(request.POST, request.FILES, instance=profile)
+
+        if form.is_valid():
+            form.save()
+            return redirect('dashboard')
+
+    return render(request, 'edit_profile.html', {'form': form})
