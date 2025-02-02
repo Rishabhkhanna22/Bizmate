@@ -27,4 +27,5 @@ urlpatterns = [
     path('logout/', auth_views.LogoutView.as_view(next_page='landing'), name='logout'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('jobs/', views.JobsView.as_view(), name='jobs'),
+    # path('applicants/', views.job_applicants(), name='applicants'),
 ]

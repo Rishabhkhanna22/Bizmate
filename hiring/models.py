@@ -78,3 +78,17 @@ class Job(models.Model):
     created_by = models.ForeignKey(User, on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+
+# class Application(models.Model):
+#     job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name='applications')
+#     applicant = models.ForeignKey(User, on_delete=models.CASCADE, related_name='applications')
+#     resume = models.FileField(upload_to='resumes/', blank=True, null=True)
+#     cover_letter = models.TextField(max_length=500, blank=True, null=True)
+#     status_choices = [
+#         ('P', 'Pending'),
+#         ('A', 'Accepted'),
+#         ('R', 'Rejected')
+#     ]
+#     status = models.CharField(max_length=1, choices=status_choices, default='P')
+#     applied_at = models.DateTimeField(auto_now_add=True)

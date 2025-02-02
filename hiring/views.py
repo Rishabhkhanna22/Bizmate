@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login
 from django.contrib.auth.models import User
 from django.urls import reverse
@@ -7,6 +7,7 @@ from django.db.models import Q
 
 from hiring.models import Job, JobTypes
 from hiring.forms import SignUpForm
+from django.contrib.auth.decorators import login_required
 
 
 def landing(request):
@@ -70,3 +71,8 @@ class JobsView(ListView):
         context["job_types"] = JobTypes.Types.choices
         context["sort_options"] = (("-created_at", "Newest First"), ("created_at", "Oldest First"), ("-salary", "Salary (High to Low)"), ("salary", "Salary (Low to High)"))
         return context
+
+# @login_required
+# def job_applicants(request, job_id):
+#     job = get_object_or_404(Job, id=job_id, created_by=request.user)  # Ensure only the creator can view
+#     applications = job.applications.all()  # Fetch applications for this job
