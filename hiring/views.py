@@ -5,7 +5,7 @@ from django.urls import reverse
 from django.views.generic.list import ListView
 from django.db.models import Q
 
-from hiring.models import Job, JobTypes
+from hiring.models import Job, JobTypes, Jobseeker, SavedJobseeker
 from hiring.forms import SignUpForm
 from django.contrib.auth.decorators import login_required
 
@@ -72,7 +72,25 @@ class JobsView(ListView):
         context["sort_options"] = (("-created_at", "Newest First"), ("created_at", "Oldest First"), ("-salary", "Salary (High to Low)"), ("salary", "Salary (Low to High)"))
         return context
 
-# @login_required
-# def job_applicants(request, job_id):
-#     job = get_object_or_404(Job, id=job_id, created_by=request.user)  # Ensure only the creator can view
-#     applications = job.applications.all()  # Fetch applications for this job
+@login_required
+def job_applicants(request, job_id):  
+    job = get_object_or_404(Job, id=job_id, created_by=request.user)  
+    applications = job.applications.all()  
+    return render(request, 'job_applicants.html', {'job': job, 'applications': applications})
+
+@login_required
+def save_jobseeker(request, jobseeker_id):
+    jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
+    SavedJobseeker.objects.get_or_create(employer=request.user, jobseeker=jobseeker)
+    return redirect("search_jobseekers")
+
+@login_required
+def unsave_jobseeker(request, jobseeker_id):
+    jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
+    SavedJobseeker.objects.filter(employer=request.user, jobseeker=jobseeker).delete()
+    return redirect("search_jobseekers")
+
+@login_required
+def saved_jobseekers(request):
+    saved = SavedJobseeker.objects.filter(employer=request.user).select_related("jobseeker")
+    return render(request, "saved_jobseekers.html", {"saved_jobseekers": saved})
