@@ -1,8 +1,9 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login
-from .forms import EmployerSignUpForm, JobseekerSignUpForm, JobseekerProfileForm, EmployerProfileForm
-from .models import Jobseeker, Employer
+from .forms import EmployerSignUpForm, JobseekerSignUpForm, JobseekerProfileForm, EmployerProfileForm, CVForm
+from .models import Jobseeker, Employer, CV
 from django.contrib.auth.decorators import login_required
+from django.http import FileResponse, HttpResponse
 
 # View for the landing page
 def landing(request):
@@ -62,3 +63,26 @@ def edit_profile(request):
             return redirect('dashboard')
 
     return render(request, 'edit_profile.html', {'form': form})
+
+@login_required
+# View for uploading CV
+def upload_cv(request):
+    cv, created = CV.objects.get_or_create(user=request.user)
+    form = CVForm(instance=cv)
+
+    if request.method == 'POST':
+        form = CVForm(request.POST, request.FILES, instance=cv)
+        if form.is_valid():
+            form.save()
+            return redirect('dashboard')
+
+    return render(request, 'upload_cv.html', {'form': form})
+
+@login_required
+# View for downloading CV
+def download_cv(request):
+    cv = CV.objects.filter(user=request.user).first()
+    if not cv or not cv.file:
+        return HttpResponse("No CV uploaded", status=404)
+
+    return FileResponse(cv.file.open(), as_attachment=True)

@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth.models import User
-from .models import Employer, Jobseeker
+from .models import Employer, Jobseeker, CV
 
 # Abstract user sign-up form
 class UserSignUpForm(forms.Form):
@@ -56,3 +56,9 @@ class JobseekerProfileForm(forms.ModelForm):
     class Meta:
         model = Jobseeker
         fields = ['first_name', 'last_name', 'education', 'skills', 'experience', 'profile_picture']
+
+# CV editing form
+class CVForm(forms.ModelForm):
+    class Meta:
+        model = CV
+        fields = ['file']
