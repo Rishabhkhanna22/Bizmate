@@ -3,7 +3,7 @@ import importlib
 from django.urls import reverse
 from django.contrib.auth.models import User
 from .models import Jobseeker, Employer
-from .forms import JobseekerSignUpForm, EmployerSignUpForm
+from .forms import JobseekerSignUpForm, EmployerSignUpForm, SearchJobseekerForm
 
 class UserProfileTests(TestCase):
     def test_create_jobseeker(self):
@@ -203,3 +203,27 @@ class SearchJobseekerViewTestCase(TestCase):
         self.client.login(username="john_doe", password="password")
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 302)
+
+class SearchJobseekerFormTest(TestCase):
+    def test_form_valid_with_all_fields(self):
+        form_data = {
+            "q": "John Doe",
+            "skills": "Python, Django",
+            "experience_level": "mid",
+            "availability": "full-time",
+            "location": "London",
+            "sort_by": "name",
+        }
+        form = SearchJobseekerForm(data=form_data)
+        self.assertTrue(form.is_valid())
+
+    def test_form_valid_with_only_query(self):
+        form_data = {"q": "Jane"}
+        form = SearchJobseekerForm(data=form_data)
+        self.assertTrue(form.is_valid())
+
+    def test_form_valid_with_no_data(self):
+        form = SearchJobseekerForm(data={})
+        self.assertTrue(form.is_valid())
+
+    
