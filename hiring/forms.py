@@ -40,3 +40,10 @@ class JobseekerSignUpForm(UserSignUpForm, forms.ModelForm):
         jobseeker = Jobseeker(user=user, first_name=first_name, last_name=last_name)
         if commit: jobseeker.save()
         return jobseeker
+
+class SearchJobseekerForm(forms.Form):
+    q = forms.CharField(
+        label="Search by Name",
+        required=False,  # Allow empty searches to return all jobseekers
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Enter jobseeker's name..."})
+    )
