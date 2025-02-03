@@ -76,7 +76,7 @@ class JobsView(ListView):
 def job_applicants(request, job_id):  
     job = get_object_or_404(Job, id=job_id, created_by=request.user)  
     applications = job.applications.all()  
-    return render(request, 'job_applicants.html', {'job': job, 'applications': applications})
+    return render(request, 'applicants.html', {'job': job, 'applications': applications})
 
 @login_required
 def save_jobseeker(request, jobseeker_id):
