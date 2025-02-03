@@ -1,6 +1,9 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login
 from .forms import EmployerSignUpForm, JobseekerSignUpForm
+from .models import Jobseeker, Employer
+from django.db.models import Q
+from django.contrib.auth.decorators import login_required
 
 # View for the landing page
 def landing(request):
@@ -36,3 +39,28 @@ def jobseeker_signup(request):
 # View for the dashboard page
 def dashboard(request):
     return render(request, 'dashboard.html')
+
+# View for the search jobseeker query
+@login_required
+def search_jobseeker(request):
+    if not Employer.objects.filter(user=request.user).exists():
+        return redirect('dashboard')  # Redirect non-employers to the homepage
+    
+    query = request.GET.get('q', '')
+    jobseekers = Jobseeker.objects.all()
+
+    if query:
+        # Check if the query contains a space (potentially a full name)
+        if " " in query:
+            first_name, last_name = query.split(" ", 1)  # Split into two parts
+            jobseekers = jobseekers.filter(
+                Q(first_name__iexact=first_name) & Q(last_name__iexact=last_name)
+            )
+        else:
+            jobseekers = jobseekers.filter(
+                Q(first_name__icontains=query) | 
+                Q(last_name__icontains=query) |
+                Q(user__username__icontains=query)  
+            )
+
+    return render(request, 'search_jobseeker.html', {'jobseekers': jobseekers})
