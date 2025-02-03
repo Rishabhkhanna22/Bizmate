@@ -137,3 +137,69 @@ class DashboardViewTests(TestCase):
         response = self.client.get(reverse('dashboard'))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'dashboard.html')
+
+class SearchJobseekerViewTestCase(TestCase):
+
+    def setUp(self):
+        self.employer_user = User.objects.create_user(username="employer", password="password")
+        self.employer = Employer.objects.create(user=self.employer_user, company_name="Tech Corp")
+
+        self.jobseeker1 = User.objects.create_user(username="john_doe", password="password")
+        self.jobseeker_profile1 = Jobseeker.objects.create(user=self.jobseeker1, first_name="John", last_name="Doe")
+
+        self.jobseeker2 = User.objects.create_user(username="jane_smith", password="password")
+        self.jobseeker_profile2 = Jobseeker.objects.create(user=self.jobseeker2, first_name="Jane", last_name="Smith")
+
+        self.url = reverse("search_jobseeker")
+
+    def test_search_jobseeker_accessible_by_employer(self):
+        self.client.login(username="employer", password="password")
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "search_jobseeker.html")
+
+    def test_search_jobseeker_filters_by_first_name(self):
+        self.client.login(username="employer", password="password")
+        response = self.client.get(self.url, {"q": "John"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "John Doe")
+        self.assertNotContains(response, "Jane Smith")
+
+    def test_search_jobseeker_filters_by_last_name(self):
+        self.client.login(username="employer", password="password")
+        response = self.client.get(self.url, {"q": "Smith"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Jane Smith")
+        self.assertNotContains(response, "John Doe")
+
+    def test_search_jobseeker_filters_by_username(self):
+        self.client.login(username="employer", password="password")
+        response = self.client.get(self.url, {"q": "john_doe"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "John Doe")
+        self.assertNotContains(response, "Jane Smith")
+
+    def test_search_jobseeker_full_name_query(self):
+        self.client.login(username="employer", password="password")
+        response = self.client.get(self.url, {"q": "John Doe"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "John Doe")
+        self.assertNotContains(response, "Jane Smith")
+
+    def test_search_jobseeker_no_results(self):
+        self.client.login(username="employer", password="password")
+        response = self.client.get(self.url, {"q": "Michael Jackson"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "No jobseekers found")
+
+    def test_search_jobseeker_no_query_returns_all(self):
+        self.client.login(username="employer", password="password")
+        response = self.client.get(self.url, {"q": ""})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "John Doe")
+        self.assertContains(response, "Jane Smith")
+    
+    def test_search_jobseeker_redirects_to_dashboard_for_non_employer(self):
+        self.client.login(username="john_doe", password="password")
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
