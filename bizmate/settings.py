@@ -39,7 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'hiring',
-    #'widget_tweaks',
+    'widget_tweaks',
 ]
 
 MIDDLEWARE = [
