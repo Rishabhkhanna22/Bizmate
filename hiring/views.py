@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login
-from .forms import EmployerSignUpForm, JobseekerSignUpForm
+from .forms import EmployerSignUpForm, JobseekerSignUpForm, SearchJobseekerForm
 from .models import Jobseeker, Employer
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required
@@ -44,23 +44,22 @@ def dashboard(request):
 @login_required
 def search_jobseeker(request):
     if not Employer.objects.filter(user=request.user).exists():
-        return redirect('dashboard')  # Redirect non-employers to the homepage
-    
-    query = request.GET.get('q', '')
+        return redirect('dashboard')  # Redirect non-employers
+
+    form = SearchJobseekerForm(request.GET)  # Bind form to GET request data
     jobseekers = Jobseeker.objects.all()
 
-    if query:
-        # Check if the query contains a space (potentially a full name)
-        if " " in query:
-            first_name, last_name = query.split(" ", 1)  # Split into two parts
-            jobseekers = jobseekers.filter(
-                Q(first_name__iexact=first_name) & Q(last_name__iexact=last_name)
-            )
-        else:
-            jobseekers = jobseekers.filter(
-                Q(first_name__icontains=query) | 
-                Q(last_name__icontains=query) |
-                Q(user__username__icontains=query)  
-            )
+    if form.is_valid():
+        query = form.cleaned_data.get("q")
+        if query:
+            if " " in query:  # Full name search
+                first_name, last_name = query.split(" ", 1)
+                jobseekers = jobseekers.filter(Q(first_name__iexact=first_name) & Q(last_name__iexact=last_name))
+            else:
+                jobseekers = jobseekers.filter(
+                    Q(first_name__icontains=query) | 
+                    Q(last_name__icontains=query) |
+                    Q(user__username__icontains=query)  
+                )
 
-    return render(request, 'search_jobseeker.html', {'jobseekers': jobseekers})
+    return render(request, 'search_jobseeker.html', {'form': form, 'jobseekers': jobseekers})
