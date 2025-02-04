@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
 from .forms import EmployerSignUpForm, JobseekerSignUpForm
 
 # View for the landing page
@@ -34,5 +35,6 @@ def jobseeker_signup(request):
     return render(request, 'jobseeker_signup.html', {'form': form})
 
 # View for the dashboard page
+@login_required
 def dashboard(request):
     return render(request, 'dashboard.html')
