@@ -44,7 +44,7 @@
 </form>
 <!-- Job listings -->
 {% for job in object_list %}
-    <div class="border">
+    <div class="card">
         <a href="/job/{{ job.id }}">
             <div>{{ job.company }}</div>
             <div>{{ job.title }}</div>
