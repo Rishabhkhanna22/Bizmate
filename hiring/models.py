@@ -12,6 +12,26 @@ class BaseUser(models.Model):
 class Jobseeker(BaseUser):
     first_name = models.CharField(max_length=50)
     last_name = models.CharField(max_length=50)
+    location = models.CharField(max_length=100, blank=True, null=True)
+    skills = models.TextField(blank=True, null=True)
+
+    EXPERIENCE_LEVEL_CHOICES = [
+        ("junior", "Junior"),
+        ("mid", "Mid-level"),
+        ("senior", "Senior"),
+    ]
+    experience_level = models.CharField(
+        max_length=10, choices=EXPERIENCE_LEVEL_CHOICES, blank=True, null=True
+    )
+
+    AVAILABILITY_CHOICES = [
+        ("full-time", "Full-time"),
+        ("part-time", "Part-time"),
+        ("freelance", "Freelance"),
+    ]
+    availability = models.CharField(
+        max_length=10, choices=AVAILABILITY_CHOICES, blank=True, null=True
+    )
 
     class Meta:
         verbose_name = 'Jobseeker'
