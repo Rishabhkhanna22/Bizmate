@@ -1,3 +1,7 @@
 from django.contrib import admin
+from .models import JobPosting, JobSeeker, Favourite, Application
 
-# Register your models here.
+admin.site.register(JobPosting)
+admin.site.register(JobSeeker)
+admin.site.register(Favourite)
+admin.site.register(Application)
