@@ -145,7 +145,7 @@ class SearchJobseekerViewTestCase(TestCase):
         self.employer = Employer.objects.create(user=self.employer_user, company_name="Tech Corp")
 
         self.jobseeker1 = User.objects.create_user(username="john_doe", password="password")
-        self.jobseeker_profile1 = Jobseeker.objects.create(user=self.jobseeker1, first_name="John", last_name="Doe")
+        self.jobseeker_profile1 = Jobseeker.objects.create(user=self.jobseeker1, first_name="John", last_name="Doe", skills="Python", experience_level="senior", location="London", availability="full-time")
 
         self.jobseeker2 = User.objects.create_user(username="jane_smith", password="password")
         self.jobseeker_profile2 = Jobseeker.objects.create(user=self.jobseeker2, first_name="Jane", last_name="Smith")
@@ -206,7 +206,7 @@ class SearchJobseekerViewTestCase(TestCase):
     
     def test_search_jobseeker_filters_by_skills(self):
         self.client.login(username="employer", password="password")
-        response = self.client.get(self.url, {"q": "John", "skills":"Python"})
+        response = self.client.get(self.url, {"skills":"Python"})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "John Doe")
         self.assertNotContains(response, "Jane Smith")
@@ -215,8 +215,8 @@ class SearchJobseekerViewTestCase(TestCase):
         self.client.login(username="employer", password="password")
         response = self.client.get(self.url, {"experience_level": "senior"})
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Jane Smith")
-        self.assertNotContains(response, "John Doe")
+        self.assertContains(response, "John Doe")
+        self.assertNotContains(response, "Jane Smith")
 
     def test_search_jobseeker_filters_by_availability(self):
         self.client.login(username="employer", password="password")
@@ -245,6 +245,14 @@ class SearchJobseekerViewTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         jobseeker_names = [jobseeker_profile.first_name for jobseeker_profile in response.context["jobseekers"]]
         self.assertEqual(jobseeker_names, ["Jane", "John"])
+
+    def test_search_jobseeker_invalid_form(self):
+        self.client.login(username="employer", password="password")
+        response = self.client.get(self.url, {"experience_level": "expert"})  
+        self.assertEqual(response.status_code, 200) 
+        jobseekers = response.context["jobseekers"]
+        self.assertIn(self.jobseeker_profile1, jobseekers)
+        self.assertIn(self.jobseeker_profile2, jobseekers)
 
 class SearchJobseekerFormTest(TestCase):
     def test_form_valid_with_all_fields(self):
