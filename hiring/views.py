@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login
-from .forms import EmployerSignUpForm, JobseekerSignUpForm, JobseekerProfileForm, EmployerProfileForm, CVForm
-from .models import Jobseeker, Employer, CV
+from .forms import EmployerSignUpForm, JobseekerSignUpForm, JobseekerProfileForm, EmployerProfileForm
+from .models import Jobseeker, Employer
 from django.contrib.auth.decorators import login_required
 from django.http import FileResponse, HttpResponse
 
@@ -53,10 +53,7 @@ def edit_profile(request):
         return redirect('dashboard') 
 
     if request.method == 'POST':
-        if Jobseeker.objects.filter(user=request.user).exists():
-            form = JobseekerProfileForm(request.POST, request.FILES, instance=profile)
-        else:
-            form = EmployerProfileForm(request.POST, request.FILES, instance=profile)
+        form = JobseekerProfileForm(request.POST, request.FILES, instance=profile) if Jobseeker.objects.filter(user=request.user).exists() else EmployerProfileForm(request.POST, request.FILES, instance=profile)
 
         if form.is_valid():
             form.save()
@@ -65,24 +62,11 @@ def edit_profile(request):
     return render(request, 'edit_profile.html', {'form': form})
 
 @login_required
-# View for uploading CV
-def upload_cv(request):
-    cv, created = CV.objects.get_or_create(user=request.user)
-    form = CVForm(instance=cv)
-
-    if request.method == 'POST':
-        form = CVForm(request.POST, request.FILES, instance=cv)
-        if form.is_valid():
-            form.save()
-            return redirect('dashboard')
-
-    return render(request, 'upload_cv.html', {'form': form})
-
-@login_required
 # View for downloading CV
 def download_cv(request):
-    cv = CV.objects.filter(user=request.user).first()
-    if not cv or not cv.file:
+    jobseeker = Jobseeker.objects.filter(user=request.user).first()
+     
+    if not Jobseeker or not Jobseeker.cv_file:
         return HttpResponse("No CV uploaded", status=404)
 
-    return FileResponse(cv.file.open(), as_attachment=True)
+    return FileResponse(Jobseeker.cv_file.open(), as_attachment=True)

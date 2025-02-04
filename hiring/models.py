@@ -16,6 +16,7 @@ class Jobseeker(BaseUser):
     education = models.TextField(blank=True)
     experience = models.TextField(blank=True)
     skills = models.TextField(blank=True)
+    cv_file = models.FileField(upload_to='cv_files/', null=True, blank=True)
 
     class Meta:
         verbose_name = 'Jobseeker'
@@ -40,8 +41,3 @@ class Employer(BaseUser):
     def __str__(self):
         return f"Employer: {self.company_name}"
     
-# Cv editing model 
-class CV(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE)
-    file = models.FileField(upload_to='cv_files/', null=True, blank=True)
-    updated_at = models.DateTimeField(auto_now=True)

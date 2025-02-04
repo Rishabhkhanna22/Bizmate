@@ -15,7 +15,6 @@ urlpatterns = [
     path('logout/', auth_views.LogoutView.as_view(next_page='landing'), name='logout'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('edit_profile/', views.edit_profile, name='edit_profile'),
-    path('upload_cv/', views.upload_cv, name='upload_cv'),
     path('download_cv/', views.download_cv, name='download_cv'),
 ]
 
