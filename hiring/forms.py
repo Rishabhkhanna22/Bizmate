@@ -44,6 +44,52 @@ class JobseekerSignUpForm(UserSignUpForm, forms.ModelForm):
 class SearchJobseekerForm(forms.Form):
     q = forms.CharField(
         label="Search by Name",
-        required=False,  # Allow empty searches to return all jobseekers
+        required=False,
         widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Enter jobseeker's name..."})
+    )
+
+    skills = forms.CharField(
+        label="Skills",
+        required=False,
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "E.g., Python, Java, Django"})
+    )
+
+    experience_level = forms.ChoiceField(
+        label="Experience Level",
+        choices=[
+            ("", "Any"),
+            ("junior", "Junior"),
+            ("mid", "Mid-level"),
+            ("senior", "Senior"),
+        ],
+        required=False,
+        widget=forms.Select(attrs={"class": "form-control"})
+    )
+
+    availability = forms.ChoiceField(
+        label="Availability",
+        choices=[
+            ("", "Any"),
+            ("full-time", "Full-time"),
+            ("part-time", "Part-time"),
+            ("freelance", "Freelance"),
+        ],
+        required=False,
+        widget=forms.Select(attrs={"class": "form-control"})
+    )
+
+    location = forms.CharField(
+        label="Location",
+        required=False,
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Enter city or country"})
+    )
+
+    sort_by = forms.ChoiceField(
+        label="Sort By",
+        choices=[
+            ("name", "Name (A-Z)"),
+            ("experience", "Experience Level"),
+        ],
+        required=False,
+        widget=forms.Select(attrs={"class": "form-control"})
     )
