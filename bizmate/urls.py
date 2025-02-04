@@ -16,7 +16,13 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from hiring import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('jobs/<int:job_id>/add_to_favourites/', views.add_to_favourites, name='add_to_favourites'),
+    path('jobs/<int:job_id>/remove_from_favourites/', views.remove_from_favourites, name='remove_from_favourites'),
+    path('favourites/', views.view_favourites, name='view_favourites'),
+    path('jobs/<int:job_id>/apply/', views.apply_for_job, name='apply_for_job'),
+    path('jobs/<int:job_id>/', views.job_detail, name='job_detail'),
 ]
