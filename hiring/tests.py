@@ -203,6 +203,48 @@ class SearchJobseekerViewTestCase(TestCase):
         self.client.login(username="john_doe", password="password")
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 302)
+    
+    def test_search_jobseeker_filters_by_skills(self):
+        self.client.login(username="employer", password="password")
+        response = self.client.get(self.url, {"q": "John", "skills":"Python"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "John Doe")
+        self.assertNotContains(response, "Jane Smith")
+    
+    def test_search_jobseeker_filters_by_experience_level(self):
+        self.client.login(username="employer", password="password")
+        response = self.client.get(self.url, {"experience_level": "senior"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Jane Smith")
+        self.assertNotContains(response, "John Doe")
+
+    def test_search_jobseeker_filters_by_availability(self):
+        self.client.login(username="employer", password="password")
+        response = self.client.get(self.url, {"availability": "full-time"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "John Doe")
+        self.assertNotContains(response, "Jane Smith")
+
+    def test_search_jobseeker_filters_by_location(self):
+        self.client.login(username="employer", password="password")
+        response = self.client.get(self.url, {"location": "London"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "John Doe")
+        self.assertNotContains(response, "Jane Smith")
+    
+    def test_search_jobseeker_sort_by_experience(self):
+        self.client.login(username="employer", password="password")
+        response = self.client.get(self.url, {"sort_by": "experience"})
+        self.assertEqual(response.status_code, 200)
+        jobseeker_names = [jobseeker_profile.first_name for jobseeker_profile in response.context["jobseekers"]]
+        self.assertEqual(jobseeker_names, ["Jane", "John"])
+
+    def test_search_jobseeker_sort_by_name(self):
+        self.client.login(username="employer", password="password")
+        response = self.client.get(self.url, {"sort_by": "name"})
+        self.assertEqual(response.status_code, 200)
+        jobseeker_names = [jobseeker_profile.first_name for jobseeker_profile in response.context["jobseekers"]]
+        self.assertEqual(jobseeker_names, ["Jane", "John"])
 
 class SearchJobseekerFormTest(TestCase):
     def test_form_valid_with_all_fields(self):
@@ -226,4 +268,42 @@ class SearchJobseekerFormTest(TestCase):
         form = SearchJobseekerForm(data={})
         self.assertTrue(form.is_valid())
 
-    
+    def test_form_valid_with_only_skills(self):
+        form_data = {"skills": "Java, Spring"}
+        form = SearchJobseekerForm(data=form_data)
+        self.assertTrue(form.is_valid())
+
+    def test_form_valid_with_only_experience_level(self):
+        form_data = {"experience_level": "senior"}
+        form = SearchJobseekerForm(data=form_data)
+        self.assertTrue(form.is_valid())
+
+    def test_form_valid_with_only_availability(self):
+        form_data = {"availability": "part-time"}
+        form = SearchJobseekerForm(data=form_data)
+        self.assertTrue(form.is_valid())
+
+    def test_form_valid_with_only_location(self):
+        form_data = {"location": "New York"}
+        form = SearchJobseekerForm(data=form_data)
+        self.assertTrue(form.is_valid())
+
+    def test_form_valid_with_only_sort_by(self):
+        form_data = {"sort_by": "experience"}
+        form = SearchJobseekerForm(data=form_data)
+        self.assertTrue(form.is_valid())
+
+    def test_form_invalid_with_invalid_experience_level(self):
+        form_data = {"experience_level": "expert"}
+        form = SearchJobseekerForm(data=form_data)
+        self.assertFalse(form.is_valid())
+
+    def test_form_invalid_with_invalid_availability(self):
+        form_data = {"availability": "contract"}
+        form = SearchJobseekerForm(data=form_data)
+        self.assertFalse(form.is_valid())
+
+    def test_form_invalid_with_invalid_sort_by(self):
+        form_data = {"sort_by": "salary"}
+        form = SearchJobseekerForm(data=form_data)
+        self.assertFalse(form.is_valid())
