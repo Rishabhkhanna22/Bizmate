@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Notifications</title>
+</head>
+<body class="bg-light">
+
+  {% block content %}
+
+  <h1>Your Unread Notifications</h1>
+  {% if unread_notifications %}
+  <table>
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Time</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for notification in unread_notifications %}
+      <tr>
+        <td>{{ notification.type }}</td>
+        <td>{{ notification.created_at }}</td>
+        <td>
+         <form action="{% url 'change_notification_to_read' notification.id %}" method="post">
+           {% csrf_token %}
+           <button type="submit">Read</button>
+         </form>
+       </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No unread notifications</p>
+  {% endif %}
+
+  <h1>Your Read Notifications</h1>
+  {% if read_notifications %}
+  <table>
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Time</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for notification in read_notifications %}
+      <tr>
+        <td>{{ notification.type }}</td>
+        <td>{{ notification.created_at }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No read notifications</p>
+  {% endif %}
+
+  {% endblock %}
+
+</body>
+</html>
