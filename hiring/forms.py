@@ -35,7 +35,7 @@ class JobseekerSignUpForm(UserSignUpForm, forms.ModelForm):
 
     def save(self, commit=True):
         user = self.save_user()
-        fullname = self.cleaned_data['fullname']
+        fullname = self.cleaned_data['fullname'].strip()
         first_name, last_name = self.split_fullname(fullname)
         jobseeker = Jobseeker(user=user, first_name=first_name, last_name=last_name)
         if commit: jobseeker.save()
