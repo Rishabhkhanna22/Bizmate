@@ -53,7 +53,10 @@ def edit_profile(request):
         return redirect('dashboard') 
 
     if request.method == 'POST':
-        form = JobseekerProfileForm(request.POST, request.FILES, instance=profile) if Jobseeker.objects.filter(user=request.user).exists() else EmployerProfileForm(request.POST, request.FILES, instance=profile)
+        if Jobseeker.objects.filter(user=request.user).exists():
+            form = JobseekerProfileForm(request.POST, request.FILES, instance=profile) 
+        else: 
+            form= EmployerProfileForm(request.POST, request.FILES, instance=profile)
 
         if form.is_valid():
             form.save()
