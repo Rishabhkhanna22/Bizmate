@@ -10,6 +10,7 @@ def landing(request):
 def account_type(request):
     return render(request, 'account_type.html')
 
+# Helper function to handle user signup
 def signup(request, form_class, template_name):
     if request.method == 'POST':
         form = form_class(request.POST)
