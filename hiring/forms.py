@@ -28,7 +28,7 @@ class JobseekerSignUpForm(UserSignUpForm, forms.ModelForm):
 
     class Meta:
         model = Jobseeker
-        fields = ['fullname']
+        fields = []
 
     def split_fullname(self, fullname):
         return fullname.split(' ', 1) if ' ' in fullname else (fullname, '')
@@ -36,7 +36,7 @@ class JobseekerSignUpForm(UserSignUpForm, forms.ModelForm):
     def save(self, commit=True):
         user = self.save_user()
         fullname = self.cleaned_data['fullname'].strip()
-        first_name, last_name = self.split_fullname(fullname)
-        jobseeker = Jobseeker(user=user, first_name=first_name, last_name=last_name)
+        user.first_name, user.last_name = self.split_fullname(fullname)
+        jobseeker = Jobseeker(user=user)
         if commit: jobseeker.save()
         return jobseeker

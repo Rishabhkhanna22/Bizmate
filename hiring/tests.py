@@ -7,11 +7,11 @@ from .forms import JobseekerSignUpForm, EmployerSignUpForm
 
 class UserProfileTests(TestCase):
     def test_create_jobseeker(self):
-        user = User.objects.create_user(username='jobseeker', password='password')
-        jobseeker = Jobseeker.objects.create(user=user, first_name='John', last_name='Doe')
+        user = User.objects.create_user(username='jobseeker', password='password', first_name='John', last_name='Doe')
+        jobseeker = Jobseeker.objects.create(user=user)
         self.assertEqual(user.username, 'jobseeker')
-        self.assertEqual(jobseeker.first_name, 'John')
-        self.assertEqual(jobseeker.last_name, 'Doe')
+        self.assertEqual(user.first_name, 'John')
+        self.assertEqual(user.last_name, 'Doe')
         self.assertEqual(jobseeker.get_fullname, 'John Doe')
         self.assertEqual(str(jobseeker), 'Jobseeker: John Doe')
 
