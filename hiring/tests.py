@@ -11,7 +11,7 @@ class UserProfileTests(TestCase):
         self.assertEqual(user.username, 'jobseeker')
         self.assertEqual(user.first_name, 'John')
         self.assertEqual(user.last_name, 'Doe')
-        self.assertEqual(jobseeker.get_fullname, 'John Doe')
+        self.assertEqual(jobseeker._get_fullname, 'John Doe')
         self.assertEqual(str(jobseeker), 'Jobseeker: John Doe')
 
     def test_create_employer(self):

@@ -15,10 +15,10 @@ class Jobseeker(BaseUser):
         verbose_name_plural = 'Jobseekers'
 
     def __str__(self):
-        return f"Jobseeker: {self.get_fullname}"
+        return f"Jobseeker: {self._get_fullname}"
     
     @property
-    def get_fullname(self):
+    def _get_fullname(self):
         return f"{self.user.first_name} {self.user.last_name}"
 
 # Employer model inheriting from BaseUser
