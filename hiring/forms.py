@@ -7,8 +7,9 @@ class UserSignUpForm(forms.Form):
     username = forms.CharField(max_length=100)
     password = forms.CharField(max_length=100, widget=forms.PasswordInput)
 
-    def save_user(self):
-        return  User.objects.create_user(username=self.cleaned_data['username'], password=self.cleaned_data['password'])
+    def save(self):
+        user = User.objects.create_user(username=self.cleaned_data['username'], password=self.cleaned_data['password'])
+        return user
 
 # Employer sign-up form
 class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
@@ -17,7 +18,7 @@ class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
         fields = ['company_name']
 
     def save(self, commit=True):
-        user = self.save_user()
+        user = super().save()
         employer = Employer(user=user, company_name=self.cleaned_data['company_name'])
         if commit: employer.save()
         return employer
@@ -34,7 +35,7 @@ class JobseekerSignUpForm(UserSignUpForm, forms.ModelForm):
         return fullname.split(' ', 1) if ' ' in fullname else (fullname, '')
 
     def save(self, commit=True):
-        user = self.save_user()
+        user = super().save()
         fullname = self.cleaned_data['fullname'].strip()
         user.first_name, user.last_name = self.split_fullname(fullname)
         jobseeker = Jobseeker(user=user)
