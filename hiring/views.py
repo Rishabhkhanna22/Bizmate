@@ -10,29 +10,24 @@ def landing(request):
 def account_type(request):
     return render(request, 'account_type.html')
 
-# View for employer signup page
-def employer_signup(request):
+def signup(request, form_class, template_name):
     if request.method == 'POST':
-        form = EmployerSignUpForm(request.POST)
+        form = form_class(request.POST)
         if form.is_valid():
-            employer = form.save()
-            login(request, employer.user)
+            user_type = form.save()
+            login(request, user_type.user)
             return redirect('dashboard')
     else:
-        form = EmployerSignUpForm()
-    return render(request, 'employer_signup.html', {'form': form})
+        form = form_class()
+    return render(request, template_name, {'form': form})
+
+# View for employer signup page
+def employer_signup(request):
+    return signup(request, EmployerSignUpForm, 'employer_signup.html')
 
 # View for jobseeker signup page
 def jobseeker_signup(request):
-    if request.method == 'POST':
-        form = JobseekerSignUpForm(request.POST)
-        if form.is_valid():
-            jobseeker = form.save()
-            login(request, jobseeker.user)
-            return redirect('dashboard')
-    else:
-        form = JobseekerSignUpForm()
-    return render(request, 'jobseeker_signup.html', {'form': form})
+    return signup(request, JobseekerSignUpForm, 'jobseeker_signup.html')
 
 # View for the dashboard page
 @login_required
