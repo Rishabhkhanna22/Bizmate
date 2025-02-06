@@ -7,6 +7,7 @@ from .forms import EmployerSignUpForm, JobseekerSignUpForm
 def landing(request):
     return render(request, 'landing.html')
 
+# View for the account type selection page
 def account_type(request):
     return render(request, 'account_type.html')
 
