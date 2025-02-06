@@ -11,16 +11,20 @@ def landing(request):
 def account_type(request):
     return render(request, 'account_type.html')
 
+# Helper function to validate form data
+def validate_form(request, form):
+    if form.is_valid():
+        user_type = form.save()
+        login(request, user_type.user)
+        return redirect('dashboard')
+
 # Helper function to handle user signup
 def signup(request, form_class, template_name):
     if request.method == 'POST':
         form = form_class(request.POST)
-        if form.is_valid():
-            user_type = form.save()
-            login(request, user_type.user)
-            return redirect('dashboard')
-    else:
-        form = form_class()
+        response =  validate_form(request, form)
+        if response: return response
+    form = form_class()
     return render(request, template_name, {'form': form})
 
 # View for employer signup page
