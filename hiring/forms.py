@@ -31,8 +31,10 @@ class JobseekerSignUpForm(UserSignUpForm, forms.ModelForm):
         model = Jobseeker
         fields = []
 
+    # Split full name into first name and last name
     def split_fullname(self, fullname):
-        return fullname.split(' ', 1) if ' ' in fullname else (fullname, '')
+        first_name, _, last_name = fullname.partition(' ')
+        return first_name, last_name
 
     def save(self, commit=True):
         user = super().save()
