@@ -28,4 +28,7 @@ urlpatterns = [
     path('dashboard/', views.dashboard, name='dashboard'),
     path('jobs/', views.JobsView.as_view(), name='jobs'),
     path('job/<int:job_id>/', views.job_applicants, name='applicants'),
+    path('employer/saved/', views.saved_jobseekers, name='saved_jobseekers'),
+    path('employer/save/<int:jobseeker_id>/', views.save_jobseeker, name='save_jobseeker'),
+    path('employer/unsave/<int:jobseeker_id>/', views.unsave_jobseeker, name='unsave_jobseeker'),
 ]

@@ -1,9 +1,9 @@
 <h2>Saved Jobseekers</h2>
 <ul>
-    {% for saved in saved_jobseekers %}
+    {% for jobseeker in saved_jobseekers %}
         <li>
-            {{ saved.jobseeker.name }} - {{ saved.jobseeker.skills }} - {{ saved.jobseeker.experience }} years
-            <a href="{% url 'unsave_jobseeker' saved.jobseeker.id %}">Unsave</a>
+            {{ jobseeker.name }} - {{ jobseeker.skills }} - {{ jobseeker.experience }} years
+            <a href="{% url 'unsave_jobseeker' jobseeker.id %}">Unsave</a>
         </li>
     {% empty %}
         <li>You haven't saved any jobseekers yet.</li>

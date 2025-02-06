@@ -5,7 +5,7 @@ from django.urls import reverse
 from django.views.generic.list import ListView
 from django.db.models import Q
 
-from hiring.models import Job, JobTypes, Jobseeker, SavedJobseeker
+from hiring.models import Job, JobTypes, Jobseeker, Employer
 from hiring.forms import SignUpForm
 from django.contrib.auth.decorators import login_required
 
@@ -80,17 +80,23 @@ def job_applicants(request, job_id):
 
 @login_required
 def save_jobseeker(request, jobseeker_id):
+    employer = get_object_or_404(Employer, user=request.user)  # Get the employer profile
     jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
-    SavedJobseeker.objects.get_or_create(employer=request.user, jobseeker=jobseeker)
-    return redirect("search_jobseekers")
+    
+    employer.saved_jobseekers.add(jobseeker)  # Add jobseeker to saved list
+    return redirect("saved_jobseekers")
 
 @login_required
 def unsave_jobseeker(request, jobseeker_id):
+    employer = get_object_or_404(Employer, user=request.user)
     jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
-    SavedJobseeker.objects.filter(employer=request.user, jobseeker=jobseeker).delete()
-    return redirect("search_jobseekers")
+    
+    employer.saved_jobseekers.remove(jobseeker)  # Remove jobseeker from saved list
+    return redirect("saved_jobseekers")
 
 @login_required
 def saved_jobseekers(request):
-    saved = SavedJobseeker.objects.filter(employer=request.user).select_related("jobseeker")
+    employer = get_object_or_404(Employer, user=request.user)
+    saved = employer.saved_jobseekers.all()  # Get all saved jobseekers
+    
     return render(request, "saved_jobseekers.html", {"saved_jobseekers": saved})

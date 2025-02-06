@@ -12,7 +12,7 @@ class Jobseeker(models.Model):
 class Employer(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     name = models.CharField(max_length=100)
-
+    saved_jobseekers = models.ManyToManyField(Jobseeker, related_name="saved_by_employers")
 
 
 class DaysOfWeek(models.Model):
@@ -93,10 +93,3 @@ class Application(models.Model):
     status = models.CharField(max_length=1, choices=status_choices, default='P')
     applied_at = models.DateTimeField(auto_now_add=True)
 
-class SavedJobseeker(models.Model):
-    employer = models.ForeignKey(User, on_delete=models.CASCADE, related_name="saved_jobseekers")
-    jobseeker = models.ForeignKey(Jobseeker, on_delete=models.CASCADE, related_name="saved_by")
-    saved_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        unique_together = ("employer", "jobseeker")  # Prevent duplicate saves

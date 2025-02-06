@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Jobseeker, Employer, DaysOfWeek, RemoteOptions, JobTypes, Job, Application, SavedJobseeker
+from .models import Jobseeker, Employer, DaysOfWeek, RemoteOptions, JobTypes, Job, Application
 
 # Simple registration for models without customization
 admin.site.register(Jobseeker)
@@ -8,7 +8,6 @@ admin.site.register(DaysOfWeek)
 admin.site.register(RemoteOptions)
 admin.site.register(JobTypes)
 admin.site.register(Application)
-admin.site.register(SavedJobseeker)
 
 # Custom admin for Job model
 @admin.register(Job)
