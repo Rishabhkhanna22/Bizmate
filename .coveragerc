@@ -1,0 +1,12 @@
+[run]
+omit =
+    manage.py
+    asgi.py
+    wsgi.py
+
+[report]
+omit =
+    manage.py
+    asgi.py
+    wsgi.py
+    
