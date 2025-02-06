@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login
 from .forms import EmployerSignUpForm, JobseekerSignUpForm, JobseekerProfileForm, EmployerProfileForm
 from .models import Jobseeker, Employer
@@ -67,9 +67,9 @@ def edit_profile(request):
 @login_required
 # View for downloading CV
 def download_cv(request):
-    jobseeker = Jobseeker.objects.filter(user=request.user).first()
+    jobseeker = get_object_or_404(Jobseeker, user=request.user)
      
-    if not Jobseeker or not Jobseeker.cv_file:
+    if not jobseeker.cv_file.name:
         return HttpResponse("No CV uploaded", status=404)
 
-    return FileResponse(Jobseeker.cv_file.open(), as_attachment=True)
+    return FileResponse(jobseeker.cv_file.open(), as_attachment=True)
