@@ -91,3 +91,14 @@ class JobListingsViewTestCase(StaticLiveServerTestCase):
         self.assertEqual(len(listings), 2)
         self.assertIn("£30,000", listings[0].text)
         self.assertIn("£100,000", listings[1].text)
+
+    def test_jobs_listings_salary_high_to_low_sort(self):
+        self.show_filters()
+        select = Select(self.driver.find_element(By.NAME, "sort"))
+        select.select_by_visible_text("Salary (High to Low)")
+        self.filter_button.click()
+        listings = self.driver.find_elements(By.CLASS_NAME, "card")
+        salary_texts = [listing.find_element(By.CLASS_NAME, "badge").text for listing in listings]
+        salaries = [int(text[1:].replace(",", "")) for text in salary_texts]
+        for i in range(len(salaries) - 1):
+            self.assertGreaterEqual(salaries[i], salaries[i + 1])
