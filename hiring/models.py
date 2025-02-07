@@ -73,6 +73,17 @@ class JobPosting(models.Model):
 
     def __str__(self):
         return self.title
+
+class Favourite(models.Model):
+    job_seeker = models.ForeignKey(JobSeeker, on_delete=models.CASCADE)
+    job_posting = models.ForeignKey(JobPosting, on_delete=models.CASCADE)
+    saved_on = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('job_seeker', 'job_posting')  # Prevent duplicate favourites
+
+    def __str__(self):
+        return f"{self.job_seeker.user.username} - {self.job_posting.title}"
         
 class Application(models.Model):
     class Status(models.TextChoices):
