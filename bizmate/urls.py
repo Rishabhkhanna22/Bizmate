@@ -25,6 +25,11 @@ urlpatterns = [
     path('favourites/', views.view_favourites, name='view_favourites'),
     path('jobs/<int:job_id>/apply/', views.apply_for_job, name='apply_for_job'),
     path('jobs/<int:job_id>/', views.job_detail, name='job_detail'),
+    path('jobs/', views.JobsView.as_view(), name='jobs'),
+    path('job/<int:job_id>/', views.job_applicants, name='applicants'),
+    path('employer/saved/', views.saved_jobseekers, name='saved_jobseekers'),
+    path('employer/save/<int:jobseeker_id>/', views.save_jobseeker, name='save_jobseeker'),
+    path('employer/unsave/<int:jobseeker_id>/', views.unsave_jobseeker, name='unsave_jobseeker'),
 ]
 
 if settings.DEBUG:
