@@ -21,7 +21,7 @@ class JobListingsViewTestCase(StaticLiveServerTestCase):
     ]
 
     def setUp(self):
-        self.url = reverse("jobs")
+        self.url = reverse("job_listings")
         self.user = User.objects.get(username="@johndoe")
 
         options = Options()

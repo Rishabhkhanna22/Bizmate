@@ -5,7 +5,7 @@ from django.urls import reverse
 from django.views.generic.list import ListView
 from django.db.models import Q
 
-from hiring.models import Job, JobTypes, RemoteOptions
+from hiring.models import JobListing, JobType, RemoteOptions
 from hiring.forms import SignUpForm
 
 
@@ -35,10 +35,10 @@ def signup(request):
     return render(request, 'signup.html', {'form': form})
 
 
-class JobsView(ListView):
+class JobListingsView(ListView):
     """Show job listings to job seekers."""
 
-    model = Job
+    model = JobListing
     template_name = "job_listings.html"
     paginate_by = 25
     sort_options = (
@@ -82,7 +82,7 @@ class JobsView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data()
         context["filters"] = {
-            "job_types": JobTypes.Types.choices,
+            "job_types": JobType.Types.choices,
             "selected_job_types": self.request.GET.getlist("job_types"),
             "remote_options": tuple(RemoteOptions.remote_choices.items()),
             "selected_remote_options": self.request.GET.getlist("remote_options"),
