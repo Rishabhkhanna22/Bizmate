@@ -41,7 +41,12 @@ class JobsView(ListView):
     model = Job
     template_name = "job_listings.html"
     paginate_by = 25
-    sort_options = (("-created_at", "Newest First"), ("created_at", "Oldest First"), ("-salary", "Salary (High to Low)"), ("salary", "Salary (Low to High)"))
+    sort_options = (
+        ("-created_at", "Newest First"),
+        ("created_at", "Oldest First"),
+        ("-salary", "Salary (High to Low)"),
+        ("salary", "Salary (Low to High)"),
+    )
 
     def get_ordering(self):
         return self.request.GET.get("sort", "-created_at")
@@ -76,12 +81,11 @@ class JobsView(ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data()
-        # Job types
-        context["job_types"] = JobTypes.Types.choices
-        context["selected_job_types"] = self.request.GET.getlist("job_types")
-        # Remote options
-        context["remote_options"] = tuple(RemoteOptions.remote_choices.items())
-        context["selected_remote_options"] = self.request.GET.getlist("remote_options")
-        # Sort
-        context["sort_options"] = self.sort_options
+        context["filters"] = {
+            "job_types": JobTypes.Types.choices,
+            "selected_job_types": self.request.GET.getlist("job_types"),
+            "remote_options": tuple(RemoteOptions.remote_choices.items()),
+            "selected_remote_options": self.request.GET.getlist("remote_options"),
+            "sort_options": self.sort_options,
+        }
         return context
