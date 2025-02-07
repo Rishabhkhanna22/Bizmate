@@ -7,34 +7,35 @@ from .forms import EmployerSignUpForm, JobseekerSignUpForm
 def landing(request):
     return render(request, 'landing.html')
 
+# View for the account type selection page
 def account_type(request):
     return render(request, 'account_type.html')
 
 # View for employer signup page
 def employer_signup(request):
-    if request.method == 'POST':
-        form = EmployerSignUpForm(request.POST)
-        if form.is_valid():
-            employer = form.save()
-            login(request, employer.user)
-            return redirect('dashboard')
-    else:
-        form = EmployerSignUpForm()
-    return render(request, 'employer_signup.html', {'form': form})
+    return _signup(request, EmployerSignUpForm, 'employer_signup.html')
 
 # View for jobseeker signup page
 def jobseeker_signup(request):
-    if request.method == 'POST':
-        form = JobseekerSignUpForm(request.POST)
-        if form.is_valid():
-            jobseeker = form.save()
-            login(request, jobseeker.user)
-            return redirect('dashboard')
-    else:
-        form = JobseekerSignUpForm()
-    return render(request, 'jobseeker_signup.html', {'form': form})
+    return _signup(request, JobseekerSignUpForm, 'jobseeker_signup.html')
 
 # View for the dashboard page
 @login_required
 def dashboard(request):
     return render(request, 'dashboard.html')
+
+# Helper function to validate form data
+def _validate_form(request, form):
+    if form.is_valid():
+        user_type = form.save()
+        login(request, user_type.user)
+        return redirect('dashboard')
+
+# Helper function to handle user signup
+def _signup(request, form_class, template_name):
+    if request.method == 'POST':
+        form = form_class(request.POST)
+        response =  _validate_form(request, form)
+        if response: return response
+    form = form_class()
+    return render(request, template_name, {'form': form})

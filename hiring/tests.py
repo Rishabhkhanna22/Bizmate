@@ -1,5 +1,4 @@
-from django.test import TestCase, SimpleTestCase
-import importlib
+from django.test import TestCase
 from django.urls import reverse
 from django.contrib.auth.models import User
 from .models import Jobseeker, Employer
@@ -7,12 +6,12 @@ from .forms import JobseekerSignUpForm, EmployerSignUpForm
 
 class UserProfileTests(TestCase):
     def test_create_jobseeker(self):
-        user = User.objects.create_user(username='jobseeker', password='password')
-        jobseeker = Jobseeker.objects.create(user=user, first_name='John', last_name='Doe')
+        user = User.objects.create_user(username='jobseeker', password='password', first_name='John', last_name='Doe')
+        jobseeker = Jobseeker.objects.create(user=user)
         self.assertEqual(user.username, 'jobseeker')
-        self.assertEqual(jobseeker.first_name, 'John')
-        self.assertEqual(jobseeker.last_name, 'Doe')
-        self.assertEqual(jobseeker.get_fullname, 'John Doe')
+        self.assertEqual(user.first_name, 'John')
+        self.assertEqual(user.last_name, 'Doe')
+        self.assertEqual(jobseeker._get_fullname, 'John Doe')
         self.assertEqual(str(jobseeker), 'Jobseeker: John Doe')
 
     def test_create_employer(self):
