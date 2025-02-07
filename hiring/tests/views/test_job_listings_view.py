@@ -90,6 +90,23 @@ class JobListingsViewTestCase(StaticLiveServerTestCase):
         self.assertEqual(len(listings), 1)
         self.assertIn("Meta", listings[0].text)
 
+    def test_job_listings_salary_filter(self):
+        self.show_filters()
+        self.driver.find_element(By.NAME, "min_salary").send_keys("50000")
+        self.driver.find_element(By.NAME, "max_salary").send_keys("100000")
+        self.filter_button.click()
+        listings = self.driver.find_elements(By.CLASS_NAME, "card")
+        self.assertEqual(len(listings), 1)
+        self.assertIn("Meta", listings[0].text)
+
+    def test_job_listings_salary_filter_min_greater_than_max(self):
+        self.show_filters()
+        self.driver.find_element(By.NAME, "min_salary").send_keys("100000")
+        self.driver.find_element(By.NAME, "max_salary").send_keys("0")
+        self.filter_button.click()
+        listings = self.driver.find_elements(By.CLASS_NAME, "card")
+        self.assertEqual(len(listings), 0)
+
     def test_jobs_listings_sort(self):
         self.show_filters()
         select = Select(self.driver.find_element(By.NAME, "sort"))

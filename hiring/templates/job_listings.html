@@ -63,6 +63,34 @@
                                     </div>
                                 {% endfor %}
                             </div>
+                            <!-- Salary -->
+                            <div class="mb-3">
+                                <label class="form-label">Salary</label>
+                                <div class="row">
+                                    <div class="col">
+                                        <input
+                                            name="min_salary"
+                                            value="{{ request.GET.min_salary }}"
+                                            type="number"
+                                            class="form-control"
+                                            placeholder="No Min"
+                                            step="1000"
+                                            min="0"
+                                        >
+                                    </div>
+                                    <div class="col">
+                                        <input
+                                            name="max_salary"
+                                            value="{{ request.GET.max_salary }}"
+                                            type="number"
+                                            class="form-control"
+                                            placeholder="No Max"
+                                            step="1000"
+                                            min="0"
+                                        >
+                                    </div>
+                                </div>
+                            </div>
                             <!-- Sort -->
                             <div class="mb-3">
                                 <label for="sortFilter" class="form-label">Sort By</label>

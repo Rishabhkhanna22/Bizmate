@@ -65,6 +65,12 @@ class JobsView(ListView):
         remote_options = self.request.GET.getlist("remote_options")
         if remote_options:
             queryset = queryset.filter(remote_options__choice__in=remote_options)
+        # Min/Max Salary
+        min_salary, max_salary = self.request.GET.get("min_salary"), self.request.GET.get("max_salary")
+        if min_salary:
+            queryset = queryset.filter(salary__gte=int(min_salary))
+        if max_salary:
+            queryset = queryset.filter(salary__lte=int(max_salary))
 
         return queryset
 
