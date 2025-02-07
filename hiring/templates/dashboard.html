@@ -3,6 +3,7 @@
 {% block content %}
 {% if user.is_authenticated %}
     <h1>Dashboard</h1>
+    {% include "application_status.html" %}
     <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}
         <button type="submit">Logout</button>

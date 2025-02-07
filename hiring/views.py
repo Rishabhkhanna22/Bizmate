@@ -1,14 +1,16 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login
 from django.contrib.auth.models import User
-from .models import Jobseeker, Employer
+from .models import Jobseeker, Employer, Application
 from .forms import SignUpForm
 
 def landing(request):
     return render(request, 'landing.html')
 
 def dashboard(request):
-    return render(request, 'dashboard.html')
+    jobseeker = getattr(request.user, 'jobseeker', None) if request.user.is_authenticated else None
+    applications = Application.objects.filter(jobseeker=jobseeker) if jobseeker else []
+    return render(request, 'dashboard.html', {'applications': applications})
 
 def signup(request):
     if request.method == 'POST':
