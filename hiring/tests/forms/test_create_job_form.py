@@ -1,0 +1,84 @@
+from django.core.exceptions import ValidationError
+from django.test import TestCase
+from django.contrib.auth.models import User
+from django import forms
+
+import datetime
+
+from hiring.models import Job, RemoteOptions, DaysOfWeek, JobTypes
+from hiring.forms import CreateJobForm
+
+class CreateJobFormTestCase(TestCase):
+    
+    fixtures = [
+        'hiring/tests/fixtures/default_employer.json'
+    ]
+
+    def setUp(self):
+        self.form_input = {
+            "title": "Worker",
+            "company": "Doe Company",
+            "description": "Work in our company to earn money and do a job.",
+            "job_types": [JobTypes.objects.get_or_create(name='FT')[0]],
+            "sector": "Doing Work",
+            "remote_options": [RemoteOptions.objects.get_or_create(choice='R')[0]],
+            "location": "London, England",
+            "postcode": "ABC",
+            "salary_format": "Y",
+            "salary": 30000,
+            "start_time": "9:00",
+            "end_time": "17:00",
+            "days_of_week": [DaysOfWeek.objects.get_or_create(day='MO')[0]],
+        }
+
+    def test_form_has_necessary_fields(self):
+        form = CreateJobForm()
+        
+        self.assertIn('title', form.fields)
+        self.assertTrue(isinstance(form.fields['title'], forms.CharField))
+        self.assertIn('company', form.fields)
+        self.assertTrue(isinstance(form.fields['company'], forms.CharField))
+        self.assertIn('description', form.fields)
+        self.assertTrue(isinstance(form.fields['description'], forms.CharField))
+        self.assertIn('job_types', form.fields)
+        self.assertTrue(isinstance(form.fields['job_types'], forms.ModelMultipleChoiceField))
+        self.assertIn('sector', form.fields)
+        self.assertTrue(isinstance(form.fields['sector'], forms.CharField))
+        self.assertIn('remote_options', form.fields)
+        self.assertTrue(isinstance(form.fields['remote_options'], forms.ModelMultipleChoiceField))
+        self.assertIn('location', form.fields)
+        self.assertTrue(isinstance(form.fields['location'], forms.CharField))
+        self.assertIn('postcode', form.fields)
+        self.assertTrue(isinstance(form.fields['postcode'], forms.CharField))
+        self.assertIn('salary_format', form.fields)
+        self.assertTrue(isinstance(form.fields['salary_format'], forms.ChoiceField))
+        self.assertIn('salary', form.fields)
+        self.assertTrue(isinstance(form.fields['salary'], forms.IntegerField))
+        self.assertIn('start_time', form.fields)
+        self.assertTrue(isinstance(form.fields['start_time'], forms.TimeField))
+        self.assertIn('end_time', form.fields)
+        self.assertTrue(isinstance(form.fields['end_time'], forms.TimeField))
+        self.assertIn('days_of_week', form.fields)
+        self.assertTrue(isinstance(form.fields['days_of_week'], forms.ModelMultipleChoiceField))
+
+    def test_valid_form(self):
+        form = CreateJobForm(data=self.form_input)
+        self.assertTrue(form.is_valid())
+
+    def test_valid_form_can_be_saved(self):
+        form = CreateJobForm(data=self.form_input)
+        before_count = Job.objects.count()
+        job = form.save(commit=False)
+        job.created_by = User.objects.get(username="@johndoe")
+        job.save()
+        after_count = Job.objects.count()
+        self.assertEqual(before_count + 1, after_count)
+
+    
+
+    
+
+
+
+
+    
