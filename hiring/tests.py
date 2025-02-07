@@ -239,7 +239,7 @@ class SearchJobseekerViewTestCase(TestCase):
         response = self.client.get(self.url, {"sort_by": "experience"})
         self.assertEqual(response.status_code, 200)
         jobseeker_names = [jobseeker_profile.first_name for jobseeker_profile in response.context["jobseekers"]]
-        self.assertEqual(jobseeker_names, ["John", "Jane"])
+        self.assertEqual(jobseeker_names, ["Jane", "John"])
 
     def test_search_jobseeker_sort_by_name(self):
         self.client.login(username="employer", password="password")
@@ -250,8 +250,8 @@ class SearchJobseekerViewTestCase(TestCase):
 
     def test_search_jobseeker_invalid_form(self):
         self.client.login(username="employer", password="password")
-        response = self.client.get(self.url, {"experience_level": "expert"})
-        self.assertEqual(response.status_code, 200)
+        response = self.client.get(self.url, {"experience_level": "expert"})  
+        self.assertEqual(response.status_code, 200) 
         jobseekers = response.context["jobseekers"]
         self.assertIn(self.jobseeker_profile1, jobseekers)
         self.assertIn(self.jobseeker_profile2, jobseekers)

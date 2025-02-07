@@ -14,6 +14,7 @@ urlpatterns = [
     path('login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(next_page='landing'), name='logout'),
     path('dashboard/', views.dashboard, name='dashboard'),
+    path('search_jobseeker/', views.search_jobseeker, name='search_jobseeker'),
     path('notifications/', views.notifications, name='notifications'),
     path('notifications/mark_read/<int:notification_id>/', views.change_notification_to_read, name='change_notification_to_read'),
     path('search_jobseeker/', views.search_jobseeker, name='search_jobseeker'),
