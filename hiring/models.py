@@ -1,13 +1,57 @@
 from django.db import models
 from django.contrib.auth.models import User
 
-class Jobseeker(models.Model):
+# Abstract base model for users
+class BaseUser(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
-    name = models.CharField(max_length=100)
+    profile_picture = models.ImageField(upload_to='profile_pics/', null=True, blank=True)
 
-class Employer(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE)
-    name = models.CharField(max_length=100)
+    class Meta:
+        abstract = True
+
+# Jobseeker model inheriting from BaseUser
+class Jobseeker(BaseUser):
+    AVAILABILITY_CHOICES = [
+        ("full-time", "Full-time"),
+        ("part-time", "Part-time"),
+        ("freelance", "Freelance"),
+    ]
+    availability = models.CharField(max_length=10, choices=AVAILABILITY_CHOICES, blank=True, null=True)
+    location = models.CharField(max_length=100, blank=True, null=True)
+    skills = models.TextField(blank=True, null=True)
+    education = models.TextField(blank=True)
+    experience = models.TextField(blank=True)
+    skills = models.TextField(blank=True)
+    cv_file = models.FileField(upload_to='cv_files/', null=True, blank=True)
+    
+    class Meta:
+        verbose_name = 'Jobseeker'
+        verbose_name_plural = 'Jobseekers'
+
+    def __str__(self):
+        return f"Jobseeker: {self._get_fullname}"
+    
+    @property
+    def _get_fullname(self):
+        return f"{self.user.first_name} {self.user.last_name}"
+
+# Employer model inheriting from BaseUser
+class Employer(BaseUser):
+    company_name = models.CharField(max_length=50)
+    about = models.TextField(max_length=500)
+
+    class Meta:
+        verbose_name = 'Employer'
+        verbose_name_plural = 'Employers'
+
+    def __str__(self):
+        return f"Employer: {self.company_name}"
+      
+class Notification(models.Model):
+    recipient = models.ForeignKey(User, on_delete=models.CASCADE, null=False, blank=False)
+    type = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_read = models.BooleanField(default=False)
 
 class Application(models.Model):
     class Status(models.TextChoices):
@@ -22,6 +66,3 @@ class Application(models.Model):
     status = models.CharField(max_length=2, choices=Status.choices, default=Status.APPLIED)
     applied_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
-    # def __str__(self):
-    #     return f"{self.jobseeker.get_fullname} - {self.job.company} {self.job.title} ({self.get_status_display()})"
