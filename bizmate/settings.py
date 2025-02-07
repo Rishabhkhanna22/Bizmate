@@ -39,7 +39,6 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'hiring',
-    'widget_tweaks',
 ]
 
 MIDDLEWARE = [
@@ -133,3 +132,5 @@ LOGIN_REDIRECT_URL = '/dashboard/'  # Replace '/dashboard/' with your desired UR
 
 LOGIN_URL = '/login/'
 
+# Comma separator for numbers
+USE_THOUSAND_SEPARATOR = True

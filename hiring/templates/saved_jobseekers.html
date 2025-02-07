@@ -1,0 +1,11 @@
+<h2>Saved Jobseekers</h2>
+<ul>
+    {% for jobseeker in saved_jobseekers %}
+        <li>
+            {{ jobseeker.name }} - {{ jobseeker.skills }} - {{ jobseeker.experience }} years
+            <a href="{% url 'unsave_jobseeker' jobseeker.id %}">Unsave</a>
+        </li>
+    {% empty %}
+        <li>You haven't saved any jobseekers yet.</li>
+    {% endfor %}
+</ul>

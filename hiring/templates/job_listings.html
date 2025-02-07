@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Jobs{% endblock %}
+{% block content %}
+<h1>Jobs</h1>
+<!-- Search and filters -->
+<form method="get">
+    <div class="input-group mb-3">
+        <!-- Search bar -->
+        <input name="query" value="{{ request.GET.query }}" type="text" class="form-control" placeholder="Search">
+        <!-- Search button -->
+        <button class="btn btn-primary" type="submit">Search</button>
+    </div>
+    <!-- Filters -->
+    <div>
+        <h6 class="mb-3">Search Filters</h6>
+        <!-- Location filter -->
+        <div class="mb-3">
+            <label for="locationFilter" class="form-label">Location</label>
+            <input name="location" type="text" class="form-control" id="locationFilter" value="{{ request.GET.location }}">
+        </div>
+        <!-- Job type filter -->
+        <div class="mb-3">
+            <label for="jobTypeFilter" class="form-label">Job Type</label>
+            <select name="job_type" id="jobTypeFilter" class="form-select">
+                <option value=""></option>
+                {% for jt in job_types %}
+                    <option {% if request.GET.job_type == jt.0 %}selected{% endif %} value="{{ jt.0 }}">{{ jt.1 }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <!-- Sort -->
+        <div class="mb-3">
+            <label for="sortFilter" class="form-label">Sort By</label>
+            <select name="sort" id="sortFilter" class="form-select">
+                {% for s in sort_options %}
+                    <option {% if request.GET.sort == s.0 %}selected{% endif %} value="{{ s.0 }}">{{ s.1 }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="mb-3">
+            <button class="btn btn-primary" type="submit">Apply</button>
+        </div>
+    </div>
+</form>
+<!-- Job listings -->
+{% for job in object_list %}
+    <div class="border">
+        <a href="/job/{{ job.id }}">
+            <div>{{ job.company }}</div>
+            <div>{{ job.title }}</div>
+            <div>{{ job.location }}</div>
+            <div>£{{ job.salary }}</div>
+            {% for jt in job.job_types.all %}
+                <div>{{ jt.get_name_display }}</div>
+            {% endfor %}
+            {% for ro in job.remote_options.all %}
+                <div>{{ ro.get_choice_display }}</div>
+            {% endfor %}
+            <div>{{ job.description }}</div>
+            <div>Created {{ job.created_at|date:"d/m/y" }}</div>
+        </a>
+    </div>
+{% empty %}
+    <div>
+        No jobs found.
+    </div>
+{% endfor %}
+{% include "partials/paginator.html" %}
+{% endblock %}
