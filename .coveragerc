@@ -1,0 +1,14 @@
+[run]
+omit =
+    manage.py
+    asgi.py
+    wsgi.py
+    /usr/lib/python3/dist-packages/colorama/*
+
+[report]
+omit =
+    manage.py
+    asgi.py
+    wsgi.py
+    /usr/lib/python3/dist-packages/colorama/*
+    
