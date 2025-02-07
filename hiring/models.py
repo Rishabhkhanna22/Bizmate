@@ -34,6 +34,14 @@ class Jobseeker(BaseUser):
     @property
     def _get_fullname(self):
         return f"{self.user.first_name} {self.user.last_name}"
+      
+    @property
+    def favourite_jobs(self):
+        return JobPosting.objects.filter(favourite__job_seeker=self)
+
+    @property
+    def applied_jobs(self):
+        return JobPosting.objects.filter(application__job_seeker=self)
 
 # Employer model inheriting from BaseUser
 class Employer(BaseUser):
@@ -66,3 +74,12 @@ class Application(models.Model):
     status = models.CharField(max_length=2, choices=Status.choices, default=Status.APPLIED)
     applied_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    job_seeker = models.ForeignKey(JobSeeker, on_delete=models.CASCADE)
+    job_posting = models.ForeignKey(JobPosting, on_delete=models.CASCADE)
+    applied_on = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('job_seeker', 'job_posting')  # Prevent duplicate applications
+    
+    def __str__(self):
+        return f"{self.job_seeker.user.username} - {self.job_posting.title}"

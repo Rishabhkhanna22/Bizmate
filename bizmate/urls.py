@@ -20,6 +20,11 @@ urlpatterns = [
     path('send_invite/<int:jobseeker_id>/', views.send_invite, name='send_invite'),
     path('edit_profile/', views.edit_profile, name='edit_profile'),
     path('download_cv/', views.download_cv, name='download_cv'),
+    path('jobs/<int:job_id>/add_to_favourites/', views.add_to_favourites, name='add_to_favourites'),
+    path('jobs/<int:job_id>/remove_from_favourites/', views.remove_from_favourites, name='remove_from_favourites'),
+    path('favourites/', views.view_favourites, name='view_favourites'),
+    path('jobs/<int:job_id>/apply/', views.apply_for_job, name='apply_for_job'),
+    path('jobs/<int:job_id>/', views.job_detail, name='job_detail'),
 ]
 
 if settings.DEBUG:

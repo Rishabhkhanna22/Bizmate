@@ -1,5 +1,10 @@
 from django.contrib import admin
-from .models import Notification
+from .models import JobPosting, JobSeeker, Favourite, Application
+
+admin.site.register(JobPosting)
+admin.site.register(JobSeeker)
+admin.site.register(Favourite)
+admin.site.register(Application)
 
 @admin.register(Notification)
 class NotificationAdmin(admin.ModelAdmin):
