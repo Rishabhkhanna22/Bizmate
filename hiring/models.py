@@ -61,6 +61,19 @@ class Notification(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     is_read = models.BooleanField(default=False)
 
+class JobPosting(models.Model):
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    company_name = models.CharField(max_length=100)
+    location = models.CharField(max_length=100)
+    minimum_criteria = models.TextField()
+    desirable_criteria = models.TextField()
+    posted_by = models.ForeignKey(User, on_delete=models.CASCADE)
+    posted_on = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title
+        
 class Application(models.Model):
     class Status(models.TextChoices):
         APPLIED = "AP", "Applied"
