@@ -2,12 +2,12 @@ from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.urls import reverse
 from django.contrib.auth.models import User
 
-from selenium.webdriver.firefox.webdriver import WebDriver
-from selenium.webdriver.firefox.options import Options
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.select import Select
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+
+from hiring.tests.helpers.selenium import create_web_driver
 
 
 class JobListingsViewTestCase(StaticLiveServerTestCase):
@@ -24,13 +24,10 @@ class JobListingsViewTestCase(StaticLiveServerTestCase):
         self.url = reverse("job_listings")
         self.user = User.objects.get(username="@johndoe")
 
-        options = Options()
-        options.add_argument("-headless")
-        self.driver = WebDriver(options=options)
-        self.driver.get(f"{self.live_server_url}{self.url}")
+        self.driver = create_web_driver(f"{self.live_server_url}{self.url}")
 
-        self.search_filter_form = self.driver.find_element(By.CSS_SELECTOR, "form[method=get]")
-        self.search_button, self.filter_button = self.search_filter_form.find_elements(By.CSS_SELECTOR, "button[type=submit]")
+        search_filter_form = self.driver.find_element(By.CSS_SELECTOR, "form[method=get]")
+        self.search_button, self.filter_button = search_filter_form.find_elements(By.CSS_SELECTOR, "button[type=submit]")
 
     def tearDown(self):
         self.driver.quit()
