@@ -75,7 +75,7 @@ class JobPosting(models.Model):
         return self.title
 
 class Favourite(models.Model):
-    job_seeker = models.ForeignKey(JobSeeker, on_delete=models.CASCADE)
+    job_seeker = models.ForeignKey(Jobseeker, on_delete=models.CASCADE)
     job_posting = models.ForeignKey(JobPosting, on_delete=models.CASCADE)
     saved_on = models.DateTimeField(auto_now_add=True)
 

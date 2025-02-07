@@ -1,10 +1,11 @@
-from django.test import TestCase, SimpleTestCase, Client
+from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
-from .models import Jobseeker, Employer, Notification, Application, Favourite
+from .models import Jobseeker, Employer, Notification, Application, Favourite, JobPosting
 from .forms import JobseekerSignUpForm, EmployerSignUpForm, SearchJobseekerForm
 from django.contrib.messages import get_messages
+import re
 
 class UserProfileTests(TestCase):
     def test_create_jobseeker(self):
@@ -567,7 +568,7 @@ class ApplicationTests(TestCase):
         )
 
     def test_application_retrieval_for_jobseeker(self):
-        self.client.login(username="jobseeker1", password="pw)
+        self.client.login(username="jobseeker1", password="pw")
         response = self.client.get("/dashboard/")
         self.assertContains(response, "Applied")
 
@@ -575,7 +576,7 @@ class FavouriteTests(TestCase):
     def setUp(self):
         # Create a test user (job seeker)
         self.user = User.objects.create_user(username='testuser', password='testpass123')
-        self.job_seeker = JobSeeker.objects.create(user=self.user, education="Test Education", work_experience="Test Experience", skills="Test Skills")
+        self.job_seeker = Jobseeker.objects.create(user=self.user, education="Test Education", work_experience="Test Experience", skills="Test Skills")
 
         # Create a test job posting
         self.job_posting = JobPosting.objects.create(
