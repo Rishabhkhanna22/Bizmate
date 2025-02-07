@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Create Job{% endblock %}
+{% block content %}
+{% if user.is_authenticated %}
+    <h1>Create Job Listing</h1>
+    <form method="post" action="{% url 'create_job' %}">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Submit</button>
+    </form>
+{% else %}
+    <p>You are not logged in.</p>
+{% endif %}
+{% endblock %}

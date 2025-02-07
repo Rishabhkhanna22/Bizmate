@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import JobPosting, Jobseeker, Favourite, Application, Notification,  Employer, DaysOfWeek, RemoteOptions, JobTypes, Job
+from .models import JobPosting, Jobseeker, Favourite, Application, Notification,  Employer, DaysOfWeek, RemoteOptions, JobType, JobListing
 
 admin.site.register(JobPosting)
 admin.site.register(Favourite)
@@ -24,10 +24,10 @@ class JobseekerAdmin(admin.ModelAdmin):
 admin.site.register(Employer)
 admin.site.register(DaysOfWeek)
 admin.site.register(RemoteOptions)
-admin.site.register(JobTypes)
+admin.site.register(JobType)
 
-# Custom admin for Job model
-@admin.register(Job)
+# Custom admin for JobListing model
+@admin.register(JobListing)
 class JobAdmin(admin.ModelAdmin):
     list_display = ("title", "company", "location", "salary_format", "salary", "application_is_open", "created_at")
     search_fields = ("title", "company", "location")

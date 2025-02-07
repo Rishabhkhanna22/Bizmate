@@ -1,0 +1,77 @@
+
+<!-- Location filter -->
+<div class="mb-3">
+    <label for="locationFilter" class="form-label">Location</label>
+    <input name="location" type="text" class="form-control" id="locationFilter" value="{{ request.GET.location }}">
+</div>
+<!-- Job type filter -->
+<div class="mb-3">
+    <label class="form-label">Job Types</label>
+    {% for jt in filters.job_types %}
+        <div class="form-check">
+            <input
+                name="job_types"
+                type="checkbox"
+                class="form-check-input"
+                value="{{ jt.0 }}"
+                id="job-types-checkbox-{{ jt.0 }}"
+                {% if jt.0 in filters.selected_job_types %}checked{% endif %}
+            >
+            <label for="job-types-checkbox-{{ jt.0 }}" class="form-check-label">{{ jt.1 }}</label>
+        </div>
+    {% endfor %}
+</div>
+<!-- Remote options filter -->
+<div class="mb-3">
+    <label class="form-label">Remote Options</label>
+    {% for ro in filters.remote_options %}
+        <div class="form-check">
+            <input
+                name="remote_options"
+                type="checkbox"
+                class="form-check-input"
+                value="{{ ro.0 }}"
+                id="remote-options-checkbox-{{ ro.0 }}"
+                {% if ro.0 in filters.selected_remote_options %}checked{% endif %}
+            >
+            <label for="remote-options-checkbox-{{ ro.0 }}" class="form-check-label">{{ ro.1 }}</label>
+        </div>
+    {% endfor %}
+</div>
+<!-- Salary filter -->
+<div class="mb-3">
+    <label class="form-label">Salary</label>
+    <div class="row">
+        <div class="col">
+            <input
+                name="min_salary"
+                value="{{ request.GET.min_salary }}"
+                type="number"
+                class="form-control"
+                placeholder="No Min"
+                step="1000"
+                min="0"
+            >
+        </div>
+        <div class="col">
+            <input
+                name="max_salary"
+                value="{{ request.GET.max_salary }}"
+                type="number"
+                class="form-control"
+                placeholder="No Max"
+                step="1000"
+                min="0"
+            >
+        </div>
+    </div>
+</div>
+<!-- Sort -->
+<div class="mb-3">
+    <label for="sortFilter" class="form-label">Sort By</label>
+    <select name="sort" id="sortFilter" class="form-select">
+        {% for s in filters.sort_options %}
+            <option {% if request.GET.sort == s.0 %}selected{% endif %} value="{{ s.0 }}">{{ s.1 }}</option>
+        {% endfor %}
+    </select>
+</div>

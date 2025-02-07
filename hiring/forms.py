@@ -1,7 +1,7 @@
 from re import split
 from django import forms
 from django.contrib.auth.models import User
-from .models import Employer, Jobseeker
+from .models import Employer, Jobseeker, JobListing
 from django.db.models import Q
 
 # Abstract user sign-up form
@@ -159,3 +159,31 @@ class SearchJobseekerForm(forms.Form):
             jobseekers = jobseekers.order_by("first_name", "last_name")
 
         return jobseekers
+class CreateJobForm(forms.ModelForm):
+
+    class Meta:
+        model = JobListing
+        fields = [
+            'title',
+            'company',
+            'description',
+            'job_types',
+            'sector',
+            'remote_options',
+            'location',
+            'postcode',
+            'salary_format',
+            'salary',
+            'start_time',
+            'end_time',
+            'days_of_week'
+        ]
+        widgets = {
+            'job_types': forms.CheckboxSelectMultiple,
+            'remote_options': forms.CheckboxSelectMultiple,
+            'days_of_week': forms.CheckboxSelectMultiple
+        }
+
+        #TODO: May need to add validation for correct model instances in many to many relations
+        #when an invalid model instance is chosen simultaneously with a valid one. Realistically
+        #shouldn't happen

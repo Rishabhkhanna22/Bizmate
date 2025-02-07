@@ -2,7 +2,7 @@ from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
-from .models import Jobseeker, Employer, Notification, Application, Favourite, JobPosting, DaysOfWeek, RemoteOptions, JobTypes, Job
+from .models import Jobseeker, Employer, Notification, Application, Favourite, JobPosting, DaysOfWeek, RemoteOptions, JobType, JobListing
 from .forms import JobseekerSignUpForm, EmployerSignUpForm, SearchJobseekerForm
 from django.contrib.messages import get_messages
 from django.utils.timezone import now
@@ -581,7 +581,7 @@ class FavouriteTests(TestCase):
 
         # Create a test job posting
         self.job_posting = JobPosting.objects.create(
-            title="Test Job",
+            title="Test JobListing",
             description="Test Description",
             company_name="Test Company",
             location="Test Location",
@@ -758,7 +758,7 @@ class RemoteOptionsModelTest(TestCase):
 
 class JobTypesModelTest(TestCase):
     def test_job_type_creation(self):
-        job_type = JobTypes.objects.create(name="FT")
+        job_type = JobType.objects.create(name="FT")
         self.assertEqual(job_type.name, "FT")
 
 
@@ -767,7 +767,7 @@ class JobModelTest(TestCase):
         self.user = User.objects.create_user(
             username="employer", password="password123"
         )
-        self.job = Job.objects.create(
+        self.job = JobListing.objects.create(
             title="Software Engineer",
             company="Tech Corp",
             description="Develop software applications.",
@@ -786,7 +786,7 @@ class JobModelTest(TestCase):
         self.assertTrue(self.job.application_is_open)
 
     def test_job_types_relation(self):
-        full_time = JobTypes.objects.create(name="FT")
+        full_time = JobType.objects.create(name="FT")
         self.job.job_types.add(full_time)
         self.assertIn(full_time, self.job.job_types.all())
 
@@ -809,7 +809,7 @@ class ApplicationModelTest(TestCase):
         self.jobseeker_user = User.objects.create_user(
             username="jobseeker", password="password123"
         )
-        self.job = Job.objects.create(
+        self.job = JobListing.objects.create(
             title="Software Engineer",
             company="Tech Corp",
             description="Develop software applications.",
@@ -838,7 +838,7 @@ class ApplicationModelTest(TestCase):
     
     def setUp(self):
         self.user = User.objects.create_user(username="testuser", password="password")
-        self.job = Job.objects.create(title="Test Job", description="Job Description", created_by=self.user)
+        self.job = JobListing.objects.create(title="Test JobListing", description="JobListing Description", created_by=self.user)
     
     def test_create_application(self):
         application = Application.objects.create(
