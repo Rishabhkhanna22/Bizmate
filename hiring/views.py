@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 from .models import Jobseeker, Employer, Notification
 from .forms import UserSignUpForm
 from .forms import EmployerSignUpForm, JobseekerSignUpForm, SearchJobseekerForm, JobseekerProfileForm, EmployerProfileForm, SignUpForm
-from .models import Jobseeker, Employer, Application, Favourite
+from .models import Jobseeker, Employer, Application, JobPosting, Favourite
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import FileResponse, HttpResponse
@@ -48,26 +48,6 @@ def send_invite(request, jobseeker_id):
 
     messages.success(request, "Invitation sent!")
     return redirect('search_jobseeker')
-
-def signup(request):
-  if request.method == 'POST':
-        if Jobseeker.objects.filter(user=request.user).exists():
-            form = JobseekerProfileForm(request.POST, request.FILES, instance=profile) 
-        else: 
-            form= EmployerProfileForm(request.POST, request.FILES, instance=profile)
-
-        if form.is_valid():
-          user = User.objects.create_user(username=form.cleaned_data['username'], password=form.cleaned_data['password'])
-            role = form.cleaned_data['role']
-            if role == 'jobseeker':
-                Jobseeker.objects.create(user=user, name=form.cleaned_data['name'])
-            elif role == 'employer':
-                Employer.objects.create(user=user, name=form.cleaned_data['name'])
-            login(request, user)
-            return redirect('jobs' if role == 'jobseeker' else 'adverts')
-    else:
-        form = SignUpForm()
-    return render(request, 'signup.html', {'form': form})
 
 # View for account management
 def edit_profile(request):

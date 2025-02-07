@@ -87,7 +87,7 @@ class Application(models.Model):
     status = models.CharField(max_length=2, choices=Status.choices, default=Status.APPLIED)
     applied_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    job_seeker = models.ForeignKey(JobSeeker, on_delete=models.CASCADE)
+    job_seeker = models.ForeignKey(Jobseeker, on_delete=models.CASCADE)
     job_posting = models.ForeignKey(JobPosting, on_delete=models.CASCADE)
     applied_on = models.DateTimeField(auto_now_add=True)
 
