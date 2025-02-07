@@ -41,7 +41,7 @@ class JobListingsViewTestCase(StaticLiveServerTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "job_listings.html")
 
-    def test_get_jobs_listings(self):
+    def test_get_job_listings(self):
         listings = self.driver.find_elements(By.CLASS_NAME, "card")
         self.assertEqual(len(listings), 2)
         self.assertIn("Meta", listings[0].text)
@@ -55,12 +55,13 @@ class JobListingsViewTestCase(StaticLiveServerTestCase):
         self.assertEqual(len(listings), 1)
         self.assertIn("Meta", listings[0].text)
 
-    def test_no_jobs_listings_found(self):
+    def test_no_job_listings_found(self):
         search_input = self.driver.find_element(By.NAME, "query")
         search_input.send_keys("asdkl;fjnlkasdjflkasdjf;lkasdjfkl;jdashlfkasdjkl")
         self.search_button.click()
         listings = self.driver.find_elements(By.CLASS_NAME, "card")
         self.assertEqual(len(listings), 0)
+        self.assertIn("No jobs found.", self.driver.find_element(By.XPATH, "/html/body/main/div/div/div/div").text)
 
     def test_job_listings_location_filter(self):
         self.show_filters()
@@ -103,8 +104,9 @@ class JobListingsViewTestCase(StaticLiveServerTestCase):
         self.filter_button.click()
         listings = self.driver.find_elements(By.CLASS_NAME, "card")
         self.assertEqual(len(listings), 0)
+        self.assertIn("No jobs found.", self.driver.find_element(By.XPATH, "/html/body/main/div/div/div/div").text)
 
-    def test_jobs_listings_sort(self):
+    def test_job_listings_sort(self):
         self.show_filters()
         select = Select(self.driver.find_element(By.NAME, "sort"))
         select.select_by_visible_text("Salary (Low to High)")
@@ -114,7 +116,7 @@ class JobListingsViewTestCase(StaticLiveServerTestCase):
         self.assertIn("£30,000", listings[0].text)
         self.assertIn("£100,000", listings[1].text)
 
-    def test_jobs_listings_salary_high_to_low_sort(self):
+    def test_job_listings_salary_high_to_low_sort(self):
         self.show_filters()
         select = Select(self.driver.find_element(By.NAME, "sort"))
         select.select_by_visible_text("Salary (High to Low)")
