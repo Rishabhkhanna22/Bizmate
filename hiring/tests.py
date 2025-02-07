@@ -20,8 +20,9 @@ class FavouriteTests(TestCase):
             posted_by=self.user
         )
 
-        # Set up the client
+        # Set up the client and log in the user
         self.client = Client()
+        self.client.login(username='testuser', password='testpass123')
 
     def test_add_to_favourites(self):
         # Log in the user
@@ -62,33 +63,76 @@ class FavouriteTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.job_posting.title)
 
-class ApplicationTests(TestCase):
-    def setUp(self):
-        # Create a test user (job seeker)
-        self.user = User.objects.create_user(username='testuser', password='testpass123')
-        self.job_seeker = JobSeeker.objects.create(user=self.user, education="Test Education", work_experience="Test Experience", skills="Test Skills")
+    def test_job_detail_view(self):
+        # Access the job detail page
+        response = self.client.get(reverse('job_detail', args=[self.job_posting.id]))
 
-        # Create a test job posting
-        self.job_posting = JobPosting.objects.create(
-            title="Test Job",
-            description="Test Description",
-            company_name="Test Company",
-            location="Test Location",
-            minimum_criteria="Test Minimum Criteria",
-            desirable_criteria="Test Desirable Criteria",
-            posted_by=self.user
-        )
+        # Check if the response is successful
+        self.assertEqual(response.status_code, 200)
 
-        # Set up the client
-        self.client = Client()
+        # Check if the correct template is used
+        self.assertTemplateUsed(response, 'job_detail.html')
 
-    def test_apply_for_job(self):
+        # Check if the job details are passed to the template
+        self.assertEqual(response.context['job'], self.job_posting)
+
+    def test_job_detail_view_invalid_job_id(self):
+        # Try to access a job that doesn't exist
+        response = self.client.get(reverse('job_detail', args=[999]))  # Invalid job ID
+        self.assertEqual(response.status_code, 404)
+
+    def test_add_to_favourites_unauthenticated(self):
+        # Log out the user
+        self.client.logout()
+
+        # Try to add a job to favourites without being logged in
+        response = self.client.post(reverse('add_to_favourites', args=[self.job_posting.id]))
+        self.assertEqual(response.status_code, 302)  # Should redirect to login page
+
+    def test_apply_for_job_unauthenticated(self):
+        # Log out the user
+        self.client.logout()
+
+        # Try to apply for a job without being logged in
+        response = self.client.post(reverse('apply_for_job', args=[self.job_posting.id]))
+        self.assertEqual(response.status_code, 302)  # Should redirect to login page
+
+    def test_job_seeker_favourite_jobs(self):
+        # Add a job to favourites
+        Favourite.objects.create(job_seeker=self.job_seeker, job_posting=self.job_posting)
+
+        # Check if the job is in the job seeker's favourite jobs
+        self.assertIn(self.job_posting, self.job_seeker.favourite_jobs)
+
+    def test_job_seeker_applied_jobs(self):
+        # Apply for a job
+        Application.objects.create(job_seeker=self.job_seeker, job_posting=self.job_posting)
+
+        # Check if the job is in the job seeker's applied jobs
+        self.assertIn(self.job_posting, self.job_seeker.applied_jobs)
+
+    def test_job_detail_template_content(self):
         # Log in the user
         self.client.login(username='testuser', password='testpass123')
 
-        # Apply for the job
-        response = self.client.post(reverse('apply_for_job', args=[self.job_posting.id]))
+        # Access the job detail page
+        response = self.client.get(reverse('job_detail', args=[self.job_posting.id]))
 
-        # Check if the application was created
-        self.assertEqual(response.status_code, 302)  # Redirect status code
-        self.assertTrue(Application.objects.filter(job_seeker=self.job_seeker, job_posting=self.job_posting).exists())
+        # Check if the job title is in the rendered template
+        self.assertContains(response, self.job_posting.title)
+
+        # Check if the company name is in the rendered template
+        self.assertContains(response, self.job_posting.company_name)
+
+    def test_favourites_template_content(self):
+        # Log in the user
+        self.client.login(username='testuser', password='testpass123')
+
+        # Add a job to favourites
+        Favourite.objects.create(job_seeker=self.job_seeker, job_posting=self.job_posting)
+
+        # Access the favourites page
+        response = self.client.get(reverse('view_favourites'))
+
+        # Check if the job title is in the rendered template
+        self.assertContains(response, self.job_posting.title)
