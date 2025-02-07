@@ -2,8 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login
 from django.contrib.auth.models import User
 from .models import Jobseeker, Employer, Notification
-from .forms import UserSignUpForm
-from .forms import EmployerSignUpForm, JobseekerSignUpForm, SearchJobseekerForm, JobseekerProfileForm, EmployerProfileForm, SignUpForm
+from .forms import EmployerSignUpForm, JobseekerSignUpForm, SearchJobseekerForm, JobseekerProfileForm, EmployerProfileForm, UserSignUpForm
 from .models import Jobseeker, Employer, Application, JobPosting, Favourite
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages

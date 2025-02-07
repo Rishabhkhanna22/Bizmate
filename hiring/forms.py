@@ -55,7 +55,7 @@ class JobseekerProfileForm(forms.ModelForm):
 
     class Meta:
         model = Jobseeker
-        fields = ['first_name', 'last_name', 'education', 'skills', 'experience', 'profile_picture', 'cv_file']
+        fields = ['education', 'skills', 'experience', 'profile_picture', 'cv_file']
     
     # Split full name into first name and last name
     def _split_fullname(self, fullname):
