@@ -26,7 +26,10 @@ class DaysOfWeek(models.Model):
         'SU': 'Sunday'
     }
 
-    day = models.CharField(max_length=2, choices=days_of_week_choices, default='MO')
+    day = models.CharField(max_length=2, choices=days_of_week_choices, default='MO', unique=True)
+
+    def __str__(self):
+        return f'{self.days_of_week_choices[self.day]}'
 
 class RemoteOptions(models.Model):
     remote_choices = {
@@ -35,7 +38,10 @@ class RemoteOptions(models.Model):
         'O': 'On-Site'
     }
 
-    choice = models.CharField(max_length=1, choices=remote_choices, default='R')
+    choice = models.CharField(max_length=1, choices=remote_choices, default='R', unique=True)
+
+    def __str__(self):
+        return f'{self.remote_choices[self.choice]}'
 
 class JobTypes(models.Model):
     class Types(models.TextChoices):
@@ -45,7 +51,10 @@ class JobTypes(models.Model):
         PLACEMENT = "PM", _("Placement")
         GRADUATE = "GR", _("Graduate")
 
-    name = models.CharField(max_length=2, choices=Types, default='FT')
+    name = models.CharField(max_length=2, choices=Types, default='FT', unique=True)
+
+    def __str__(self):
+        return f'{self.Types(self.name).label}'
 
 class Job(models.Model):
     salary_format_choices = {
@@ -60,10 +69,10 @@ class Job(models.Model):
     company = models.CharField(max_length=50, blank=False) #Use CharField for now until other models are done
     description = models.TextField(max_length=1000)
 
-    job_types = models.ManyToManyField(JobTypes) #May work better as a single choice field
+    job_types = models.ManyToManyField(JobTypes, blank=True) #May work better as a single choice field
     sector = models.CharField(max_length=64)    #May work better as a choice field. Can also be optional
 
-    remote_options = models.ManyToManyField(RemoteOptions) #May work better as a single choice field
+    remote_options = models.ManyToManyField(RemoteOptions, blank=True) #May work better as a single choice field
     location = models.CharField(max_length=50, blank=False) #May work as a many to many field or choice field too
     postcode = models.CharField(max_length=8, blank=True) #TODO: Not required if and only if remote option available. Helps in knowing distance from applicant to location.
     
@@ -72,7 +81,7 @@ class Job(models.Model):
     
     start_time = models.TimeField(blank=True, null=True)   #Does not need to be specified
     end_time = models.TimeField(blank=True, null=True)     #Does not need to be specified
-    days_of_week = models.ManyToManyField(DaysOfWeek)       #Optional, Can be many days of the week
+    days_of_week = models.ManyToManyField(DaysOfWeek, blank=True)       #Optional, Can be many days of the week
     
     application_is_open = models.BooleanField(default=True) #True if application is still active, false if it has been filled/deleted
     created_by = models.ForeignKey(User, on_delete=models.CASCADE)
