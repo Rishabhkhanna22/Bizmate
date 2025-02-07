@@ -157,6 +157,74 @@ class CreateJobFormTestCase(TestCase):
         form = CreateJobForm(data=self.form_input)
         self.assertFalse(form.is_valid())
     
+    def test_blank_remote_options_valid(self):
+        self.form_input['remote_options'] = ''
+        form = CreateJobForm(data=self.form_input)
+        self.assertTrue(form.is_valid())
+
+    def test_multiple_remote_options_valid(self):
+        self.form_input['remote_options'] = [
+            RemoteOptions.objects.get_or_create(choice='R')[0],
+            RemoteOptions.objects.get_or_create(choice='O')[0]
+            ]
+        form = CreateJobForm(data=self.form_input)
+        self.assertTrue(form.is_valid())
+
+    def test_invalid_remote_options_invalid(self):
+        self.form_input['remote_options'] = RemoteOptions.objects.get_or_create(choice='S')[0]
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_blank_location_invalid(self):
+        self.form_input['location'] = ''
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_null_location_invalid(self):
+        self.form_input['location'] = None
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_overlong_location_invalid(self):
+        self.form_input['location'] = 'x' * 51
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_blank_postcode_valid(self):
+        self.form_input['postcode'] = ''
+        form = CreateJobForm(data=self.form_input)
+        self.assertTrue(form.is_valid())
+
+    def test_null_postcode_valid(self):
+        self.form_input['postcode'] = None
+        form = CreateJobForm(data=self.form_input)
+        self.assertTrue(form.is_valid())
+
+    def test_overlong_postcode_invalid(self):
+        self.form_input['postcode'] = 'x' * 9
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_blank_salary_format_invalid(self):
+        self.form_input['salary_format'] = ''
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_null_salary_format_invalid(self):
+        self.form_input['salary_format'] = None
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_overlong_salary_format_invalid(self):
+        self.form_input['salary_format'] = 'x' * 2
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_invalid_salary_format_choice_invalid(self):
+        self.form_input['salary_format'] = 'S'
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
     
 
     
