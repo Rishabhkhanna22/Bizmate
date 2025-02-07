@@ -11,6 +11,14 @@ class BaseUser(models.Model):
 
 # Jobseeker model inheriting from BaseUser
 class Jobseeker(BaseUser):
+    AVAILABILITY_CHOICES = [
+        ("full-time", "Full-time"),
+        ("part-time", "Part-time"),
+        ("freelance", "Freelance"),
+    ]
+    availability = models.CharField(max_length=10, choices=AVAILABILITY_CHOICES, blank=True, null=True)
+    location = models.CharField(max_length=100, blank=True, null=True)
+    skills = models.TextField(blank=True, null=True)
     education = models.TextField(blank=True)
     experience = models.TextField(blank=True)
     skills = models.TextField(blank=True)
@@ -38,3 +46,9 @@ class Employer(BaseUser):
 
     def __str__(self):
         return f"Employer: {self.company_name}"
+      
+class Notification(models.Model):
+    recipient = models.ForeignKey(User, on_delete=models.CASCADE, null=False, blank=False)
+    type = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_read = models.BooleanField(default=False)
