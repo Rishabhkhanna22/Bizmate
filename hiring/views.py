@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.views.generic.list import ListView
 from django.db.models import Q
 
-from hiring.models import Job, JobTypes
+from hiring.models import JobListing, JobType, RemoteOptions
 from hiring.forms import SignUpForm, CreateJobForm
 
 
@@ -65,11 +65,11 @@ def edit_job(request, job_id):
         return redirect('dashboard')
     """
 
-    if not Job.objects.filter(id=job_id).exists():
-        messages.error(request, "Job does not exist")
+    if not JobListing.objects.filter(id=job_id).exists():
+        messages.error(request, "Job Listing does not exist")
         return redirect('dashboard')
 
-    job = Job.objects.get(id=job_id)
+    job = JobListing.objects.get(id=job_id)
 
     if not job.created_by == request.user:
         messages.error(request, "You are not the creator of this job listing.")
@@ -96,12 +96,18 @@ def edit_job(request, job_id):
 def list_employer_jobs(request):
     return redirect('dashboard')
 
-class JobsView(ListView):
+class JobListingsView(ListView):
     """Show job listings to job seekers."""
 
-    model = Job
+    model = JobListing
     template_name = "job_listings.html"
     paginate_by = 25
+    sort_options = (
+        ("-created_at", "Newest First"),
+        ("created_at", "Oldest First"),
+        ("-salary", "Salary (High to Low)"),
+        ("salary", "Salary (Low to High)"),
+    )
 
     def get_ordering(self):
         return self.request.GET.get("sort", "-created_at")
@@ -113,21 +119,34 @@ class JobsView(ListView):
         query = self.request.GET.get("query")
         if query is not None:
             queryset = queryset.filter(Q(title__icontains=query) | Q(description__icontains=query))
-
         # Location
         location = self.request.GET.get("location")
         if location is not None:
             queryset = queryset.filter(location__icontains=location)
-
-        # Job Type
-        job_type = self.request.GET.get("job_type")
-        if job_type:
-            queryset = queryset.filter(job_types__name=job_type)
+        # Job Types
+        job_types = self.request.GET.getlist("job_types")
+        if job_types:
+            queryset = queryset.filter(job_types__name__in=job_types)
+        # Remote Options
+        remote_options = self.request.GET.getlist("remote_options")
+        if remote_options:
+            queryset = queryset.filter(remote_options__choice__in=remote_options)
+        # Min/Max Salary
+        min_salary, max_salary = self.request.GET.get("min_salary"), self.request.GET.get("max_salary")
+        if min_salary:
+            queryset = queryset.filter(salary__gte=int(min_salary))
+        if max_salary:
+            queryset = queryset.filter(salary__lte=int(max_salary))
 
         return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data()
-        context["job_types"] = JobTypes.Types.choices
-        context["sort_options"] = (("-created_at", "Newest First"), ("created_at", "Oldest First"), ("-salary", "Salary (High to Low)"), ("salary", "Salary (Low to High)"))
+        context["filters"] = {
+            "job_types": JobType.Types.choices,
+            "selected_job_types": self.request.GET.getlist("job_types"),
+            "remote_options": tuple(RemoteOptions.remote_choices.items()),
+            "selected_remote_options": self.request.GET.getlist("remote_options"),
+            "sort_options": self.sort_options,
+        }
         return context

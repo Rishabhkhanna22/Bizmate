@@ -18,7 +18,7 @@
         }
     },
     {
-        "model": "hiring.job",
+        "model": "hiring.joblisting",
         "pk": 1,
         "fields": {
             "title": "Worker",

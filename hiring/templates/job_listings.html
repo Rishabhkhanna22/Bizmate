@@ -1,69 +1,68 @@
 {% extends 'base.html' %}
-{% block title %}Jobs{% endblock %}
+{% block title %}Job Listings{% endblock %}
 {% block content %}
-<h1>Jobs</h1>
-<!-- Search and filters -->
-<form method="get">
-    <div class="input-group mb-3">
-        <!-- Search bar -->
-        <input name="query" value="{{ request.GET.query }}" type="text" class="form-control" placeholder="Search">
-        <!-- Search button -->
-        <button class="btn btn-primary" type="submit">Search</button>
+<div class="container">
+    <div class="row">
+        <!-- Search and filters -->
+        <form method="get">
+            <div class="input-group mb-3">
+                <!-- Search input -->
+                <input name="query" value="{{ request.GET.query }}" type="text" class="form-control" placeholder="Search">
+                <!-- Show/hide filters button -->
+                <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#modalFilter">
+                    <i class="bi bi-sliders"></i> Filters
+                </button>
+                <!-- Search button -->
+                <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i></button>
+            </div>
+            <!-- Filters -->
+            <div class="modal mb-3" id="modalFilter" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Search Filters</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            {% include "partials/job_listings_filters.html" %}
+                        </div>
+                        <div class="modal-footer">
+                            <a class="btn btn-outline-secondary col" href="{% url 'job_listings' %}{% if request.GET.query %}?query={{ request.GET.query }}{% endif %}">Reset</a>
+                            <button class="btn btn-primary col" type="submit">Apply</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+        <!-- Job listings -->
+        {% for job in object_list %}
+            <a href="/dunno-whos-doing-this/{{ job.id }}" class="text-decoration-none mb-2">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ job.company }} - {{ job.title }}</h5>
+                        <h6 class="card-subtitle mb-2 text-body-secondary">{{ job.location }}</h6>
+                        <h6 class="card-subtitle mb-3 text-body-secondary">
+                            <span class="badge text-bg-info">£{{ job.salary }}</span>
+                            {% for jt in job.job_types.all %}
+                                <span class="badge text-bg-info">{{ jt.get_name_display }}</span>
+                            {% endfor %}
+                            {% for ro in job.remote_options.all %}
+                                <span class="badge text-bg-info">{{ ro.get_choice_display }}</span>
+                            {% endfor %}
+                        </h6>
+                        <p class="card-text">{{ job.description|truncatechars:"200" }}</p>
+                        <p class="card-text text-muted">Created {{ job.created_at|date:"d/m/y" }}</p>
+                    </div>
+                </div>
+            </a>
+        {% empty %}
+            <div>
+                <div class="border rounded text-center p-3">
+                    No jobs found.
+                </div>
+            </div>
+        {% endfor %}
+        {% include "partials/paginator.html" %}
     </div>
-    <!-- Filters -->
-    <div>
-        <h6 class="mb-3">Search Filters</h6>
-        <!-- Location filter -->
-        <div class="mb-3">
-            <label for="locationFilter" class="form-label">Location</label>
-            <input name="location" type="text" class="form-control" id="locationFilter" value="{{ request.GET.location }}">
-        </div>
-        <!-- Job type filter -->
-        <div class="mb-3">
-            <label for="jobTypeFilter" class="form-label">Job Type</label>
-            <select name="job_type" id="jobTypeFilter" class="form-select">
-                <option value=""></option>
-                {% for jt in job_types %}
-                    <option {% if request.GET.job_type == jt.0 %}selected{% endif %} value="{{ jt.0 }}">{{ jt.1 }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <!-- Sort -->
-        <div class="mb-3">
-            <label for="sortFilter" class="form-label">Sort By</label>
-            <select name="sort" id="sortFilter" class="form-select">
-                {% for s in sort_options %}
-                    <option {% if request.GET.sort == s.0 %}selected{% endif %} value="{{ s.0 }}">{{ s.1 }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="mb-3">
-            <button class="btn btn-primary" type="submit">Apply</button>
-        </div>
-    </div>
-</form>
-<!-- Job listings -->
-{% for job in object_list %}
-    <div class="card">
-        <a href="/job/{{ job.id }}">
-            <div>{{ job.company }}</div>
-            <div>{{ job.title }}</div>
-            <div>{{ job.location }}</div>
-            <div>£{{ job.salary }}</div>
-            {% for jt in job.job_types.all %}
-                <div>{{ jt.get_name_display }}</div>
-            {% endfor %}
-            {% for ro in job.remote_options.all %}
-                <div>{{ ro.get_choice_display }}</div>
-            {% endfor %}
-            <div>{{ job.description }}</div>
-            <div>Created {{ job.created_at|date:"d/m/y" }}</div>
-        </a>
-    </div>
-{% empty %}
-    <div>
-        No jobs found.
-    </div>
-{% endfor %}
-{% include "partials/paginator.html" %}
+</div>
 {% endblock %}

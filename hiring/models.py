@@ -43,7 +43,7 @@ class RemoteOptions(models.Model):
     def __str__(self):
         return f'{self.remote_choices[self.choice]}'
 
-class JobTypes(models.Model):
+class JobType(models.Model):
     class Types(models.TextChoices):
         FULL_TIME = "FT", _("Full-Time")
         PART_TIME = "PT", _("Part-Time")
@@ -56,7 +56,7 @@ class JobTypes(models.Model):
     def __str__(self):
         return f'{self.Types(self.name).label}'
 
-class Job(models.Model):
+class JobListing(models.Model):
     salary_format_choices = {
         'N': 'None',    #TODO: Add validator to check salary value is 0 if salary format is none
         'H': 'Hourly',
@@ -69,7 +69,7 @@ class Job(models.Model):
     company = models.CharField(max_length=50, blank=False) #Use CharField for now until other models are done
     description = models.TextField(max_length=1000)
 
-    job_types = models.ManyToManyField(JobTypes, blank=True) #May work better as a single choice field
+    job_types = models.ManyToManyField(JobType, blank=True) #May work better as a single choice field
     sector = models.CharField(max_length=64)    #May work better as a choice field. Can also be optional
 
     remote_options = models.ManyToManyField(RemoteOptions, blank=True) #May work better as a single choice field

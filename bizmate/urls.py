@@ -26,8 +26,8 @@ urlpatterns = [
     path('login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(next_page='landing'), name='logout'),
     path('dashboard/', views.dashboard, name='dashboard'),
-    path('jobs/', views.JobsView.as_view(), name='jobs'),
     path('create_job/',views.create_job, name='create_job'),
     path('edit_job/<int:job_id>',views.edit_job, name='edit_job'),
-    path('list_employer_jobs', views.list_employer_jobs, name='list_employer_jobs')
+    path('list_employer_jobs', views.list_employer_jobs, name='list_employer_jobs'),
+    path('job-listings/', views.JobListingsView.as_view(), name='job_listings')
 ]

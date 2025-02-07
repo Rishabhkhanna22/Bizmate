@@ -5,7 +5,7 @@ from django import forms
 
 import datetime
 
-from hiring.models import Job, RemoteOptions, DaysOfWeek, JobTypes
+from hiring.models import JobListing, RemoteOptions, DaysOfWeek, JobType
 from hiring.forms import CreateJobForm
 
 class CreateJobFormTestCase(TestCase):
@@ -19,7 +19,7 @@ class CreateJobFormTestCase(TestCase):
             "title": "Worker",
             "company": "Doe Company",
             "description": "Work in our company to earn money and do a job.",
-            "job_types": [JobTypes.objects.get_or_create(name='FT')[0]],
+            "job_types": [JobType.objects.get_or_create(name='FT')[0]],
             "sector": "Doing Work",
             "remote_options": [RemoteOptions.objects.get_or_create(choice='R')[0]],
             "location": "London, England",
@@ -67,11 +67,11 @@ class CreateJobFormTestCase(TestCase):
 
     def test_valid_form_can_be_saved(self):
         form = CreateJobForm(data=self.form_input)
-        before_count = Job.objects.count()
+        before_count = JobListing.objects.count()
         job = form.save(commit=False)
         job.created_by = User.objects.get(username="@johndoe")
         job.save()
-        after_count = Job.objects.count()
+        after_count = JobListing.objects.count()
         self.assertEqual(before_count + 1, after_count)
 
     def test_blank_title_invalid(self):
@@ -131,14 +131,14 @@ class CreateJobFormTestCase(TestCase):
 
     def test_multiple_job_types_valid(self):
         self.form_input['job_types'] = [
-            JobTypes.objects.get_or_create(name='FT')[0],
-            JobTypes.objects.get_or_create(name='PT')[0]
+            JobType.objects.get_or_create(name='FT')[0],
+            JobType.objects.get_or_create(name='PT')[0]
             ]
         form = CreateJobForm(data=self.form_input)
         self.assertTrue(form.is_valid())
 
     def test_invalid_job_types_invalid(self):
-        self.form_input['job_types'] = JobTypes.objects.get_or_create(name='S')[0]
+        self.form_input['job_types'] = JobType.objects.get_or_create(name='S')[0]
         form = CreateJobForm(data=self.form_input)
         self.assertFalse(form.is_valid())
 

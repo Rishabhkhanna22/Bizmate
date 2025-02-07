@@ -1,6 +1,6 @@
 [
     {
-        "model": "hiring.job",
+        "model": "hiring.joblisting",
         "pk": 2,
         "fields": {
             "title": "Software Engineer",
@@ -8,7 +8,7 @@
             "description": "Build apps and other stuff.",
             "job_types": [1],
             "sector": "Technology",
-            "remote_options": [],
+            "remote_options": [1],
             "location": "Manchester, England",
             "postcode": "M123",
             "salary_format": "Y",

@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.contrib.auth.models import User
 
 from hiring.forms import CreateJobForm
-from hiring.models import Job
+from hiring.models import JobListing
 
 class EditJobTestCase(TestCase):
 
@@ -17,7 +17,7 @@ class EditJobTestCase(TestCase):
     def setUp(self):
         self.user = User.objects.get(username='@johndoe')
         self.client.login(username='@johndoe', password='Password123')
-        self.job = Job.objects.first()
+        self.job = JobListing.objects.first()
         self.url = reverse('edit_job', args=[self.job.id])
         self.form_input = {
             "title": "Worker2",
@@ -46,19 +46,19 @@ class EditJobTestCase(TestCase):
         self.assertFalse(form.is_bound)
 
     def test_post_with_valid_data(self):
-        before_count = Job.objects.count()
+        before_count = JobListing.objects.count()
         response = self.client.post(self.url, self.form_input, follow = True)
-        after_count = Job.objects.count()
+        after_count = JobListing.objects.count()
         self.assertEqual(after_count, before_count)
-        self.assertEqual(Job.objects.first().title, self.form_input['title'])
+        self.assertEqual(JobListing.objects.first().title, self.form_input['title'])
         expected_redirect_url = reverse('list_employer_jobs')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_post_with_invalid_data(self):
-        before_count = Job.objects.count()
+        before_count = JobListing.objects.count()
         self.form_input['salary'] = 'S'
         response = self.client.post(self.url, self.form_input, follow = True)
-        after_count = Job.objects.count()
+        after_count = JobListing.objects.count()
         self.assertEqual(after_count, before_count)
 
         self.assertEqual(response.status_code, 200)

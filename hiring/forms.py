@@ -1,5 +1,5 @@
 from django import forms
-from hiring.models import Job
+from hiring.models import JobListing
 
 class SignUpForm(forms.Form):
     ROLE_CHOICES = [
@@ -14,7 +14,7 @@ class SignUpForm(forms.Form):
 class CreateJobForm(forms.ModelForm):
 
     class Meta:
-        model = Job
+        model = JobListing
         fields = [
             'title',
             'company',

@@ -5,9 +5,8 @@
                 <a
                     class="page-link"
                     href="{% if page_obj.number == 1 %}#{% else %}{% querystring page=1 %}{% endif %}"
-                    title="Go to first page"
                 >
-                    <span>&laquo;</span>
+                    <span>First</span>
                 </a>
             </li>
             {% if page_obj.has_previous %}
@@ -45,9 +44,8 @@
                 <a
                     class="page-link"
                     href="{% if page_obj.number == page_obj.paginator.num_pages %}#{% else %}{% querystring page=page_obj.paginator.num_pages %}{% endif %}"
-                    title="Go to last page"
                 >
-                    <span>&raquo;</span>
+                    <span>Last</span>
                 </a>
             </li>
         </ul>
