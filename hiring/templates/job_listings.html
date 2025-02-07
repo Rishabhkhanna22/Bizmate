@@ -27,7 +27,8 @@
                             {% include "partials/job_listings_filters.html" %}
                         </div>
                         <div class="modal-footer">
-                            <button class="btn btn-primary" type="submit">Apply</button>
+                            <a class="btn btn-outline-secondary col" href="{% url 'job_listings' %}{% if request.GET.query %}?query={{ request.GET.query }}{% endif %}">Reset</a>
+                            <button class="btn btn-primary col" type="submit">Apply</button>
                         </div>
                     </div>
                 </div>
