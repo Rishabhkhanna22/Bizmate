@@ -49,6 +49,9 @@ class Jobseeker(BaseUser):
 class Employer(BaseUser):
     company_name = models.CharField(max_length=50)
     about = models.TextField(max_length=500)
+    saved_jobseekers = models.ManyToManyField(
+        Jobseeker, related_name="saved_by_employers"
+    )
 
     class Meta:
         verbose_name = 'Employer'
