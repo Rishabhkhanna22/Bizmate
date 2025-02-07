@@ -19,7 +19,6 @@
                     {{ form.experience_level }}
                 </div>
             </div>
-            
             <div class="row mt-3">
                 <div class="col-md-4">
                     {{ form.availability.label_tag }}
@@ -46,6 +45,10 @@
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <span>{{ jobseeker.get_fullname }} {{ jobseeker.experience_level|title }}</span>
                             <!--<small class="text-muted">@{{ jobseeker.user.username }}</small> -->
+                            <form method="post" action="{% url 'send_invite' jobseeker.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success btn-sm">Invite</button>
+                            </form>
                         </li>
                     {% endfor %}
                 </ul>
