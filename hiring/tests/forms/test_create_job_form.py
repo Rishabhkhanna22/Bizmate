@@ -225,7 +225,68 @@ class CreateJobFormTestCase(TestCase):
         form = CreateJobForm(data=self.form_input)
         self.assertFalse(form.is_valid())
 
-    
+    def test_blank_salary_invalid(self):
+        self.form_input['salary'] = ''
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_null_salary_invalid(self):
+        self.form_input['salary'] = None
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_negative_salary_invalid(self):
+        self.form_input['salary'] = -1
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_blank_start_time_valid(self):
+        self.form_input['start_time'] = ''
+        form = CreateJobForm(data=self.form_input)
+        self.assertTrue(form.is_valid())
+
+    def test_null_start_time_valid(self):
+        self.form_input['start_time'] = None
+        form = CreateJobForm(data=self.form_input)
+        self.assertTrue(form.is_valid())
+
+    def test_invalid_start_time_invalid(self):
+        self.form_input['start_time'] = '25:00'
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_blank_end_time_valid(self):
+        self.form_input['end_time'] = ''
+        form = CreateJobForm(data=self.form_input)
+        self.assertTrue(form.is_valid())
+
+    def test_null_end_time_valid(self):
+        self.form_input['end_time'] = None
+        form = CreateJobForm(data=self.form_input)
+        self.assertTrue(form.is_valid())
+
+    def test_invalid_end_time_invalid(self):
+        self.form_input['end_time'] = '25:00'
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_blank_days_of_week_valid(self):
+        self.form_input['days_of_week'] = ''
+        form = CreateJobForm(data=self.form_input)
+        self.assertTrue(form.is_valid())
+
+    def test_multiple_days_of_week_valid(self):
+        self.form_input['days_of_week'] = [
+            DaysOfWeek.objects.get_or_create(day='MO')[0],
+            DaysOfWeek.objects.get_or_create(day='TU')[0]
+            ]
+        form = CreateJobForm(data=self.form_input)
+        self.assertTrue(form.is_valid())
+
+    def test_invalid_days_of_week_invalid(self):
+        self.form_input['days_of_week'] = DaysOfWeek.objects.get_or_create(day='S')[0]
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
 
     
 
