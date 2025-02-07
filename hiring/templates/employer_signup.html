@@ -4,7 +4,8 @@
 {% block content %}
 <section class="d-flex align-items-center justify-content-center vh-100">
     <div class="text-center">
-        <h3>Register your account</h3>
+        <h1 class="text-primary">bizmate.</h1>
+        <h3 class="mt-5">Register as an Employer</h3>
         <form method="post">
             {% csrf_token %}
             <div class="form-group text-start">
@@ -20,6 +21,7 @@
                 {{ form.password|add_class:"form-control" }}
             </div>
             <button type="submit" class="btn btn-primary btn-block w-100 mt-3">Register</button>
+            <a href="{% url 'login' %}" class="d-block text-decoration-none">Already have an account? Sign in</a>
         </form>
     </div>
 </section>

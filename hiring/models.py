@@ -11,23 +11,21 @@ class BaseUser(models.Model):
 
 # Jobseeker model inheriting from BaseUser
 class Jobseeker(BaseUser):
-    first_name = models.CharField(max_length=50)
-    last_name = models.CharField(max_length=50)
     education = models.TextField(blank=True)
     experience = models.TextField(blank=True)
     skills = models.TextField(blank=True)
     cv_file = models.FileField(upload_to='cv_files/', null=True, blank=True)
-
+    
     class Meta:
         verbose_name = 'Jobseeker'
         verbose_name_plural = 'Jobseekers'
 
     def __str__(self):
-        return f"Jobseeker: {self.get_fullname}"
+        return f"Jobseeker: {self._get_fullname}"
     
     @property
-    def get_fullname(self):
-        return f"{self.first_name} {self.last_name}"
+    def _get_fullname(self):
+        return f"{self.user.first_name} {self.user.last_name}"
 
 # Employer model inheriting from BaseUser
 class Employer(BaseUser):
@@ -40,4 +38,3 @@ class Employer(BaseUser):
 
     def __str__(self):
         return f"Employer: {self.company_name}"
-    
