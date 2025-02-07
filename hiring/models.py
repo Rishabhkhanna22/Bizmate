@@ -4,12 +4,18 @@ from django.contrib.auth.models import User
 # Abstract base model for users
 class BaseUser(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
+    profile_picture = models.ImageField(upload_to='profile_pics/', null=True, blank=True)
 
     class Meta:
         abstract = True
 
 # Jobseeker model inheriting from BaseUser
 class Jobseeker(BaseUser):
+    education = models.TextField(blank=True)
+    experience = models.TextField(blank=True)
+    skills = models.TextField(blank=True)
+    cv_file = models.FileField(upload_to='cv_files/', null=True, blank=True)
+    
     class Meta:
         verbose_name = 'Jobseeker'
         verbose_name_plural = 'Jobseekers'

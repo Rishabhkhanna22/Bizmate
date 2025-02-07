@@ -39,6 +39,22 @@ class JobseekerSignUpForm(UserSignUpForm, forms.ModelForm):
         jobseeker = Jobseeker(user=user)
         if commit: jobseeker.save()
         return jobseeker
+
+#Employer account management form
+class EmployerProfileForm(forms.ModelForm):
+    profile_picture = forms.ImageField(required=False)
+
+    class Meta:
+        model = Employer
+        fields = ['company_name', 'about', 'profile_picture'] 
+
+#Jobseeker account management form
+class JobseekerProfileForm(forms.ModelForm):
+    profile_picture = forms.ImageField(required=False)
+
+    class Meta:
+        model = Jobseeker
+        fields = ['first_name', 'last_name', 'education', 'skills', 'experience', 'profile_picture', 'cv_file']
     
     # Split full name into first name and last name
     def _split_fullname(self, fullname):
