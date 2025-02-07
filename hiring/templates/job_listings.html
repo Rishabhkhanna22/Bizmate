@@ -31,13 +31,37 @@
                             </div>
                             <!-- Job type filter -->
                             <div class="mb-3">
-                                <label for="jobTypeFilter" class="form-label">Job Type</label>
-                                <select name="job_type" id="jobTypeFilter" class="form-select">
-                                    <option value=""></option>
-                                    {% for jt in job_types %}
-                                        <option {% if request.GET.job_type == jt.0 %}selected{% endif %} value="{{ jt.0 }}">{{ jt.1 }}</option>
-                                    {% endfor %}
-                                </select>
+                                <label class="form-label">Job Types</label>
+                                {% for jt in job_types %}
+                                    <div class="form-check">
+                                        <input
+                                            name="job_types"
+                                            type="checkbox"
+                                            class="form-check-input"
+                                            value="{{ jt.0 }}"
+                                            id="job-types-checkbox-{{ jt.0 }}"
+                                            {% if jt.0 in selected_job_types %}checked{% endif %}
+                                        >
+                                        <label for="job-types-checkbox-{{ jt.0 }}" class="form-check-label">{{ jt.1 }}</label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <!-- Remote options filter -->
+                            <div class="mb-3">
+                                <label class="form-label">Remote Options</label>
+                                {% for ro in remote_options %}
+                                    <div class="form-check">
+                                        <input
+                                            name="remote_options"
+                                            type="checkbox"
+                                            class="form-check-input"
+                                            value="{{ ro.0 }}"
+                                            id="remote-options-checkbox-{{ ro.0 }}"
+                                            {% if ro.0 in selected_remote_options %}checked{% endif %}
+                                        >
+                                        <label for="remote-options-checkbox-{{ ro.0 }}" class="form-check-label">{{ ro.1 }}</label>
+                                    </div>
+                                {% endfor %}
                             </div>
                             <!-- Sort -->
                             <div class="mb-3">

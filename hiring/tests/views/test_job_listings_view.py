@@ -17,6 +17,7 @@ class JobListingsViewTestCase(StaticLiveServerTestCase):
         'hiring/tests/fixtures/default_employer.json',
         'hiring/tests/fixtures/second_job_listing.json',
         'hiring/tests/fixtures/job_types.json',
+        'hiring/tests/fixtures/remote_options.json',
     ]
 
     def setUp(self):
@@ -51,7 +52,7 @@ class JobListingsViewTestCase(StaticLiveServerTestCase):
 
     def test_job_listings_search(self):
         search_input = self.driver.find_element(By.NAME, "query")
-        search_input.send_keys("app")
+        search_input.send_keys("software engineer")
         self.search_button.click()
         listings = self.driver.find_elements(By.CLASS_NAME, "card")
         self.assertEqual(len(listings), 1)
@@ -64,7 +65,7 @@ class JobListingsViewTestCase(StaticLiveServerTestCase):
         listings = self.driver.find_elements(By.CLASS_NAME, "card")
         self.assertEqual(len(listings), 0)
 
-    def test_job_listings_location(self):
+    def test_job_listings_location_filter(self):
         self.show_filters()
         search_input = self.driver.find_element(By.NAME, "location")
         search_input.send_keys("London")
@@ -73,10 +74,17 @@ class JobListingsViewTestCase(StaticLiveServerTestCase):
         self.assertEqual(len(listings), 1)
         self.assertIn("Doe Company", listings[0].text)
 
-    def test_job_listings_job_types(self):
+    def test_job_listings_job_types_filter(self):
         self.show_filters()
-        select = Select(self.driver.find_element(By.NAME, "job_type"))
-        select.select_by_visible_text("Full-Time")
+        self.driver.find_element(By.ID, "job-types-checkbox-FT").click()
+        self.filter_button.click()
+        listings = self.driver.find_elements(By.CLASS_NAME, "card")
+        self.assertEqual(len(listings), 1)
+        self.assertIn("Meta", listings[0].text)
+
+    def test_job_listings_remote_options_filter(self):
+        self.show_filters()
+        self.driver.find_element(By.ID, "remote-options-checkbox-R").click()
         self.filter_button.click()
         listings = self.driver.find_elements(By.CLASS_NAME, "card")
         self.assertEqual(len(listings), 1)
