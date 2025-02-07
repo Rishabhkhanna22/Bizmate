@@ -74,6 +74,89 @@ class CreateJobFormTestCase(TestCase):
         after_count = Job.objects.count()
         self.assertEqual(before_count + 1, after_count)
 
+    def test_blank_title_invalid(self):
+        self.form_input['title'] = ''
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_null_title_invalid(self):
+        self.form_input['title'] = None
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_overlong_title_invalid(self):
+        self.form_input['title'] = 'x' * 51
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_overshort_title_invalid(self):
+        self.form_input['title'] = 'x' * 3
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_blank_company_invalid(self):
+        self.form_input['company'] = ''
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+        
+    def test_null_company_invalid(self):
+        self.form_input['company'] = None
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_overlong_company_invalid(self):
+        self.form_input['company'] = 'x' * 51
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_blank_description_invalid(self):
+        self.form_input['description'] = ''
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_null_description_invalid(self):
+        self.form_input['description'] = None
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_overlong_description_invalid(self):
+        self.form_input['description'] = 'x' * 1001
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_blank_job_types_valid(self):
+        self.form_input['job_types'] = ''
+        form = CreateJobForm(data=self.form_input)
+        self.assertTrue(form.is_valid())
+
+    def test_multiple_job_types_valid(self):
+        self.form_input['job_types'] = [
+            JobTypes.objects.get_or_create(name='FT')[0],
+            JobTypes.objects.get_or_create(name='PT')[0]
+            ]
+        form = CreateJobForm(data=self.form_input)
+        self.assertTrue(form.is_valid())
+
+    def test_invalid_job_types_invalid(self):
+        self.form_input['job_types'] = JobTypes.objects.get_or_create(name='S')[0]
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_blank_sector_invalid(self):
+        self.form_input['sector'] = ''
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_null_sector_invalid(self):
+        self.form_input['sector'] = None
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_overlong_sector_invalid(self):
+        self.form_input['sector'] = 'x' * 65
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+    
     
 
     
