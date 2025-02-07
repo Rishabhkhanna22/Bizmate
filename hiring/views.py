@@ -3,12 +3,11 @@ from django.contrib.auth import login
 from django.contrib.auth.models import User
 from .models import Jobseeker, Employer, Notification
 from .forms import UserSignUpForm
-from .forms import EmployerSignUpForm, JobseekerSignUpForm, SearchJobseekerForm
+from .forms import EmployerSignUpForm, JobseekerSignUpForm, SearchJobseekerForm, JobseekerProfileForm, EmployerProfileForm
 from .models import Jobseeker, Employer
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-
-
+from django.http import FileResponse, HttpResponse
 # View for the landing page
 def landing(request):
     return render(request, 'landing.html')
@@ -18,29 +17,14 @@ def account_type(request):
 
 # View for employer signup page
 def employer_signup(request):
-    if request.method == 'POST':
-        form = EmployerSignUpForm(request.POST)
-        if form.is_valid():
-            employer = form.save()
-            login(request, employer.user)
-            return redirect('dashboard')
-    else:
-        form = EmployerSignUpForm()
-    return render(request, 'employer_signup.html', {'form': form})
+    return _signup(request, EmployerSignUpForm, 'employer_signup.html')
 
 # View for jobseeker signup page
 def jobseeker_signup(request):
-    if request.method == 'POST':
-        form = JobseekerSignUpForm(request.POST)
-        if form.is_valid():
-            jobseeker = form.save()
-            login(request, jobseeker.user)
-            return redirect('dashboard')
-    else:
-        form = JobseekerSignUpForm()
-    return render(request, 'jobseeker_signup.html', {'form': form})
+    return _signup(request, JobseekerSignUpForm, 'jobseeker_signup.html')
 
 # View for the dashboard page
+@login_required
 def dashboard(request):
     return render(request, 'dashboard.html')
 
@@ -63,10 +47,14 @@ def send_invite(request, jobseeker_id):
     return redirect('search_jobseeker')
 
 def signup(request):
-    if request.method == 'POST':
-        form = SignUpForm(request.POST)
+  if request.method == 'POST':
+        if Jobseeker.objects.filter(user=request.user).exists():
+            form = JobseekerProfileForm(request.POST, request.FILES, instance=profile) 
+        else: 
+            form= EmployerProfileForm(request.POST, request.FILES, instance=profile)
+
         if form.is_valid():
-            user = User.objects.create_user(username=form.cleaned_data['username'], password=form.cleaned_data['password'])
+          user = User.objects.create_user(username=form.cleaned_data['username'], password=form.cleaned_data['password'])
             role = form.cleaned_data['role']
             if role == 'jobseeker':
                 Jobseeker.objects.create(user=user, name=form.cleaned_data['name'])
@@ -77,6 +65,20 @@ def signup(request):
     else:
         form = SignUpForm()
     return render(request, 'signup.html', {'form': form})
+
+# View for account management
+def edit_profile(request):
+    if Jobseeker.objects.filter(user=request.user).exists():
+        profile = Jobseeker.objects.get(user=request.user)
+        form = JobseekerProfileForm(instance=profile)
+    elif Employer.objects.filter(user=request.user).exists():
+        profile = Employer.objects.get(user=request.user)
+        form = EmployerProfileForm(instance=profile)
+    else:
+        form.save()
+        return redirect('dashboard') 
+
+    return render(request, 'edit_profile.html', {'form': form})
 
 def notifications(request):
     user = request.user
@@ -101,3 +103,29 @@ def search_jobseeker(request):
     jobseekers = form.filter_jobseekers()
 
     return render(request, 'search_jobseeker.html', {'form': form, 'jobseekers': jobseekers})
+
+@login_required
+# View for downloading CV
+def download_cv(request):
+    jobseeker = get_object_or_404(Jobseeker, user=request.user)
+     
+    if not jobseeker.cv_file.name:
+        return HttpResponse("No CV uploaded", status=404)
+
+    return FileResponse(jobseeker.cv_file.open(), as_attachment=True)
+
+# Helper function to validate form data
+def _validate_form(request, form):
+    if form.is_valid():
+        user_type = form.save()
+        login(request, user_type.user)
+        return redirect('dashboard')
+
+# Helper function to handle user signup
+def _signup(request, form_class, template_name):
+    if request.method == 'POST':
+        form = form_class(request.POST)
+        response =  _validate_form(request, form)
+        if response: return response
+    form = form_class()
+    return render(request, template_name, {'form': form})

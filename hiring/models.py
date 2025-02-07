@@ -4,49 +4,36 @@ from django.contrib.auth.models import User
 # Abstract base model for users
 class BaseUser(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
+    profile_picture = models.ImageField(upload_to='profile_pics/', null=True, blank=True)
 
-
-class Notification(models.Model):
-    recipient = models.ForeignKey(User, on_delete=models.CASCADE, null=False, blank=False)
-    type = models.TextField()
-    created_at = models.DateTimeField(auto_now_add=True)
-    is_read = models.BooleanField(default=False)
+    class Meta:
+        abstract = True
 
 # Jobseeker model inheriting from BaseUser
 class Jobseeker(BaseUser):
-    first_name = models.CharField(max_length=50)
-    last_name = models.CharField(max_length=50)
-    location = models.CharField(max_length=100, blank=True, null=True)
-    skills = models.TextField(blank=True, null=True)
-
-    EXPERIENCE_LEVEL_CHOICES = [
-        ("junior", "Junior"),
-        ("mid", "Mid-level"),
-        ("senior", "Senior"),
-    ]
-    experience_level = models.CharField(
-        max_length=10, choices=EXPERIENCE_LEVEL_CHOICES, blank=True, null=True
-    )
-
     AVAILABILITY_CHOICES = [
         ("full-time", "Full-time"),
         ("part-time", "Part-time"),
         ("freelance", "Freelance"),
     ]
-    availability = models.CharField(
-        max_length=10, choices=AVAILABILITY_CHOICES, blank=True, null=True
-    )
-
+    availability = models.CharField(max_length=10, choices=AVAILABILITY_CHOICES, blank=True, null=True)
+    location = models.CharField(max_length=100, blank=True, null=True)
+    skills = models.TextField(blank=True, null=True)
+    education = models.TextField(blank=True)
+    experience = models.TextField(blank=True)
+    skills = models.TextField(blank=True)
+    cv_file = models.FileField(upload_to='cv_files/', null=True, blank=True)
+    
     class Meta:
         verbose_name = 'Jobseeker'
         verbose_name_plural = 'Jobseekers'
 
     def __str__(self):
-        return f"Jobseeker: {self.get_fullname}"
-
+        return f"Jobseeker: {self._get_fullname}"
+    
     @property
-    def get_fullname(self):
-        return f"{self.first_name} {self.last_name}"
+    def _get_fullname(self):
+        return f"{self.user.first_name} {self.user.last_name}"
 
 # Employer model inheriting from BaseUser
 class Employer(BaseUser):
@@ -59,3 +46,9 @@ class Employer(BaseUser):
 
     def __str__(self):
         return f"Employer: {self.company_name}"
+      
+class Notification(models.Model):
+    recipient = models.ForeignKey(User, on_delete=models.CASCADE, null=False, blank=False)
+    type = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_read = models.BooleanField(default=False)
