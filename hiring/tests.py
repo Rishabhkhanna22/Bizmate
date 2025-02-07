@@ -2,7 +2,7 @@ from django.test import TestCase, SimpleTestCase, Client
 from django.urls import reverse
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
-from .models import Jobseeker, Employer, Notification
+from .models import Jobseeker, Employer, Notification, Application
 from .forms import JobseekerSignUpForm, EmployerSignUpForm, SearchJobseekerForm
 from django.contrib.messages import get_messages
 
@@ -554,3 +554,19 @@ class ProfileEditTests(TestCase):
         response = self.client.get(reverse('download_cv'))
         self.assertEqual(response.status_code, 404)
         self.assertContains(response, "No CV uploaded", status_code=404)
+        
+class ApplicationTests(TestCase):
+
+    def setUp(self):
+        self.user = User.objects.create_user(username="jobseeker1", password="pw")
+        self.jobseeker = Jobseeker.objects.create(user=self.user, name="jobseeker1")
+
+        self.application = Application.objects.create(
+            jobseeker=self.jobseeker,
+            status=Application.Status.APPLIED
+        )
+
+    def test_application_retrieval_for_jobseeker(self):
+        self.client.login(username="jobseeker1", password="pw)
+        response = self.client.get("/dashboard/")
+        self.assertContains(response, "Applied")

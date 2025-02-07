@@ -3,11 +3,12 @@ from django.contrib.auth import login
 from django.contrib.auth.models import User
 from .models import Jobseeker, Employer, Notification
 from .forms import UserSignUpForm
-from .forms import EmployerSignUpForm, JobseekerSignUpForm, SearchJobseekerForm, JobseekerProfileForm, EmployerProfileForm
-from .models import Jobseeker, Employer
+from .forms import EmployerSignUpForm, JobseekerSignUpForm, SearchJobseekerForm, JobseekerProfileForm, EmployerProfileForm, SignUpForm
+from .models import Jobseeker, Employer, Application
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import FileResponse, HttpResponse
+
 # View for the landing page
 def landing(request):
     return render(request, 'landing.html')
@@ -26,7 +27,9 @@ def jobseeker_signup(request):
 # View for the dashboard page
 @login_required
 def dashboard(request):
-    return render(request, 'dashboard.html')
+    jobseeker = getattr(request.user, 'jobseeker', None) if request.user.is_authenticated else None
+    applications = Application.objects.filter(jobseeker=jobseeker) if jobseeker else []
+    return render(request, 'dashboard.html', {'applications': applications})
 
 @login_required
 def send_invite(request, jobseeker_id):

@@ -52,3 +52,17 @@ class Notification(models.Model):
     type = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     is_read = models.BooleanField(default=False)
+
+class Application(models.Model):
+    class Status(models.TextChoices):
+        APPLIED = "AP", "Applied"
+        UNDER_REVIEW = "UR", "Under Review"
+        INTERVIEW = "IN", "Interview Scheduled"
+        OFFERED = "OF", "Offered"
+        REJECTED = "RJ", "Rejected"
+
+    jobseeker = models.ForeignKey(Jobseeker, on_delete=models.CASCADE)
+    # job = models.ForeignKey(Job, on_delete=models.CASCADE)
+    status = models.CharField(max_length=2, choices=Status.choices, default=Status.APPLIED)
+    applied_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
