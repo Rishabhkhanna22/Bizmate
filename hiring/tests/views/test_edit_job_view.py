@@ -8,10 +8,8 @@ from hiring.models import JobPosting
 class EditJobTestCase(TestCase):
 
     fixtures = [
-        'hiring/tests/fixtures/default_employer.json',
-        'hiring/tests/fixtures/days_of_week.json',
-        'hiring/tests/fixtures/job_types.json',
-        'hiring/tests/fixtures/remote_options.json'
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/job_postings.json',
     ]
 
     def setUp(self):
@@ -33,7 +31,7 @@ class EditJobTestCase(TestCase):
         }
 
     def test_edit_job_url(self):
-        self.assertEqual(self.url, f'/edit_job/{self.job.id}')
+        self.assertEqual(self.url, f'/edit_job/{self.job.id}/')
 
     def test_get_edit_job(self):
         response = self.client.get(self.url)

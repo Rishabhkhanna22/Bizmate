@@ -7,22 +7,25 @@ import datetime
 from hiring.models import JobPosting, RemoteOptions, DaysOfWeek, JobType
 
 class JobPostingTestCase(TestCase):
-    
+
     fixtures = [
-        'hiring/tests/fixtures/default_employer.json'
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/job_postings.json',
     ]
 
     def setUp(self):
         self.user = User.objects.get(username="@johndoe")
-        self.listing = JobPosting.objects.get(company="Doe Company")
-    
+        # self.listing = JobPosting.objects.get(company="Doe Company")
+        self.listing = self.user.jobposting_set.first()
+
     def test_valid_listing_is_valid(self):
         self._assert_job_listing_is_valid()
-    
-    def test_listing_without_company_is_invalid(self):
-        self.listing.company = None
-        self._assert_job_listing_is_invalid()
-    
+
+    # Company field now depends on company_name in Employer model
+    # def test_listing_without_company_is_invalid(self):
+    #     self.listing.company = None
+    #     self._assert_job_listing_is_invalid()
+
     def test_listing_blank_title_invalid(self):
         self.listing.title = ""
         self._assert_job_listing_is_invalid()
@@ -105,12 +108,12 @@ class JobPostingTestCase(TestCase):
         self.listing.location = None
         self._assert_job_listing_is_invalid()  
 
-    def test_listing_location_lte_50_valid(self):
-        self.listing.location = "x" * 50
+    def test_listing_location_lte_100_valid(self):
+        self.listing.location = "x" * 100
         self._assert_job_listing_is_valid()
-    
-    def test_listing_location_gt_50_invalid(self):
-        self.listing.location = "x" * 51
+
+    def test_listing_location_gt_100_invalid(self):
+        self.listing.location = "x" * 101
         self._assert_job_listing_is_invalid()
 
     def test_listing_postcode_lte_8_valid(self):
@@ -209,9 +212,9 @@ class JobPostingTestCase(TestCase):
         self._assert_job_listing_is_invalid()
 
     def test_delete_created_by_user_deletes_listing(self):
-        self.assertEqual(JobPosting.objects.count(), 1)
+        self.assertEqual(JobPosting.objects.count(), 2)
         self.user.delete()
-        self.assertEqual(JobPosting.objects.count(), 0)
+        self.assertEqual(JobPosting.objects.count(), 1)
 
     def test_listing_char_created_at_invalid(self):
         self.listing.created_at = "S"

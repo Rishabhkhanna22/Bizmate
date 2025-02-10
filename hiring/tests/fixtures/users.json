@@ -1,0 +1,62 @@
+[
+    {
+        "model": "auth.user",
+        "pk": 1,
+        "fields": {
+            "password": "pbkdf2_sha256$870000$RGJ6MivPmKLqNEgHBOFhCF$3kFZSXYdjZAmqyTebZFlfg992pWrUEBO3jokoJ0IJ4Y=",
+            "last_login": "2025-01-29T21:19:33.018Z", 
+            "is_superuser": false,
+            "username": "@johndoe",
+            "first_name": "",
+            "last_name": "",
+            "email": "",
+            "is_staff": false,
+            "is_active": true,
+            "date_joined": "2025-01-29T21:19:32.798Z",
+            "groups": [],
+            "user_permissions": []
+        }
+    },
+    {
+        "model": "hiring.employer",
+        "pk": 1,
+        "fields": {
+            "user": 1,
+            "profile_picture": "",
+            "company_name": "Doe Company",
+            "about": "",
+            "saved_jobseekers": []
+        }
+    },
+
+
+    {
+        "model": "auth.user",
+        "pk": 2,
+        "fields": {
+            "password": "pbkdf2_sha256$870000$RGJ6MivPmKLqNEgHBOFhCF$3kFZSXYdjZAmqyTebZFlfg992pWrUEBO3jokoJ0IJ4Y=",
+            "last_login": "2025-01-29T21:19:33.018Z", 
+            "is_superuser": false,
+            "username": "@zuck",
+            "first_name": "",
+            "last_name": "",
+            "email": "",
+            "is_staff": false,
+            "is_active": true,
+            "date_joined": "2025-01-29T21:19:32.798Z",
+            "groups": [],
+            "user_permissions": []
+        }
+    },
+    {
+        "model": "hiring.employer",
+        "pk": 2,
+        "fields": {
+            "user": 2,
+            "profile_picture": "",
+            "company_name": "Meta",
+            "about": "",
+            "saved_jobseekers": []
+        }
+    }
+]

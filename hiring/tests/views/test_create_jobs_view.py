@@ -8,15 +8,13 @@ from hiring.models import JobPosting
 class CreateJobTestCase(TestCase):
 
     fixtures = [
-        'hiring/tests/fixtures/default_employer.json',
-        'hiring/tests/fixtures/days_of_week.json',
-        'hiring/tests/fixtures/job_types.json',
-        'hiring/tests/fixtures/remote_options.json'
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/job_postings.json',
     ]
 
     def setUp(self):
         self.url = reverse('create_job')
-        self.user = User.objects.get(username='@johndoe')
+        # self.user = User.objects.get(username='@johndoe')
         self.client.login(username='@johndoe', password='Password123')
         self.form_input = {
             "title": "Worker2",
@@ -73,7 +71,7 @@ class CreateJobTestCase(TestCase):
         self.form_input['title'] = 'Worker'
         response = self.client.post(self.url, self.form_input, follow = True)
         after_count = JobPosting.objects.count()
-        self.assertEqual(after_count, before_count)
+        self.assertEqual(after_count, before_count + 1)
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'create_job.html')

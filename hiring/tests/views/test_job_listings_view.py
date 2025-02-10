@@ -14,10 +14,8 @@ class JobPostingsViewTestCase(StaticLiveServerTestCase):
     """Test job postings view."""
 
     fixtures = [
-        'hiring/tests/fixtures/default_employer.json',
-        'hiring/tests/fixtures/second_job_listing.json',
-        'hiring/tests/fixtures/job_types.json',
-        'hiring/tests/fixtures/remote_options.json',
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/job_postings.json',
     ]
 
     def setUp(self):
