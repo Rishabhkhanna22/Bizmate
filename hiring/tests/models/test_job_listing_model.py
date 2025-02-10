@@ -4,9 +4,9 @@ from django.contrib.auth.models import User
 
 import datetime
 
-from hiring.models import JobListing, RemoteOptions, DaysOfWeek, JobType
+from hiring.models import JobPosting, RemoteOptions, DaysOfWeek, JobType
 
-class JobListingTestCase(TestCase):
+class JobPostingTestCase(TestCase):
     
     fixtures = [
         'hiring/tests/fixtures/default_employer.json'
@@ -14,7 +14,7 @@ class JobListingTestCase(TestCase):
 
     def setUp(self):
         self.user = User.objects.get(username="@johndoe")
-        self.listing = JobListing.objects.get(company="Doe Company")
+        self.listing = JobPosting.objects.get(company="Doe Company")
     
     def test_valid_listing_is_valid(self):
         self._assert_job_listing_is_valid()
@@ -209,9 +209,9 @@ class JobListingTestCase(TestCase):
         self._assert_job_listing_is_invalid()
 
     def test_delete_created_by_user_deletes_listing(self):
-        self.assertEqual(JobListing.objects.count(), 1)
+        self.assertEqual(JobPosting.objects.count(), 1)
         self.user.delete()
-        self.assertEqual(JobListing.objects.count(), 0)
+        self.assertEqual(JobPosting.objects.count(), 0)
 
     def test_listing_char_created_at_invalid(self):
         self.listing.created_at = "S"
@@ -230,7 +230,3 @@ class JobListingTestCase(TestCase):
     def _assert_job_listing_is_invalid(self):
         with self.assertRaises(AssertionError):
             self._assert_job_listing_is_valid()
-
-
-
-

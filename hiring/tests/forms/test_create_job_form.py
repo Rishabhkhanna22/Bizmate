@@ -5,7 +5,7 @@ from django import forms
 
 import datetime
 
-from hiring.models import JobListing, RemoteOptions, DaysOfWeek, JobType
+from hiring.models import JobPosting, RemoteOptions, DaysOfWeek, JobType
 from hiring.forms import CreateJobForm
 
 class CreateJobFormTestCase(TestCase):
@@ -67,11 +67,11 @@ class CreateJobFormTestCase(TestCase):
 
     def test_valid_form_can_be_saved(self):
         form = CreateJobForm(data=self.form_input)
-        before_count = JobListing.objects.count()
+        before_count = JobPosting.objects.count()
         job = form.save(commit=False)
         job.created_by = User.objects.get(username="@johndoe")
         job.save()
-        after_count = JobListing.objects.count()
+        after_count = JobPosting.objects.count()
         self.assertEqual(before_count + 1, after_count)
 
     def test_blank_title_invalid(self):
@@ -133,7 +133,7 @@ class CreateJobFormTestCase(TestCase):
         self.form_input['job_types'] = [
             JobType.objects.get_or_create(name='FT')[0],
             JobType.objects.get_or_create(name='PT')[0]
-            ]
+        ]
         form = CreateJobForm(data=self.form_input)
         self.assertTrue(form.is_valid())
 
@@ -166,7 +166,7 @@ class CreateJobFormTestCase(TestCase):
         self.form_input['remote_options'] = [
             RemoteOptions.objects.get_or_create(choice='R')[0],
             RemoteOptions.objects.get_or_create(choice='O')[0]
-            ]
+        ]
         form = CreateJobForm(data=self.form_input)
         self.assertTrue(form.is_valid())
 
@@ -279,7 +279,7 @@ class CreateJobFormTestCase(TestCase):
         self.form_input['days_of_week'] = [
             DaysOfWeek.objects.get_or_create(day='MO')[0],
             DaysOfWeek.objects.get_or_create(day='TU')[0]
-            ]
+        ]
         form = CreateJobForm(data=self.form_input)
         self.assertTrue(form.is_valid())
 
@@ -287,10 +287,3 @@ class CreateJobFormTestCase(TestCase):
         self.form_input['days_of_week'] = DaysOfWeek.objects.get_or_create(day='S')[0]
         form = CreateJobForm(data=self.form_input)
         self.assertFalse(form.is_valid())
-
-    
-
-
-
-
-    

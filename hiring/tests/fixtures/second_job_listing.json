@@ -1,6 +1,6 @@
 [
     {
-        "model": "hiring.joblisting",
+        "model": "hiring.jobposting",
         "pk": 2,
         "fields": {
             "title": "Software Engineer",

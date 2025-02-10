@@ -587,7 +587,7 @@ class FavouriteTests(TestCase):
             location="Test Location",
             minimum_criteria="Test Minimum Criteria",
             desirable_criteria="Test Desirable Criteria",
-            posted_by=self.user
+            created_by=self.user
         )
 
         # Set up the client and log in the user
@@ -767,7 +767,7 @@ class JobModelTest(TestCase):
         self.user = User.objects.create_user(
             username="employer", password="password123"
         )
-        self.job = JobListing.objects.create(
+        self.job = JobPosting.objects.create(
             title="Software Engineer",
             company="Tech Corp",
             description="Develop software applications.",
@@ -809,7 +809,7 @@ class ApplicationModelTest(TestCase):
         self.jobseeker_user = User.objects.create_user(
             username="jobseeker", password="password123"
         )
-        self.job = JobListing.objects.create(
+        self.job = JobPosting.objects.create(
             title="Software Engineer",
             company="Tech Corp",
             description="Develop software applications.",
@@ -838,7 +838,7 @@ class ApplicationModelTest(TestCase):
     
     def setUp(self):
         self.user = User.objects.create_user(username="testuser", password="password")
-        self.job = JobListing.objects.create(title="Test JobListing", description="JobListing Description", created_by=self.user)
+        self.job = JobPosting.objects.create(title="Test JobPosting", description="JobPosting Description", created_by=self.user)
     
     def test_create_application(self):
         application = Application.objects.create(

@@ -2,15 +2,25 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.models import User
-from .models import Jobseeker, Employer, Notification, JobType
-from .forms import EmployerSignUpForm, JobseekerSignUpForm, SearchJobseekerForm, JobseekerProfileForm, EmployerProfileForm, UserSignUpForm, CreateJobForm
-from .models import Jobseeker, Employer, Application, JobPosting, Favourite, JobListing, JobType, RemoteOptions
 from django.contrib.auth.decorators import login_required
-from django.contrib import messages
 from django.http import FileResponse, HttpResponse
 from django.urls import reverse
 from django.views.generic.list import ListView
 from django.db.models import Q
+
+from hiring.forms import (
+    EmployerSignUpForm, JobseekerSignUpForm,
+    SearchJobseekerForm, JobseekerProfileForm,
+    EmployerProfileForm, UserSignUpForm,
+    CreateJobForm,
+)
+from hiring.models import (
+    Jobseeker, Employer,
+    JobPosting, Application, Favourite,
+    JobType, RemoteOptions,
+    Notification,
+)
+
 
 def landing(request):
     return render(request, 'landing.html')
@@ -176,11 +186,11 @@ def edit_job(request, job_id):
         return redirect('dashboard')
     """
 
-    if not JobListing.objects.filter(id=job_id).exists():
+    if not JobPosting.objects.filter(id=job_id).exists():
         messages.error(request, "Job Listing does not exist")
         return redirect('dashboard')
 
-    job = JobListing.objects.get(id=job_id)
+    job = JobPosting.objects.get(id=job_id)
 
     if not job.created_by == request.user:
         messages.error(request, "You are not the creator of this job listing.")
@@ -210,7 +220,7 @@ def list_employer_jobs(request):
 class JobListingsView(ListView):
     """Show job listings to job seekers."""
 
-    model = JobListing
+    model = JobPosting
     template_name = "job_listings.html"
     paginate_by = 25
     sort_options = (
@@ -256,7 +266,7 @@ class JobListingsView(ListView):
         context["filters"] = {
             "job_types": JobType.Types.choices,
             "selected_job_types": self.request.GET.getlist("job_types"),
-            "remote_options": tuple(RemoteOptions.remote_choices.items()),
+            "remote_options": RemoteOptions.REMOTE_CHOICES,
             "selected_remote_options": self.request.GET.getlist("remote_options"),
             "sort_options": self.sort_options,
         }
@@ -265,7 +275,7 @@ class JobListingsView(ListView):
 @login_required
 def job_applicants(request, job_id):  
     job = get_object_or_404(Job, id=job_id, created_by=request.user)  
-    applications = job.applications.all()  
+    applications = job.applications.all()
     return render(request, 'applicants.html', {'job': job, 'applications': applications})
 
 @login_required

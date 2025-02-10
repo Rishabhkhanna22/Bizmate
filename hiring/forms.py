@@ -1,8 +1,10 @@
 from re import split
 from django import forms
 from django.contrib.auth.models import User
-from .models import Employer, Jobseeker, JobListing
 from django.db.models import Q
+
+from hiring.models import Employer, Jobseeker, JobPosting
+
 
 # Abstract user sign-up form
 class UserSignUpForm(forms.Form):
@@ -33,6 +35,11 @@ class JobseekerSignUpForm(UserSignUpForm, forms.ModelForm):
         model = Jobseeker
         fields = []
 
+    # Split full name into first name and last name
+    def _split_fullname(self, fullname):
+        first_name, _, last_name = fullname.partition(' ')
+        return first_name, last_name
+
     def save(self, commit=True):
         user = super().save()
         fullname = self.cleaned_data['fullname'].strip()
@@ -56,12 +63,12 @@ class JobseekerProfileForm(forms.ModelForm):
     class Meta:
         model = Jobseeker
         fields = ['education', 'skills', 'experience', 'profile_picture', 'cv_file']
-    
+
     # Split full name into first name and last name
     def _split_fullname(self, fullname):
         first_name, _, last_name = fullname.partition(' ')
         return first_name, last_name
-      
+
 class SearchJobseekerForm(forms.Form):
     q = forms.CharField(
         label="Search by Name",
@@ -159,13 +166,15 @@ class SearchJobseekerForm(forms.Form):
             jobseekers = jobseekers.order_by("first_name", "last_name")
 
         return jobseekers
+
+
 class CreateJobForm(forms.ModelForm):
 
     class Meta:
-        model = JobListing
+        model = JobPosting
         fields = [
             'title',
-            'company',
+            # 'company',
             'description',
             'job_types',
             'sector',

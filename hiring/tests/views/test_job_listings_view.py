@@ -10,8 +10,8 @@ from selenium.webdriver.support import expected_conditions as EC
 from hiring.tests.helpers.selenium import create_web_driver
 
 
-class JobListingsViewTestCase(StaticLiveServerTestCase):
-    """Test job listings view."""
+class JobPostingsViewTestCase(StaticLiveServerTestCase):
+    """Test job postings view."""
 
     fixtures = [
         'hiring/tests/fixtures/default_employer.json',

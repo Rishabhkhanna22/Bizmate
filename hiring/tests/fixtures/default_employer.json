@@ -18,11 +18,10 @@
         }
     },
     {
-        "model": "hiring.joblisting",
+        "model": "hiring.jobposting",
         "pk": 1,
         "fields": {
             "title": "Worker",
-            "company": "Doe Company",
             "description": "Work in our company to earn money and do a job.",
             "job_types": [],
             "sector": "Doing Work",
