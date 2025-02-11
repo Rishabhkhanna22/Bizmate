@@ -1,12 +1,15 @@
+import re
+
 from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
-from .models import Jobseeker, Employer, Notification, Application, Favourite, JobPosting, DaysOfWeek, RemoteOptions, JobType, JobListing
-from .forms import JobseekerSignUpForm, EmployerSignUpForm, SearchJobseekerForm
 from django.contrib.messages import get_messages
 from django.utils.timezone import now
-import re
+
+from hiring.models import Jobseeker, Employer, Notification, Application, Favourite, JobPosting, DaysOfWeek, RemoteOptions, JobType
+from hiring.forms import JobseekerSignUpForm, EmployerSignUpForm, SearchJobseekerForm
+
 
 class UserProfileTests(TestCase):
     def test_create_jobseeker(self):

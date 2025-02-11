@@ -4,6 +4,9 @@ omit =
     asgi.py
     wsgi.py
     /usr/lib/python3/dist-packages/colorama/*
+    __init__.py
+    hiring/migrations/*
+    hiring/tests/*
 
 [report]
 omit =
@@ -11,4 +14,3 @@ omit =
     asgi.py
     wsgi.py
     /usr/lib/python3/dist-packages/colorama/*
-    
