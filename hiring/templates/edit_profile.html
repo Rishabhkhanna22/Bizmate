@@ -1,5 +1,66 @@
-<form method="POST" enctype="multipart/form-data">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save Changes</button>
-</form>
+{% extends 'base.html' %}
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4>Edit Profile</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data" class="p-3">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label">First Name</label>
+                            {{ form.first_name }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Last Name</label>
+                            {{ form.last_name }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Education</label>
+                            {{ form.education }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Skills</label>
+                            {{ form.skills }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Experience</label>
+                            {{ form.experience }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Profile Picture</label>
+                            <input type="file" class="form-control" name="profile_picture">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Upload CV</label>
+                            <input type="file" class="form-control" name="cv_file">
+                        </div>
+
+                        {% if user.jobseeker.cv_file %}
+                            <div class="mb-3">
+                                <p>Current CV: <a href="{{ user.jobseeker.cv_file.url }}" class="btn btn-sm btn-secondary" download>Download CV</a></p>
+                            </div>
+                        {% endif %}
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

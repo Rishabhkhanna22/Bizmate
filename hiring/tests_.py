@@ -489,6 +489,7 @@ class ProfileEditTests(TestCase):
         self.assertContains(response, 'John') 
 
     def test_jobseeker_edit_profile_post(self):
+        self.client.login(username='jobseeker', password='password123')
         data = {
             'first_name': 'Jane',
             'last_name': 'Smith',
@@ -497,8 +498,11 @@ class ProfileEditTests(TestCase):
             'experience': '3 years of data science'
         }
         response = self.client.post(reverse('edit_profile'), data)
+        if response.status_code != 302:
+            print("Form Errors:", response.context['form'].errors)
+            print("Response Content:", response.content.decode())
         self.assertEqual(response.status_code, 302)  
-        self.jobseeker_profile.refresh_from_db()  
+        self.jobseeker_profile.refresh_from_db()
         self.assertEqual(self.jobseeker_profile.first_name, 'Jane')
         self.assertEqual(self.jobseeker_profile.education, 'MSc Data Science')
 
@@ -539,6 +543,8 @@ class ProfileEditTests(TestCase):
             'cv_file': cv_file
         }
         response = self.client.post(reverse('edit_profile'), data, format='multipart')
+        if response.status_code != 302:
+            print("CV Upload Form Errors:", response.context['form'].errors)  
         self.assertEqual(response.status_code, 302) 
         self.jobseeker_profile.refresh_from_db()
         self.assertIsNotNone(self.jobseeker_profile.cv_file)

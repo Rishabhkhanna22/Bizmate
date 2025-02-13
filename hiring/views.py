@@ -63,15 +63,28 @@ def send_invite(request, jobseeker_id):
 
 # View for account management
 def edit_profile(request):
+    profile = None
+    form = None 
     if Jobseeker.objects.filter(user=request.user).exists():
         profile = Jobseeker.objects.get(user=request.user)
-        form = JobseekerProfileForm(instance=profile)
+        form = JobseekerProfileForm(request.POST or None, 
+                                    request.FILES or None, 
+                                    instance=profile)
     elif Employer.objects.filter(user=request.user).exists():
         profile = Employer.objects.get(user=request.user)
-        form = EmployerProfileForm(instance=profile)
-    else:
-        form.save()
-        return redirect('dashboard') 
+        form = EmployerProfileForm(request.POST or None,
+                                   request.FILES or None, 
+                                   instance=profile)
+        
+    if profile is None:
+        return redirect('dashboard')
+    
+    if request.method == 'POST':
+        if form.is_valid():
+            form.save()
+            return redirect('dashboard')  
+        else:
+            print("Form Errors:", form.errors)
 
     return render(request, 'edit_profile.html', {'form': form})
 
