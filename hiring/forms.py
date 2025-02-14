@@ -82,16 +82,10 @@ class SearchJobseekerForm(forms.Form):
         widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "E.g., Python, Java, Django"})
     )
 
-    experience_level = forms.ChoiceField(
-        label="Experience Level",
-        choices=[
-            ("", "Any"),
-            ("junior", "Junior"),
-            ("mid", "Mid-level"),
-            ("senior", "Senior"),
-        ],
+    experience = forms.CharField(
+        label="Experience",
         required=False,
-        widget=forms.Select(attrs={"class": "form-control"})
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "E.g. NotApple"})
     )
 
     availability = forms.ChoiceField(
@@ -116,7 +110,7 @@ class SearchJobseekerForm(forms.Form):
         label="Sort By",
         choices=[
             ("name", "Name (A-Z)"),
-            ("experience", "Experience Level"),
+            ("availability", "Availability"),
         ],
         required=False,
         widget=forms.Select(attrs={"class": "form-control"})
@@ -130,7 +124,7 @@ class SearchJobseekerForm(forms.Form):
 
         query = self.cleaned_data.get("q", "").strip()
         skills = self.cleaned_data.get("skills", "").strip()
-        experience_level = self.cleaned_data.get("experience_level")
+        experience = self.cleaned_data.get("experience")
         availability = self.cleaned_data.get("availability")
         location = self.cleaned_data.get("location", "").strip()
         sort_by = self.cleaned_data.get("sort_by")
@@ -151,8 +145,10 @@ class SearchJobseekerForm(forms.Form):
             for skill in skill_list:
                 jobseekers = jobseekers.filter(skills__icontains=skill)
 
-        if experience_level:
-            jobseekers = jobseekers.filter(experience_level=experience_level)
+        if experience:
+            experience_list = [exper.strip().lower() for exper in experience.split(",")]
+            for experience in experience_list:
+                jobseekers = jobseekers.filter(experience__icontains=experience)
 
         if availability:
             jobseekers = jobseekers.filter(availability=availability)
@@ -160,8 +156,8 @@ class SearchJobseekerForm(forms.Form):
         if location:
             jobseekers = jobseekers.filter(location__icontains=location)
 
-        if sort_by == "experience":
-            jobseekers = jobseekers.order_by("-experience_level")  
+        if sort_by == "availability":
+            jobseekers = jobseekers.order_by("-availability")  
         elif sort_by == "name":
             jobseekers = jobseekers.order_by("first_name", "last_name")
 
