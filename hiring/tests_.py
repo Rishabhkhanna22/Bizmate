@@ -151,10 +151,10 @@ class SearchJobseekerViewTestCase(TestCase):
         self.employer = Employer.objects.create(user=self.employer_user, company_name="Tech Corp")
 
         self.jobseeker1 = User.objects.create_user(username="john_doe", password="password")
-        self.jobseeker_profile1 = Jobseeker.objects.create(user=self.jobseeker1, first_name="John", last_name="Doe", skills="Python", experience_level="senior", location="London", availability="full-time")
+        self.jobseeker_profile1 = Jobseeker.objects.create(user=self.jobseeker1, first_name="John", last_name="Doe", skills="Python", experience="NotApple", location="London", availability="full-time")
 
         self.jobseeker2 = User.objects.create_user(username="jane_smith", password="password")
-        self.jobseeker_profile2 = Jobseeker.objects.create(user=self.jobseeker2, first_name="Jane", last_name="Smith")
+        self.jobseeker_profile2 = Jobseeker.objects.create(user=self.jobseeker2, first_name="Jane", last_name="Smith", availability="part-time")
 
         self.url = reverse("search_jobseeker")
 
@@ -217,9 +217,9 @@ class SearchJobseekerViewTestCase(TestCase):
         self.assertContains(response, "John Doe")
         self.assertNotContains(response, "Jane Smith")
 
-    def test_search_jobseeker_filters_by_experience_level(self):
+    def test_search_jobseeker_filters_by_experience(self):
         self.client.login(username="employer", password="password")
-        response = self.client.get(self.url, {"experience_level": "senior"})
+        response = self.client.get(self.url, {"experience": "NotApple"})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "John Doe")
         self.assertNotContains(response, "Jane Smith")
@@ -238,34 +238,33 @@ class SearchJobseekerViewTestCase(TestCase):
         self.assertContains(response, "John Doe")
         self.assertNotContains(response, "Jane Smith")
 
-    def test_search_jobseeker_sort_by_experience(self):
-        self.client.login(username="employer", password="password")
-        response = self.client.get(self.url, {"sort_by": "experience"})
-        self.assertEqual(response.status_code, 200)
-        jobseeker_names = [jobseeker_profile.first_name for jobseeker_profile in response.context["jobseekers"]]
-        self.assertEqual(jobseeker_names, ["Jane", "John"])
-
     def test_search_jobseeker_sort_by_name(self):
         self.client.login(username="employer", password="password")
         response = self.client.get(self.url, {"sort_by": "name"})
         self.assertEqual(response.status_code, 200)
         jobseeker_names = [jobseeker_profile.first_name for jobseeker_profile in response.context["jobseekers"]]
         self.assertEqual(jobseeker_names, ["Jane", "John"])
-
-    def test_search_jobseeker_invalid_form(self):
+    
+    def test_search_jobseeker_sort_by_availability(self):
         self.client.login(username="employer", password="password")
-        response = self.client.get(self.url, {"experience_level": "expert"})  
-        self.assertEqual(response.status_code, 200) 
-        jobseekers = response.context["jobseekers"]
-        self.assertIn(self.jobseeker_profile1, jobseekers)
-        self.assertIn(self.jobseeker_profile2, jobseekers)
+        response = self.client.get(self.url, {"sort_by": "availability"})
+        self.assertEqual(response.status_code, 200)
+        jobseeker_names = [jobseeker_profile.first_name for jobseeker_profile in response.context["jobseekers"]]
+        self.assertEqual(jobseeker_names, ["Jane", "John"])
+    
+    def test_search_jobseeker_shows_all_jobseekers_for_invalid_form(self):
+        self.client.login(username="employer", password="password")
+        response = self.client.get(self.url, {"availability": "invalid-availability"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "John Doe")
+        self.assertContains(response, "Jane Smith")
 
 class SearchJobseekerFormTest(TestCase):
     def test_form_valid_with_all_fields(self):
         form_data = {
             "q": "John Doe",
             "skills": "Python, Django",
-            "experience_level": "mid",
+            "experience": "NotApple",
             "availability": "full-time",
             "location": "London",
             "sort_by": "name",
@@ -287,8 +286,8 @@ class SearchJobseekerFormTest(TestCase):
         form = SearchJobseekerForm(data=form_data)
         self.assertTrue(form.is_valid())
 
-    def test_form_valid_with_only_experience_level(self):
-        form_data = {"experience_level": "senior"}
+    def test_form_valid_with_only_experience(self):
+        form_data = {"experience": "NotApple"}
         form = SearchJobseekerForm(data=form_data)
         self.assertTrue(form.is_valid())
 
@@ -301,16 +300,6 @@ class SearchJobseekerFormTest(TestCase):
         form_data = {"location": "New York"}
         form = SearchJobseekerForm(data=form_data)
         self.assertTrue(form.is_valid())
-
-    def test_form_valid_with_only_sort_by(self):
-        form_data = {"sort_by": "experience"}
-        form = SearchJobseekerForm(data=form_data)
-        self.assertTrue(form.is_valid())
-
-    def test_form_invalid_with_invalid_experience_level(self):
-        form_data = {"experience_level": "expert"}
-        form = SearchJobseekerForm(data=form_data)
-        self.assertFalse(form.is_valid())
 
     def test_form_invalid_with_invalid_availability(self):
         form_data = {"availability": "contract"}
