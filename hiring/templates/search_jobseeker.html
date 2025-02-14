@@ -15,8 +15,8 @@
                     {{ form.skills }}
                 </div>
                 <div class="col-md-4">
-                    {{ form.experience_level.label_tag }}
-                    {{ form.experience_level }}
+                    {{ form.experience.label_tag }}
+                    {{ form.experience }}
                 </div>
             </div>
             <div class="row mt-3">
@@ -43,7 +43,7 @@
                 <ul class="list-group">
                     {% for jobseeker in jobseekers %}
                         <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span>{{ jobseeker.get_fullname }} {{ jobseeker.experience_level|title }}</span>
+                            <span>{{ jobseeker.get_fullname }}</span>
                             <!--<small class="text-muted">@{{ jobseeker.user.username }}</small> -->
                             <form method="post" action="{% url 'send_invite' jobseeker.id %}">
                                 {% csrf_token %}
