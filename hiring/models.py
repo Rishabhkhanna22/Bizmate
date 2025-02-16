@@ -13,8 +13,6 @@ class BaseUser(models.Model):
 
 # Jobseeker model inheriting from BaseUser
 class Jobseeker(BaseUser):
-    first_name = models.CharField(max_length=50)
-    last_name = models.CharField(max_length=50)
     location = models.CharField(max_length=100, blank=True, null=True)
     skills = models.TextField(blank=True, null=True)
     AVAILABILITY_CHOICES = [

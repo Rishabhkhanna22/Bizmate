@@ -17,7 +17,7 @@ class JobseekerAdmin(admin.ModelAdmin):
     """Admin configuration for the Booking model."""
     
     # Fields to display in the admin list view
-    list_display = ('first_name', 'last_name', 'skills', 'location', 'experience', 'education', 'cv_file')
+    list_display = ('skills', 'location', 'experience', 'education', 'cv_file')
 
 # Simple registration for models without customization
 
