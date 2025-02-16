@@ -1,5 +1,5 @@
 from django.test import TestCase
-from hiring.forms import JobseekerSignUpForm, EmployerSignUpForms
+from hiring.forms import JobseekerSignUpForm, EmployerSignUpForm
 
 class SignUpFormTests(TestCase):
     def test_valid_jobseeker_signup_form(self):
