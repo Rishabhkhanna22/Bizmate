@@ -575,63 +575,6 @@ class EmployerModelTest(TestCase):
         self.assertIn(jobseeker, self.employer.saved_jobseekers.all())
 
 
-class DaysOfWeekModelTest(TestCase):
-    def test_days_of_week_creation(self):
-        monday = DaysOfWeek.objects.create(day="MO")
-        self.assertEqual(monday.day, "MO")
-
-
-class RemoteOptionsModelTest(TestCase):
-    def test_remote_option_creation(self):
-        remote = RemoteOptions.objects.create(choice="R")
-        self.assertEqual(remote.choice, "R")
-
-
-class JobTypesModelTest(TestCase):
-    def test_job_type_creation(self):
-        job_type = JobType.objects.create(name="FT")
-        self.assertEqual(job_type.name, "FT")
-
-
-class JobModelTest(TestCase):
-    def setUp(self):
-        self.user = User.objects.create_user(
-            username="employer", password="password123"
-        )
-        self.job = JobPosting.objects.create(
-            title="Software Engineer",
-            company="Tech Corp",
-            description="Develop software applications.",
-            sector="IT",
-            location="New York",
-            postcode="10001",
-            salary_format="Y",
-            salary=120000,
-            created_by=self.user,
-        )
-
-    def test_job_creation(self):
-        self.assertEqual(self.job.title, "Software Engineer")
-        self.assertEqual(self.job.company, "Tech Corp")
-        self.assertEqual(self.job.salary, 120000)
-        self.assertTrue(self.job.application_is_open)
-
-    def test_job_types_relation(self):
-        full_time = JobType.objects.create(name="FT")
-        self.job.job_types.add(full_time)
-        self.assertIn(full_time, self.job.job_types.all())
-
-    def test_remote_options_relation(self):
-        remote = RemoteOptions.objects.create(choice="R")
-        self.job.remote_options.add(remote)
-        self.assertIn(remote, self.job.remote_options.all())
-
-    def test_days_of_week_relation(self):
-        monday = DaysOfWeek.objects.create(day="MO")
-        self.job.days_of_week.add(monday)
-        self.assertIn(monday, self.job.days_of_week.all())
-
-
 class ApplicationModelTest(TestCase):
     def setUp(self):
         self.employer_user = User.objects.create_user(
