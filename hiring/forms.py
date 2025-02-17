@@ -132,11 +132,11 @@ class SearchJobseekerForm(forms.Form):
         if query:
             if " " in query:
                 first_name, last_name = query.split(" ", 1)
-                jobseekers = jobseekers.filter(first_name__iexact=first_name, last_name__iexact=last_name)
+                jobseekers = jobseekers.filter(user__first_name__iexact=first_name, user__last_name__iexact=last_name)
             else:
                 jobseekers = jobseekers.filter(
-                    Q(first_name__icontains=query) | 
-                    Q(last_name__icontains=query) |
+                    Q(user__first_name__icontains=query) | 
+                    Q(user__last_name__icontains=query) |
                     Q(user__username__icontains=query)
                 )
 
@@ -159,7 +159,7 @@ class SearchJobseekerForm(forms.Form):
         if sort_by == "availability":
             jobseekers = jobseekers.order_by("-availability")  
         elif sort_by == "name":
-            jobseekers = jobseekers.order_by("first_name", "last_name")
+            jobseekers = jobseekers.order_by("user__first_name", "user__last_name")
 
         return jobseekers
 
