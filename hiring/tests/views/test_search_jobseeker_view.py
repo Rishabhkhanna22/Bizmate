@@ -11,11 +11,11 @@ class SearchJobseekerViewTestCase(TestCase):
         self.employer_user = User.objects.create_user(username="employer", password="password")
         self.employer = Employer.objects.create(user=self.employer_user, company_name="Tech Corp")
 
-        self.jobseeker1 = User.objects.create_user(username="john_doe", password="password")
-        self.jobseeker_profile1 = Jobseeker.objects.create(user=self.jobseeker1, first_name="John", last_name="Doe", skills="Python, Java", experience="NotApple", location="London", availability="full-time")
+        self.jobseeker1 = User.objects.create_user(username="john_doe", password="password", first_name = "John", last_name="Doe")
+        self.jobseeker_profile1 = Jobseeker.objects.create(user=self.jobseeker1, skills="Python, Java", experience="NotApple", location="London", availability="full-time")
 
-        self.jobseeker2 = User.objects.create_user(username="jane_smith", password="password")
-        self.jobseeker_profile2 = Jobseeker.objects.create(user=self.jobseeker2, first_name="Jane", last_name="Smith", availability="part-time")
+        self.jobseeker2 = User.objects.create_user(username="jane_smith", password="password", first_name="Jane", last_name="Smith")
+        self.jobseeker_profile2 = Jobseeker.objects.create(user=self.jobseeker2, availability="part-time")
 
         self.url = reverse("search_jobseeker")
 
@@ -113,7 +113,7 @@ class SearchJobseekerViewTestCase(TestCase):
         self.client.login(username="employer", password="password")
         response = self.client.get(self.url, {"sort_by": "name"})
         self.assertEqual(response.status_code, 200)
-        jobseeker_names = [jobseeker_profile.first_name for jobseeker_profile in response.context["jobseekers"]]
+        jobseeker_names = [jobseeker.user.first_name for jobseeker in response.context["jobseekers"]]
         self.assertEqual(jobseeker_names, ["Jane", "John"])
         self.assertTemplateUsed(response, "search_jobseeker.html")
     
@@ -121,7 +121,7 @@ class SearchJobseekerViewTestCase(TestCase):
         self.client.login(username="employer", password="password")
         response = self.client.get(self.url, {"sort_by": "availability"})
         self.assertEqual(response.status_code, 200)
-        jobseeker_names = [jobseeker_profile.first_name for jobseeker_profile in response.context["jobseekers"]]
+        jobseeker_names = [jobseeker.user.first_name for jobseeker in response.context["jobseekers"]]
         self.assertEqual(jobseeker_names, ["Jane", "John"])
         self.assertTemplateUsed(response, "search_jobseeker.html")
     
