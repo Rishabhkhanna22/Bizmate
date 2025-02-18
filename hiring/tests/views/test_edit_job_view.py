@@ -43,6 +43,14 @@ class EditJobTestCase(TestCase):
         self.assertTrue(isinstance(form, CreateJobForm))
         self.assertFalse(form.is_bound)
 
+    def test_get_edit_job_as_not_employer(self):
+        self.client.logout()
+        other_user = User.objects.create_user(username='@janedoe', password='Password123')
+        self.client.login(username="@janedoe", password='Password123')
+        response = self.client.get(self.url, follow=True)
+        expected_redirect_url = reverse('dashboard')
+        self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
+
     def test_post_with_valid_data(self):
         before_count = JobPosting.objects.count()
         response = self.client.post(self.url, self.form_input, follow = True)
@@ -73,7 +81,7 @@ class EditJobTestCase(TestCase):
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
     
     def test_user_not_job_creator(self):
-        other_user = User.objects.create_user(username='@janedoe', password='Password123')
+        other_user = User.objects.get(username='@zuck')
         self.job.created_by = other_user
         self.job.save()
 

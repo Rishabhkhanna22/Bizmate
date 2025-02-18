@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Your Jobs{% endblock %}
+{% block content %}
+{% if user.is_authenticated %}
+    <h1>Your Jobs</h1>
+    {% for job in job_postings %}
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">{{ job.title }}</h5>
+                <h6 class="card-subtitle mb-2 text-body-secondary">{{ job.location }}</h6>
+                <h6 class="card-subtitle mb-3 text-body-secondary">
+                    <span class="badge text-bg-info">£{{ job.salary }}</span>
+                    {% for jt in job.job_types.all %}
+                        <span class="badge text-bg-info">{{ jt.get_name_display }}</span>
+                    {% endfor %}
+                    {% for ro in job.remote_options.all %}
+                        <span class="badge text-bg-info">{{ ro.get_choice_display }}</span>
+                    {% endfor %}
+                </h6>
+                <p class="card-text">{{ job.description|truncatechars:"200" }}</p>
+                <div class="card-text">
+                        <a href="/edit_job/{{ job.id }}" class="card-link" style="float: left;">Edit Job</a>
+                        <span class="text-muted" style="float: right;">Created {{ job.created_at|date:"d/m/y" }}</p>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+    <div>
+        <div class="border rounded text-center p-3">
+            You haven't created any jobs yet.
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <p>You are not logged in.</p>
+{% endif %}
+{% endblock %}

@@ -170,35 +170,28 @@ def job_detail(request, job_id):
     job = get_object_or_404(JobPosting, id=job_id)
     return render(request, 'job_detail.html', {'job': job})
 
+@login_required
 def create_job(request):
-    """
-    if isinstance(request.user, Jobseeker):
+    if not Employer.objects.filter(user=request.user).exists():
         return redirect('dashboard')
-    """
     
     if request.method == 'POST':
         form = CreateJobForm(request.POST)
         if form.is_valid():
-            try:
-                job = form.save(commit=False)       #This try-except block may not be necessary as
-                job.created_by = request.user       #there are no uniqueness constraints in the model
-                job.save()                          #The same can be said for the edit_job view
-                form.save_m2m()
-            except:
-                form.add_error(None, "It was not possible to create this job")
-                return render(request, 'create_job.html', {'form': form})
-            else:
-                return redirect('list_employer_jobs')
+            job = form.save(commit=False)       
+            job.created_by = request.user       
+            job.save()                          
+            form.save_m2m()
+            return redirect('list_employer_jobs')
     else:
         form = CreateJobForm()
     return render(request, 'create_job.html', {'form': form})
 
+@login_required
 def edit_job(request, job_id):
-    """
-    if isinstance(request.user, Jobseeker):
+    if not Employer.objects.filter(user=request.user).exists():
         return redirect('dashboard')
-    """
-
+    
     if not JobPosting.objects.filter(id=job_id).exists():
         messages.error(request, "Job Listing does not exist")
         return redirect('dashboard')
@@ -212,13 +205,8 @@ def edit_job(request, job_id):
     if request.method == 'POST':
         form = CreateJobForm(request.POST, instance=job)
         if form.is_valid():
-            try:
-                form.save()
-            except:
-                form.add_error(None, "It was not possible to edit this job")
-                return render(request, 'edit_job.html', {'form': form})
-            else:
-                return redirect(reverse('list_employer_jobs'))
+            form.save()
+            return redirect(reverse('list_employer_jobs'))
     else:
         form = CreateJobForm(instance=job)
     context = {
@@ -227,8 +215,17 @@ def edit_job(request, job_id):
     }
     return render(request, 'edit_job.html', context)
 
+@login_required
 def list_employer_jobs(request):
-    return redirect('dashboard')
+    if not Employer.objects.filter(user=request.user).exists():
+        return redirect('dashboard')
+    
+    job_postings = JobPosting.objects.filter(created_by=request.user)
+    context = {
+        'job_postings': job_postings
+    }
+
+    return render(request, 'list_employer_jobs.html', context)
 
 class JobListingsView(ListView):
     """Show job listings to job seekers."""
