@@ -1,3 +1,6 @@
+import re
+
+from django.test import TestCase
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.urls import reverse
 from django.contrib.auth.models import User
@@ -10,7 +13,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from hiring.tests.helpers.selenium import create_web_driver
 
 
-class JobPostingsViewTestCase(StaticLiveServerTestCase):
+class JobPostingsViewTestCase(TestCase):
     """Test job postings view."""
 
     fixtures = [
@@ -20,10 +23,81 @@ class JobPostingsViewTestCase(StaticLiveServerTestCase):
 
     def setUp(self):
         self.url = reverse("job_listings")
-        self.user = User.objects.get(username="@johndoe")
+
+    def test_job_listings_view(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "job_listings.html")
+
+    def test_get_job_listings(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, "Meta - Software Engineer", html=True)
+        self.assertContains(response, "Doe Company - Worker", html=True)
+
+    def test_job_listings_search(self):
+        response = self.client.get(f"{self.url}?query=software+engineer")
+        self.assertContains(response, "Meta - Software Engineer", html=True)
+        self.assertNotContains(response, "Doe Company - Worker", html=True)
+
+    def test_no_job_listings_found(self):
+        response = self.client.get(f"{self.url}?query=asdkl;fjnlkasdjflkasdjf;lkasdjfkl;jdashlfkasdjkl")
+        self.assertContains(response, "No jobs found.", html=True)
+
+    def test_job_listings_location_filter(self):
+        response = self.client.get(f"{self.url}?location=London")
+        self.assertContains(response, "Doe Company - Worker", html=True)
+        self.assertNotContains(response, "Meta - Software Engineer", html=True)
+
+    def test_job_listings_job_types_filter(self):
+        response = self.client.get(f"{self.url}?job_types=FT")
+        self.assertContains(response, "Meta - Software Engineer", html=True)
+        self.assertNotContains(response, "Doe Company - Worker", html=True)
+        response = self.client.get(f"{self.url}?job_types=FT&job_types=IN")
+        self.assertContains(response, "Meta - Software Engineer", html=True)
+        self.assertNotContains(response, "Doe Company - Worker", html=True)
+
+    def test_job_listings_remote_options_filter(self):
+        response = self.client.get(f"{self.url}?remote_options=R")
+        self.assertContains(response, "Meta - Software Engineer", html=True)
+        self.assertNotContains(response, "Doe Company - Worker", html=True)
+
+    def test_job_listings_salary_filter(self):
+        response = self.client.get(f"{self.url}?min_salary=50000&max_salary=100000")
+        self.assertContains(response, "Meta - Software Engineer", html=True)
+        self.assertNotContains(response, "Doe Company - Worker", html=True)
+
+    def test_job_listings_salary_filter_min_greater_than_max(self):
+        response = self.client.get(f"{self.url}?min_salary=100000&max_salary=0")
+        self.assertContains(response, "No jobs found.", html=True)
+
+    def test_job_listings_sort(self):
+        response = self.client.get(f"{self.url}?sort=salary")
+        self.assertContains(response, "£30,000", html=True)
+        self.assertContains(response, "£100,000", html=True)
+        html = response.content.decode()
+        self.assertLess(html.index("£30,000"), html.index("£100,000"))
+
+    def test_job_listings_salary_high_to_low_sort(self):
+        response = self.client.get(f"{self.url}?sort=-salary")
+        html = response.content.decode()
+        salaries = re.findall(r"£(\d{1,3}(?:,\d{3})*)", html)
+        salaries = [int(s.replace(",", "")) for s in salaries]
+        for i in range(len(salaries) - 1):
+            self.assertGreaterEqual(salaries[i], salaries[i + 1])
+
+
+class JobPostingsViewStaticLiveServerTestCase(StaticLiveServerTestCase):
+    """Test job postings view using Selenium."""
+
+    fixtures = [
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/job_postings.json',
+    ]
+
+    def setUp(self):
+        self.url = reverse("job_listings")
 
         self.driver = create_web_driver(f"{self.live_server_url}{self.url}")
-
         search_filter_form = self.driver.find_element(By.CSS_SELECTOR, "form[method=get]")
         self.search_button, self.filter_button = search_filter_form.find_elements(By.CSS_SELECTOR, "button[type=submit]")
 
@@ -33,11 +107,6 @@ class JobPostingsViewTestCase(StaticLiveServerTestCase):
     def show_filters(self):
         self.driver.find_element(By.CSS_SELECTOR, "button[data-bs-target='#modalFilter']").click()
         WebDriverWait(self.driver, 20).until(EC.visibility_of_element_located((By.CSS_SELECTOR, "#modalFilter")))
-
-    def test_job_listings_view(self):
-        response = self.client.get(self.url)
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "job_listings.html")
 
     def test_get_job_listings(self):
         listings = self.driver.find_elements(By.CLASS_NAME, "card")
@@ -120,7 +189,7 @@ class JobPostingsViewTestCase(StaticLiveServerTestCase):
         select.select_by_visible_text("Salary (High to Low)")
         self.filter_button.click()
         listings = self.driver.find_elements(By.CLASS_NAME, "card")
-        salary_texts = [listing.find_element(By.CLASS_NAME, "badge").text for listing in listings]
-        salaries = [int(text[1:].replace(",", "")) for text in salary_texts]
+        salaries = [listing.find_element(By.CLASS_NAME, "badge").text for listing in listings]
+        salaries = [int(text[1:].replace(",", "")) for text in salaries]
         for i in range(len(salaries) - 1):
             self.assertGreaterEqual(salaries[i], salaries[i + 1])
