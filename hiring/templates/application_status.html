@@ -1,11 +1,38 @@
 <div class="container mt-4">
     <h2 class="mb-3">My Job Applications</h2>
 
+    <!-- Filtering & Sorting Form -->
+    <form method="GET" class="mb-3">
+        <div class="row">
+            <div class="col-md-4">
+                <select name="status" class="form-select">
+                    <option value="">Filter by Status</option>
+                    <option value="AP">Applied</option>
+                    <option value="UR">Under Review</option>
+                    <option value="IN">Interview Scheduled</option>
+                    <option value="OF">Offered</option>
+                    <option value="RJ">Rejected</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <select name="sort" class="form-select">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary">Apply</button>
+                <a href="{% url 'dashboard' %}" class="btn btn-secondary">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    <!-- Application List -->
     {% if applications %}
         <ul class="list-group">
             {% for app in applications %}
                 <li class="list-group-item">
-                    <h5>{{ app.job.title }}</h5>
+                    <h5>{{ app.job_posting.title }}</h5>
                     <p><strong>Status:</strong> {{ app.get_status_display }}</p>
                     
                     <!-- Progress Bar -->

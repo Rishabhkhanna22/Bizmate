@@ -40,7 +40,12 @@ def jobseeker_signup(request):
 @login_required
 def dashboard(request):
     jobseeker = getattr(request.user, 'jobseeker', None) if request.user.is_authenticated else None
-    applications = Application.objects.filter(jobseeker=jobseeker) if jobseeker else []
+    applications = Application.objects.filter(jobseeker=jobseeker).select_related('job_posting') if jobseeker else []
+
+    status_filter = request.GET.get('status', None)
+    sort_order = request.GET.get('sort', 'newest')
+    applications = applications.filter(status=status_filter) if status_filter else applications
+    applications = applications.order_by('-applied_at') if sort_order == 'newest' else applications.order_by('applied_at')
     return render(request, 'dashboard.html', {'applications': applications})
 
 @login_required

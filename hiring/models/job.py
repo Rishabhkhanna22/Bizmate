@@ -70,10 +70,9 @@ class Application(models.Model):
     status = models.CharField(max_length=2, choices=Status.choices, default=Status.APPLIED)
     applied_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    applied_on = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         unique_together = ('jobseeker', 'job_posting')  # Prevent duplicate applications
 
     def __str__(self):
-        return f"{self.job_seeker.user.username} - {self.job_posting.title}"
+        return f"{self.jobseeker.user.username} - {self.job_posting.title}"

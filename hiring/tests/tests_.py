@@ -392,17 +392,42 @@ class ApplicationTests(TestCase):
 
     def setUp(self):
         self.user = User.objects.create_user(username="jobseeker1", password="pw")
-        self.jobseeker = Jobseeker.objects.create(user=self.user, name="jobseeker1")
+        self.jobseeker = Jobseeker.objects.create(user=self.user, first_name="job", last_name="seeker")
+        self.employer_user = User.objects.create_user(username="employer", password="pw")
+        self.job_posting1 = JobPosting.objects.create(title="Job", description="des", company_name="company", location="here", minimum_criteria="/", desirable_criteria="//", posted_by=self.employer_user)
+        self.job_posting2 = JobPosting.objects.create(title="Job", description="des", company_name="company", location="here", minimum_criteria="/", desirable_criteria="//", posted_by=self.employer_user)
+        self.job_posting3 = JobPosting.objects.create(title="Job", description="des", company_name="company", location="here", minimum_criteria="/", desirable_criteria="//", posted_by=self.employer_user)
 
-        self.application = Application.objects.create(
-            jobseeker=self.jobseeker,
-            status=Application.Status.APPLIED
-        )
+        self.application1 = Application.objects.create(jobseeker=self.jobseeker, job_posting=self.job_posting1, status=Application.Status.APPLIED)
+        self.application2 = Application.objects.create(jobseeker=self.jobseeker, job_posting=self.job_posting2, status=Application.Status.UNDER_REVIEW)
+        self.application3 = Application.objects.create(jobseeker=self.jobseeker, job_posting=self.job_posting3, status=Application.Status.INTERVIEW)
 
     def test_application_retrieval_for_jobseeker(self):
         self.client.login(username="jobseeker1", password="pw")
         response = self.client.get("/dashboard/")
-        self.assertContains(response, "Applied")
+        self.assertIn(self.application1, response.context["applications"])
+        self.assertIn(self.application2, response.context["applications"])
+        self.assertIn(self.application3, response.context["applications"])
+
+    def test_application_filter_by_status(self):
+        self.client.login(username="jobseeker1", password="pw")
+        response = self.client.get("/dashboard/?status=AP")
+        self.assertEqual(len(response.context["applications"]), 1)
+        self.assertIn(self.application1, response.context["applications"])
+        self.assertNotIn(self.application2, response.context["applications"])
+        self.assertNotIn(self.application3, response.context["applications"])
+
+    def test_application_sort_oldest_first(self):
+        self.client.login(username="jobseeker1", password="pw")
+        response = self.client.get("/dashboard/?sort=oldest")
+        self.assertEqual(response.context["applications"][0], self.application1)
+
+    def test_application_sort_newest_first(self):
+        self.client.login(username="jobseeker1", password="pw")
+        response = self.client.get("/dashboard/")
+        self.assertEqual(response.context["applications"][0], self.application3)
+        response = self.client.get("/dashboard/?sort=newest")
+        self.assertEqual(response.context["applications"][0], self.application3)
 
 class FavouriteTests(TestCase):
     def setUp(self):
