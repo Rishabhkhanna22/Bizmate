@@ -71,7 +71,7 @@
             <div class="col-md-6 col-lg-4 mb-3">
                 <div class="card h-100">
                     <div class="card-body">
-                        <h5 class="card-title">{{ jobseeker.get_fullname }}</h5>
+                        <h5 class="card-title">{{ jobseeker.user.first_name }} {{ jobseeker.user.last_name }}</h5>
                         <h6 class="card-subtitle text-body-secondary">
                             <i class="bi bi-geo-alt"></i> {{ jobseeker.location }}
                         </h6>
