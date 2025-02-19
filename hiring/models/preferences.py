@@ -71,7 +71,7 @@ class Education(models.Model):
         MASTERS = 5, "Master's Degree"
         DOCTORAL = 6, "Doctoral Degree"
 
-    # Use this field to help query minimum and desired criteria in JobPosting
+    # Use this to help query minimum and desired criteria in JobPosting (Numbers are ordered)
     level = models.PositiveSmallIntegerField(choices=EducationChoices, default=1, unique=True)
 
     def __str__(self):
