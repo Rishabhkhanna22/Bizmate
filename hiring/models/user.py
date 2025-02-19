@@ -47,6 +47,12 @@ class Jobseeker(BaseUser):
     def applied_jobs(self):
         return JobPosting.objects.filter(application__job_seeker=self)
 
+    def get_skills_list(self):
+        return [skill.strip() for skill in self.skills.split(",")] if self.skills else None
+
+    def get_experience_list(self):
+        return [experience.strip() for experience in self.experience.split(",")] if self.experience else None
+
 
 class Employer(BaseUser):
     """Employer model inheriting from BaseUser."""

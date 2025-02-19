@@ -71,27 +71,36 @@
             <div class="col-md-6 col-lg-4 mb-3">
                 <div class="card h-100">
                     <div class="card-body">
-                        <h5 class="card-title">{{ jobseeker.user.first_name }} {{ jobseeker.user.last_name }}</h5>
+                        <h5 class="card-title"><i class="bi bi-person-circle"></i> {{ jobseeker.user.first_name }} {{ jobseeker.user.last_name }}</h5>
                         <h6 class="card-subtitle text-body-secondary">
                             <i class="bi bi-geo-alt"></i> {{ jobseeker.location }}
                         </h6>
                         <p class="card-text">
                             <strong>Skills:</strong> 
-                            {% for skill in jobseeker.skills.all %}
-                                <span class="badge text-bg-info">{{ skill.name }}</span>
+                            {% for skill in jobseeker.get_skills_list %}
+                                {% if forloop.counter <= 4 %} <!-- Only four of the skills are shown-->
+                                    <span class="badge rounded-pill bg-info text-bg-info">{{ skill }}</span>
+                                {% endif %}
+                            {% empty %}
+                                <span class="text-muted">Not specified</span> 
+                            {% endfor %}
+                        </p>
+                        <p class="card-text">
+                            <strong>Experience:</strong>
+                            {% for experience in jobseeker.get_experience_list %}
+                                {% if forloop.counter <= 4 %} <!-- Only four of the experiences are shown -->
+                                    <span class="badge rounded-pill bg-info text-bg-info">{{ experience }}</span>
+                                {% endif %}
                             {% empty %}
                                 <span class="text-muted">Not specified</span>
                             {% endfor %}
                         </p>
                         <p class="card-text">
-                            <strong>Experience:</strong> {{ jobseeker.experience }}
-                        </p>
-                        <p class="card-text">
-                            <strong>Availability:</strong> {{ jobseeker.get_availability_display }}
+                            <strong>Availability:</strong> <span class="badge rounded-pill bg-warning text-bg-info">{{ jobseeker.get_availability_display }}</span>
                         </p>
                     </div>
                     <div class="card-footer d-flex justify-content-between">
-                        <small class="text-muted">Joined {{ jobseeker.created_at|date:"d/m/y" }}</small>
+                        <small class="text-muted">Joined {{ jobseeker.user.date_joined|date:"d/m/y" }}</small>
                         <form method="post" action="{% url 'send_invite' jobseeker.id %}">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-success btn-sm">Invite</button>
