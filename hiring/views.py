@@ -118,7 +118,7 @@ def search_jobseeker(request):
     return render(request, 'search_jobseeker.html', {'form': form, 'jobseekers': jobseekers})
 
 @login_required
-def jobseeker_detail(request, jobseeker_id):
+def jobseeker_details(request, jobseeker_id):
     jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
     return render(request, 'jobseeker_details.html', {'jobseeker': jobseeker})
 
