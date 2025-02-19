@@ -68,7 +68,7 @@
     <!-- Jobseeker Listings -->
     <div class="row mt-4">
         {% for jobseeker in jobseekers %}
-            <div class="col-md-6 col-lg-4 mb-3">
+            <div class="col-12 mb-3">
                 <div class="card h-100">
                     <div class="card-body">
                         <h5 class="card-title"><i class="bi bi-person-circle"></i> {{ jobseeker.user.first_name }} {{ jobseeker.user.last_name }}</h5>
@@ -100,7 +100,7 @@
                         </p>
                     </div>
                     <div class="card-footer d-flex justify-content-between">
-                        <small class="text-muted">Joined {{ jobseeker.user.date_joined|date:"d/m/y" }}</small>
+                        <a href="/jobseeker/{{ jobseeker.id }}" class="btn btn-primary btn-sm" role="button">View</a>
                         <form method="post" action="{% url 'send_invite' jobseeker.id %}">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-success btn-sm">Invite</button>

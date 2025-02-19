@@ -38,6 +38,8 @@ urlpatterns = [
     path('jobs/<int:job_id>/apply/', views.apply_for_job, name='apply_for_job'),
 
     path('search_jobseeker/', views.search_jobseeker, name='search_jobseeker'),
+    path('jobseeker/<int:jobseeker_id>/', views.jobseeker_detail, name='jobseeker_detail'),
+    
     path('employer/saved/', views.saved_jobseekers, name='saved_jobseekers'),
     path('employer/save/<int:jobseeker_id>/', views.save_jobseeker, name='save_jobseeker'),
     path('employer/unsave/<int:jobseeker_id>/', views.unsave_jobseeker, name='unsave_jobseeker'),
