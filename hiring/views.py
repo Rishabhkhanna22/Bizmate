@@ -17,7 +17,7 @@ from hiring.forms import (
 from hiring.models import (
     Jobseeker, Employer,
     JobPosting, Application, Favourite,
-    JobType, RemoteOptions,
+    # JobType, RemoteOptions,
     Notification,
 )
 
@@ -174,13 +174,13 @@ def job_detail(request, job_id):
 def create_job(request):
     if not Employer.objects.filter(user=request.user).exists():
         return redirect('dashboard')
-    
+
     if request.method == 'POST':
         form = CreateJobForm(request.POST)
         if form.is_valid():
-            job = form.save(commit=False)       
-            job.created_by = request.user       
-            job.save()                          
+            job = form.save(commit=False)
+            job.created_by = request.user
+            job.save()
             form.save_m2m()
             return redirect('list_employer_jobs')
     else:
