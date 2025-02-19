@@ -4,45 +4,25 @@ from django.core.validators import MinLengthValidator
 
 
 class JobPosting(models.Model):
-    salary_format_choices = {
-        'N': 'None',    #TODO: Add validator to check salary value is 0 if salary format is none
-        'H': 'Hourly',
-        'W': 'Weekly',
-        'M': 'Monthly',
-        'Y': 'Yearly'
-    }
-
     title = models.CharField(max_length=50, validators=[MinLengthValidator(4)])
-    # company = models.CharField(max_length=100, blank=False)
+    company = models.CharField(max_length=100, blank=False)
     description = models.TextField(max_length=5000)
-
-    minimum_criteria = models.TextField()
-    desirable_criteria = models.TextField()
-
-    job_types = models.ManyToManyField("JobType", blank=True) #May work better as a single choice field
-    sector = models.CharField(max_length=64)    #May work better as a choice field. Can also be optional
-
-    remote_options = models.ManyToManyField("RemoteOptions", blank=True) #May work better as a single choice field
-    location = models.CharField(max_length=100, blank=False) #May work as a many to many field or choice field too
-    postcode = models.CharField(max_length=8, blank=True) #TODO: Not required if and only if remote option available. Helps in knowing distance from applicant to location.
-
-    salary_format = models.CharField(max_length=1, choices=salary_format_choices) 
     salary = models.PositiveIntegerField()
 
-    start_time = models.TimeField(blank=True, null=True)   #Does not need to be specified
-    end_time = models.TimeField(blank=True, null=True)     #Does not need to be specified
-    days_of_week = models.ManyToManyField("DaysOfWeek", blank=True)       #Optional, Can be many days of the week
+    sector = models.ForeignKey("Sector", on_delete=models.SET_NULL, null=True, blank=True)
+    availabilities = models.ManyToManyField("Availability", blank=True)
+    location = models.ForeignKey("Location", on_delete=models.SET_NULL, null=True, blank=False)
 
-    application_is_open = models.BooleanField(default=True) #True if application is still active, false if it has been filled/deleted
+    minimum_criteria = models.ForeignKey("Education", on_delete=models.SET_NULL, null=True, blank=True, related_name="jobs_available")
+    desired_criteria = models.ForeignKey("Education", on_delete=models.SET_NULL, null=True, blank=True, related_name="jobs_wanted")
+
+    application_is_open = models.BooleanField(default=True)
     created_by = models.ForeignKey(User, on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.title
-
-    def company(self):
-        return self.created_by.employer.company_name
 
 
 class Favourite(models.Model):
