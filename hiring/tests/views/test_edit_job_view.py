@@ -10,6 +10,7 @@ class EditJobTestCase(TestCase):
     fixtures = [
         'hiring/tests/fixtures/users.json',
         'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/preferences.json',
     ]
 
     def setUp(self):
@@ -19,7 +20,7 @@ class EditJobTestCase(TestCase):
         self.url = reverse('edit_job', args=[self.job.id])
         self.form_input = {
             "title": "Worker2",
-            # "company": "Doe Company",
+            "company": "Doe Company",
             "description": "Work in our company to earn money and do a job.",
             "sector": "Doing Work",
             "location": "London, England",

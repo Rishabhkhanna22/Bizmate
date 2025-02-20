@@ -13,12 +13,13 @@ class CreateJobFormTestCase(TestCase):
     fixtures = [
         'hiring/tests/fixtures/users.json',
         'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/preferences.json',
     ]
 
     def setUp(self):
         self.form_input = {
             "title": "Worker",
-            # "company": "Doe Company",
+            "company": "Doe Company",
             "description": "Work in our company to earn money and do a job.",
             "job_types": [JobType.objects.get_or_create(name='FT')[0]],
             "sector": "Doing Work",
@@ -37,8 +38,8 @@ class CreateJobFormTestCase(TestCase):
         
         self.assertIn('title', form.fields)
         self.assertTrue(isinstance(form.fields['title'], forms.CharField))
-        # self.assertIn('company', form.fields)
-        # self.assertTrue(isinstance(form.fields['company'], forms.CharField))
+        self.assertIn('company', form.fields)
+        self.assertTrue(isinstance(form.fields['company'], forms.CharField))
         self.assertIn('description', form.fields)
         self.assertTrue(isinstance(form.fields['description'], forms.CharField))
         self.assertIn('job_types', form.fields)
@@ -95,20 +96,20 @@ class CreateJobFormTestCase(TestCase):
         form = CreateJobForm(data=self.form_input)
         self.assertFalse(form.is_valid())
 
-    # def test_blank_company_invalid(self):
-    #     self.form_input['company'] = ''
-    #     form = CreateJobForm(data=self.form_input)
-    #     self.assertFalse(form.is_valid())
-        
-    # def test_null_company_invalid(self):
-    #     self.form_input['company'] = None
-    #     form = CreateJobForm(data=self.form_input)
-    #     self.assertFalse(form.is_valid())
+    def test_blank_company_invalid(self):
+        self.form_input['company'] = ''
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
 
-    # def test_overlong_company_invalid(self):
-    #     self.form_input['company'] = 'x' * 51
-    #     form = CreateJobForm(data=self.form_input)
-    #     self.assertFalse(form.is_valid())
+    def test_null_company_invalid(self):
+        self.form_input['company'] = None
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
+
+    def test_overlong_company_invalid(self):
+        self.form_input['company'] = 'x' * 101
+        form = CreateJobForm(data=self.form_input)
+        self.assertFalse(form.is_valid())
 
     def test_blank_description_invalid(self):
         self.form_input['description'] = ''

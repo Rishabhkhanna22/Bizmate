@@ -11,6 +11,7 @@ class JobPostingTestCase(TestCase):
     fixtures = [
         'hiring/tests/fixtures/users.json',
         'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/preferences.json',
     ]
 
     def setUp(self):
@@ -21,9 +22,9 @@ class JobPostingTestCase(TestCase):
         self._assert_job_posting_is_valid()
 
     # Company field now depends on company_name in Employer model
-    # def test_posting_without_company_is_invalid(self):
-    #     self.posting.company = None
-    #     self._assert_job_posting_is_invalid()
+    def test_posting_without_company_is_invalid(self):
+        self.posting.company = None
+        self._assert_job_posting_is_invalid()
 
     def test_posting_blank_title_invalid(self):
         self.posting.title = ""

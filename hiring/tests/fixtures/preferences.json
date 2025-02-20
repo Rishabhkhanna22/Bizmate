@@ -1,0 +1,234 @@
+[
+    {
+        "model": "hiring.sector",
+        "pk": 1,
+        "fields": {
+            "name": "ED"
+        }
+    },
+    {
+        "model": "hiring.sector",
+        "pk": 2,
+        "fields": {
+            "name": "FI"
+        }
+    },
+    {
+        "model": "hiring.sector",
+        "pk": 3,
+        "fields": {
+            "name": "GO"
+        }
+    },
+    {
+        "model": "hiring.sector",
+        "pk": 4,
+        "fields": {
+            "name": "HE"
+        }
+    },
+    {
+        "model": "hiring.sector",
+        "pk": 5,
+        "fields": {
+            "name": "HR"
+        }
+    },
+    {
+        "model": "hiring.sector",
+        "pk": 6,
+        "fields": {
+            "name": "LE"
+        }
+    },
+    {
+        "model": "hiring.sector",
+        "pk": 7,
+        "fields": {
+            "name": "MA"
+        }
+    },
+    {
+        "model": "hiring.sector",
+        "pk": 8,
+        "fields": {
+            "name": "RE"
+        }
+    },
+    {
+        "model": "hiring.sector",
+        "pk": 9,
+        "fields": {
+            "name": "TE"
+        }
+    },
+    {
+        "model": "hiring.sector",
+        "pk": 10,
+        "fields": {
+            "name": "OT"
+        }
+    },
+
+
+    {
+        "model": "hiring.availability",
+        "pk": 1,
+        "fields": {
+            "name": "FT"
+        }
+    },
+    {
+        "model": "hiring.availability",
+        "pk": 2,
+        "fields": {
+            "name": "PT"
+        }
+    },
+    {
+        "model": "hiring.availability",
+        "pk": 3,
+        "fields": {
+            "name": "IN"
+        }
+    },
+    {
+        "model": "hiring.availability",
+        "pk": 4,
+        "fields": {
+            "name": "PL"
+        }
+    },
+    {
+        "model": "hiring.availability",
+        "pk": 5,
+        "fields": {
+            "name": "GR"
+        }
+    },
+
+
+    {
+        "model": "hiring.location",
+        "pk": 1,
+        "fields": {
+            "code": 1
+        }
+    },
+    {
+        "model": "hiring.location",
+        "pk": 2,
+        "fields": {
+            "code": 2
+        }
+    },
+    {
+        "model": "hiring.location",
+        "pk": 3,
+        "fields": {
+            "code": 3
+        }
+    },
+    {
+        "model": "hiring.location",
+        "pk": 4,
+        "fields": {
+            "code": 4
+        }
+    },
+    {
+        "model": "hiring.location",
+        "pk": 5,
+        "fields": {
+            "code": 5
+        }
+    },
+    {
+        "model": "hiring.location",
+        "pk": 6,
+        "fields": {
+            "code": 6
+        }
+    },
+    {
+        "model": "hiring.location",
+        "pk": 7,
+        "fields": {
+            "code": 7
+        }
+    },
+    {
+        "model": "hiring.location",
+        "pk": 8,
+        "fields": {
+            "code": 8
+        }
+    },
+    {
+        "model": "hiring.location",
+        "pk": 9,
+        "fields": {
+            "code": 9
+        }
+    },
+    {
+        "model": "hiring.location",
+        "pk": 10,
+        "fields": {
+            "code": 10
+        }
+    },
+    {
+        "model": "hiring.location",
+        "pk": 11,
+        "fields": {
+            "code": 11
+        }
+    },
+    {
+        "model": "hiring.location",
+        "pk": 12,
+        "fields": {
+            "code": 12
+        }
+    },
+
+
+    {
+        "model": "hiring.education",
+        "pk": 1,
+        "fields": {
+            "level": 1
+        }
+    },    {
+        "model": "hiring.education",
+        "pk": 2,
+        "fields": {
+            "level": 2
+        }
+    },    {
+        "model": "hiring.education",
+        "pk": 3,
+        "fields": {
+            "level": 3
+        }
+    },    {
+        "model": "hiring.education",
+        "pk": 4,
+        "fields": {
+            "level": 4
+        }
+    },    {
+        "model": "hiring.education",
+        "pk": 5,
+        "fields": {
+            "level": 5
+        }
+    },    {
+        "model": "hiring.education",
+        "pk": 6,
+        "fields": {
+            "level": 6
+        }
+    }
+]
