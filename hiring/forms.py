@@ -188,9 +188,8 @@ class FilterJobPostingsForm(forms.Form):
     """Form for filtering and sorting job postings in JobPostingsView."""
 
     sector = forms.ModelChoiceField(queryset=Sector.objects.all(), required=False)
-    availabilities__in = forms.ModelMultipleChoiceField(
+    availability = forms.ModelMultipleChoiceField(
         queryset=Availability.objects.all(),
-        label="Availability",
         widget=forms.CheckboxSelectMultiple,
         required=False,
     )
