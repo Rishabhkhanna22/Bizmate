@@ -184,11 +184,24 @@ class CreateJobForm(forms.ModelForm):
         #shouldn't happen
 
 
-class FilterJobPostingsForm(forms.ModelForm):
+class FilterJobPostingsForm(forms.Form):
     """Form for filtering and sorting job postings in JobPostingsView."""
 
-    min_salary = forms.IntegerField(min_value=0, step_size=1000, label="Min Salary")
-    max_salary = forms.IntegerField(min_value=0, step_size=1000, label="Max Salary")
+    sector = forms.ModelChoiceField(queryset=Sector.objects.all(), required=False)
+    availabilities__in = forms.ModelMultipleChoiceField(
+        queryset=Availability.objects.all(),
+        label="Availability",
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
+    )
+    location = forms.ModelChoiceField(queryset=Location.objects.all(), required=False)
+    minimum_criteria__level__lte = forms.ModelChoiceField(
+        queryset=Education.objects.all(),
+        label="Education",
+        required=False,
+    )
+    salary__gte = forms.IntegerField(min_value=0, step_size=1000, label="Min Salary", required=False)
+    salary__lte = forms.IntegerField(min_value=0, step_size=1000, label="Max Salary", required=False)
     sort = forms.ChoiceField(
         label="Sort By",
         choices=(
@@ -197,19 +210,5 @@ class FilterJobPostingsForm(forms.ModelForm):
             ("-salary", "Salary (High to Low)"),
             ("salary", "Salary (Low to High)"),
         ),
+        required=False,
     )
-
-    class Meta:
-        model = JobPosting
-        fields = ["sector", "availabilities", "location", "minimum_criteria"]
-        widgets = {
-            "availabilities": forms.CheckboxSelectMultiple,
-        }
-        labels = {
-            "minimum_criteria": "Education",
-        }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        for field in self.fields:
-            self.fields[field].required = False

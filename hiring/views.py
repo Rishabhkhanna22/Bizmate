@@ -254,28 +254,12 @@ class JobPostingsView(ListView):
         query = self.request.GET.get("query")
         if query:
             queryset = queryset.filter(Q(title__icontains=query) | Q(description__icontains=query))
-        # Sector
-        sector = self.request.GET.get("sector")
-        if sector:
-            queryset = queryset.filter(sector=sector)
-        # Availability
-        availabilities = self.request.GET.getlist("availabilities")
-        if availabilities:
-            queryset = queryset.filter(availabilities__in=availabilities)
-        # Location
-        location = self.request.GET.get("location")
-        if location:
-            queryset = queryset.filter(location=location)
-        # Minimum education level
-        minimum_criteria = self.request.GET.get("minimum_criteria")
-        if minimum_criteria:
-            queryset = queryset.filter(minimum_criteria__level__lte=minimum_criteria)
-        # Min/Max Salary
-        min_salary, max_salary = self.request.GET.get("min_salary"), self.request.GET.get("max_salary")
-        if min_salary:
-            queryset = queryset.filter(salary__gte=int(min_salary))
-        if max_salary:
-            queryset = queryset.filter(salary__lte=int(max_salary))
+        # Other filters (Remove sort and empty filters)
+        filters = {k: v for k, v in self.request.GET.items() if v and k != "sort"}
+        # Availability (Get entire list)
+        if availabilities := self.request.GET.getlist("availabilities__in"):
+            filters["availabilities__in"] = availabilities
+        queryset = queryset.filter(**filters)
 
         return queryset.distinct()
 
