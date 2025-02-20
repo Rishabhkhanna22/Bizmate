@@ -4,17 +4,14 @@ from django.db import models
 class Sector(models.Model):
     class SectorChoices(models.TextChoices):
         EDUCATION = "ED", "Education"
-        ENGINEERING = "EN", "Engineering"
         FINANCE = "FI", "Finance"
         GOVERNMENT = "GO", "Government"
         HEALTHCARE = "HE", "Healthcare"
-        HOSPITALITY = "HO", "Hospitality & Leisure"
         HUMAN_RESOURCES = "HR", "Human Resources"
         LEGAL = "LE", "Legal & Compliance"
         MANUFACTURING = "MA", "Manufacturing"
-        RETAIL = "RE", "Retail Trade"
+        RETAIL = "RE", "Retail"
         TECHNOLOGY = "TE", "Technology"
-        TRANSPORTATION = "TR", "Transportation & Logistics"
         OTHER = "OT", "Other"
 
     name = models.CharField(max_length=2, choices=SectorChoices, default="OT", unique=True)
@@ -27,7 +24,6 @@ class Availability(models.Model):
     class AvailabilityChoices(models.TextChoices):
         FULL_TIME = "FT", "Full-Time"
         PART_TIME = "PT", "Part-Time"
-        FREELANCE = "FL", "Freelance"
         INTERNSHIP = "IN", "Internship"
         PLACEMENT = "PL", "Placement"
         GRADUATE = "GR", "Graduate"
@@ -47,19 +43,16 @@ class Location(models.Model):
         EDINBURGH = 5, "Edinburgh"
         GLASGOW = 6, "Glasgow"
         LEEDS = 7, "Leeds"
-        LEICESTER = 8, "Leicester"
-        LIVERPOOL = 9, "Liverpool"
-        LONDON = 10, "London"
-        MANCHESTER = 11, "Manchester"
-        NEWCASTLE = 12, "Newcastle"
-        NOTTINGHAM = 13, "Nottingham"
-        OXFORD = 14, "Oxford"
-        SHEFFIELD = 15, "Sheffield"
+        LONDON = 8, "London"
+        MANCHESTER = 9, "Manchester"
+        NEWCASTLE = 10, "Newcastle"
+        OXFORD = 11, "Oxford"
+        SHEFFIELD  = 12, "Sheffield"
 
-    name = models.PositiveSmallIntegerField(choices=LocationChoices, default=1, unique=True)
+    code = models.PositiveSmallIntegerField(choices=LocationChoices, default=1, unique=True)
 
     def __str__(self):
-        return self.LocationChoices(self.name).label
+        return self.LocationChoices(self.code).label
 
 
 class Education(models.Model):
