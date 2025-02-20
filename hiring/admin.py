@@ -1,5 +1,5 @@
 from django.contrib import admin
-from hiring.models import JobPosting, Jobseeker, Favourite, Application, Notification,  Employer, DaysOfWeek, RemoteOptions, JobType
+from hiring.models import JobPosting, Jobseeker, Favourite, Application, Notification, Employer, Sector, Availability, Location, Education
 
 
 admin.site.register(Favourite)
@@ -22,15 +22,16 @@ class JobseekerAdmin(admin.ModelAdmin):
 # Simple registration for models without customization
 
 admin.site.register(Employer)
-admin.site.register(DaysOfWeek)
-admin.site.register(RemoteOptions)
-admin.site.register(JobType)
+admin.site.register(Sector)
+admin.site.register(Availability)
+admin.site.register(Location)
+admin.site.register(Education)
 
 # Custom admin for JobPosting model
 @admin.register(JobPosting)
 class JobAdmin(admin.ModelAdmin):
-    list_display = ("title", "company", "location", "salary_format", "salary", "application_is_open", "created_at")
+    list_display = ("title", "company", "location", "salary", "application_is_open", "created_at")
     search_fields = ("title", "company", "location")
-    list_filter = ("application_is_open", "salary_format", "job_types", "remote_options")
+    list_filter = ("application_is_open", "availabilities")
     ordering = ("-created_at",)  # Order by newest jobs first
-    filter_horizontal = ("job_types", "remote_options", "days_of_week")  # For ManyToMany fields
+    filter_horizontal = ("availabilities",)  # For ManyToMany fields

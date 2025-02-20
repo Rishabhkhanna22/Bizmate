@@ -3,7 +3,7 @@ from django import forms
 from django.contrib.auth.models import User
 from django.db.models import Q
 
-from hiring.models import Employer, Jobseeker, JobPosting
+from hiring.models import Employer, Jobseeker, JobPosting, Sector, Availability, Location, Education
 
 
 # Abstract user sign-up form
@@ -62,12 +62,8 @@ class JobseekerProfileForm(forms.ModelForm):
 
     class Meta:
         model = Jobseeker
-        fields = ['education', 'skills', 'experience', 'profile_picture', 'cv_file']
+        fields = ['education', 'sector', 'availability', 'location', 'skills', 'experience', 'profile_picture', 'cv_file']
 
-    # Split full name into first name and last name
-    def _split_fullname(self, fullname):
-        first_name, _, last_name = fullname.partition(' ')
-        return first_name, last_name
 
 class SearchJobseekerForm(forms.Form):
     q = forms.CharField(
@@ -170,23 +166,17 @@ class CreateJobForm(forms.ModelForm):
         model = JobPosting
         fields = [
             'title',
-            # 'company',
+            'company',
             'description',
-            'job_types',
-            'sector',
-            'remote_options',
-            'location',
-            'postcode',
-            'salary_format',
             'salary',
-            'start_time',
-            'end_time',
-            'days_of_week'
+            'sector',
+            'availabilities',
+            'location',
+            'minimum_criteria',
+            'desired_criteria',
         ]
         widgets = {
-            'job_types': forms.CheckboxSelectMultiple,
-            'remote_options': forms.CheckboxSelectMultiple,
-            'days_of_week': forms.CheckboxSelectMultiple
+            'availabilities': forms.CheckboxSelectMultiple,
         }
 
         #TODO: May need to add validation for correct model instances in many to many relations
