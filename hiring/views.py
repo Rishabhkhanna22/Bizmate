@@ -12,12 +12,12 @@ from hiring.forms import (
     EmployerSignUpForm, JobseekerSignUpForm,
     SearchJobseekerForm, JobseekerProfileForm,
     EmployerProfileForm, UserSignUpForm,
-    CreateJobForm,
+    CreateJobForm, FilterJobPostingsForm,
 )
 from hiring.models import (
     Jobseeker, Employer,
     JobPosting, Application, Favourite,
-    # JobType, RemoteOptions,
+    Sector, Availability, Location, Education,
     Notification,
 )
 
@@ -237,18 +237,12 @@ def list_employer_jobs(request):
 
     return render(request, 'list_employer_jobs.html', context)
 
-class JobListingsView(ListView):
-    """Show job listings to job seekers."""
+class JobPostingsView(ListView):
+    """Show job postings to job seekers."""
 
     model = JobPosting
-    template_name = "job_listings.html"
+    template_name = "job_postings.html"
     paginate_by = 25
-    sort_options = (
-        ("-created_at", "Newest First"),
-        ("created_at", "Oldest First"),
-        ("-salary", "Salary (High to Low)"),
-        ("salary", "Salary (Low to High)"),
-    )
 
     def get_ordering(self):
         return self.request.GET.get("sort", "-created_at")
@@ -258,20 +252,24 @@ class JobListingsView(ListView):
 
         # Title and description
         query = self.request.GET.get("query")
-        if query is not None:
+        if query:
             queryset = queryset.filter(Q(title__icontains=query) | Q(description__icontains=query))
+        # Sector
+        sector = self.request.GET.get("sector")
+        if sector:
+            queryset = queryset.filter(sector=sector)
+        # Availability
+        availabilities = self.request.GET.getlist("availabilities")
+        if availabilities:
+            queryset = queryset.filter(availabilities__in=availabilities)
         # Location
         location = self.request.GET.get("location")
-        if location is not None:
-            queryset = queryset.filter(location__icontains=location)
-        # Job Types
-        job_types = self.request.GET.getlist("job_types")
-        if job_types:
-            queryset = queryset.filter(job_types__name__in=job_types)
-        # Remote Options
-        remote_options = self.request.GET.getlist("remote_options")
-        if remote_options:
-            queryset = queryset.filter(remote_options__choice__in=remote_options)
+        if location:
+            queryset = queryset.filter(location=location)
+        # Minimum education level
+        minimum_criteria = self.request.GET.get("minimum_criteria")
+        if minimum_criteria:
+            queryset = queryset.filter(minimum_criteria__level__lte=minimum_criteria)
         # Min/Max Salary
         min_salary, max_salary = self.request.GET.get("min_salary"), self.request.GET.get("max_salary")
         if min_salary:
@@ -279,17 +277,11 @@ class JobListingsView(ListView):
         if max_salary:
             queryset = queryset.filter(salary__lte=int(max_salary))
 
-        return queryset
+        return queryset.distinct()
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data()
-        context["filters"] = {
-            "job_types": JobType.Types.choices,
-            "selected_job_types": self.request.GET.getlist("job_types"),
-            "remote_options": RemoteOptions.REMOTE_CHOICES,
-            "selected_remote_options": self.request.GET.getlist("remote_options"),
-            "sort_options": self.sort_options,
-        }
+        context["filter_form"] = FilterJobPostingsForm(self.request.GET)
         return context
 
 @login_required

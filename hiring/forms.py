@@ -182,3 +182,34 @@ class CreateJobForm(forms.ModelForm):
         #TODO: May need to add validation for correct model instances in many to many relations
         #when an invalid model instance is chosen simultaneously with a valid one. Realistically
         #shouldn't happen
+
+
+class FilterJobPostingsForm(forms.ModelForm):
+    """Form for filtering and sorting job postings in JobPostingsView."""
+
+    min_salary = forms.IntegerField(min_value=0, step_size=1000, label="Min Salary")
+    max_salary = forms.IntegerField(min_value=0, step_size=1000, label="Max Salary")
+    sort = forms.ChoiceField(
+        label="Sort By",
+        choices=(
+            ("-created_at", "Newest First"),
+            ("created_at", "Oldest First"),
+            ("-salary", "Salary (High to Low)"),
+            ("salary", "Salary (Low to High)"),
+        ),
+    )
+
+    class Meta:
+        model = JobPosting
+        fields = ["sector", "availabilities", "location", "minimum_criteria"]
+        widgets = {
+            "availabilities": forms.CheckboxSelectMultiple,
+        }
+        labels = {
+            "minimum_criteria": "Education",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields:
+            self.fields[field].required = False
