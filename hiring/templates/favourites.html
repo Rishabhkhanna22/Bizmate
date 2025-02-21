@@ -1,6 +1,18 @@
-<h1>Your Favourite Jobs</h1>
-<ul>
-    {% for favourite in favourites %}
-        <li><a href="{% url 'job_detail' favourite.job_posting.id %}">{{ favourite.job_posting.title }}</a></li>
-    {% endfor %}
-</ul>
+{% extends base.html %}
+{% block title %}Favourites{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4">Your Favourite Jobs</h1>
+    <div class="list-group">
+        {% for favourite in favourites %}
+            <a href="{% url 'job_detail' favourite.job_posting.id %}" class="list-group-item list-group-item-action">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-1">{{ favourite.job_posting.title }}</h5>
+                    <small class="text-muted">{{ favourite.job_posting.company_name }}</small>
+                </div>
+                <p class="mb-1">{{ favourite.job_posting.location }}</p>
+            </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
