@@ -14,7 +14,6 @@ class EditJobTestCase(TestCase):
     ]
 
     def setUp(self):
-        self.user = User.objects.get(username='@johndoe')
         self.client.login(username='@johndoe', password='Password123')
         self.job = JobPosting.objects.first()
         self.url = reverse('edit_job', args=[self.job.id])
@@ -22,13 +21,10 @@ class EditJobTestCase(TestCase):
             "title": "Worker2",
             "company": "Doe Company",
             "description": "Work in our company to earn money and do a job.",
-            "sector": "Doing Work",
-            "location": "London, England",
-            "postcode": "ABC",
-            "salary_format": "Y",
-            "salary": "60000",
-            "start_time": "9:00",
-            "end_time": "17:00"
+            "salary": "30000",
+            "sector": 1,
+            "availabilities": [1],
+            "location": 8,
         }
 
     def test_edit_job_url(self):

@@ -3,19 +3,26 @@ from django.urls import reverse
 from django.contrib.auth.models import User
 
 
-from hiring.models import Jobseeker, Employer
+from hiring.models import Jobseeker, Employer, Availability, Location
 
 class SearchJobseekerViewTestCase(TestCase):
+    fixtures = [
+        'hiring/tests/fixtures/preferences.json',
+    ]
 
     def setUp(self):
         self.employer_user = User.objects.create_user(username="employer", password="password")
         self.employer = Employer.objects.create(user=self.employer_user, company_name="Tech Corp")
 
+        full_time = Availability.objects.get(name="FT")
+        part_time = Availability.objects.get(name="PT")
+        london = Location.objects.get(code=8)
+
         self.jobseeker1 = User.objects.create_user(username="john_doe", password="password", first_name = "John", last_name="Doe")
-        self.jobseeker_profile1 = Jobseeker.objects.create(user=self.jobseeker1, skills="Python, Java", experience="NotApple", location="London", availability="full-time")
+        self.jobseeker_profile1 = Jobseeker.objects.create(user=self.jobseeker1, skills="Python, Java", experience="NotApple", location=london, availability=full_time)
 
         self.jobseeker2 = User.objects.create_user(username="jane_smith", password="password", first_name="Jane", last_name="Smith")
-        self.jobseeker_profile2 = Jobseeker.objects.create(user=self.jobseeker2, availability="part-time")
+        self.jobseeker_profile2 = Jobseeker.objects.create(user=self.jobseeker2, availability=part_time)
 
         self.url = reverse("search_jobseeker")
 

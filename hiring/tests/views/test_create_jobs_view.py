@@ -15,19 +15,15 @@ class CreateJobTestCase(TestCase):
 
     def setUp(self):
         self.url = reverse('create_job')
-        # self.user = User.objects.get(username='@johndoe')
         self.client.login(username='@johndoe', password='Password123')
         self.form_input = {
             "title": "Worker2",
             "company": "Doe Company",
             "description": "Work in our company to earn money and do a job.",
-            "sector": "Doing Work",
-            "location": "London, England",
-            "postcode": "ABC",
-            "salary_format": "Y",
             "salary": "30000",
-            "start_time": "9:00",
-            "end_time": "17:00"
+            "sector": 1,
+            "availabilities": [1, 2],
+            "location": 8,
         }
 
     def test_create_job_url(self):

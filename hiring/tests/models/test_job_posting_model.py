@@ -22,6 +22,12 @@ class JobPostingTestCase(TestCase):
     def test_valid_posting_is_valid(self):
         self._assert_job_posting_is_valid()
 
+    def test_posting_to_string(self):
+        self.assertEqual(str(self.posting), self.posting.title)
+        self.assertEqual(str(self.posting), "Worker")
+        self.posting.title = "abc"
+        self.assertEqual(str(self.posting), "abc")
+
     """Title field"""
 
     def test_posting_blank_title_invalid(self):
