@@ -6,7 +6,7 @@
         <div class="card-body">
             <h1 class="card-title">{{ job.title }}</h1>
             <p class="card-text">{{ job.description }}</p>
-            <p class="card-text"><strong>Company:</strong> {{ job.company_name }}</p>
+            <p class="card-text"><strong>Company:</strong> {{ job.company }}</p>
             <p class="card-text"><strong>Location:</strong> {{ job.location }}</p>
 
             {% if user.is_authenticated and user.jobseeker %}

@@ -1,6 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import User
 
+from hiring.models.job import JobPosting
+
 
 class BaseUser(models.Model):
     """Abstract base model for users."""
@@ -40,7 +42,7 @@ class Jobseeker(BaseUser):
 
     @property
     def applied_jobs(self):
-        return JobPosting.objects.filter(application__job_seeker=self)
+        return JobPosting.objects.filter(application__jobseeker=self)
 
     def get_skills_list(self):
         return [skill.strip() for skill in self.skills.split(",")] if self.skills else None

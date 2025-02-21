@@ -40,7 +40,7 @@ def jobseeker_signup(request):
 @login_required
 def dashboard(request):
     jobseeker = getattr(request.user, 'jobseeker', None) if request.user.is_authenticated else None
-    applications = Application.objects.filter(jobseeker=jobseeker).select_related('job_posting') if jobseeker else []
+    applications = Application.objects.filter(jobseeker=jobseeker).select_related('job_posting') if jobseeker else Application.objects.none()
 
     status_filter = request.GET.get('status', None)
     sort_order = request.GET.get('sort', 'newest')
@@ -147,7 +147,7 @@ def _signup(request, form_class, template_name):
         if response: return response
     form = form_class()
     return render(request, template_name, {'form': form})
-  
+
 @login_required
 def add_to_favourites(request, job_id):
     job = get_object_or_404(JobPosting, id=job_id)
@@ -172,7 +172,7 @@ def view_favourites(request):
 def apply_for_job(request, job_id):
     job = get_object_or_404(JobPosting, id=job_id)
     job_seeker = request.user.jobseeker
-    Application.objects.get_or_create(job_seeker=job_seeker, job_posting=job)
+    Application.objects.get_or_create(jobseeker=job_seeker, job_posting=job)
     return redirect('job_detail', job_id=job_id)
 
 @login_required
@@ -229,7 +229,7 @@ def edit_job(request, job_id):
 def list_employer_jobs(request):
     if not Employer.objects.filter(user=request.user).exists():
         return redirect('dashboard')
-    
+
     job_postings = JobPosting.objects.filter(created_by=request.user)
     context = {
         'job_postings': job_postings
