@@ -84,22 +84,16 @@ class SearchJobseekerForm(forms.Form):
         widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "E.g. NotApple"})
     )
 
-    availability = forms.ChoiceField(
+    availability = forms.ModelChoiceField(
+        queryset=Availability.objects.all(),
         label="Availability",
-        choices=[
-            ("", "Any"),
-            ("full-time", "Full-time"),
-            ("part-time", "Part-time"),
-            ("freelance", "Freelance"),
-        ],
-        required=False,
-        widget=forms.Select(attrs={"class": "form-control"})
+        required=False
     )
 
-    location = forms.CharField(
+    location = forms.ModelChoiceField(
+        queryset=Location.objects.all(),
         label="Location",
         required=False,
-        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Enter city or country"})
     )
 
     sort_by = forms.ChoiceField(
@@ -122,7 +116,7 @@ class SearchJobseekerForm(forms.Form):
         skills = self.cleaned_data.get("skills", "").strip()
         experience = self.cleaned_data.get("experience")
         availability = self.cleaned_data.get("availability")
-        location = self.cleaned_data.get("location", "").strip()
+        location = self.cleaned_data.get("location")
         sort_by = self.cleaned_data.get("sort_by")
 
         if query:
@@ -150,7 +144,7 @@ class SearchJobseekerForm(forms.Form):
             jobseekers = jobseekers.filter(availability=availability)
 
         if location:
-            jobseekers = jobseekers.filter(location__icontains=location)
+            jobseekers = jobseekers.filter(location=location)
 
         if sort_by == "availability":
             jobseekers = jobseekers.order_by("-availability")  
