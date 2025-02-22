@@ -14,15 +14,16 @@ class SearchJobseekerViewTestCase(TestCase):
         self.employer_user = User.objects.create_user(username="employer", password="password")
         self.employer = Employer.objects.create(user=self.employer_user, company_name="Tech Corp")
 
-        full_time = Availability.objects.get(name="FT")
-        part_time = Availability.objects.get(name="PT")
-        london = Location.objects.get(code=8)
+        self.full_time = Availability.objects.get(name="FT")
+        self.part_time = Availability.objects.get(name="PT")
+        self.london = Location.objects.get(code=8)
+        self.remote = Location.objects.get(code=1)
 
         self.jobseeker1 = User.objects.create_user(username="john_doe", password="password", first_name = "John", last_name="Doe")
-        self.jobseeker_profile1 = Jobseeker.objects.create(user=self.jobseeker1, skills="Python, Java", experience="NotApple", location=london, availability=full_time)
+        self.jobseeker_profile1 = Jobseeker.objects.create(user=self.jobseeker1, skills="Python, Java", experience="NotApple", location=self.london, availability=self.full_time)
 
         self.jobseeker2 = User.objects.create_user(username="jane_smith", password="password", first_name="Jane", last_name="Smith")
-        self.jobseeker_profile2 = Jobseeker.objects.create(user=self.jobseeker2, availability=part_time)
+        self.jobseeker_profile2 = Jobseeker.objects.create(user=self.jobseeker2, location=self.remote, availability=self.part_time)
 
         self.url = reverse("search_jobseeker")
 
@@ -102,7 +103,7 @@ class SearchJobseekerViewTestCase(TestCase):
 
     def test_search_jobseeker_filters_by_availability(self):
         self.client.login(username="employer", password="password")
-        response = self.client.get(self.url, {"availability": "full-time"})
+        response = self.client.get(self.url, {"availability": self.full_time.id})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "John Doe")
         self.assertNotContains(response, "Jane Smith")
@@ -110,7 +111,7 @@ class SearchJobseekerViewTestCase(TestCase):
 
     def test_search_jobseeker_filters_by_location(self):
         self.client.login(username="employer", password="password")
-        response = self.client.get(self.url, {"location": "London"})
+        response = self.client.get(self.url, {"location": self.london.id})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "John Doe")
         self.assertNotContains(response, "Jane Smith")
@@ -169,13 +170,6 @@ class SearchJobseekerViewTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "John Doe")
         self.assertContains(response, "Jane Smith")
-        self.assertTemplateUsed(response, "search_jobseeker.html")
-    
-    def test_search_jobseeker_partial_location_match(self):
-        self.client.login(username="employer", password="password")
-        response = self.client.get(self.url, {"location": "Lon"})
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "John Doe")
         self.assertTemplateUsed(response, "search_jobseeker.html")
 
     def test_search_jobseeker_filters_by_empty_query(self):

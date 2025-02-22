@@ -2,13 +2,16 @@ from django.test import TestCase
 from hiring.forms import SearchJobseekerForm
 
 class SearchJobseekerFormTest(TestCase):
+    fixtures = [
+        'hiring/tests/fixtures/preferences.json',
+    ]
     def test_form_valid_with_all_fields(self):
         form_data = {
             "q": "John Doe",
             "skills": "Python, Django",
             "experience": "NotApple",
-            "availability": "full-time",
-            "location": "London",
+            "availability": 1,
+            "location": 1,
             "sort_by": "name",
         }
         form = SearchJobseekerForm(data=form_data)
@@ -34,12 +37,12 @@ class SearchJobseekerFormTest(TestCase):
         self.assertTrue(form.is_valid())
 
     def test_form_valid_with_only_availability(self):
-        form_data = {"availability": "part-time"}
+        form_data = {"availability": 1}
         form = SearchJobseekerForm(data=form_data)
         self.assertTrue(form.is_valid())
 
     def test_form_valid_with_only_location(self):
-        form_data = {"location": "New York"}
+        form_data = {"location": 1 }
         form = SearchJobseekerForm(data=form_data)
         self.assertTrue(form.is_valid())
 
