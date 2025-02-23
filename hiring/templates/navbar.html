@@ -12,7 +12,13 @@
                         <a class="nav-link" href="{% url 'dashboard' %}">Home</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#">Job Listings</a>
+                        <a class="nav-link" href="{% url 'job_postings' %}">Job Listings</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'view_favourites' %}">Saved Jobs</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">My Applications</a>
                     </li>
                 {% elif user.employer %}
                     <li class="nav-item">
@@ -35,7 +41,7 @@
                         {% endif %}
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="#">Profile</a></li>
+                        <li><a class="dropdown-item" href="{% url 'edit_profile' %}">Profile</a></li>
                         <li>
                             <form method="post" action="{% url 'logout' %}">
                                 {% csrf_token %}
