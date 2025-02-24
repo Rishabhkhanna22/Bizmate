@@ -11,68 +11,79 @@
                 </div>
                 <div class="card-body">
                     <form method="POST" enctype="multipart/form-data" class="p-3">
-                        {% csrf_token %}
+                        {% if user.is_authenticated %}
+                            {% if user.jobseeker %}
+                                <div class="mb-3">
+                                    <label class="form-label">First Name</label>
+                                    {{ form.first_name }}
+                                </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">First Name</label>
-                            {{ form.first_name }}
-                        </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Last Name</label>
+                                    {{ form.last_name }}
+                                </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">Last Name</label>
-                            {{ form.last_name }}
-                        </div>
+                                <div class="mb-3">
+                                    <label class="form-label">{{ form.education.label }}</label>
+                                    {{ form.education }}
+                                </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">{{ form.education.label }}</label>
-                            {{ form.education }}
-                        </div>
+                                <div class="mb-3">
+                                    <label class="form-label">{{ form.location.label }}</label>
+                                    {{ form.location }}
+                                </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">{{ form.location.label }}</label>
-                            {{ form.location }}
-                        </div>
+                                <div class="mb-3">
+                                    <label class="form-label">{{ form.availability.label }}</label>
+                                    {{ form.availability }}
+                                </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">{{ form.availability.label }}</label>
-                            {{ form.availability }}
-                        </div>
+                                <div class="mb-3">
+                                    <label class="form-label">{{ form.sector.label }}</label>
+                                    {{ form.sector }}
+                                </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">{{ form.sector.label }}</label>
-                            {{ form.sector }}
-                        </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Skills</label>
+                                    {{ form.skills }}
+                                </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">Skills</label>
-                            {{ form.skills }}
-                        </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Experience</label>
+                                    {{ form.experience }}
+                                </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">Experience</label>
-                            {{ form.experience }}
-                        </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Profile Picture</label>
+                                    <input type="file" class="form-control" name="profile_picture">
+                                </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">Profile Picture</label>
-                            <input type="file" class="form-control" name="profile_picture">
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Upload CV</label>
-                            <input type="file" class="form-control" name="cv_file">
-                        </div>
-
-                        {% if user.jobseeker.cv_file %}
-                            <div class="mb-3">
-                                <p>Current CV: <a href="{{ user.jobseeker.cv_file.url }}" class="btn btn-sm btn-secondary" download>Download CV</a></p>
-                            </div>
-                        {% endif %}
-
+                                <div class="mb-3">
+                                    <label class="form-label">Upload CV</label>
+                                    <input type="file" class="form-control" name="cv_file">
+                                </div>
+                                {% if user.jobseeker.cv_file %}
+                                    <div class="mb-3">
+                                        <p>Current CV: <a href="{{ user.jobseeker.cv_file.url }}" class="btn btn-sm btn-secondary" download>Download CV</a></p>
+                                    </div>
+                                {% endif %}
+                            {% elif user.employer %}
+                                <div class="mb-3">
+                                    <label class="form-label">Company Name</label>
+                                    {{ form.company_name }}
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">About</label>
+                                    {{ form.about }}
+                                </div>
+                            {% endif %}
                         <div class="d-grid">
                             <button type="submit" class="btn btn-success">Save Changes</button>
                         </div>
-                    </form>
+                    {% else %}
+                        <p>You are not logged in.</p>
+                    {% endif %}
+                    </f orm>
                 </div>
             </div>
         </div>
