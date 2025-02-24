@@ -73,10 +73,10 @@ class LandingViewTests(TestCase):
         self.assertTemplateUsed(response, 'landing.html')
 
 class AccountTypeViewTests(TestCase):
-    def test_account_type_view(self):
-        response = self.client.get(reverse('account_type'))
+    def test_roles_view(self):
+        response = self.client.get(reverse('roles'))
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'account_type.html')
+        self.assertTemplateUsed(response, 'roles.html')
 
 class EmployerSignUpViewTests(TestCase):
     def test_employer_signup_view_get(self):

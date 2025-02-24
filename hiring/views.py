@@ -25,8 +25,8 @@ from hiring.models import (
 def landing(request):
     return render(request, 'landing.html')
 
-def account_type(request):
-    return render(request, 'account_type.html')
+def roles(request):
+    return render(request, 'roles.html')
 
 # View for employer signup page
 def employer_signup(request):
