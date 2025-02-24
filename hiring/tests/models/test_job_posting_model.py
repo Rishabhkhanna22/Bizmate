@@ -81,10 +81,10 @@ class JobPostingTestCase(TestCase):
         with self.assertRaises(ValidationError):
             sector.full_clean()
 
-    """Availabilities field"""
+    """availability field"""
 
     def test_posting_with_valid_availability_valid(self):
-        self.posting.availabilities.add(Availability.objects.get_or_create(name='FT')[0])
+        self.posting.availability.add(Availability.objects.get_or_create(name='FT')[0])
         self._assert_job_posting_is_valid()
 
     def test_posting_with_invalid_availability_invalid(self):
@@ -92,11 +92,11 @@ class JobPostingTestCase(TestCase):
         with self.assertRaises(ValidationError):
             availability.full_clean()
 
-    def test_posting_with_many_availabilities_valid(self):
-        self.posting.availabilities.add(Availability.objects.get_or_create(name='FT')[0])
-        self.posting.availabilities.add(Availability.objects.get_or_create(name='PT')[0])
+    def test_posting_with_many_availability_valid(self):
+        self.posting.availability.add(Availability.objects.get_or_create(name='FT')[0])
+        self.posting.availability.add(Availability.objects.get_or_create(name='PT')[0])
         self._assert_job_posting_is_valid()
-        self.assertEqual(self.posting.availabilities.count(), 5)
+        self.assertEqual(self.posting.availability.count(), 5)
 
     """Location field"""
 

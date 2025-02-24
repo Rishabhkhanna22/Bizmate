@@ -165,13 +165,13 @@ class CreateJobForm(forms.ModelForm):
             'description',
             'salary',
             'sector',
-            'availabilities',
+            'availability',
             'location',
             'minimum_criteria',
             'desired_criteria',
         ]
         widgets = {
-            'availabilities': forms.CheckboxSelectMultiple,
+            'availability': forms.Select,
         }
 
         #TODO: May need to add validation for correct model instances in many to many relations

@@ -22,7 +22,7 @@ class CreateJobFormTestCase(TestCase):
             "title": "Worker",
             "company": "Doe Company",
             "description": "Work in our company to earn money and do a job.",
-            "availabilities": [Availability.objects.get_or_create(name="FT")[0]],
+            "availability": [Availability.objects.get_or_create(name="FT")[0]],
             "sector": Sector.objects.get_or_create(name="OT")[0],
             "location": Location.objects.get_or_create(code=8)[0],
             "salary": 30000,
@@ -41,8 +41,8 @@ class CreateJobFormTestCase(TestCase):
         self.assertTrue(isinstance(form.fields['salary'], forms.IntegerField))
         self.assertIn('sector', form.fields)
         self.assertTrue(isinstance(form.fields['sector'], forms.ModelChoiceField))
-        self.assertIn('availabilities', form.fields)
-        self.assertTrue(isinstance(form.fields['availabilities'], forms.ModelMultipleChoiceField))
+        self.assertIn('availability', form.fields)
+        self.assertTrue(isinstance(form.fields['availability'], forms.ModelMultipleChoiceField))
         self.assertIn('location', form.fields)
         self.assertTrue(isinstance(form.fields['location'], forms.ModelChoiceField))
         self.assertIn('minimum_criteria', form.fields)
@@ -143,21 +143,21 @@ class CreateJobFormTestCase(TestCase):
         form = CreateJobForm(data=self.form_input)
         self.assertFalse(form.is_valid())
 
-    def test_no_availabilities_invalid(self):
-        self.form_input['availabilities'] = []
+    def test_no_availability_invalid(self):
+        self.form_input['availability'] = []
         form = CreateJobForm(data=self.form_input)
         self.assertFalse(form.is_valid())
 
-    def test_multiple_availabilities_valid(self):
-        self.form_input['availabilities'] = [
+    def test_multiple_availability_valid(self):
+        self.form_input['availability'] = [
             Availability.objects.get_or_create(name='FT')[0],
             Availability.objects.get_or_create(name='PT')[0],
         ]
         form = CreateJobForm(data=self.form_input)
         self.assertTrue(form.is_valid())
 
-    def test_string_availabilities_invalid(self):
-        self.form_input['availabilities'] = "Full-Time"
+    def test_string_availability_invalid(self):
+        self.form_input['availability'] = "Full-Time"
         form = CreateJobForm(data=self.form_input)
         self.assertFalse(form.is_valid())
 

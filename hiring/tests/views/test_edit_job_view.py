@@ -23,7 +23,7 @@ class EditJobTestCase(TestCase):
             "description": "Work in our company to earn money and do a job.",
             "salary": "30000",
             "sector": 1,
-            "availabilities": [1],
+            "availability": [1],
             "location": 8,
         }
 

@@ -149,7 +149,7 @@ class JobPostingsViewTestCase(TestCase):
 #         self.assertEqual(len(listings), 1)
 #         self.assertIn("Facebook", listings[0].text)
 
-#     def test_job_postings_availabilities_filter(self):
+#     def test_job_postings_availability_filter(self):
 #         self.show_filters()
 #         self.driver.find_element(By.ID, "id_availability_0").click()
 #         self.filter_button.click()

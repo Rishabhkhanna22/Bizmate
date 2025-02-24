@@ -32,6 +32,6 @@ admin.site.register(Education)
 class JobAdmin(admin.ModelAdmin):
     list_display = ("title", "company", "location", "salary", "application_is_open", "created_at")
     search_fields = ("title", "company", "location")
-    list_filter = ("application_is_open", "availabilities")
+    list_filter = ("application_is_open", "availability")
     ordering = ("-created_at",)  # Order by newest jobs first
-    filter_horizontal = ("availabilities",)  # For ManyToMany fields
+    filter_horizontal = ("availability",)  # For ManyToMany fields

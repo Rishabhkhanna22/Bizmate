@@ -260,7 +260,7 @@ class JobPostingsView(ListView):
             queryset = queryset.filter(Q(title__icontains=query) | Q(description__icontains=query))
         # Availability (Get entire list)
         if availability := self.request.GET.getlist("availability"):
-            queryset = queryset.filter(availabilities__in=availability)
+            queryset = queryset.filter(availability__in=availability)
         # Other filters excluding sort, query, availability, and empty filters
         filters = {k: v for k, v in self.request.GET.items() if v and k not in ("sort", "query", "availability")}
         queryset = queryset.filter(**filters)
