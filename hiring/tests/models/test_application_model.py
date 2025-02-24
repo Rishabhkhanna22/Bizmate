@@ -20,8 +20,8 @@ class ApplicationTestCase(TestCase):
     def setUp(self):
         self.user = User.objects.get(username="@johndoe")
         self.user2 = User.objects.get(username="@zuck")
-        self.jobseeker = Jobseeker.objects.create(user=self.user)
-        self.jobseeker2 = Jobseeker.objects.create(user=self.user2)
+        self.jobseeker = Jobseeker.objects.get(user=self.user)
+        self.jobseeker2 = Jobseeker.objects.get(user=self.user2)
         self.jobposting = JobPosting.objects.get(company="Facebook")
         self.jobposting2 = JobPosting.objects.get(company="Doe Company")
         self.application = Application.objects.create(jobseeker=self.jobseeker, job_posting=self.jobposting)
@@ -37,7 +37,9 @@ class ApplicationTestCase(TestCase):
         self.assertTrue(self.application.updated_at)
         
     def test_application_to_str(self):
-        self.assertEqual(str(self.application), f"{self.jobseeker.user.username} - {self.jobposting.title}")
+        self.assertEqual(str(self.application), f"{self.application.jobseeker.user.username} - {self.application.job_posting.title}")
+        self.application.job_posting.title = "abcde"
+        self.assertEqual(str(self.application), f"{self.application.jobseeker.user.username} - abcde")
 
     def test_application_unique_together(self):
         with self.assertRaises(IntegrityError):
@@ -57,13 +59,13 @@ class ApplicationTestCase(TestCase):
             self.application.jobseeker = True
 
     def test_application_other_jobseeker_valid(self):
-        self.application.jobseeker = self.jobseeker2
+        self.application.jobseeker = self.jobseeker2 if self.application.jobseeker != self.jobseeker2 else self.jobseeker
         self._assert_application_is_valid()
 
     def test_application_delete_jobseeker_jobseeker_deletes_application(self):
-        self.assertEqual(Application.objects.count(), 1)
+        old_count = Application.objects.count()
         self.user.delete()
-        self.assertEqual(Application.objects.count(), 0)
+        self.assertEqual(old_count - Application.objects.count(), 1)
 
     """Job posting field"""
 
@@ -79,13 +81,13 @@ class ApplicationTestCase(TestCase):
             self.application.job_posting = True
 
     def test_application_other_job_posting_valid(self):
-        self.application.job_posting = self.jobposting2
+        self.application.job_posting = self.jobposting2 if self.application.job_posting != self.jobposting2 else self.jobposting
         self._assert_application_is_valid()
 
     def test_application_delete_job_posting_jobposting_deletes_application(self):
-        self.assertEqual(Application.objects.count(), 1)
+        old_count = Application.objects.count()
         self.jobposting.delete()
-        self.assertEqual(Application.objects.count(), 0)
+        self.assertEqual(old_count - Application.objects.count(), 1)
 
     """Status field"""
 

@@ -24,8 +24,8 @@ class JobPostingTestCase(TestCase):
 
     def test_posting_to_str(self):
         self.assertEqual(str(self.posting), self.posting.title)
-        self.posting.title = "abc"
-        self.assertEqual(str(self.posting), "abc")
+        self.posting.title = "abcde"
+        self.assertEqual(str(self.posting), "abcde")
 
     """Title field"""
 
@@ -148,9 +148,9 @@ class JobPostingTestCase(TestCase):
         for availability in self.posting.availabilities.all():
             self.assertIsInstance(availability, Availability)
 
-    def test_posting_null_availabilities_invalid(self):
-        with self.assertRaises(TypeError):
-            self.posting.availabilities.set(None)
+    def test_posting_null_availabilities_valid(self):
+        self.posting.availabilities.set([])
+        self._assert_job_posting_is_valid()
 
     def test_posting_bool_availabilities_invalid(self):
         with self.assertRaises(TypeError):
@@ -290,9 +290,9 @@ class JobPostingTestCase(TestCase):
         self._assert_job_posting_is_valid()
 
     def test_posting_delete_created_by_user_deletes_job_posting(self):
-        self.assertEqual(JobPosting.objects.count(), 2)
+        old_count = JobPosting.objects.count()
         self.user.delete()
-        self.assertEqual(JobPosting.objects.count(), 1)
+        self.assertEqual(old_count - JobPosting.objects.count(), 1)
 
     """Created at field"""
 

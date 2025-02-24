@@ -9,7 +9,10 @@ from hiring.models import Notification
 class NotificationTestCase(TestCase):
     """Tests for Notification model."""
 
-    fixtures = ['hiring/tests/fixtures/users.json']
+    fixtures = [
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/preferences.json',
+    ]
 
     def setUp(self):
         self.user = User.objects.get(username="@johndoe")
@@ -42,9 +45,9 @@ class NotificationTestCase(TestCase):
         self._assert_notification_is_valid()
 
     def test_notification_delete_recipient_user_deletes_notification(self):
-        self.assertEqual(Notification.objects.count(), 1)
+        old_count = Notification.objects.count()
         self.user.delete()
-        self.assertEqual(Notification.objects.count(), 0)
+        self.assertEqual(old_count - Notification.objects.count(), 1)
 
     """Type field"""
 

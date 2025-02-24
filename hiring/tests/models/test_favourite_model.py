@@ -18,7 +18,7 @@ class FavouriteTestCase(TestCase):
 
     def setUp(self):
         self.user = User.objects.get(username="@johndoe")
-        self.jobseeker = Jobseeker.objects.create(user=self.user)
+        self.jobseeker = Jobseeker.objects.get(user=self.user)
         self.posting = JobPosting.objects.get(company="Doe Company")
         self.favourite = Favourite.objects.create(job_seeker=self.jobseeker, job_posting=self.posting)
 
@@ -31,7 +31,9 @@ class FavouriteTestCase(TestCase):
         self.assertTrue(self.favourite.saved_on)
 
     def test_favourite_to_str(self):
-        self.assertEqual(str(self.favourite), f"{self.user.username} - {self.posting.title}")
+        self.assertEqual(str(self.favourite), f"{self.favourite.job_seeker.user.username} - {self.favourite.job_posting.title}")
+        self.favourite.job_posting.title = "abcde"
+        self.assertEqual(str(self.favourite), f"{self.favourite.job_seeker.user.username} - abcde")
 
     def test_favourite_unique_together(self):
         with self.assertRaises(IntegrityError):
@@ -52,13 +54,13 @@ class FavouriteTestCase(TestCase):
 
     def test_favourite_other_job_seeker_valid(self):
         user = User.objects.get(username="@zuck")
-        self.favourite.job_seeker = Jobseeker.objects.create(user=user)
+        self.favourite.job_seeker = Jobseeker.objects.get(user=user)
         self._assert_favourite_is_valid()
 
     def test_favourite_delete_job_seeker_jobseeker_deletes_favourite(self):
-        self.assertEqual(Favourite.objects.count(), 1)
+        old_count = Favourite.objects.count()
         self.user.delete()
-        self.assertEqual(Favourite.objects.count(), 0)
+        self.assertEqual(old_count - Favourite.objects.count(), 1)
 
     """Job posting field"""
     def test_favourite_job_posting_is_jobposting(self):
@@ -77,9 +79,9 @@ class FavouriteTestCase(TestCase):
         self._assert_favourite_is_valid()
 
     def test_favourite_delete_job_posting_jobposting_deletes_favourite(self):
-        self.assertEqual(Favourite.objects.count(), 1)
+        old_count = Favourite.objects.count()
         self.posting.delete()
-        self.assertEqual(Favourite.objects.count(), 0)
+        self.assertEqual(old_count - Favourite.objects.count(), 1)
 
     """Saved on field"""
 

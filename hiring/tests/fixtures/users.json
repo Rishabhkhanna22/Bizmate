@@ -24,8 +24,19 @@
             "user": 1,
             "profile_picture": "",
             "company_name": "Doe Company",
-            "about": "",
-            "saved_jobseekers": []
+            "about": "test",
+            "saved_jobseekers": [2]
+        }
+    },
+    {
+        "model": "hiring.jobseeker",
+        "pk": 1,
+        "fields": {
+            "user": 1,
+            "sector": 1,
+            "availability": 1,
+            "location": 1,
+            "education": 1
         }
     },
 
@@ -55,8 +66,15 @@
             "user": 2,
             "profile_picture": "",
             "company_name": "Meta",
-            "about": "",
+            "about": "test",
             "saved_jobseekers": []
+        }
+    },
+    {
+        "model": "hiring.jobseeker",
+        "pk": 2,
+        "fields": {
+            "user": 2
         }
     }
 ]
