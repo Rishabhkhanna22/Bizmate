@@ -29,12 +29,12 @@ class JobseekerTestCase(TestCase):
         self.assertEqual(self.jobseeker._get_fullname, f"{self.jobseeker.user.first_name} {self.jobseeker.user.last_name}")
 
     def test_jobseeker_favourite_jobs(self):
-        posting = JobPosting.objects.get(company="Facebook")
+        posting = JobPosting.objects.get(company="Facebook") if self.user.username == "@johndoe" else JobPosting.objects.get(company="Doe Company")
         favourite = Favourite.objects.create(job_seeker=self.jobseeker, job_posting=posting)
         self.assertEqual(list(self.jobseeker.favourite_jobs), [posting])
 
     def test_jobseeker_applied_jobs(self):
-        posting = JobPosting.objects.get(company="Facebook")
+        posting = JobPosting.objects.get(company="Facebook") if self.user.username == "@johndoe" else JobPosting.objects.get(company="Doe Company")
         application = Application.objects.create(jobseeker=self.jobseeker, job_posting=posting)
         self.assertEqual(list(self.jobseeker.applied_jobs), [posting])
 

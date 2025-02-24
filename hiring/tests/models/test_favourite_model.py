@@ -53,7 +53,7 @@ class FavouriteTestCase(TestCase):
             self.favourite.job_seeker = True
 
     def test_favourite_other_job_seeker_valid(self):
-        user = User.objects.get(username="@zuck")
+        user = User.objects.get(username="@zuck") if self.user.username != "@zuck" else User.objects.get(username="@johndoe")
         self.favourite.job_seeker = Jobseeker.objects.get(user=user)
         self._assert_favourite_is_valid()
 
@@ -75,7 +75,7 @@ class FavouriteTestCase(TestCase):
             self.favourite.job_posting = True
 
     def test_favourite_other_job_posting_valid(self):
-        self.favourite.job_posting = JobPosting.objects.get(company="Facebook")
+        self.favourite.job_posting = JobPosting.objects.get(company="Facebook") if self.favourite.job_posting.company != "Facebook" else JobPosting.objects.get(company="Doe Company")
         self._assert_favourite_is_valid()
 
     def test_favourite_delete_job_posting_jobposting_deletes_favourite(self):

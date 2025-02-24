@@ -286,7 +286,7 @@ class JobPostingTestCase(TestCase):
             self.posting.created_by = True
 
     def test_posting_other_created_by_valid(self):
-        self.posting.created_by = User.objects.get(username="@zuck")
+        self.posting.created_by = User.objects.get(username="@zuck") if self.posting.created_by.username != "@zuck" else User.objects.get(username="@johndoe")
         self._assert_job_posting_is_valid()
 
     def test_posting_delete_created_by_user_deletes_job_posting(self):

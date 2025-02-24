@@ -74,7 +74,11 @@
         "model": "hiring.jobseeker",
         "pk": 2,
         "fields": {
-            "user": 2
+            "user": 2,
+            "sector": 1,
+            "availability": 1,
+            "location": 1,
+            "education": 1
         }
     }
 ]

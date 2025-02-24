@@ -41,7 +41,7 @@ class NotificationTestCase(TestCase):
             self.notification.recipient = True
 
     def test_notification_other_recipient_valid(self):
-        self.notification.recipient = User.objects.get(username="@zuck")
+        self.notification.recipient = User.objects.get(username="@zuck") if self.notification.recipient.username != "@zuck" else User.objects.get(username="@johndoe")
         self._assert_notification_is_valid()
 
     def test_notification_delete_recipient_user_deletes_notification(self):
