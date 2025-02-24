@@ -10,7 +10,11 @@ from hiring.models import Favourite, Jobseeker, JobPosting
 class FavouriteTestCase(TestCase):
     """Tests for Favourite model."""
 
-    fixtures = ['hiring/tests/fixtures/users.json', 'hiring/tests/fixtures/job_postings.json', 'hiring/tests/fixtures/preferences.json']
+    fixtures = [
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/preferences.json',
+    ]
 
     def setUp(self):
         self.user = User.objects.get(username="@johndoe")
@@ -20,6 +24,11 @@ class FavouriteTestCase(TestCase):
 
     def test_favourite_is_valid(self):
         self._assert_favourite_is_valid()
+
+    def test_favourite_creation(self):
+        self.assertEqual(self.favourite.job_seeker, self.jobseeker)
+        self.assertEqual(self.favourite.job_posting, self.posting)
+        self.assertTrue(self.favourite.saved_on)
 
     def test_favourite_to_str(self):
         self.assertEqual(str(self.favourite), f"{self.user.username} - {self.posting.title}")

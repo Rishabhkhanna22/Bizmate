@@ -334,8 +334,13 @@ class JobPostingTestCase(TestCase):
     def test_posting_updated_at_auto_now(self):
         posting = JobPosting.objects.create(title="test", company="test", description="test", salary=0, location=Location.objects.get(code=1), created_by=self.user)
         self.assertIsNotNone(posting.updated_at)
+        old_updated_at = posting.updated_at
+        posting.title = "test2"
+        posting.save()
+        posting.refresh_from_db()
+        self.assertNotEqual(old_updated_at, posting.updated_at)
 
-    def test_posting_updated_at_gt_created_at_valid(self):
+    def test_posting_updated_at_gte_created_at_valid(self):
         self.assertTrue(self.posting.updated_at >= self.posting.created_at)
 
     """Helpers"""

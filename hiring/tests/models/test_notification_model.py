@@ -18,6 +18,12 @@ class NotificationTestCase(TestCase):
     def test_notification_is_valid(self):
         self._assert_notification_is_valid()
 
+    def test_notification_creation(self):
+        self.assertEqual(self.notification.recipient, self.user)
+        self.assertEqual(self.notification.type, "test")
+        self.assertTrue(self.notification.created_at)
+        self.assertFalse(self.notification.is_read)
+
     """Recipient field"""
 
     def test_notification_recipient_is_user(self):
@@ -92,9 +98,6 @@ class NotificationTestCase(TestCase):
     def test_notification_other_is_read_valid(self):
         self.notification.is_read = not self.notification.is_read
         self._assert_notification_is_valid()
-
-    def test_notification_is_read_default_false(self):
-        self.assertFalse(Notification._meta.get_field("is_read").default)
 
     """Helpers"""
 

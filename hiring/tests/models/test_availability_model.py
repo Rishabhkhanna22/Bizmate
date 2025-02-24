@@ -7,11 +7,15 @@ from hiring.models import Availability
 class AvailabilityTestCase(TestCase):
     """Tests for Availability model."""
 
+    fixtures = ['hiring/tests/fixtures/preferences.json']
+
+    def setUp(self):
+        self.availabilities = Availability.objects.all()
+
     def test_valid_availabilities(self):
-        for availability in ("FT", "PT", "IN", "PL", "GR"):
-            a = Availability.objects.create(name=availability)
+        for availability in self.availabilities:
             try:
-                a.full_clean()
+                availability.full_clean()
             except (ValidationError):
                 self.fail('Test availability should be valid')
 
@@ -21,14 +25,14 @@ class AvailabilityTestCase(TestCase):
             a.full_clean()
 
     def test_availability_default_FT(self):
+        self.availabilities.delete()
         a = Availability.objects.create()
         self.assertEqual(a.name, "FT")
 
     def test_availability_to_str(self):
-        a = Availability.objects.create(name="FT")
+        a = self.availabilities.get(name="FT")
         self.assertEqual(str(a), Availability.AvailabilityChoices("FT").label)
 
     def test_availability_unique(self):
-        Availability.objects.create(name="FT")
         with self.assertRaises(IntegrityError):
             Availability.objects.create(name="FT")

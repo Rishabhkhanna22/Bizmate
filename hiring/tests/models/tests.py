@@ -745,39 +745,6 @@ class EmployerModelTest(TestCase):
 
 
 class ApplicationModelTest(TestCase):
-    def setUp(self):
-        self.employer_user = User.objects.create_user(
-            username="employer", password="password123"
-        )
-        self.jobseeker_user = User.objects.create_user(
-            username="jobseeker", password="password123"
-        )
-        self.job = JobListing.objects.create(
-            title="Software Engineer",
-            company="Tech Corp",
-            description="Develop software applications.",
-            sector="IT",
-            location="New York",
-            postcode="10001",
-            salary_format="Y",
-            salary=120000,
-            created_by=self.employer_user,
-        )
-        self.application = Application.objects.create(
-            job=self.job, applicant=self.jobseeker_user, status="P"
-        )
-
-    def test_application_creation(self):
-        self.assertEqual(self.application.job.title, "Software Engineer")
-        self.assertEqual(self.application.applicant.username, "jobseeker")
-        self.assertEqual(self.application.status, "P")
-
-    def test_application_status_update(self):
-        self.application.status = "A"
-        self.application.save()
-        self.assertEqual(self.application.status, "A")
-
-class ApplicationModelTest(TestCase):
     
     def setUp(self):
         self.user = User.objects.create_user(username="testuser", password="password")
