@@ -269,7 +269,7 @@ class JobPostingsView(ListView):
 
 @login_required
 def job_applicants(request, job_id):  
-    job = get_object_or_404(Job, id=job_id, created_by=request.user)  
+    job = get_object_or_404(JobPosting, id=job_id, created_by=request.user)  
     applications = job.applications.all()
     return render(request, 'applicants.html', {'job': job, 'applications': applications})
 
