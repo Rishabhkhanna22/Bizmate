@@ -186,7 +186,7 @@ def job_detail(request, job_id):
     return render(request, 'job_detail.html', {'job': job})
 
 @login_required
-def create_job(request):
+def post_job(request):
     if not Employer.objects.filter(user=request.user).exists():
         return redirect('dashboard')
 
@@ -200,7 +200,7 @@ def create_job(request):
             return redirect('list_employer_jobs')
     else:
         form = CreateJobForm()
-    return render(request, 'create_job.html', {'form': form})
+    return render(request, 'post_job.html', {'form': form})
 
 @login_required
 def edit_job(request, job_id):

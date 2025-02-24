@@ -6,7 +6,7 @@
     <section class="d-flex align-items-center justify-content-center vh-100">
         <div class="text-center">
             <h3 class="mb-5">Post A Job</h3>
-            <form method="post" action="{% url 'create_job' %}">
+            <form method="post" action="{% url 'post_job' %}">
                 {% csrf_token %}
                 <div class="form-group text-start mb-3">
                     <label for="{{ form.title.id_for_label }}" class="d-block text-start">Title</label>

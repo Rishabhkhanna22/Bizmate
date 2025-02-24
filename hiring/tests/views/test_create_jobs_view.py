@@ -14,7 +14,7 @@ class CreateJobTestCase(TestCase):
     ]
 
     def setUp(self):
-        self.url = reverse('create_job')
+        self.url = reverse('post_job')
         self.client.login(username='@johndoe', password='Password123')
         self.form_input = {
             "title": "Worker2",
@@ -26,20 +26,20 @@ class CreateJobTestCase(TestCase):
             "location": 8,
         }
 
-    def test_create_job_url(self):
-        self.assertEqual(self.url, '/create_job/')
+    def test_post_job_url(self):
+        self.assertEqual(self.url, '/post_job/')
 
-    def test_get_create_job(self):
+    def test_get_post_job(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'create_job.html')
+        self.assertTemplateUsed(response, 'post_job.html')
         
         self.assertIn('form', response.context)
         form = response.context['form']
         self.assertTrue(isinstance(form, CreateJobForm))
         self.assertFalse(form.is_bound)
 
-    def test_get_create_job_as_not_employer(self):
+    def test_get_post_job_as_not_employer(self):
         self.client.logout()
         other_user = User.objects.create_user(username='@janedoe', password='Password123')
         self.client.login(username="@janedoe", password='Password123')
@@ -64,7 +64,7 @@ class CreateJobTestCase(TestCase):
         self.assertEqual(after_count, before_count)
 
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'create_job.html')
+        self.assertTemplateUsed(response, 'post_job.html')
 
         self.assertIn('form', response.context)
         form = response.context['form']
@@ -81,7 +81,7 @@ class CreateJobTestCase(TestCase):
         self.assertEqual(after_count, before_count)
 
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'create_job.html')
+        self.assertTemplateUsed(response, 'post_job.html')
 
         self.assertIn('form', response.context)
         form = response.context['form']

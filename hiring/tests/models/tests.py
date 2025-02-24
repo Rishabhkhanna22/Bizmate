@@ -9,7 +9,7 @@ from django.utils.timezone import now
 import re
 
 class UserProfileTests(TestCase):
-    def test_create_jobseeker(self):
+    def test_post_jobseeker(self):
         user = User.objects.create_user(username='jobseeker', password='password', first_name='John', last_name='Doe')
         jobseeker = Jobseeker.objects.create(user=user)
         self.assertEqual(user.username, 'jobseeker')

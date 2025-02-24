@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 from hiring.models import Jobseeker, Employer
 
 class UserProfileTests(TestCase):
-    def test_create_jobseeker(self):
+    def test_post_jobseeker(self):
         user = User.objects.create_user(username='jobseeker', password='password', first_name='John', last_name='Doe')
         jobseeker = Jobseeker.objects.create(user=user)
         self.assertEqual(user.username, 'jobseeker')
