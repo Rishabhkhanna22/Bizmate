@@ -178,7 +178,7 @@ def applications(request):
     sort_order = request.GET.get('sort', 'newest')
     applications = applications.filter(status=status_filter) if status_filter else applications
     applications = applications.order_by('-applied_at') if sort_order == 'newest' else applications.order_by('applied_at')
-    return render(request, 'application_status.html', {'applications': applications})
+    return render(request, 'applications.html', {'applications': applications})
 
 @login_required
 def job_detail(request, job_id):

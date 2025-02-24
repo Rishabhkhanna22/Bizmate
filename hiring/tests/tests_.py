@@ -628,7 +628,7 @@ class ApplicationModelTest(TestCase):
         self.assertEqual(self.application.applicant.username, "jobseeker")
         self.assertEqual(self.application.status, "P")
 
-    def test_application_status_update(self):
+    def test_applications_update(self):
         self.application.status = "A"
         self.application.save()
         self.assertEqual(self.application.status, "A")
@@ -651,7 +651,7 @@ class ApplicationModelTest(TestCase):
         self.assertEqual(application.status, 'P')
         self.assertEqual(application.cover_letter, "I am a great fit for this job.")
     
-    def test_application_status_choices(self):
+    def test_applications_choices(self):
         application = Application.objects.create(
             job=self.job,
             applicant=self.user,
