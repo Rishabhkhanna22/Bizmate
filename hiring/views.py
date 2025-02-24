@@ -21,18 +21,29 @@ from hiring.models import (
     Notification,
 )
 
+def redirect_if_user_logged_in(func):
+    def decorator(request):
+        if request.user.is_authenticated:
+            return redirect('dashboard')
+        else:
+            return func(request)
+    return decorator
 
+@redirect_if_user_logged_in
 def landing(request):
     return render(request, 'landing.html')
 
+@redirect_if_user_logged_in
 def account_type(request):
     return render(request, 'account_type.html')
 
 # View for employer signup page
+@redirect_if_user_logged_in
 def employer_signup(request):
     return _signup(request, EmployerSignUpForm, 'employer_signup.html')
 
 # View for jobseeker signup page
+@redirect_if_user_logged_in
 def jobseeker_signup(request):
     return _signup(request, JobseekerSignUpForm, 'jobseeker_signup.html')
 
