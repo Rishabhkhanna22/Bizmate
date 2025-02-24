@@ -304,13 +304,13 @@ class ProfileEditTests(TestCase):
     )
         self.client.login(username='jobseeker', password='password123')
 
-    def test_jobseeker_edit_profile_get(self):
-        response = self.client.get(reverse('edit_profile'))
+    def test_jobseeker_profile_get(self):
+        response = self.client.get(reverse('profile'))
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'edit_profile.html')
+        self.assertTemplateUsed(response, 'profile.html')
         self.assertContains(response, 'John') 
 
-    def test_jobseeker_edit_profile_post(self):
+    def test_jobseeker_profile_post(self):
         self.client.login(username='jobseeker', password='password123')
         data = {
             'first_name': 'Jane',
@@ -319,7 +319,7 @@ class ProfileEditTests(TestCase):
             'skills': 'Python, Machine Learning',
             'experience': '3 years of data science'
         }
-        response = self.client.post(reverse('edit_profile'), data)
+        response = self.client.post(reverse('profile'), data)
         if response.status_code != 302:
             print("Form Errors:", response.context['form'].errors)
             print("Response Content:", response.content.decode())
@@ -328,29 +328,29 @@ class ProfileEditTests(TestCase):
         self.assertEqual(self.jobseeker_profile.first_name, 'Jane')
         self.assertEqual(self.jobseeker_profile.education, 'MSc Data Science')
 
-    def test_employer_edit_profile_get(self):
+    def test_employer_profile_get(self):
         self.client.login(username='employer', password='password123')
-        response = self.client.get(reverse('edit_profile'))
+        response = self.client.get(reverse('profile'))
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'edit_profile.html')
+        self.assertTemplateUsed(response, 'profile.html')
         self.assertContains(response, 'TechCorp')
     
-    def test_employer_edit_profile_post(self):
+    def test_employer_profile_post(self):
         self.client.login(username='employer', password='password123')
         data = {
             'company_name': 'NewTechCorp',
             'about': 'A tech company'
         }
-        response = self.client.post(reverse('edit_profile'), data)
+        response = self.client.post(reverse('profile'), data)
         self.assertEqual(response.status_code, 302)  
         self.employer_profile.refresh_from_db()
         self.assertEqual(self.employer_profile.company_name, 'NewTechCorp')
         self.assertEqual(self.employer_profile.about, 'A tech company')
 
-    def test_edit_profile_no_profile_redirect(self):
+    def test_profile_no_profile_redirect(self):
         user_without_profile = User.objects.create_user(username='no_profile_user', password='password123')
         self.client.login(username='no_profile_user', password='password123')
-        response = self.client.get(reverse('edit_profile'))
+        response = self.client.get(reverse('profile'))
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, reverse('dashboard'))
 
@@ -364,7 +364,7 @@ class ProfileEditTests(TestCase):
             'experience': '2 years of software development',
             'cv_file': cv_file
         }
-        response = self.client.post(reverse('edit_profile'), data, format='multipart')
+        response = self.client.post(reverse('profile'), data, format='multipart')
         if response.status_code != 302:
             print("CV Upload Form Errors:", response.context['form'].errors)  
         self.assertEqual(response.status_code, 302) 

@@ -41,26 +41,9 @@ def jobseeker_signup(request):
 def dashboard(request):
     return render(request, 'dashboard.html')
 
-@login_required
-def send_invite(request, jobseeker_id):
-    if request.method != "POST":
-        return redirect('search_jobseeker')
-
-    employer = Employer.objects.get(user=request.user)
-
-    jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
-
-    notification_message = f"{employer.company_name} invites you to apply for a position."
-    Notification.objects.create(
-        recipient=jobseeker.user,
-        type=notification_message
-    )
-
-    messages.success(request, "Invitation sent!")
-    return redirect('search_jobseeker')
-
 # View for account management
-def edit_profile(request):
+@login_required
+def profile(request):
     profile = None
     form = None 
     if Jobseeker.objects.filter(user=request.user).exists():
@@ -84,7 +67,25 @@ def edit_profile(request):
         else:
             print("Form Errors:", form.errors)
 
-    return render(request, 'edit_profile.html', {'form': form})
+    return render(request, 'profile.html', {'form': form})
+
+@login_required
+def send_invite(request, jobseeker_id):
+    if request.method != "POST":
+        return redirect('search_jobseeker')
+
+    employer = Employer.objects.get(user=request.user)
+
+    jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
+
+    notification_message = f"{employer.company_name} invites you to apply for a position."
+    Notification.objects.create(
+        recipient=jobseeker.user,
+        type=notification_message
+    )
+
+    messages.success(request, "Invitation sent!")
+    return redirect('search_jobseeker')
 
 def notifications(request):
     user = request.user
