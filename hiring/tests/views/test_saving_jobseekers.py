@@ -7,9 +7,9 @@ class JobseekerViewsTests(TestCase):
 
     def setUp(self):
         # Create a user (Employer) and a Jobseeker
-        self.employer_user = User.objects.create_user(username="employer1", password="password")
+        self.employer_user = User.objects.create_user(username="employer1", password="password", first_name="Job", last_name="Seeker")
         self.jobseeker_user = User.objects.create_user(username="jobseeker1", password="password")
-        self.jobseeker = Jobseeker.objects.create(user=self.jobseeker_user, first_name="Job", last_name="Seeker")
+        self.jobseeker = Jobseeker.objects.create(user=self.jobseeker_user)
         self.employer = Employer.objects.create(user=self.employer_user)
         
         # URLs
@@ -54,14 +54,14 @@ class JobseekerViewsTests(TestCase):
         
         # Ensure no saved jobseekers initially
         response = self.client.get(self.saved_url)
-        self.assertContains(response, "No saved jobseekers")
+        self.assertContains(response, "You haven't saved any jobseekers yet.")
         
         # Save a jobseeker
         self.employer.saved_jobseekers.add(self.jobseeker)
         
         # Ensure the saved jobseekers appear
         response = self.client.get(self.saved_url)
-        self.assertContains(response, self.jobseeker.first_name)
+        self.assertContains(response, self.jobseeker.user.first_name)
         
     def test_save_jobseeker_invalid(self):
         # Login as employer

@@ -5,14 +5,6 @@ from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.urls import reverse
 from django.contrib.auth.models import User
 
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.select import Select
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-
-from hiring.tests.helpers.selenium import create_web_driver
-
-
 class JobPostingsViewTestCase(TestCase):
     """Test job postings view."""
 
@@ -94,6 +86,12 @@ class JobPostingsViewTestCase(TestCase):
 
 # TODO: Uncomment these tests before submission or when changing tests above (they take way too long)
 # Maybe remove headless option too
+
+# from selenium.webdriver.common.by import By
+# from selenium.webdriver.support.select import Select
+# from selenium.webdriver.support.ui import WebDriverWait
+# from selenium.webdriver.support import expected_conditions as EC
+# from hiring.tests.helpers.selenium import create_web_driver
 
 # class JobPostingsViewStaticLiveServerTestCase(StaticLiveServerTestCase):
 #     """Test job postings view using Selenium."""
