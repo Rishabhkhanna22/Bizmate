@@ -41,8 +41,9 @@
         </ul>
         <ul class="navbar-nav mb-2 mb-lg-0">
             {% if user.is_authenticated %}
+                <li><a class="nav-link" href="{% url 'notifications' %}"><i class="fa-regular fa-bell"></i></a></li>
                 <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                    <a class="nav-link dropdown-toggle" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
                         {% if user.jobseeker %}
                             {{ user.first_name }}
                         {% elif user.employer %}
@@ -51,7 +52,6 @@
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">
                         <li><a class="dropdown-item" href="{% url 'profile' %}">Profile</a></li>
-                        <li><a class="dropdown-item" href="{% url 'notifications' %}">Notifications</a></li>
                         <li>
                             <form method="post" action="{% url 'logout' %}">
                                 {% csrf_token %}
