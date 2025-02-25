@@ -24,24 +24,21 @@ class EmployerSignUpFormTest(TestCase):
         self.assertIn("company_name", form.fields)
         self.assertTrue(isinstance(form.fields['company_name'], forms.CharField))
 
-    def test_invalid_employer_signup_form_for_no_username(self):
-        form_data = self.employer_form_data.copy()
-        form_data['username'] = ""
-        form = EmployerSignUpForm(data=form_data)
+    def test_no_username_is_invalid(self):
+        self.employer_form_data['username'] = ""
+        form = EmployerSignUpForm(data=self.employer_form_data)
         self.assertFalse(form.is_valid())
         self.assertIn('username', form.errors)
 
-    def test_invalid_employer_signup_form_for_no_password(self):
-        form_data = self.employer_form_data.copy()
-        form_data['password'] = ""
-        form = EmployerSignUpForm(data=form_data)
+    def test_no_password_is_invalid(self):
+        self.employer_form_data['password'] = ""
+        form = EmployerSignUpForm(data=self.employer_form_data)
         self.assertFalse(form.is_valid())
         self.assertIn('password', form.errors)
 
-    def test_invalid_employer_signup_form_for_no_company_name(self):
-        form_data = self.employer_form_data.copy()
-        form_data['company_name'] = ""
-        form = EmployerSignUpForm(data=form_data)
+    def test_no_company_name_is_invalid(self):
+        self.employer_form_data['company_name'] = ""
+        form = EmployerSignUpForm(data=self.employer_form_data)
         self.assertFalse(form.is_valid())
         self.assertIn('company_name', form.errors)
     

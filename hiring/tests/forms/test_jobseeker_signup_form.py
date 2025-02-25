@@ -24,24 +24,21 @@ class JobseekerSignUpFormTests(TestCase):
         self.assertIn("fullname", form.fields)
         self.assertTrue(isinstance(form.fields['fullname'], forms.CharField))
 
-    def test_invalid_jobseeker_signup_form_for_no_username(self):
-        form_data = self.jobseeker_form_data.copy()
-        form_data['username'] = ""
-        form = JobseekerSignUpForm(data=form_data)
+    def test_no_username_is_invalid(self):
+        self.jobseeker_form_data['username'] = ""
+        form = JobseekerSignUpForm(data=self.jobseeker_form_data)
         self.assertFalse(form.is_valid())
         self.assertIn('username', form.errors)
     
-    def test_invalid_jobseeker_signup_form_for_no_password(self):
-        form_data = self.jobseeker_form_data.copy()
-        form_data['password'] = ""
-        form = JobseekerSignUpForm(data=form_data)
+    def test_no_password_is_invalid(self):
+        self.jobseeker_form_data['password'] = ""
+        form = JobseekerSignUpForm(data=self.jobseeker_form_data)
         self.assertFalse(form.is_valid())
         self.assertIn('password', form.errors)
 
-    def test_invalid_jobseeker_signup_form_for_no_fullname(self):
-        form_data = self.jobseeker_form_data.copy()
-        form_data['fullname'] = ""
-        form = JobseekerSignUpForm(data=form_data)
+    def test_no_fullname_is_invalid(self):
+        self.jobseeker_form_data['fullname'] = ""
+        form = JobseekerSignUpForm(data=self.jobseeker_form_data)
         self.assertFalse(form.is_valid())
         self.assertIn('fullname', form.errors)
     
