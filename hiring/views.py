@@ -21,13 +21,23 @@ from hiring.models import (
     Notification,
 )
 
+""" Custom Decorators """
 def redirect_if_user_logged_in(func):
-    def decorator(request):
+    def decorator(request, *args, **kwargs):
         if request.user.is_authenticated:
             return redirect('dashboard')
         else:
-            return func(request)
+            return func(request, *args, **kwargs)
     return decorator
+
+def redirect_if_user_not_employer(func):
+    def decorator(request, *args, **kwargs):
+        if not Employer.objects.filter(user=request.user).exists():
+            return redirect('dashboard')
+        else:
+            return func(request, *args, **kwargs)
+    return decorator
+
 
 @redirect_if_user_logged_in
 def landing(request):
@@ -50,7 +60,7 @@ def jobseeker_signup(request):
 # View for the dashboard page
 @login_required
 def dashboard(request):
-    jobseeker = getattr(request.user, 'jobseeker', None) if request.user.is_authenticated else None
+    jobseeker = getattr(request.user, 'jobseeker', None)
     applications = Application.objects.filter(jobseeker=jobseeker).select_related('job_posting') if jobseeker else Application.objects.none()
 
     status_filter = request.GET.get('status', None)
@@ -60,6 +70,7 @@ def dashboard(request):
     return render(request, 'dashboard.html', {'applications': applications})
 
 @login_required
+@redirect_if_user_not_employer
 def send_invite(request, jobseeker_id):
     if request.method != "POST":
         return redirect('search_jobseeker')
@@ -78,6 +89,7 @@ def send_invite(request, jobseeker_id):
     return redirect('search_jobseeker')
 
 # View for account management
+@login_required
 def edit_profile(request):
     profile = None
     form = None 
@@ -104,6 +116,7 @@ def edit_profile(request):
 
     return render(request, 'edit_profile.html', {'form': form})
 
+@login_required
 def notifications(request):
     user = request.user
     read_notifications = Notification.objects.filter(recipient=user, is_read=True).order_by('created_at')
@@ -111,6 +124,7 @@ def notifications(request):
 
     return render(request, 'notifications.html', {'read_notifications': read_notifications,'unread_notifications': unread_notifications})
 
+@login_required
 def change_notification_to_read(request, notification_id):
     if request.method == 'POST':
         notification = get_object_or_404(Notification, id=notification_id)
@@ -119,10 +133,8 @@ def change_notification_to_read(request, notification_id):
     return redirect('notifications')
 
 @login_required
+@redirect_if_user_not_employer
 def search_jobseeker(request):
-    if not Employer.objects.filter(user=request.user).exists():
-        return redirect('dashboard')
-
     form = SearchJobseekerForm(request.GET)
     jobseekers = form.filter_jobseekers()
 
@@ -192,10 +204,8 @@ def job_detail(request, job_id):
     return render(request, 'job_detail.html', {'job': job})
 
 @login_required
+@redirect_if_user_not_employer
 def create_job(request):
-    if not Employer.objects.filter(user=request.user).exists():
-        return redirect('dashboard')
-
     if request.method == 'POST':
         form = CreateJobForm(request.POST)
         if form.is_valid():
@@ -209,10 +219,8 @@ def create_job(request):
     return render(request, 'create_job.html', {'form': form})
 
 @login_required
+@redirect_if_user_not_employer
 def edit_job(request, job_id):
-    if not Employer.objects.filter(user=request.user).exists():
-        return redirect('dashboard')
-    
     if not JobPosting.objects.filter(id=job_id).exists():
         messages.error(request, "Job Listing does not exist")
         return redirect('dashboard')
@@ -227,7 +235,7 @@ def edit_job(request, job_id):
         form = CreateJobForm(request.POST, instance=job)
         if form.is_valid():
             form.save()
-            return redirect(reverse('list_employer_jobs'))
+            return redirect('list_employer_jobs')
     else:
         form = CreateJobForm(instance=job)
     context = {
@@ -237,10 +245,8 @@ def edit_job(request, job_id):
     return render(request, 'edit_job.html', context)
 
 @login_required
+@redirect_if_user_not_employer
 def list_employer_jobs(request):
-    if not Employer.objects.filter(user=request.user).exists():
-        return redirect('dashboard')
-
     job_postings = JobPosting.objects.filter(created_by=request.user)
     context = {
         'job_postings': job_postings
@@ -279,12 +285,14 @@ class JobPostingsView(ListView):
         return context
 
 @login_required
+@redirect_if_user_not_employer
 def job_applicants(request, job_id):  
     job = get_object_or_404(Job, id=job_id, created_by=request.user)  
     applications = job.applications.all()
     return render(request, 'applicants.html', {'job': job, 'applications': applications})
 
 @login_required
+@redirect_if_user_not_employer
 def save_jobseeker(request, jobseeker_id):
     employer = get_object_or_404(Employer, user=request.user)  # Get the employer profile
     jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
@@ -293,6 +301,7 @@ def save_jobseeker(request, jobseeker_id):
     return redirect("saved_jobseekers")
 
 @login_required
+@redirect_if_user_not_employer
 def unsave_jobseeker(request, jobseeker_id):
     employer = get_object_or_404(Employer, user=request.user)
     jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
@@ -301,6 +310,7 @@ def unsave_jobseeker(request, jobseeker_id):
     return redirect("saved_jobseekers")
 
 @login_required
+@redirect_if_user_not_employer
 def saved_jobseekers(request):
     employer = get_object_or_404(Employer, user=request.user)
     saved = employer.saved_jobseekers.all()  # Get all saved jobseekers

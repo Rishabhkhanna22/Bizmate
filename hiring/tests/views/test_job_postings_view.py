@@ -17,13 +17,14 @@ class JobPostingsViewTestCase(TestCase):
     def setUp(self):
         self.url = reverse("job_postings")
 
+    def test_job_postings_url(self):
+        self.assertEqual(self.url, '/job_postings/')
+    
     def test_job_postings_view(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "job_postings.html")
 
-    def test_get_job_postings(self):
-        response = self.client.get(self.url)
         self.assertContains(response, "Facebook - Software Engineer", html=True)
         self.assertContains(response, "Doe Company - Worker", html=True)
 
