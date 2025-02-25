@@ -1,7 +1,8 @@
 from django.test import TestCase
+from django import forms
+
 from hiring.forms import SearchJobseekerForm
 from hiring.models import Availability, Location
-from django import forms
 
 class SearchJobseekerFormTest(TestCase):
     fixtures = [
@@ -31,7 +32,7 @@ class SearchJobseekerFormTest(TestCase):
         self.assertTrue(isinstance(form.fields['availability'], forms.ModelChoiceField))
         self.assertIn("location", form.fields)
         self.assertTrue(isinstance(form.fields['location'], forms.ModelChoiceField))
-        self.assertIn("availability", form.fields)
+        self.assertIn("sort_by", form.fields)
         self.assertTrue(isinstance(form.fields['sort_by'], forms.ChoiceField))
 
     def test_form_valid_with_only_query(self):

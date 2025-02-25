@@ -1,7 +1,9 @@
 from django.test import TestCase
+from django import forms
+
 from hiring.forms import JobseekerSignUpForm
 from hiring.models import Jobseeker
-from django import forms
+
 
 class JobseekerSignUpFormTests(TestCase):
     def setUp(self):
@@ -50,4 +52,20 @@ class JobseekerSignUpFormTests(TestCase):
         after_count = Jobseeker.objects.count()
         self.assertEqual(before_count + 1, after_count)
     
+    def test_overlong_username_is_invalid(self):
+        self.jobseeker_form_data['username'] = "J"*101
+        form = JobseekerSignUpForm(data=self.jobseeker_form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('username', form.errors)
     
+    def test_overlong_password_is_invalid(self):
+        self.jobseeker_form_data['password'] = "J"*101
+        form = JobseekerSignUpForm(data=self.jobseeker_form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('password', form.errors)
+    
+    def test_overlong_fullname_is_invalid(self):
+        self.jobseeker_form_data['fullname'] = "J"*101
+        form = JobseekerSignUpForm(data=self.jobseeker_form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('fullname', form.errors) 

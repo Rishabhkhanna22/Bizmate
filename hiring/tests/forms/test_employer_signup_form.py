@@ -1,7 +1,8 @@
 from django.test import TestCase
+from django import forms
+
 from hiring.forms import EmployerSignUpForm
 from hiring.models import Employer
-from django import forms
 
 class EmployerSignUpFormTest(TestCase):
     def setUp(self):
@@ -49,5 +50,21 @@ class EmployerSignUpFormTest(TestCase):
         form.save()
         after_count = Employer.objects.count()
         self.assertEqual(before_count + 1, after_count)
+      
+    def test_overlong_username_is_invalid(self):
+        self.employer_form_data['username'] = "T"*101
+        form = EmployerSignUpForm(data=self.employer_form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('username', form.errors)
     
+    def test_overlong_password_is_invalid(self):
+        self.employer_form_data['password'] = "T"*101
+        form = EmployerSignUpForm(data=self.employer_form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('password', form.errors)
     
+    def test_overlong_company_name_is_invalid(self):
+        self.employer_form_data['company_name'] = "T"*101
+        form = EmployerSignUpForm(data=self.employer_form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('company_name', form.errors)
