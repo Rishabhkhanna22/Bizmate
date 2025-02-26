@@ -16,7 +16,7 @@ class SearchJobseekerFormTest(TestCase):
             "availability": Availability.objects.get_or_create(name="FT")[0],
             "location": Location.objects.get_or_create(code=8)[0],
             "sort_by": "name",
-        }
+        }    
     def test_valid_form(self):
         form = SearchJobseekerForm(data=self.form_data)
         self.assertTrue(form.is_valid())
@@ -74,26 +74,31 @@ class SearchJobseekerFormTest(TestCase):
         self.form_data["availability"] = 9999
         form = SearchJobseekerForm(data=self.form_data)
         self.assertFalse(form.is_valid())
+        self.assertIn('availability', form.errors)
 
     def test_invalid_location_is_invalid(self):
         self.form_data ["location"] = 9999
         form = SearchJobseekerForm(data=self.form_data)
         self.assertFalse(form.is_valid())
+        self.assertIn('location', form.errors)
 
     def test_string_availability_is_invalid(self):
         self.form_data["availability"] = "Full-time"
         form = SearchJobseekerForm(data=self.form_data)
         self.assertFalse(form.is_valid())
+        self.assertIn('availability', form.errors)
 
     def test_invalid_sort_by_is_invalid(self):
         self.form_data["sort_by"] ="salary"
         form = SearchJobseekerForm(data=self.form_data)
         self.assertFalse(form.is_valid())
+        self.assertIn('sort_by', form.errors)
     
     def test_string_invalid_location_is_invalid(self):
         self.form_data["location"]= "London"
         form = SearchJobseekerForm(data=self.form_data)
         self.assertFalse(form.is_valid())
+        self.assertIn('location', form.errors)
     
     def test_null_availability_is_valid(self):
         self.form_data["availability"] = None
