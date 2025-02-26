@@ -9,6 +9,13 @@
             {% endif %}
             <h1 class="card-title">{{ object.company_name }}</h1>
             <p class="card-text">{{ object.about }}</p>
+            <a
+                href="{% url 'job_postings' %}?created_by_id={{ employer.user_id }}"
+                class="btn btn-primary"
+                title="View {{ object.company_name }}'s job postings."
+            >
+                View postings
+            </a>
         </div>
     </div>
 </div>
