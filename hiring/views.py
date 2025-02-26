@@ -293,6 +293,11 @@ class EmployerListView(ListView):
     paginate_by = 25
     ordering = ["company_name"]
 
+    def get_queryset(self):
+        if company_name := self.request.GET.get("company_name"):
+            return super().get_queryset().filter(company_name__icontains=company_name)
+        return super().get_queryset()
+
 
 @login_required
 @redirect_if_user_not_employer
