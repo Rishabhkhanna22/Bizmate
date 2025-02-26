@@ -284,6 +284,16 @@ class JobPostingsView(ListView):
         context["filter_form"] = FilterJobPostingsForm(self.request.GET)
         return context
 
+
+class EmployerListView(ListView):
+    """Show list of employers to job seekers and allows searching."""
+
+    model = Employer
+    template_name = "employer_list.html"
+    paginate_by = 25
+    ordering = ["company_name"]
+
+
 @login_required
 @redirect_if_user_not_employer
 def job_applicants(request, job_id):  

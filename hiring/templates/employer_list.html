@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Employers{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="row">
+        {% for employer in object_list %}
+            <a href="#" class="text-decoration-none mb-2">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ employer.company_name }}</h5>
+                        <p class="card-text">{{ employer.about|truncatechars:"200" }}</p>
+                    </div>
+                </div>
+            </a>
+        {% empty %}
+            <div>
+                <div class="border rounded text-center p-3">
+                    No employers found.
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
