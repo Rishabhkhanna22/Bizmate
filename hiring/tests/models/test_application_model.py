@@ -18,8 +18,8 @@ class ApplicationTestCase(TestCase):
     ]
 
     def setUp(self):
-        self.user = User.objects.get(username="@johndoe")
-        self.user2 = User.objects.get(username="@zuck")
+        self.user = User.objects.get(username="@bobsmith")
+        self.user2 = User.objects.get(username="@thedon")
         self.jobseeker = Jobseeker.objects.get(user=self.user)
         self.jobseeker2 = Jobseeker.objects.get(user=self.user2)
         self.jobposting = JobPosting.objects.get(company="Facebook")

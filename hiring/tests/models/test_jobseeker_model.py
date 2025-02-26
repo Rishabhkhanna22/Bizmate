@@ -14,8 +14,12 @@ class JobseekerTestCase(TestCase):
     ]
 
     def setUp(self):
-        self.user = User.objects.get(username="@johndoe")
+        self.user = User.objects.get(username="@thedon")
         self.jobseeker = Jobseeker.objects.get(user=self.user)
+        self.jobseeker.sector = Sector.objects.get(pk=1)
+        self.jobseeker.availability = Availability.objects.get(pk=1)
+        self.jobseeker.location = Location.objects.get(pk=1)
+        self.jobseeker.education = Education.objects.get(pk=1)
 
     def test_valid_jobseeker_is_valid(self):
         self._assert_jobseeker_is_valid()
