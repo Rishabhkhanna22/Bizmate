@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import FileResponse, HttpResponse
 from django.urls import reverse
 from django.views.generic.list import ListView
@@ -286,7 +287,7 @@ class JobPostingsView(ListView):
         return context
 
 
-class EmployerListView(ListView):
+class EmployerListView(LoginRequiredMixin, ListView):
     """Show list of employers to job seekers and allows searching."""
 
     model = Employer
@@ -300,7 +301,7 @@ class EmployerListView(ListView):
         return super().get_queryset()
 
 
-class EmployerDetailView(DetailView):
+class EmployerDetailView(LoginRequiredMixin, DetailView):
     model = Employer
     template_name = "employer_detail.html"
 

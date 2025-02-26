@@ -14,6 +14,7 @@ class EmployerListViewTestCase(TestCase):
 
     def setUp(self):
         self.url = reverse("employer_list")
+        self.client.login(username="@bobsmith", password="Password123")
 
     def test_employer_list_url(self):
         self.assertEqual(self.url, "/employers/")
