@@ -12,6 +12,19 @@ class FilterJobPostingsFormTestCase(TestCase):
         'hiring/tests/fixtures/preferences.json',
     ]
 
+    # Helper to assert field as invalid
+    def assertFieldInvalid(self, field, value):
+        form_data = {field: value}
+        form = FilterJobPostingsForm(data=form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn(field, form.errors)
+
+    # Helper to assert field as valid
+    def assertFieldValid(self, field, value):
+        form_data = {field: value}
+        form = FilterJobPostingsForm(data=form_data)
+        self.assertTrue(form.is_valid())
+
     def test_no_form_data_valid(self):
         form_data = {}
         form = FilterJobPostingsForm(data=form_data)
@@ -34,37 +47,19 @@ class FilterJobPostingsFormTestCase(TestCase):
         self.assertTrue(form.is_valid())
 
     def test_non_id_sector_invalid(self):
-        form_data = {"sector": "Finance"}
-        form = FilterJobPostingsForm(data=form_data)
-        self.assertFalse(form.is_valid())
-        form_data = {"sector": "FI"}
-        form = FilterJobPostingsForm(data=form_data)
-        self.assertFalse(form.is_valid())
+        self.assertFieldInvalid(field='sector', value="Finance")
+        self.assertFieldInvalid(field='sector', value="FI")
 
     def test_id_list_availability_valid(self):
-        form_data = {"availability": []}
-        form = FilterJobPostingsForm(data=form_data)
-        self.assertTrue(form.is_valid())
-        form_data = {"availability": [1]}
-        form = FilterJobPostingsForm(data=form_data)
-        self.assertTrue(form.is_valid())
-        form_data = {"availability": [1, 2]}
-        form = FilterJobPostingsForm(data=form_data)
-        self.assertTrue(form.is_valid())
+        self.assertFieldValid(field='availability', value=[])
+        self.assertFieldValid(field='availability', value=[1])
+        self.assertFieldValid(field='availability', value=[1, 2])
 
     def test_non_id_list_availability_invalid(self):
-        form_data = {"availability": "1"}
-        form = FilterJobPostingsForm(data=form_data)
-        self.assertFalse(form.is_valid())
-        form_data = {"availability": "Full-Time"}
-        form = FilterJobPostingsForm(data=form_data)
-        self.assertFalse(form.is_valid())
-        form_data = {"availability": ["F"]}
-        form = FilterJobPostingsForm(data=form_data)
-        self.assertFalse(form.is_valid())
-        form_data = {"availability": ["FT"]}
-        form = FilterJobPostingsForm(data=form_data)
-        self.assertFalse(form.is_valid())
+        self.assertFieldInvalid(field='availability', value="1")
+        self.assertFieldInvalid(field='availability', value="Full-Time")
+        self.assertFieldInvalid(field='availability', value=["F"])
+        self.assertFieldInvalid(field='availability', value=["FT"])
 
     def test_id_location_valid(self):
         form_data = {"location": 1}
@@ -72,12 +67,8 @@ class FilterJobPostingsFormTestCase(TestCase):
         self.assertTrue(form.is_valid())
 
     def test_non_id_location_invalid(self):
-        form_data = {"location": "London"}
-        form = FilterJobPostingsForm(data=form_data)
-        self.assertFalse(form.is_valid())
-        form_data = {"location": "L"}
-        form = FilterJobPostingsForm(data=form_data)
-        self.assertFalse(form.is_valid())
+        self.assertFieldInvalid(field='location', value="London")
+        self.assertFieldInvalid(field='location', value="L")
 
     def test_id_education_valid(self):
         form_data = {"minimum_criteria__level__lte": 2}
@@ -85,35 +76,19 @@ class FilterJobPostingsFormTestCase(TestCase):
         self.assertTrue(form.is_valid())
 
     def test_non_id_education_invalid(self):
-        form_data = {"minimum_criteria__level__lte": "A-level"}
-        form = FilterJobPostingsForm(data=form_data)
-        self.assertFalse(form.is_valid())
+        self.assertFieldInvalid(field='minimum_criteria__level__lte', value="A-level")
 
     def test_int_salary_valid(self):
-        form_data = {"salary__gte": 10000}
-        form = FilterJobPostingsForm(data=form_data)
-        self.assertTrue(form.is_valid())
-        form_data = {"salary__lte": 250000}
-        form = FilterJobPostingsForm(data=form_data)
-        self.assertTrue(form.is_valid())
+        self.assertFieldValid(field='salary__gte', value=10000)
+        self.assertFieldValid(field='salary__lte', value=250000)
 
     def test_string_salary_invalid(self):
-        form_data = {"salary__gte": "One million"}
-        form = FilterJobPostingsForm(data=form_data)
-        self.assertFalse(form.is_valid())
-        form_data = {"salary__lte": "abcdefg"}
-        form = FilterJobPostingsForm(data=form_data)
-        self.assertFalse(form.is_valid())
+        self.assertFieldInvalid(field='salary__gte', value="One million")
+        self.assertFieldInvalid(field='salary__lte', value="abcdefg")
 
     def test_sort_given_field_invalid(self):
-        form_data = {"sort": "-salary"}
-        form = FilterJobPostingsForm(data=form_data)
-        self.assertTrue(form.is_valid())
+        self.assertFieldValid(field='sort', value="-salary")
 
     def test_sort_ungiven_field_invalid(self):
-        form_data = {"sort": "id"}
-        form = FilterJobPostingsForm(data=form_data)
-        self.assertFalse(form.is_valid())
-        form_data = {"sort": "updated_at"}
-        form = FilterJobPostingsForm(data=form_data)
-        self.assertFalse(form.is_valid())
+        self.assertFieldInvalid(field='sort', value="id")
+        self.assertFieldInvalid(field='sort', value="updated_at")
