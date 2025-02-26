@@ -8,6 +8,7 @@ class SearchJobseekerFormTest(TestCase):
     fixtures = [
         'hiring/tests/fixtures/preferences.json',
     ]
+    
     def setUp(self):
         self.form_data = {
             "q": "John Doe",
@@ -16,7 +17,21 @@ class SearchJobseekerFormTest(TestCase):
             "availability": Availability.objects.get_or_create(name="FT")[0],
             "location": Location.objects.get_or_create(code=8)[0],
             "sort_by": "name",
-        }    
+        }
+
+    # Helper to assert field as invalid
+    def assertFieldInvalid(self, field, value):
+        self.form_data[field] = value
+        form = SearchJobseekerForm(data=self.form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn(field, form.errors)
+    
+    # Helper to assert field as valid
+    def assertFieldValid(self, field, value):
+        self.form_data[field] = value
+        form = SearchJobseekerForm(data=self.form_data)
+        self.assertTrue(form.is_valid())
+    
     def test_valid_form(self):
         form = SearchJobseekerForm(data=self.form_data)
         self.assertTrue(form.is_valid())
@@ -71,91 +86,52 @@ class SearchJobseekerFormTest(TestCase):
         self.assertTrue(form.is_valid())
     
     def test_invalid_availability_is_invalid(self):
-        self.form_data["availability"] = 9999
-        form = SearchJobseekerForm(data=self.form_data)
-        self.assertFalse(form.is_valid())
-        self.assertIn('availability', form.errors)
+        self.assertFieldInvalid(field='availability', value=9999)
 
     def test_invalid_location_is_invalid(self):
-        self.form_data ["location"] = 9999
-        form = SearchJobseekerForm(data=self.form_data)
-        self.assertFalse(form.is_valid())
-        self.assertIn('location', form.errors)
+        self.assertFieldInvalid(field='location', value=9999)
 
     def test_string_availability_is_invalid(self):
-        self.form_data["availability"] = "Full-time"
-        form = SearchJobseekerForm(data=self.form_data)
-        self.assertFalse(form.is_valid())
-        self.assertIn('availability', form.errors)
+        self.assertFieldInvalid(field='availability', value="Full-time")
 
     def test_invalid_sort_by_is_invalid(self):
-        self.form_data["sort_by"] ="salary"
-        form = SearchJobseekerForm(data=self.form_data)
-        self.assertFalse(form.is_valid())
-        self.assertIn('sort_by', form.errors)
+        self.assertFieldInvalid(field='sort_by', value="salary")
     
     def test_string_invalid_location_is_invalid(self):
-        self.form_data["location"]= "London"
-        form = SearchJobseekerForm(data=self.form_data)
-        self.assertFalse(form.is_valid())
-        self.assertIn('location', form.errors)
+        self.assertFieldInvalid(field='availability', value="London")
     
     def test_null_availability_is_valid(self):
-        self.form_data["availability"] = None
-        form = SearchJobseekerForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
+        self.assertFieldValid(field="availability", value=None)
     
     def test_null_location_is_valid(self):
-        self.form_data["location"] = None
-        form = SearchJobseekerForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
+        self.assertFieldValid(field="location", value=None)
     
     def test_null_experience_is_valid(self):
-        self.form_data["experience"] = None
-        form = SearchJobseekerForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
+        self.assertFieldValid(field="experience", value=None)
     
     def test_null_skills_is_valid(self):
-        self.form_data["skills"] = None
-        form = SearchJobseekerForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
+        self.assertFieldValid(field="skills", value=None)
     
     def test_null_sort_by_is_valid(self):
-        self.form_data["sort_by"] = None
-        form = SearchJobseekerForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
+        self.assertFieldValid(field="sort_by", value=None)
     
     def test_null_query_is_valid(self):
-        self.form_data["q"] = None
-        form = SearchJobseekerForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
+        self.assertFieldValid(field="q", value=None)
     
     def test_blank_availability_is_valid(self):
-        self.form_data["availability"] = ''
-        form = SearchJobseekerForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
+        self.assertFieldValid(field="availability", value='')
     
     def test_blank_location_is_valid(self):
-        self.form_data["location"] = ''
-        form = SearchJobseekerForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
+        self.assertFieldValid(field="location", value='')
     
     def test_blank_experience_is_valid(self):
-        self.form_data["experience"] = ''
-        form = SearchJobseekerForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
+        self.assertFieldValid(field="experience", value='')
     
     def test_blank_skills_is_valid(self):
-        self.form_data["skills"] = ''
-        form = SearchJobseekerForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
+        self.assertFieldValid(field="skills", value='')
     
     def test_blank_sort_by_is_valid(self):
-        self.form_data["sort_by"] = ''
-        form = SearchJobseekerForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
+        self.assertFieldValid(field="sort_by", value='')
     
     def test_blank_query_is_valid(self):
-        self.form_data["q"] = ''
-        form = SearchJobseekerForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
+        self.assertFieldValid(field="q", value='')

@@ -26,7 +26,20 @@ class JobseekerProfileFormTestCase(TestCase):
             "skills": "Python, Django",
             "cv_file": None,
         }
-    
+
+    # Helper to assert field as invalid
+    def assertFieldInvalid(self, field, value):
+        form_data = {field: value}
+        form = JobseekerProfileForm(data=form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn(field, form.errors)
+
+    # Helper to assert field as valid
+    def assertFieldValid(self, field, value):
+        form_data = {field: value}
+        form = JobseekerProfileForm(data=form_data)
+        self.assertTrue(form.is_valid())
+
     def test_form_has_necessary_fields(self):
         form = JobseekerProfileForm(data=self.form_data)
 
@@ -46,101 +59,61 @@ class JobseekerProfileFormTestCase(TestCase):
         self.assertTrue(isinstance(form.fields['experience'], forms.CharField))
         self.assertIn("cv_file", form.fields)
         self.assertTrue(isinstance(form.fields['cv_file'], forms.FileField))
-    
+
     def test_form_is_valid(self):
         form = JobseekerProfileForm(data=self.form_data)
         self.assertTrue(form.is_valid())
-    
+
     def test_invalid_education_is_invalid(self):
-        self.form_data['education'] = 9999
-        form = JobseekerProfileForm(data=self.form_data)
-        self.assertFalse(form.is_valid())
-        self.assertIn("education", form.errors)
-    
+        self.assertFieldInvalid(field='education', value=9999)
+
     def test_invalid_sector_is_invalid(self):
-        self.form_data['sector'] = 9999
-        form = JobseekerProfileForm(data=self.form_data)
-        self.assertFalse(form.is_valid())
-        self.assertIn("sector", form.errors)
-    
+        self.assertFieldInvalid(field='sector', value=9999)
+
     def test_invalid_availability_is_invalid(self):
-        self.form_data['availability'] = 9999
-        form = JobseekerProfileForm(data=self.form_data)
-        self.assertFalse(form.is_valid())
-        self.assertIn("availability", form.errors)
-    
+        self.assertFieldInvalid(field='availability', value=9999)
+
     def test_invalid_location_is_invalid(self):
-        self.form_data['location'] = 9999
-        form = JobseekerProfileForm(data=self.form_data)
-        self.assertFalse(form.is_valid())
-        self.assertIn("location", form.errors)
+        self.assertFieldInvalid(field='location', value=9999)
 
     def test_null_education_is_valid(self):
-        self.form_data['education'] = None
-        form = JobseekerProfileForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
-    
+        self.assertFieldValid(field='education', value=None)
+
     def test_null_sector_is_valid(self):
-        self.form_data['sector'] = None
-        form = JobseekerProfileForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
-    
+        self.assertFieldValid(field='sector', value=None)
+
     def test_null_availability_is_valid(self):
-        self.form_data['availability'] = None
-        form = JobseekerProfileForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
-    
+        self.assertFieldValid(field='availability', value=None)
+
     def test_null_location_is_valid(self):
-        self.form_data['location'] = None
-        form = JobseekerProfileForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
-    
+        self.assertFieldValid(field='location', value=None)
+
     def test_null_experience_is_valid(self):
-        self.form_data['experience'] = None
-        form = JobseekerProfileForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
-    
+        self.assertFieldValid(field='experience', value=None)
+
     def test_null_skills_is_valid(self):
-        self.form_data['skills'] = None
-        form = JobseekerProfileForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
-    
+        self.assertFieldValid(field='skills', value=None)
+
     def test_blank_education_is_valid(self):
-        self.form_data['education'] = ''
-        form = JobseekerProfileForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
-    
+        self.assertFieldValid(field='education', value='')
+
     def test_blank_sector_is_valid(self):
-        self.form_data['sector'] = ''
-        form = JobseekerProfileForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
-    
+        self.assertFieldValid(field='sector', value='')
+
     def test_blank_availability_is_valid(self):
-        self.form_data['availability'] = ''
-        form = JobseekerProfileForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
-    
+        self.assertFieldValid(field='availability', value='')
+
     def test_blank_location_is_valid(self):
-        self.form_data['location'] = ''
-        form = JobseekerProfileForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
-    
+        self.assertFieldValid(field='location', value='')
+
     def test_blank_experience_is_valid(self):
-        self.form_data['experience'] = ''
-        form = JobseekerProfileForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
-    
+        self.assertFieldValid(field='experience', value='')
+
     def test_blank_skills_is_valid(self):
-        self.form_data['skills'] = ''
-        form = JobseekerProfileForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
-    
+        self.assertFieldValid(field='skills', value='')
+
     def test_blank_profile_picture_is_valid(self):
-        self.form_data['profile_picture'] = ''
-        form = JobseekerProfileForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
-    
+        self.assertFieldValid(field='profile_picture', value='')
+
     def test_blank_cv_upload_is_valid(self):
-        self.form_data['cv_file'] = ''
-        form = JobseekerProfileForm(data=self.form_data)
-        self.assertTrue(form.is_valid())
+        self.assertFieldValid(field='cv_file', value='')

@@ -12,6 +12,13 @@ class EmployerProfileFormTestCase(TestCase):
             "about": "Software company",
         }
     
+    # Helper function
+    def assertFieldInvalid(self, field, value):
+        self.form_data[field] = value
+        form = EmployerProfileForm(data=self.form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn(field, form.errors)
+    
     def test_form_has_necessary_fields(self):
         form = EmployerProfileForm(data=self.form_data)
 
@@ -32,25 +39,13 @@ class EmployerProfileFormTestCase(TestCase):
         self.assertTrue(form.is_valid())
     
     def test_blank_company_name_is_invalid(self):
-        self.form_data['company_name'] = ''
-        form = EmployerProfileForm(data=self.form_data)
-        self.assertFalse(form.is_valid())
-        self.assertIn('company_name', form.errors)
+        self.assertFieldInvalid('company_name', '')
     
     def test_blank_about_is_invalid(self):
-        self.form_data['about'] = ''
-        form = EmployerProfileForm(data=self.form_data)
-        self.assertFalse(form.is_valid())
-        self.assertIn('about', form.errors)
+        self.assertFieldInvalid('about', '')
     
     def test_null_company_name_is_invalid(self):
-        self.form_data['company_name'] = None
-        form = EmployerProfileForm(data=self.form_data)
-        self.assertFalse(form.is_valid())
-        self.assertIn('company_name', form.errors)
+        self.assertFieldInvalid('company_name', None)
     
     def test_null_about_is_invalid(self):
-        self.form_data['about'] = None
-        form = EmployerProfileForm(data=self.form_data)
-        self.assertFalse(form.is_valid())
-        self.assertIn('about', form.errors)
+        self.assertFieldInvalid('about', None)
