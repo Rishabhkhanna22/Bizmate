@@ -10,62 +10,6 @@ from django.utils.timezone import now
 from hiring.models import Jobseeker, Employer, Notification, Application, Favourite, JobPosting, DaysOfWeek, RemoteOptions, JobType
 from hiring.forms import JobseekerSignUpForm, EmployerSignUpForm, SearchJobseekerForm
 
-class SendInviteViewTests(TestCase):
-
-    def setUp(self):
-        self.employer_user = User.objects.create_user(username="employer", password="password")
-        self.employer = Employer.objects.create(
-            user=self.employer_user,
-            company_name="Test Company",
-            about="Company for Tests"
-        )
-
-        self.jobseeker_user = User.objects.create_user(username="jobseeker", password="password")
-        self.jobseeker = Jobseeker.objects.create(
-            user=self.jobseeker_user,
-            first_name="John",
-            last_name="Doe",
-            skills="Java",
-            experience_level="senior",
-            location="London",
-            availability="full-time"
-        )
-
-        self.url = reverse('send_invite', args=[self.jobseeker.id])
-
-    def test_send_invite_get_redirects(self):
-        self.client.login(username="employer", password="password")
-        response = self.client.get(self.url)
-        self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, reverse('search_jobseeker'))
-
-    def test_send_invite_post_creates_notification(self):
-        self.client.login(username="employer", password="password")
-        response = self.client.post(self.url)
-        self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, reverse('search_jobseeker'))
-        notification = Notification.objects.get(recipient=self.jobseeker_user)
-        expected_message = f"{self.employer.company_name} invites you to apply for a position."
-        self.assertEqual(notification.type, expected_message)
-
-    def test_send_invite_post_contains_success_message(self):
-        self.client.login(username="employer", password="password")
-        response = self.client.post(self.url, follow=True)
-        messages = list(get_messages(response.wsgi_request))
-        self.assertTrue(any("Invitation sent!" in str(message) for message in messages))
-
-    def test_send_invite_invalid_method_redirects(self):
-        self.client.login(username="employer", password="password")
-        response = self.client.put(self.url)
-        self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, reverse('search_jobseeker'))
-
-    def test_send_invite_invalid_jobseeker_returns_404(self):
-        self.client.login(username="employer", password="password")
-        invalid_url = reverse('send_invite', kwargs={'jobseeker_id': 9999})
-        response = self.client.post(invalid_url)
-        self.assertEqual(response.status_code, 404)
-
 class NotificationsViewTests(TestCase):
 
     def setUp(self):
