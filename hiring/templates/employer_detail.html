@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ object.company_name }} - Details{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <div class="card">
+        <div class="card-body">
+            <h1 class="card-title">{{ object.company_name }}</h1>
+            <p class="card-text">{{ object.about }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

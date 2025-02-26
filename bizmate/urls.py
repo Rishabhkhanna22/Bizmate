@@ -40,8 +40,8 @@ urlpatterns = [
     path('search_jobseeker/', views.search_jobseeker, name='search_jobseeker'),
     path('jobseeker/<int:jobseeker_id>/', views.jobseeker_details, name='jobseeker_details'),
 
-    path('employers/', views.EmployerListView.as_view(), name='employers'),
-    # path('employer/<int:employer_id>/', views.employer_details, name='employer_details'),
+    path('employers/', views.EmployerListView.as_view(), name='employer_list'),
+    path('employer/<pk>/', views.EmployerDetailView.as_view(), name='employer_detail'),
 
     path('employer/saved/', views.saved_jobseekers, name='saved_jobseekers'),
     path('employer/save/<int:jobseeker_id>/', views.save_jobseeker, name='save_jobseeker'),
