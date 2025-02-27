@@ -7,6 +7,8 @@ from django.http import FileResponse, HttpResponse
 from django.urls import reverse
 from django.views.generic.list import ListView
 from django.db.models import Q
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.utils.decorators import method_decorator
 
 from hiring.forms import (
     EmployerSignUpForm, JobseekerSignUpForm,
@@ -133,14 +135,6 @@ def change_notification_to_read(request, notification_id):
     return redirect('notifications')
 
 @login_required
-@redirect_if_user_not_employer
-def search_jobseeker(request):
-    form = SearchJobseekerForm(request.GET)
-    jobseekers = form.filter_jobseekers()
-
-    return render(request, 'search_jobseeker.html', {'form': form, 'jobseekers': jobseekers})
-
-@login_required
 def jobseeker_details(request, jobseeker_id):
     jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
     return render(request, 'jobseeker_details.html', {'jobseeker': jobseeker})
@@ -254,6 +248,55 @@ def list_employer_jobs(request):
 
     return render(request, 'list_employer_jobs.html', context)
 
+
+@method_decorator(redirect_if_user_not_employer, name='dispatch')
+class SearchJobseekerView(LoginRequiredMixin, ListView):
+    """Show jobseekers to employers"""
+    
+    model = Jobseeker
+    context_object_name = "jobseekers"
+    template_name = "search_jobseeker.html"
+    paginate_by = 25
+
+    def get_ordering(self):
+        if self.request.GET.get("sort_by") == "name":
+            return ("user__first_name", "user__last_name")
+        else:
+            return("-availability")
+    
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if query := self.request.GET.get("query", "").strip():
+            if " " in query:
+                first_name, last_name = query.split(" ", 1)
+                queryset = queryset.filter(user__first_name__iexact=first_name, user__last_name__iexact=last_name)
+            else:
+                queryset = queryset.filter(
+                    Q(user__first_name__icontains=query) | 
+                    Q(user__last_name__icontains=query) |
+                    Q(user__username__icontains=query)
+                )
+        
+        if skills := self.request.GET.get('skills'):
+            skill_list = [skill.strip().lower() for skill in skills.split(",")]
+            for skill in skill_list:
+                queryset = queryset.filter(skills__icontains=skill)
+
+        if experience := self.request.GET.get('experience'):
+            experience_list = [exper.strip().lower() for exper in experience.split(",")]
+            for experience in experience_list:
+                queryset = queryset.filter(experience__icontains=experience)
+        
+        filters = {k: v for k, v in self.request.GET.items() if v and k not in ["query", "sort_by", "skills", "experience", "page"]}
+        queryset = queryset.filter(**filters)
+
+        return queryset.distinct()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data()
+        context["form"] = SearchJobseekerForm(self.request.GET)
+        return context
+    
 class JobPostingsView(ListView):
     """Show job postings to job seekers."""
 
