@@ -25,54 +25,54 @@ class JobPostingsViewTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "job_postings.html")
 
-        self.assertContains(response, "Facebook - Software Engineer", html=True)
-        self.assertContains(response, "Doe Company - Worker", html=True)
+        self.assertContains(response, "Facebook - Software Engineer")
+        self.assertContains(response, "Doe Company - Worker")
 
     def test_job_postings_search(self):
         response = self.client.get(f"{self.url}?query=software+engineer")
-        self.assertContains(response, "Facebook - Software Engineer", html=True)
-        self.assertNotContains(response, "Doe Company - Worker", html=True)
+        self.assertContains(response, "Facebook - Software Engineer")
+        self.assertNotContains(response, "Doe Company - Worker")
 
     def test_no_job_postings_found(self):
         response = self.client.get(f"{self.url}?query=asdkl;fjnlkasdjflkasdjf;lkasdjfkl;jdashlfkasdjkl")
-        self.assertContains(response, "No jobs found.", html=True)
+        self.assertContains(response, "No jobs found.")
 
     def test_job_postings_sector_filter(self):
         response = self.client.get(f"{self.url}?sector=9")
-        self.assertContains(response, "Facebook - Software Engineer", html=True)
-        self.assertNotContains(response, "Doe Company - Worker", html=True)
+        self.assertContains(response, "Facebook - Software Engineer")
+        self.assertNotContains(response, "Doe Company - Worker")
 
     def test_job_postings_availability_filter(self):
-        response = self.client.get(f"{self.url}?availability=1")
-        self.assertContains(response, "Facebook - Software Engineer", html=True)
-        self.assertNotContains(response, "Doe Company - Worker", html=True)
-        response = self.client.get(f"{self.url}?availability=1&availability=2")
-        self.assertContains(response, "Facebook - Software Engineer", html=True)
-        self.assertNotContains(response, "Doe Company - Worker", html=True)
+        response = self.client.get(f"{self.url}?availabilities__in=1")
+        self.assertContains(response, "Facebook - Software Engineer")
+        self.assertNotContains(response, "Doe Company - Worker")
+        response = self.client.get(f"{self.url}?availabilities__in=1&availabilities__in=2")
+        self.assertContains(response, "Facebook - Software Engineer")
+        self.assertNotContains(response, "Doe Company - Worker")
 
     def test_job_postings_location_filter(self):
         response = self.client.get(f"{self.url}?location=8")
-        self.assertContains(response, "Doe Company - Worker", html=True)
-        self.assertNotContains(response, "Facebook - Software Engineer", html=True)
+        self.assertContains(response, "Doe Company - Worker")
+        self.assertNotContains(response, "Facebook - Software Engineer")
 
     def test_job_postings_education_filter(self):
         response = self.client.get(f"{self.url}?minimum_criteria__level__lte=2")
-        self.assertContains(response, "Doe Company - Worker", html=True)
-        self.assertNotContains(response, "Facebook - Software Engineer", html=True)
+        self.assertContains(response, "Doe Company - Worker")
+        self.assertNotContains(response, "Facebook - Software Engineer")
 
     def test_job_postings_salary_filter(self):
         response = self.client.get(f"{self.url}?salary__gte=50000&salary__lte=100000")
-        self.assertContains(response, "Facebook - Software Engineer", html=True)
-        self.assertNotContains(response, "Doe Company - Worker", html=True)
+        self.assertContains(response, "Facebook - Software Engineer")
+        self.assertNotContains(response, "Doe Company - Worker")
 
     def test_job_postings_salary_filter_min_greater_than_max(self):
         response = self.client.get(f"{self.url}?salary__gte=100000&salary__lte=0")
-        self.assertContains(response, "No jobs found.", html=True)
+        self.assertContains(response, "No jobs found.")
 
     def test_job_postings_sort(self):
         response = self.client.get(f"{self.url}?sort=salary")
-        self.assertContains(response, "£30,000", html=True)
-        self.assertContains(response, "£100,000", html=True)
+        self.assertContains(response, "£30,000")
+        self.assertContains(response, "£100,000")
         html = response.content.decode()
         self.assertLess(html.index("£30,000"), html.index("£100,000"))
 
@@ -150,7 +150,7 @@ class JobPostingsViewTestCase(TestCase):
 
 #     def test_job_postings_availabilities_filter(self):
 #         self.show_filters()
-#         self.driver.find_element(By.ID, "id_availability_0").click()
+#         self.driver.find_element(By.ID, "id_availabilities__in_0").click()
 #         self.filter_button.click()
 #         listings = self.driver.find_elements(By.CLASS_NAME, "card")
 #         self.assertEqual(len(listings), 1)

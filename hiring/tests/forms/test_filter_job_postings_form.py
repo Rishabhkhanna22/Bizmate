@@ -25,6 +25,13 @@ class FilterJobPostingsFormTestCase(TestCase):
         form = FilterJobPostingsForm(data=form_data)
         self.assertTrue(form.is_valid())
 
+    # Helper to assert field is absent
+    def assertFieldAbsent(self, field, value):
+        form_data = {field: value}
+        form = FilterJobPostingsForm(data=form_data)
+        form.is_valid()
+        self.assertNotIn(field, form.cleaned_data)
+
     def test_no_form_data_valid(self):
         form_data = {}
         form = FilterJobPostingsForm(data=form_data)
@@ -51,15 +58,15 @@ class FilterJobPostingsFormTestCase(TestCase):
         self.assertFieldInvalid(field='sector', value="FI")
 
     def test_id_list_availability_valid(self):
-        self.assertFieldValid(field='availability', value=[])
-        self.assertFieldValid(field='availability', value=[1])
-        self.assertFieldValid(field='availability', value=[1, 2])
+        self.assertFieldValid(field='availabilities__in', value=[])
+        self.assertFieldValid(field='availabilities__in', value=[1])
+        self.assertFieldValid(field='availabilities__in', value=[1, 2])
 
     def test_non_id_list_availability_invalid(self):
-        self.assertFieldInvalid(field='availability', value="1")
-        self.assertFieldInvalid(field='availability', value="Full-Time")
-        self.assertFieldInvalid(field='availability', value=["F"])
-        self.assertFieldInvalid(field='availability', value=["FT"])
+        self.assertFieldAbsent(field='availabilities__in', value="1")
+        self.assertFieldAbsent(field='availabilities__in', value="Full-Time")
+        self.assertFieldAbsent(field='availabilities__in', value=["F"])
+        self.assertFieldAbsent(field='availabilities__in', value=["FT"])
 
     def test_id_location_valid(self):
         form_data = {"location": 1}
@@ -86,9 +93,8 @@ class FilterJobPostingsFormTestCase(TestCase):
         self.assertFieldInvalid(field='salary__gte', value="One million")
         self.assertFieldInvalid(field='salary__lte', value="abcdefg")
 
-    def test_sort_given_field_invalid(self):
-        self.assertFieldValid(field='sort', value="-salary")
-
-    def test_sort_ungiven_field_invalid(self):
-        self.assertFieldInvalid(field='sort', value="id")
-        self.assertFieldInvalid(field='sort', value="updated_at")
+    def test_sort_field_removed(self):
+        self.assertFieldAbsent(field='sort', value="-created_at")
+        self.assertFieldAbsent(field='sort', value="created_at")
+        self.assertFieldAbsent(field='sort', value="-salary")
+        self.assertFieldAbsent(field='sort', value="salary")
