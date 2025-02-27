@@ -128,7 +128,7 @@ class FilterJobPostingsForm(forms.Form):
     """Form for filtering and sorting job postings in JobPostingsView."""
 
     sector = forms.ModelChoiceField(queryset=Sector.objects.all(), required=False)
-    availability = forms.ModelMultipleChoiceField(
+    availabilities__in = forms.ModelMultipleChoiceField(
         queryset=Availability.objects.all(),
         widget=forms.CheckboxSelectMultiple,
         required=False,
@@ -151,3 +151,17 @@ class FilterJobPostingsForm(forms.Form):
         ),
         required=False,
     )
+
+    def clean(self):
+        super().clean()
+        # Remove sort
+        self.cleaned_data.pop("sort")
+        # Remove availabilities if empty
+        if (av := self.cleaned_data.get("availabilities__in")) is not None:
+            if not av.exists():
+                self.cleaned_data.pop("availabilities__in")
+        # Remove filters with empty values (recheck this if adding CharField to this form)
+        self.cleaned_data = {k: v for k, v in self.cleaned_data.items() if v is not None}
+        # Convert minimum_criteria__level__lte from Education object to level (integer)
+        if education := self.cleaned_data.get("minimum_criteria__level__lte"):
+            self.cleaned_data["minimum_criteria__level__lte"] = education.level
