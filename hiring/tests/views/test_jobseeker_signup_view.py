@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.contrib.auth.models import User
 from hiring.models import Jobseeker
 
-class JobseekerSignUpViewTests(TestCase):
+class JobseekerSignUpViewTestCase(TestCase):
 
     fixtures = ['hiring/tests/fixtures/users.json']
 

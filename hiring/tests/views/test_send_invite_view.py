@@ -3,7 +3,7 @@ from django.urls import reverse
 from hiring.models import Notification
 from django.contrib.messages import get_messages
 
-class SendInviteViewTests(TestCase):
+class SendInviteViewTestCase(TestCase):
 
     fixtures = ['hiring/tests/fixtures/users.json']
 

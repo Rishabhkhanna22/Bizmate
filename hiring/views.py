@@ -115,9 +115,6 @@ def edit_profile(request):
         if form.is_valid():
             form.save()
             return redirect('dashboard')  
-        else:
-            print("Form Errors:", form.errors)
-
     return render(request, 'edit_profile.html', {'form': form})
 
 @login_required

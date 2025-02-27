@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-class LandingViewTests(TestCase):
+class LandingViewTestCase(TestCase):
 
     fixtures = ['hiring/tests/fixtures/users.json']
 
