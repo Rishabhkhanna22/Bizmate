@@ -1,6 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 from hiring.models import Notification
+from django.contrib.messages import get_messages
 
 class SendInviteViewTests(TestCase):
 
