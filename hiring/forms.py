@@ -157,9 +157,8 @@ class FilterJobPostingsForm(forms.Form):
         # Remove sort
         self.cleaned_data.pop("sort")
         # Remove availabilities if empty
-        if (av := self.cleaned_data.get("availabilities__in")) is not None:
-            if not av.exists():
-                self.cleaned_data.pop("availabilities__in")
+        if (av := self.cleaned_data.get("availabilities__in")) is not None and not av.exists():
+            self.cleaned_data.pop("availabilities__in")
         # Remove filters with empty values (recheck this if adding CharField to this form)
         self.cleaned_data = {k: v for k, v in self.cleaned_data.items() if v is not None}
         # Convert minimum_criteria__level__lte from Education object to level (integer)
