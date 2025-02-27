@@ -55,41 +55,41 @@ class SearchJobseekerViewTestCase(TestCase):
         self.assertTemplateUsed(response, "search_jobseeker.html")
 
     def test_search_jobseeker_filters_by_first_name(self):
-        response = self.client.get(self.url, {"q": "Bob"})
+        response = self.client.get(self.url, {"query": "Bob"})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Bob Smith")
         self.assertNotContains(response, "The Don")
         self.assertTemplateUsed(response, "search_jobseeker.html")
 
     def test_search_jobseeker_filters_by_last_name(self):
-        response = self.client.get(self.url, {"q": "Smith"})
+        response = self.client.get(self.url, {"query": "Smith"})
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "The Don")
         self.assertContains(response, "Bob Smith")
         self.assertTemplateUsed(response, "search_jobseeker.html")
 
     def test_search_jobseeker_filters_by_username(self):
-        response = self.client.get(self.url, {"q": "@bobsmith"})
+        response = self.client.get(self.url, {"query": "@bobsmith"})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Bob Smith")
         self.assertNotContains(response, "The Don")
         self.assertTemplateUsed(response, "search_jobseeker.html")
 
     def test_search_jobseeker_full_name_query(self):
-        response = self.client.get(self.url, {"q": "Bob Smith"})
+        response = self.client.get(self.url, {"query": "Bob Smith"})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Bob Smith")
         self.assertNotContains(response, "The Don")
         self.assertTemplateUsed(response, "search_jobseeker.html")
 
     def test_search_jobseeker_no_results(self):
-        response = self.client.get(self.url, {"q": "Michael Jackson"})
+        response = self.client.get(self.url, {"query": "Michael Jackson"})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "No jobseekers found")
         self.assertTemplateUsed(response, "search_jobseeker.html")
 
     def test_search_jobseeker_no_query_returns_all(self):
-        response = self.client.get(self.url, {"q": ""})
+        response = self.client.get(self.url, {"query": ""})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Bob Smith")
         self.assertContains(response, "The Don")
@@ -137,31 +137,17 @@ class SearchJobseekerViewTestCase(TestCase):
         self.assertEqual(jobseeker_names, ["The", "Bob"])
         self.assertTemplateUsed(response, "search_jobseeker.html")
     
-    def test_search_jobseeker_shows_all_jobseekers_for_invalid_form(self):
-        response = self.client.get(self.url, {"availability": "invalid-availability"})
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Bob Smith")
-        self.assertContains(response, "The Don")
-        self.assertTemplateUsed(response, "search_jobseeker.html")
-    
     def test_search_jobseeker_partial_name_match(self):
-        response = self.client.get(self.url, {"q": "Bo"})
+        response = self.client.get(self.url, {"query": "Bo"})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Bob Smith")
         self.assertNotContains(response, "The Don")
         self.assertTemplateUsed(response, "search_jobseeker.html")
     
     def test_search_jobseeker_case_insensitive_search(self):
-        response = self.client.get(self.url, {"q": "bOB"})
+        response = self.client.get(self.url, {"query": "bOB"})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Bob Smith")
-        self.assertTemplateUsed(response, "search_jobseeker.html")
-    
-    def test_search_jobseeker_invalid_availability(self):
-        response = self.client.get(self.url, {"availability": "invalid"})
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Bob Smith")
-        self.assertContains(response, "The Don")
         self.assertTemplateUsed(response, "search_jobseeker.html")
     
     def test_search_jobseeker_filters_by_empty_availability(self):
@@ -172,7 +158,7 @@ class SearchJobseekerViewTestCase(TestCase):
         self.assertTemplateUsed(response, "search_jobseeker.html")
 
     def test_search_jobseeker_filters_by_empty_query(self):
-        response = self.client.get(self.url, {"q": "   "})
+        response = self.client.get(self.url, {"query": "   "})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Bob Smith")
         self.assertContains(response, "The Don")

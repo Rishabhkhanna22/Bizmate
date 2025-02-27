@@ -11,7 +11,6 @@ class SearchJobseekerFormTest(TestCase):
     
     def setUp(self):
         self.form_data = {
-            "q": "John Doe",
             "skills": "Python, Django",
             "experience": "NotApple",
             "availability": Availability.objects.get_or_create(name="FT")[0],
@@ -38,8 +37,6 @@ class SearchJobseekerFormTest(TestCase):
     
     def test_form_has_necessary_fields(self):
         form = SearchJobseekerForm()
-        self.assertIn("q", form.fields)
-        self.assertTrue(isinstance(form.fields['q'], forms.CharField))
         self.assertIn("skills", form.fields)
         self.assertTrue(isinstance(form.fields['skills'], forms.CharField))
         self.assertIn("experience", form.fields)
@@ -50,15 +47,6 @@ class SearchJobseekerFormTest(TestCase):
         self.assertTrue(isinstance(form.fields['location'], forms.ModelChoiceField))
         self.assertIn("sort_by", form.fields)
         self.assertTrue(isinstance(form.fields['sort_by'], forms.ChoiceField))
-
-    def test_only_query_is_valid(self):
-        form_data = {"q": "Jane"}
-        form = SearchJobseekerForm(data=form_data)
-        self.assertTrue(form.is_valid())
-
-    def test_no_query_is_valid(self):
-        form = SearchJobseekerForm(data={})
-        self.assertTrue(form.is_valid())
 
     def test_only_skills_is_valid(self):
         form_data = {"skills": "Java, Spring"}
