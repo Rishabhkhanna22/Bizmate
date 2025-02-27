@@ -319,6 +319,9 @@ class JobPostingsView(ListView):
         form = FilterJobPostingsForm(self.request.GET)
         if form.is_valid():
             queryset = queryset.filter(**form.cleaned_data)
+        # Filter by employer (only available from link on employer detail page)
+        if created_by_id := self.request.GET.get("created_by_id"):
+            queryset = queryset.filter(created_by_id=created_by_id)
 
         return queryset.distinct()
 

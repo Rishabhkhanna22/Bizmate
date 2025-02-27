@@ -37,6 +37,11 @@ class JobPostingsViewTestCase(TestCase):
         response = self.client.get(f"{self.url}?query=asdkl;fjnlkasdjflkasdjf;lkasdjfkl;jdashlfkasdjkl")
         self.assertContains(response, "No jobs found.")
 
+    def test_job_postings_employer_filter(self):
+        response = self.client.get(f"{self.url}?created_by_id=1")
+        self.assertContains(response, "Doe Company - Worker")
+        self.assertNotContains(response, "Facebook - Software Engineer")
+
     def test_job_postings_sector_filter(self):
         response = self.client.get(f"{self.url}?sector=9")
         self.assertContains(response, "Facebook - Software Engineer")
