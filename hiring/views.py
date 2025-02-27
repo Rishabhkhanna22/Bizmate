@@ -3,9 +3,11 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import FileResponse, HttpResponse
 from django.urls import reverse
 from django.views.generic.list import ListView
+from django.views.generic.detail import DetailView
 from django.db.models import Q
 
 from hiring.forms import (
@@ -283,6 +285,26 @@ class JobPostingsView(ListView):
         context = super().get_context_data()
         context["filter_form"] = FilterJobPostingsForm(self.request.GET)
         return context
+
+
+class EmployerListView(LoginRequiredMixin, ListView):
+    """Show list of employers to job seekers and allows searching."""
+
+    model = Employer
+    template_name = "employer_list.html"
+    paginate_by = 25
+    ordering = ["company_name"]
+
+    def get_queryset(self):
+        if company_name := self.request.GET.get("company_name"):
+            return super().get_queryset().filter(company_name__icontains=company_name)
+        return super().get_queryset()
+
+
+class EmployerDetailView(LoginRequiredMixin, DetailView):
+    model = Employer
+    template_name = "employer_detail.html"
+
 
 @login_required
 @redirect_if_user_not_employer

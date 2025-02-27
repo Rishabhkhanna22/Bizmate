@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Employers{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="row">
+        <form method="get">
+            <div class="input-group mb-3">
+                <!-- Search input -->
+                <input name="company_name" value="{{ request.GET.company_name }}" type="text" class="form-control" placeholder="Search">
+                <!-- Search button -->
+                <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i></button>
+            </div>
+        </form>
+        {% for employer in object_list %}
+            <a href="{% url 'employer_detail' employer.id %}" class="text-decoration-none mb-2">
+                <div class="card">
+                    <div class="card-body">
+                        {% if employer.profile_picture %}
+                            <img src="{{ employer.profile_picture.url }}" class="object-fit-contain mb-1" style="height: 40px;">
+                        {% endif %}
+                        <h5 class="card-title">{{ employer.company_name }}</h5>
+                        <p class="card-text">{{ employer.about|truncatechars:"200" }}</p>
+                    </div>
+                </div>
+            </a>
+        {% empty %}
+            <div>
+                <div class="border rounded text-center p-3">
+                    No employers found.
+                </div>
+            </div>
+        {% endfor %}
+        {% include "partials/paginator.html" %}
+    </div>
+</div>
+{% endblock %}
