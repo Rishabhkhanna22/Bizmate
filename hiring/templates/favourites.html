@@ -1,4 +1,4 @@
-{% extends base.html %}
+{% extends 'base.html' %}
 {% block title %}Favourites{% endblock %}
 {% block content %}
 <div class="container mt-5">
@@ -12,6 +12,10 @@
                 </div>
                 <p class="mb-1">{{ favourite.job_posting.location }}</p>
             </a>
+        {% empty %}
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-1">You haven't favourited any job postings yet...</h5>
+            </div>
         {% endfor %}
     </div>
 </div>

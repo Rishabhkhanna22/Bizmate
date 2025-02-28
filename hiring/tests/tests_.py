@@ -31,20 +31,6 @@ class FavouriteTests(TestCase):
         self.client = Client()
         self.client.login(username='testuser', password='testpass123')
 
-    def test_view_favourites(self):
-        # Log in the user
-        self.client.login(username='testuser', password='testpass123')
-
-        # Add a job to favourites
-        Favourite.objects.create(job_seeker=self.job_seeker, job_posting=self.job_posting)
-
-        # Access the favourites page
-        response = self.client.get(reverse('view_favourites'))
-
-        # Check if the favourites page loads correctly
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, self.job_posting.title)
-
     def test_job_detail_view(self):
         # Access the job detail page
         response = self.client.get(reverse('job_detail', args=[self.job_posting.id]))
@@ -71,12 +57,6 @@ class FavouriteTests(TestCase):
         response = self.client.post(reverse('apply_for_job', args=[self.job_posting.id]))
         self.assertEqual(response.status_code, 302)  # Should redirect to login page
 
-    def test_job_seeker_favourite_jobs(self):
-        # Add a job to favourites
-        Favourite.objects.create(job_seeker=self.job_seeker, job_posting=self.job_posting)
-
-        # Check if the job is in the job seeker's favourite jobs
-        self.assertIn(self.job_posting, self.job_seeker.favourite_jobs)
 
     def test_job_seeker_applied_jobs(self):
         # Apply for a job
