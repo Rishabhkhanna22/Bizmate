@@ -358,8 +358,8 @@ class JobseekerDetailView(LoginRequiredMixin, DetailView):
 @login_required
 @redirect_if_user_not_employer
 def job_applicants(request, job_id):  
-    job = get_object_or_404(Job, id=job_id, created_by=request.user)  
-    applications = job.applications.all()
+    job = get_object_or_404(JobPosting, id=job_id, created_by=request.user)  
+    applications = job.application_set.all()
     return render(request, 'applicants.html', {'job': job, 'applications': applications})
 
 @login_required
