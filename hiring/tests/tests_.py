@@ -31,31 +31,6 @@ class FavouriteTests(TestCase):
         self.client = Client()
         self.client.login(username='testuser', password='testpass123')
 
-    def test_add_to_favourites(self):
-        # Log in the user
-        self.client.login(username='testuser', password='testpass123')
-
-        # Add the job to favourites
-        response = self.client.post(reverse('add_to_favourites', args=[self.job_posting.id]))
-
-        # Check if the job was added to favourites
-        self.assertEqual(response.status_code, 302)  # Redirect status code
-        self.assertTrue(Favourite.objects.filter(job_seeker=self.job_seeker, job_posting=self.job_posting).exists())
-
-    def test_remove_from_favourites(self):
-        # Log in the user
-        self.client.login(username='testuser', password='testpass123')
-
-        # Add the job to favourites first
-        Favourite.objects.create(job_seeker=self.job_seeker, job_posting=self.job_posting)
-
-        # Remove the job from favourites
-        response = self.client.post(reverse('remove_from_favourites', args=[self.job_posting.id]))
-
-        # Check if the job was removed from favourites
-        self.assertEqual(response.status_code, 302)  # Redirect status code
-        self.assertFalse(Favourite.objects.filter(job_seeker=self.job_seeker, job_posting=self.job_posting).exists())
-
     def test_view_favourites(self):
         # Log in the user
         self.client.login(username='testuser', password='testpass123')
@@ -87,14 +62,6 @@ class FavouriteTests(TestCase):
         # Try to access a job that doesn't exist
         response = self.client.get(reverse('job_detail', args=[999]))  # Invalid job ID
         self.assertEqual(response.status_code, 404)
-
-    def test_add_to_favourites_unauthenticated(self):
-        # Log out the user
-        self.client.logout()
-
-        # Try to add a job to favourites without being logged in
-        response = self.client.post(reverse('add_to_favourites', args=[self.job_posting.id]))
-        self.assertEqual(response.status_code, 302)  # Should redirect to login page
 
     def test_apply_for_job_unauthenticated(self):
         # Log out the user

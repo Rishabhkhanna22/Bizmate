@@ -43,6 +43,14 @@ def redirect_if_user_not_employer(func):
             return func(request, *args, **kwargs)
     return decorator
 
+def redirect_if_user_not_jobseeker(func):
+    def decorator(request, *args, **kwargs):
+        if not Jobseeker.objects.filter(user=request.user).exists():
+            return redirect('dashboard')
+        else:
+            return func(request, *args, **kwargs)
+    return decorator
+
 
 @redirect_if_user_logged_in
 def landing(request):
@@ -135,6 +143,7 @@ def change_notification_to_read(request, notification_id):
     return redirect('notifications')
 
 @login_required
+@redirect_if_user_not_jobseeker
 # View for downloading CV
 def download_cv(request):
     jobseeker = get_object_or_404(Jobseeker, user=request.user)
@@ -161,29 +170,33 @@ def _signup(request, form_class, template_name):
     return render(request, template_name, {'form': form})
 
 @login_required
+@redirect_if_user_not_jobseeker
 def add_to_favourites(request, job_id):
     job = get_object_or_404(JobPosting, id=job_id)
-    job_seeker = request.user.jobseeker
+    job_seeker = Jobseeker.objects.get(user=request.user)
     Favourite.objects.get_or_create(job_seeker=job_seeker, job_posting=job)
     return redirect('job_detail', job_id=job_id)
 
 @login_required
+@redirect_if_user_not_jobseeker
 def remove_from_favourites(request, job_id):
     job = get_object_or_404(JobPosting, id=job_id)
-    job_seeker = request.user.jobseeker
+    job_seeker = Jobseeker.objects.get(user=request.user)
     Favourite.objects.filter(job_seeker=job_seeker, job_posting=job).delete()
     return redirect('job_detail', job_id=job_id)
 
 @login_required
+@redirect_if_user_not_jobseeker
 def view_favourites(request):
-    job_seeker = request.user.jobseeker
+    job_seeker = Jobseeker.objects.get(user=request.user)
     favourites = Favourite.objects.filter(job_seeker=job_seeker)
     return render(request, 'favourites.html', {'favourites': favourites})
 
 @login_required
+@redirect_if_user_not_jobseeker
 def apply_for_job(request, job_id):
     job = get_object_or_404(JobPosting, id=job_id)
-    job_seeker = request.user.jobseeker
+    job_seeker = Jobseeker.objects.get(user=request.user)
     Application.objects.get_or_create(jobseeker=job_seeker, job_posting=job)
     return redirect('job_detail', job_id=job_id)
 
