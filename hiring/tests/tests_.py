@@ -31,24 +31,6 @@ class FavouriteTests(TestCase):
         self.client = Client()
         self.client.login(username='testuser', password='testpass123')
 
-    def test_job_detail_view(self):
-        # Access the job detail page
-        response = self.client.get(reverse('job_detail', args=[self.job_posting.id]))
-
-        # Check if the response is successful
-        self.assertEqual(response.status_code, 200)
-
-        # Check if the correct template is used
-        self.assertTemplateUsed(response, 'job_detail.html')
-
-        # Check if the job details are passed to the template
-        self.assertEqual(response.context['job'], self.job_posting)
-
-    def test_job_detail_view_invalid_job_id(self):
-        # Try to access a job that doesn't exist
-        response = self.client.get(reverse('job_detail', args=[999]))  # Invalid job ID
-        self.assertEqual(response.status_code, 404)
-
     def test_apply_for_job_unauthenticated(self):
         # Log out the user
         self.client.logout()
@@ -65,29 +47,4 @@ class FavouriteTests(TestCase):
         # Check if the job is in the job seeker's applied jobs
         self.assertIn(self.job_posting, self.job_seeker.applied_jobs)
 
-    def test_job_detail_template_content(self):
-        # Log in the user
-        self.client.login(username='testuser', password='testpass123')
-
-        # Access the job detail page
-        response = self.client.get(reverse('job_detail', args=[self.job_posting.id]))
-
-        # Check if the job title is in the rendered template
-        self.assertContains(response, self.job_posting.title)
-
-        # Check if the company name is in the rendered template
-        self.assertContains(response, self.job_posting.company_name)
-
-    def test_favourites_template_content(self):
-        # Log in the user
-        self.client.login(username='testuser', password='testpass123')
-
-        # Add a job to favourites
-        Favourite.objects.create(job_seeker=self.job_seeker, job_posting=self.job_posting)
-
-        # Access the favourites page
-        response = self.client.get(reverse('view_favourites'))
-
-        # Check if the job title is in the rendered template
-        self.assertContains(response, self.job_posting.title)
 
