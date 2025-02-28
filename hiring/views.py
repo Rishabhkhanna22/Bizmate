@@ -8,9 +8,10 @@ from django.http import FileResponse, HttpResponse
 from django.urls import reverse
 from django.views.generic.list import ListView
 from django.views.generic.detail import DetailView
-from django.db.models import Q
+from django.db.models import Q, Value as V
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils.decorators import method_decorator
+from django.db.models.functions import Concat
 
 from hiring.forms import (
     EmployerSignUpForm, JobseekerSignUpForm,
@@ -132,11 +133,6 @@ def change_notification_to_read(request, notification_id):
         notification.is_read = True
         notification.save()
     return redirect('notifications')
-
-@login_required
-def jobseeker_details(request, jobseeker_id):
-    jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
-    return render(request, 'jobseeker_details.html', {'jobseeker': jobseeker})
 
 @login_required
 # View for downloading CV
@@ -266,15 +262,10 @@ class SearchJobseekerView(LoginRequiredMixin, ListView):
     def get_queryset(self):
         queryset = super().get_queryset()
         if query := self.request.GET.get("query", "").strip():
-            if " " in query:
-                first_name, last_name = query.split(" ", 1)
-                queryset = queryset.filter(user__first_name__iexact=first_name, user__last_name__iexact=last_name)
-            else:
-                queryset = queryset.filter(
-                    Q(user__first_name__icontains=query) | 
-                    Q(user__last_name__icontains=query) |
-                    Q(user__username__icontains=query)
-                )
+            queryset = queryset.annotate(full_name=Concat('user__first_name', V(' '), 'user__last_name')).filter(
+                Q(full_name__icontains=query) |
+                Q(user__username__icontains=query)
+            )
         
         if skills := self.request.GET.get('skills'):
             skill_list = [skill.strip().lower() for skill in skills.split(",")]
@@ -345,6 +336,10 @@ class EmployerListView(LoginRequiredMixin, ListView):
 class EmployerDetailView(LoginRequiredMixin, DetailView):
     model = Employer
     template_name = "employer_detail.html"
+
+class JobseekerDetailView(LoginRequiredMixin, DetailView):
+    model = Jobseeker
+    template_name = "jobseeker_details.html"
 
 
 @login_required
