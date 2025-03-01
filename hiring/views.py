@@ -92,7 +92,7 @@ def send_invite(request, jobseeker_id):
 
     jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
 
-    notification_message = f"{employer.company_name} invites you to apply for a position."
+    notification_message = f"{employer.company_name.name} invites you to apply for a position."
     Notification.objects.create(
         recipient=jobseeker.user,
         type=notification_message
@@ -338,10 +338,10 @@ class EmployerListView(LoginRequiredMixin, ListView):
     model = Employer
     template_name = "employer_list.html"
     paginate_by = 25
-    ordering = ["company_name"]
+    ordering = ["company_name.name"]
 
     def get_queryset(self):
-        if company_name := self.request.GET.get("company_name"):
+        if company_name := self.request.GET.get("company_name.name"):
             return super().get_queryset().filter(company_name__icontains=company_name)
         return super().get_queryset()
 

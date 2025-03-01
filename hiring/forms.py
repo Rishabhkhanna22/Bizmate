@@ -3,7 +3,7 @@ from django import forms
 from django.contrib.auth.models import User
 from django.db.models import Q
 
-from hiring.models import Employer, Jobseeker, JobPosting, Sector, Availability, Location, Education
+from hiring.models import Employer, Jobseeker, JobPosting, Sector, Availability, Location, Education, Company
 
 
 # Abstract user sign-up form
@@ -11,34 +11,48 @@ class UserSignUpForm(forms.Form):
     username = forms.CharField(max_length=100)
     password = forms.CharField(max_length=100, widget=forms.PasswordInput)
 
+    fullname = forms.CharField(max_length=100)
+
+    # Split full name into first name and last name
+    def _split_fullname(self, fullname):
+        first_name, _, last_name = fullname.partition(' ')
+        return first_name, last_name
+
     def save(self):
         user = User.objects.create_user(username=self.cleaned_data['username'], password=self.cleaned_data['password'])
         return user
 
 # Employer sign-up form
 class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
+    company_name = forms.CharField(max_length=100)
+
     class Meta:
         model = Employer
         fields = ['company_name']
 
+    def clean(self):
+        company_name = self.cleaned_data.get('company_name', '').strip()
+        if not company_name:
+            raise forms.ValidationError("Company name cannot be empty.")
+        return company_name
+
     def save(self, commit=True):
-        user = super().save()
-        employer = Employer(user=user, company_name=self.cleaned_data['company_name'])
-        if commit: employer.save()
+        user = super().save(commit=False)
+        fullname = self.cleaned_data['fullname'].strip()
+        user.first_name, user.last_name = self._split_fullname(fullname)
+        company_name = self.cleaned_data['company_name'].strip()
+        company, created = Company.objects.get_or_create(name=company_name)
+        employer = Employer(user=user, company_name=company_name)
+        if commit:
+            user.save()
+            employer.save()
         return employer
 
 # Jobseeker sign-up form
 class JobseekerSignUpForm(UserSignUpForm, forms.ModelForm):
-    fullname = forms.CharField(max_length=100)
-
     class Meta:
         model = Jobseeker
         fields = []
-
-    # Split full name into first name and last name
-    def _split_fullname(self, fullname):
-        first_name, _, last_name = fullname.partition(' ')
-        return first_name, last_name
 
     def save(self, commit=True):
         user = super().save()
@@ -54,7 +68,7 @@ class EmployerProfileForm(forms.ModelForm):
 
     class Meta:
         model = Employer
-        fields = ['company_name', 'about', 'profile_picture'] 
+        fields = ['about', 'profile_picture'] 
 
 #Jobseeker account management form
 class JobseekerProfileForm(forms.ModelForm):
@@ -102,6 +116,8 @@ class SearchJobseekerForm(forms.Form):
 
 class CreateJobForm(forms.ModelForm):
 
+    company = forms.CharField(max_length=100)
+
     class Meta:
         model = JobPosting
         fields = [
@@ -118,6 +134,24 @@ class CreateJobForm(forms.ModelForm):
         widgets = {
             'availabilities': forms.CheckboxSelectMultiple,
         }
+
+    def clean_company(self):
+        company = self.cleaned_data.get('company', '').strip()
+        if not company:
+            raise forms.ValidationError("Company name cannot be empty.")
+        return company
+
+    def save(self, commit=True):
+        jobposting = super().save(commit=False)
+        company = self.cleaned_data.get('company')
+        company, created = Company.objects.get_or_create(name=company)
+        jobposting.company = company
+
+        if commit:
+            jobposting.save()
+            self.save_m2m()
+
+        return jobposting
 
         #TODO: May need to add validation for correct model instances in many to many relations
         #when an invalid model instance is chosen simultaneously with a valid one. Realistically
