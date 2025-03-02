@@ -23,7 +23,7 @@ from hiring.models import (
     Jobseeker, Employer,
     JobPosting, Application, Favourite,
     Sector, Availability, Location, Education,
-    Notification,
+    Notification, Company
 )
 
 """ Custom Decorators """

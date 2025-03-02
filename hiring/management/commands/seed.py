@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from hiring.models.preferences import Sector, Availability, Location, Education
 from hiring.models.user import Jobseeker, Employer
 from hiring.models.job import JobPosting, Application, Favourite
+from hiring.models.company import Company
 from django.utils.timezone import now
 import random
 
@@ -23,6 +24,7 @@ class Command(BaseCommand):
             User.objects.all().delete()
             Jobseeker.objects.all().delete()
             Employer.objects.all().delete()
+            Company.objects.all().delete()
             JobPosting.objects.all().delete()
             Application.objects.all().delete()
             Favourite.objects.all().delete()
@@ -31,10 +33,10 @@ class Command(BaseCommand):
         seed_static_data()
         
         self.stdout.write(self.style.SUCCESS("Creating users..."))
-        jobseekers, employers = create_users()
+        companies, jobseekers, employers = create_users()
 
         self.stdout.write(self.style.SUCCESS("Creating job postings..."))
-        jobs = create_jobs(employers)
+        jobs = create_jobs(companies, employers)
 
         self.stdout.write(self.style.SUCCESS("Creating favourites..."))
         create_favourites(jobseekers, jobs)
@@ -54,6 +56,11 @@ def create_users():
         user = User.objects.create_user(username=f"user{i}", email=f"user{i}@example.com", password="password123")
         users.append(user)
 
+    companies = []
+    for i in range(5):
+        company = Company.objects.create(name=f"Company {i+1}", description="We are hiring!")
+        companies.append(company)
+
     jobseekers = [
         Jobseeker.objects.create(user=users[i], sector=Sector.objects.order_by("?").first(),
                                  availability=Availability.objects.order_by("?").first(),
@@ -66,11 +73,11 @@ def create_users():
     ]
 
     employers = [
-        Employer.objects.create(user=users[i+3], company_name=f"Company {i+1}", about="We are hiring!")
+        Employer.objects.create(user=users[i+3], company_name=companies[i])
         for i in range(2)
     ]
 
-    return jobseekers, employers
+    return companies, jobseekers, employers
 
 
 def seed_static_data():
@@ -88,13 +95,13 @@ def seed_static_data():
         Education.objects.get_or_create(level=education_level)
 
 
-def create_jobs(employers):
+def create_jobs(companies, employers):
     """Create job postings for employers."""
     jobs = []
     for i in range(10):  # Creating 10 job postings
         job = JobPosting.objects.create(
             title=f"Job {i+1}",
-            company=f"Company {random.randint(1, 5)}",
+            company=companies[random.randint(0, len(companies)-1)],
             description="This is a sample job description.",
             salary=random.randint(30000, 100000),
             sector=Sector.objects.order_by("?").first(),
