@@ -51,6 +51,14 @@ def redirect_if_user_not_jobseeker(func):
             return func(request, *args, **kwargs)
     return decorator
 
+def redirect_if_user_not_admin(func):
+    def decorator(request, *args, **kwargs):
+        if not request.user.is_staff:
+            return redirect('dashboard')
+        else:
+            return func(request, *args, **kwargs)
+    return decorator
+
 
 @redirect_if_user_logged_in
 def landing(request):
@@ -387,3 +395,12 @@ def saved_jobseekers(request):
     saved = employer.saved_jobseekers.all()  # Get all saved jobseekers
     
     return render(request, "saved_jobseekers.html", {"saved_jobseekers": saved})
+
+@login_required
+@redirect_if_user_not_admin
+def admin_dashboard(request):
+    jobseekers = Jobseeker.objects.all()
+    employers = Employer.objects.all()
+    return render(request, "admin_dashboard.html", {'jobseekers' : jobseekers, 'employers':employers})
+
+
