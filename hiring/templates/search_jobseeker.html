@@ -3,11 +3,11 @@
 {% block content %}
 <div class="container">
     <h3 class="text-center mt-5">Search Jobseekers</h3>
-    
+
     <form method="get" action="{% url 'search_jobseeker' %}" class="mt-3">
         <div class="input-group mb-3">
             <input name="query" value="{{ request.GET.query }}" type="text" class="form-control" placeholder="Search jobseekers">
-            
+
             <!-- Filters Button -->
             <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#filtersModal">
                 <i class="bi bi-sliders"></i> Filters
@@ -43,24 +43,26 @@
             <div class="col-12 mb-3">
                 <div class="card h-100">
                     <div class="card-body">
-                        <h5 class="card-title"><i class="bi bi-person-circle"></i> {{ jobseeker.user.first_name }} {{ jobseeker.user.last_name }}</h5>
+                        <h5 class="card-title">
+                            <i class="bi bi-person-circle"></i> {{ jobseeker.user.first_name }} {{ jobseeker.user.last_name }}
+                        </h5>
                         <h6 class="card-subtitle text-body-secondary">
                             <i class="bi bi-geo-alt"></i> {{ jobseeker.location }}
                         </h6>
                         <p class="card-text">
-                            <strong>Skills:</strong> 
+                            <strong>Skills:</strong>
                             {% for skill in jobseeker.get_skills_list %}
-                                {% if forloop.counter <= 4 %} <!-- Only four of the skills are shown-->
+                                {% if forloop.counter <= 4 %}
                                     <span class="badge rounded-pill bg-info text-bg-info">{{ skill }}</span>
                                 {% endif %}
                             {% empty %}
-                                <span class="text-muted">Not specified</span> 
+                                <span class="text-muted">Not specified</span>
                             {% endfor %}
                         </p>
                         <p class="card-text">
                             <strong>Experience:</strong>
                             {% for experience in jobseeker.get_experience_list %}
-                                {% if forloop.counter <= 4 %} <!-- Only four of the experiences are shown -->
+                                {% if forloop.counter <= 4 %}
                                     <span class="badge rounded-pill bg-info text-bg-info">{{ experience }}</span>
                                 {% endif %}
                             {% empty %}
@@ -68,15 +70,13 @@
                             {% endfor %}
                         </p>
                         <p class="card-text">
-                            <strong>Availability:</strong> <span class="badge rounded-pill bg-warning text-bg-info">{{ jobseeker.availability }}</span>
+                            <strong>Availability:</strong>
+                            <span class="badge rounded-pill bg-warning text-bg-info">{{ jobseeker.availability }}</span>
                         </p>
                     </div>
                     <div class="card-footer d-flex justify-content-between">
-                        <a href="/jobseeker/{{ jobseeker.id }}" class="btn btn-primary btn-sm" role="button">View</a>
-                        <form method="post" action="{% url 'send_invite' jobseeker.id %}">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-success btn-sm">Invite</button>
-                        </form>
+                        <a href="{% url 'jobseeker_details' jobseeker.id %}" class="btn btn-primary btn-sm" role="button">View</a>
+                        <a href="{% url 'invite_job_for_jobseeker' jobseeker.id %}" class="btn btn-success btn-sm">Invite</a>
                     </div>
                 </div>
             </div>
