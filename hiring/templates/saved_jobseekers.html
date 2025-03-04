@@ -1,4 +1,7 @@
-<h2>Saved Jobseekers</h2>
+{% extends 'base.html' %}
+{% block title %}Saved Jobseekers{% endblock %}
+{% block content %}
+<h3>Saved Jobseekers</h3>
 <ul>
     {% for jobseeker in saved_jobseekers %}
         <li>
@@ -9,3 +12,4 @@
         <li>You haven't saved any jobseekers yet.</li>
     {% endfor %}
 </ul>
+{% endblock %}
