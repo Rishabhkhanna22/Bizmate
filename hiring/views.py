@@ -27,6 +27,9 @@ from hiring.models import (
 )
 
 from .recommendation import job_recommendation
+from .recommendation.employer_recommendation import recommend_employers
+
+
 
 """ Custom Decorators """
 def redirect_if_user_logged_in(func):
@@ -401,3 +404,14 @@ def job_recommendations(request):
     jobs = job_recommendation.recommend_jobs(jobseeker)
     
     return render(request, "job_recommendations.html", {"jobs": jobs})
+
+@login_required
+def employer_recommendations(request):
+    try:
+        jobseeker = Jobseeker.objects.get(user=request.user)
+    except Jobseeker.DoesNotExist:
+        return render(request, "employer_recommendations.html", {"employers": [], "error": "Jobseeker profile not found!"})
+
+    employers = recommend_employers(jobseeker) 
+    
+    return render(request, "employer_recommendations.html", {"employers": employers})
