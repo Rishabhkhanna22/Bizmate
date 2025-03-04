@@ -50,7 +50,7 @@ class Command(BaseCommand):
 def create_users():
     """Create sample jobseekers and employers."""
     users = []
-    for i in range(5):  # Creating 5 users
+    for i in range(100):
         user = User.objects.create_user(username=f"user{i}", email=f"user{i}@example.com", password="password123")
         users.append(user)
 
@@ -62,12 +62,12 @@ def create_users():
                                  experience="Python, Django, JavaScript",
                                  skills="Teamwork, Communication",
                                  cv_file=None)
-        for i in range(3)
+        for i in range(70)
     ]
 
     employers = [
         Employer.objects.create(user=users[i+3], company_name=f"Company {i+1}", about="We are hiring!")
-        for i in range(2)
+        for i in range(30)
     ]
 
     return jobseekers, employers
@@ -91,7 +91,7 @@ def seed_static_data():
 def create_jobs(employers):
     """Create job postings for employers."""
     jobs = []
-    for i in range(10):  # Creating 10 job postings
+    for i in range(50):  # Creating 10 job postings
         job = JobPosting.objects.create(
             title=f"Job {i+1}",
             company=f"Company {random.randint(1, 5)}",
