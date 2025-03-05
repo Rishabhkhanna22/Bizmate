@@ -453,4 +453,10 @@ def delete(request, model, jobseeker_id):
 
     return redirect('admin_dashboard')
 
-
+@login_required
+@redirect_if_user_not_admin
+def deactivate_user(request, user_id):
+    user = User.objects.get(id=user_id)
+    user.is_active = False
+    user.save()
+    return redirect('admin_dashboard')
