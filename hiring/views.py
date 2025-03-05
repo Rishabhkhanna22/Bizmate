@@ -28,6 +28,11 @@ from hiring.models import (
     Notification,
 )
 
+from .recommendation import job_recommendation
+from .recommendation.employer_recommendation import recommend_employers
+
+
+
 """ Custom Decorators """
 def redirect_if_user_logged_in(func):
     def decorator(request, *args, **kwargs):
@@ -414,6 +419,28 @@ def saved_jobseekers(request):
     return render(request, "saved_jobseekers.html", {"saved_jobseekers": saved})
 
 @login_required
+def job_recommendations(request):
+    """View to display recommended jobs to a logged-in jobseeker."""
+    try:
+        jobseeker = Jobseeker.objects.get(user=request.user)
+    except Jobseeker.DoesNotExist:
+        return render(request, "job_recommendations.html", {"jobs": [], "error": "Jobseeker profile not found!"})
+
+    jobs = job_recommendation.recommend_jobs(jobseeker)
+    
+    return render(request, "job_recommendations.html", {"jobs": jobs})
+
+@login_required
+def employer_recommendations(request):
+    try:
+        jobseeker = Jobseeker.objects.get(user=request.user)
+    except Jobseeker.DoesNotExist:
+        return render(request, "employer_recommendations.html", {"employers": [], "error": "Jobseeker profile not found!"})
+
+    employers = recommend_employers(jobseeker) 
+    
+    return render(request, "employer_recommendations.html", {"employers": employers})
+
 @redirect_if_user_not_admin
 def admin_dashboard(request):
     jobseekers = Jobseeker.objects.all()
