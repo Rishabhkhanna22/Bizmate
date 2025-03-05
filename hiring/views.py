@@ -444,7 +444,8 @@ def view_applicants(request):
     return render(request, 'view_applicants.html', {'applications': applications})
 
 def job_recommendations(request):
-    """View to display recommended jobs to a logged-in jobseeker."""
+    if Employer.objects.filter(user=request.user).exists():
+        return redirect("dashboard")
     try:
         jobseeker = Jobseeker.objects.get(user=request.user)
     except Jobseeker.DoesNotExist:
@@ -456,6 +457,8 @@ def job_recommendations(request):
 
 @login_required
 def employer_recommendations(request):
+    if Employer.objects.filter(user=request.user).exists():
+        return redirect("dashboard")
     try:
         jobseeker = Jobseeker.objects.get(user=request.user)
     except Jobseeker.DoesNotExist:
