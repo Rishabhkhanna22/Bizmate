@@ -7,6 +7,7 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('admin_dashboard', views.admin_dashboard, name='admin_dashboard'),
 
     path('', views.landing, name='landing'),
     path('dashboard/', views.dashboard, name='dashboard'),
@@ -44,6 +45,8 @@ urlpatterns = [
 
     path('search_jobseeker/', views.SearchJobseekerView.as_view(), name='search_jobseeker'),
     path('jobseeker/<int:pk>/', views.JobseekerDetailView.as_view(), name='jobseeker_details'),
+    path('delete/<str:model>/<int:jobseeker_id>', views.delete, name='delete'),
+    path('deactivate/<int:user_id>/', views.deactivate_user, name='deactivate'),
 
     path('employers/', views.EmployerListView.as_view(), name='employer_list'),
     path('employer/<int:pk>/', views.EmployerDetailView.as_view(), name='employer_detail'),
