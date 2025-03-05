@@ -365,30 +365,32 @@ class JobPostingsView(ListView):
 
     def get_queryset(self):
         queryset = super().get_queryset()
+
+        # Title and description
         if query := self.request.GET.get("query"):
             queryset = queryset.filter(Q(title__icontains=query) | Q(description__icontains=query))
-        form = FilterJobPostingsForm(self.request.GET)
-        if form.is_valid():
+        # Filters
+        if (form := FilterJobPostingsForm(self.request.GET)).is_valid():
             queryset = queryset.filter(**form.cleaned_data)
+        # Employer (only available from employer detail page)
         if created_by_id := self.request.GET.get("created_by_id"):
             queryset = queryset.filter(created_by_id=created_by_id)
+
         return queryset.distinct()
 
     def get_context_data(self, **kwargs):
-        context = super().get_context_data()
-        context["filter_form"] = FilterJobPostingsForm(self.request.GET)
-        return context
+        return {**super().get_context_data(), "form": FilterJobPostingsForm(self.request.GET)}
 
 
 class EmployerListView(LoginRequiredMixin, ListView):
     model = Employer
     template_name = "employer_list.html"
     paginate_by = 25
-    ordering = ["company_name.name"]
+    ordering = ["company_name__name"]
 
     def get_queryset(self):
-        if company_name := self.request.GET.get("company_name.name"):
-            return super().get_queryset().filter(company_name__icontains=company_name)
+        if query := self.request.GET.get("query"):
+            return super().get_queryset().filter(company_name__name__icontains=query)
         return super().get_queryset()
 
 
