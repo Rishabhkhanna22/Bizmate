@@ -7,7 +7,8 @@ from hiring.models.user import Jobseeker, Employer
 from hiring.models.job import JobPosting
 
 def recommend_employers(jobseeker, top_n=5):
-
+    if not isinstance(jobseeker, Jobseeker):
+        return []
     jobseeker_skills = jobseeker.skills if jobseeker.skills else ""
     jobseeker_experience = jobseeker.experience if jobseeker.experience else ""
     jobseeker_sector = jobseeker.sector.name if jobseeker.sector else "OT"
