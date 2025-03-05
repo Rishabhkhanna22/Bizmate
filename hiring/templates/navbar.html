@@ -31,7 +31,7 @@
                         {% if user.jobseeker %}
                             {{ user.jobseeker.first_name }}
                         {% elif user.employer %}
-                            {{ user.employer.company_name }}
+                            {{ user.employer.first_name }}
                         {% endif %}
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">

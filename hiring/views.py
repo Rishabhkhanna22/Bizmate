@@ -26,7 +26,7 @@ from hiring.models import (
     Jobseeker, Employer,
     JobPosting, Application, Favourite,
     Sector, Availability, Location, Education,
-    Notification,
+    Notification, Company
 )
 
 from .recommendation import job_recommendation
@@ -121,8 +121,7 @@ def send_job_invite(request, jobseeker_id, job_id):
     employer = Employer.objects.get(user=request.user)
     jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
     job = get_object_or_404(JobPosting, id=job_id, created_by=request.user)
-
-    notification_message = f"{employer.company_name} invites you to apply for '{job.title}'."
+    notification_message = f"{employer.company_name.name} invites you to apply for a position."
 
     Notification.objects.create(
          recipient=jobseeker.user,
@@ -385,10 +384,10 @@ class EmployerListView(LoginRequiredMixin, ListView):
     model = Employer
     template_name = "employer_list.html"
     paginate_by = 25
-    ordering = ["company_name"]
+    ordering = ["company_name.name"]
 
     def get_queryset(self):
-        if company_name := self.request.GET.get("company_name"):
+        if company_name := self.request.GET.get("company_name.name"):
             return super().get_queryset().filter(company_name__icontains=company_name)
         return super().get_queryset()
 

@@ -6,7 +6,7 @@
         <form method="get">
             <div class="input-group mb-3">
                 <!-- Search input -->
-                <input name="company_name" value="{{ request.GET.company_name }}" type="text" class="form-control" placeholder="Search">
+                <input name="company_name" value="{{ request.GET.company_name.name }}" type="text" class="form-control" placeholder="Search">
                 <!-- Search button -->
                 <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i></button>
             </div>
@@ -18,7 +18,7 @@
                         {% if employer.profile_picture %}
                             <img src="{{ employer.profile_picture.url }}" class="object-fit-contain mb-1" style="height: 40px;">
                         {% endif %}
-                        <h5 class="card-title">{{ employer.company_name }}</h5>
+                        <h5 class="card-title">{{ object.company_name.name }} {{ object.user.first_name }} {{ object.user.last_name }}</h5>
                         <p class="card-text">{{ employer.about|truncatechars:"200" }}</p>
                         <div class="btn-group" role="group" aria-label="Employer actions">
                             <form method="post" action="{% url 'delete' 'employer' employer.id %}">

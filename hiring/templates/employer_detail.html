@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ object.company_name }} - Details{% endblock %}
+{% block title %}Employer Details{% endblock %}
 {% block content %}
 <div class="container mt-5">
     <div class="card">
@@ -7,12 +7,12 @@
             {% if object.profile_picture %}
                 <img src="{{ object.profile_picture.url }}" class="object-fit-contain mb-1" style="height: 100px;">
             {% endif %}
-            <h1 class="card-title">{{ object.company_name }}</h1>
+            <h1 class="card-title">{{ object.company_name.name }} {{ object.user.first_name }} {{ object.user.last_name }}</h1>
             <p class="card-text">{{ object.about }}</p>
             <a
                 href="{% url 'job_postings' %}?created_by_id={{ employer.user_id }}"
                 class="btn btn-primary"
-                title="View {{ object.company_name }}'s job postings."
+                title="View {{ object.user.first_name }} {{ object.user.last_name }}'s job postings."
             >
                 View postings
             </a>

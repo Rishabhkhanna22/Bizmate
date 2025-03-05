@@ -39,7 +39,7 @@
             <a href="{% url 'job_detail' job.id %}" class="text-decoration-none mb-2">
                 <div class="card">
                     <div class="card-body">
-                        <h5 class="card-title">{{ job.company }} - {{ job.title }}</h5>
+                        <h5 class="card-title">{{ job.company.name }} - {{ job.title }}</h5>
                         <h6 class="card-subtitle mb-2 text-body-secondary">{{ job.location }}</h6>
                         <h6 class="card-subtitle mb-3 text-body-secondary">
                             <span class="badge text-bg-info">£{{ job.salary }}</span>

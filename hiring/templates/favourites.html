@@ -8,7 +8,7 @@
             <a href="{% url 'job_detail' favourite.job_posting.id %}" class="list-group-item list-group-item-action">
                 <div class="d-flex justify-content-between align-items-center">
                     <h5 class="mb-1">{{ favourite.job_posting.title }}</h5>
-                    <small class="text-muted">{{ favourite.job_posting.company_name }}</small>
+                    <small class="text-muted">{{ favourite.job_posting.company_name.name }}</small>
                 </div>
                 <p class="mb-1">{{ favourite.job_posting.location }}</p>
             </a>
