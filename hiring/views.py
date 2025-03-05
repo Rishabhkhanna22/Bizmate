@@ -434,3 +434,23 @@ def admin_dashboard(request):
 
     return render(request, "admin_dashboard.html", context)
 
+@login_required
+@redirect_if_user_not_admin
+def delete(request, model, jobseeker_id):
+    model_mapping = {
+        'jobseeker': Jobseeker,
+        'employer': Employer,
+        'job_posting': JobPosting,
+    }
+
+    if model not in model_mapping:
+        return redirect('admin_dashboard')
+
+    object = get_object_or_404(model_mapping[model], id=jobseeker_id)
+    object.delete()
+
+    messages.success(request, f'{model} succesfully deleted')
+
+    return redirect('admin_dashboard')
+
+
