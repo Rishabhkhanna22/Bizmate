@@ -2,9 +2,7 @@ from re import split
 from django import forms
 from django.contrib.auth.models import User
 from django.db.models import Q
-
-from hiring.models import Employer, Jobseeker, JobPosting, Sector, Availability, Location, Education, Company
-
+from hiring.models import Employer, Jobseeker, JobPosting, Sector, Availability, Location, Education, Application, Company
 
 # Abstract user sign-up form
 class UserSignUpForm(forms.Form):
@@ -68,7 +66,7 @@ class EmployerProfileForm(forms.ModelForm):
 
     class Meta:
         model = Employer
-        fields = ['about', 'profile_picture'] 
+        fields = ['company_name', 'about', 'profile_picture']
 
 #Jobseeker account management form
 class JobseekerProfileForm(forms.ModelForm):
@@ -198,3 +196,12 @@ class FilterJobPostingsForm(forms.Form):
         # Convert minimum_criteria__level__lte from Education object to level (integer)
         if education := self.cleaned_data.get("minimum_criteria__level__lte"):
             self.cleaned_data["minimum_criteria__level__lte"] = education.level
+
+class ApplicationForm(forms.ModelForm):
+    class Meta:
+        model = Application
+        fields = ['jobseeker', 'job_posting']
+        widgets = {
+            'jobseeker': forms.HiddenInput(),
+            'job_posting': forms.HiddenInput(),
+        }

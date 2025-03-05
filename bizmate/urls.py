@@ -7,6 +7,7 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('admin_dashboard', views.admin_dashboard, name='admin_dashboard'),
 
     path('', views.landing, name='landing'),
     path('dashboard/', views.dashboard, name='dashboard'),
@@ -23,7 +24,9 @@ urlpatterns = [
     path('notifications/', views.notifications, name='notifications'),
     path('notifications/mark_read/<int:notification_id>/', views.change_notification_to_read, name='change_notification_to_read'),
 
-    path('send_invite/<int:jobseeker_id>/', views.send_invite, name='send_invite'),
+    path('invite_job_for_jobseeker/<int:jobseeker_id>/', views.invite_job_for_jobseeker, name='invite_job_for_jobseeker'),
+    path('send_job_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
+
 
     path('create_job/',views.create_job, name='create_job'),
     path('edit_job/<int:job_id>/',views.edit_job, name='edit_job'),
@@ -37,8 +40,15 @@ urlpatterns = [
     path('job/<int:job_id>/', views.job_applicants, name='applicants'),
     path('jobs/<int:job_id>/apply/', views.apply_for_job, name='apply_for_job'),
 
+
+    path("jobrecommendations/", views.job_recommendations, name="job_recommendations"),
+    path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
+
+
     path('search_jobseeker/', views.SearchJobseekerView.as_view(), name='search_jobseeker'),
     path('jobseeker/<int:pk>/', views.JobseekerDetailView.as_view(), name='jobseeker_details'),
+    path('delete/<str:model>/<int:jobseeker_id>', views.delete, name='delete'),
+    path('deactivate/<int:user_id>/', views.deactivate_user, name='deactivate'),
 
     path('employers/', views.EmployerListView.as_view(), name='employer_list'),
     path('employer/<int:pk>/', views.EmployerDetailView.as_view(), name='employer_detail'),
@@ -47,6 +57,8 @@ urlpatterns = [
     path('employer/save/<int:jobseeker_id>/', views.save_jobseeker, name='save_jobseeker'),
     path('employer/unsave/<int:jobseeker_id>/', views.unsave_jobseeker, name='unsave_jobseeker'),
     path('list_employer_jobs/', views.list_employer_jobs, name='list_employer_jobs'),
+
+    path('view_applicants/', views.view_applicants, name='view_applicants'),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
