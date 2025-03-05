@@ -24,7 +24,9 @@ urlpatterns = [
     path('notifications/', views.notifications, name='notifications'),
     path('notifications/mark_read/<int:notification_id>/', views.change_notification_to_read, name='change_notification_to_read'),
 
-    path('send_invite/<int:jobseeker_id>/', views.send_invite, name='send_invite'),
+    path('invite_job_for_jobseeker/<int:jobseeker_id>/', views.invite_job_for_jobseeker, name='invite_job_for_jobseeker'),
+    path('send_job_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
+
 
     path('create_job/',views.create_job, name='create_job'),
     path('edit_job/<int:job_id>/',views.edit_job, name='edit_job'),
@@ -55,6 +57,8 @@ urlpatterns = [
     path('employer/save/<int:jobseeker_id>/', views.save_jobseeker, name='save_jobseeker'),
     path('employer/unsave/<int:jobseeker_id>/', views.unsave_jobseeker, name='unsave_jobseeker'),
     path('list_employer_jobs/', views.list_employer_jobs, name='list_employer_jobs'),
+
+    path('view_applicants/', views.view_applicants, name='view_applicants'),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}View Applicants{% endblock %}
+{% block content %}
+<div class="container mt-5">
+  <h1 class="mb-4">View Applicants</h1>
+  {% if applications %}
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Job</th>
+          <th>Applicant</th>
+          <th>Status</th>
+          <th>Applied At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for application in applications %}
+          <tr>
+            <td>
+              <a href="{% url 'job_detail' application.job_posting.id %}">
+                {{ application.job_posting.title }}
+              </a>
+            </td>
+            <td>
+              <a href="{% url 'jobseeker_details' application.jobseeker.id %}">
+                {{ application.jobseeker.user.first_name }} {{ application.jobseeker.user.last_name }}
+              </a>
+            </td>
+            <td>{{ application.get_status_display }}</td>
+            <td>{{ application.applied_at|date:"M d, Y H:i" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="text-center">No applications found.</p>
+  {% endif %}
+</div>
+{% endblock %}

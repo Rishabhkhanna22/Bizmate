@@ -16,16 +16,19 @@
       </thead>
       <tbody>
         {% for notification in unread_notifications %}
-          <tr>
-            <td>{{ notification.type }}</td>
-            <td>{{ notification.created_at }}</td>
-            <td>
-              <form action="{% url 'change_notification_to_read' notification.id %}" method="post">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-sm btn-primary">Read</button>
-              </form>
-            </td>
-          </tr>
+        <tr>
+          <td>{{ notification.type }}</td>
+          <td>{{ notification.created_at }}</td>
+          <td>
+            <form action="{% url 'change_notification_to_read' notification.id %}" method="post" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-primary">Read</button>
+            </form>
+          {% if notification.job %}
+            <a href="{% url 'job_detail' notification.job.id %}" class="btn btn-sm btn-secondary">Apply</a>
+          {% endif %}
+          </td>
+        </tr>
         {% endfor %}
       </tbody>
     </table>
