@@ -17,6 +17,7 @@ from hiring.forms import (
     SearchJobseekerForm, JobseekerProfileForm,
     EmployerProfileForm, UserSignUpForm,
     CreateJobForm, FilterJobPostingsForm,
+    ApplicationForm,
 )
 from hiring.models import (
     Jobseeker, Employer,
@@ -98,7 +99,6 @@ def invite_job_for_jobseeker(request, jobseeker_id):
 @login_required
 @redirect_if_user_not_employer
 def send_job_invite(request, jobseeker_id, job_id):
-
     if request.method != "POST":
         return redirect('invite_job_for_jobseeker', jobseeker_id=jobseeker_id)
 
@@ -106,13 +106,12 @@ def send_job_invite(request, jobseeker_id, job_id):
     jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
     job = get_object_or_404(JobPosting, id=job_id, created_by=request.user)
 
-
-    notification_message = (
-        f"{employer.company_name} invites you to apply for '{job.title}'. ")
+    notification_message = f"{employer.company_name} invites you to apply for '{job.title}'."
 
     Notification.objects.create(
          recipient=jobseeker.user,
          type=notification_message,
+         job=job
     )
 
     messages.success(request, f"Invitation for '{job.title}' sent to {jobseeker.user.username}!")
@@ -209,12 +208,33 @@ def view_favourites(request):
 
 
 @login_required
-@redirect_if_user_not_jobseeker
 def apply_for_job(request, job_id):
     job = get_object_or_404(JobPosting, id=job_id)
-    job_seeker = Jobseeker.objects.get(user=request.user)
-    Application.objects.get_or_create(jobseeker=job_seeker, job_posting=job)
-    return redirect('job_detail', job_id=job_id)
+    jobseeker = get_object_or_404(Jobseeker, user=request.user)
+
+    if Application.objects.filter(jobseeker=jobseeker, job_posting=job).exists():
+        messages.info(request, "You have already applied for this job.")
+        return redirect('job_detail', job_id=job_id)
+
+    application = Application(jobseeker=jobseeker, job_posting=job)
+
+    if request.method == "POST":
+        application_form = ApplicationForm(request.POST, instance=application)
+        profile_form = JobseekerProfileForm(request.POST, request.FILES, instance=jobseeker)
+        if application_form.is_valid() and profile_form.is_valid():
+            profile_form.save()
+            application_form.save()
+            messages.success(request, "Your application has been submitted.")
+            return redirect('job_detail', job_id=job_id)
+    else:
+        application_form = ApplicationForm(instance=application)
+        profile_form = JobseekerProfileForm(instance=jobseeker)
+
+    return render(request, 'apply_for_job.html', {
+        'application_form': application_form,
+        'profile_form': profile_form,
+        'job': job,
+    })
 
 
 @login_required
@@ -385,3 +405,11 @@ def saved_jobseekers(request):
     employer = get_object_or_404(Employer, user=request.user)
     saved = employer.saved_jobseekers.all()
     return render(request, "saved_jobseekers.html", {"saved_jobseekers": saved})
+
+@login_required
+def view_applicants(request):
+    employer = get_object_or_404(Employer, user=request.user)
+    applications = Application.objects.filter(
+        job_posting__created_by=request.user
+    ).select_related('job_posting', 'jobseeker', 'jobseeker__user')
+    return render(request, 'view_applicants.html', {'applications': applications})
