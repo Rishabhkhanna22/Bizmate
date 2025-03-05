@@ -30,13 +30,13 @@ class EmployerListViewTestCase(TestCase):
         self.assertContains(response, "Doe Company")
 
     def test_employer_list_search(self):
-        response = self.client.get(f"{self.url}?company_name=meta")
+        response = self.client.get(f"{self.url}?query=meta")
         self.assertContains(response, "Meta")
         self.assertNotContains(response, "Doe Company")
-        response = self.client.get(f"{self.url}?company_name=t")
+        response = self.client.get(f"{self.url}?query=t")
         self.assertContains(response, "Meta")
         self.assertNotContains(response, "Doe Company")
 
     def test_no_employer_list_found(self):
-        response = self.client.get(f"{self.url}?company_name=asdkl;fjnlkasdjflkasdjf;lkasdjfkl;jdashlfkasdjkl")
+        response = self.client.get(f"{self.url}?query=asdkl;fjnlkasdjflkasdjf;lkasdjfkl;jdashlfkasdjkl")
         self.assertContains(response, "No employers found.")
