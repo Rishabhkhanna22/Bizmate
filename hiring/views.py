@@ -8,7 +8,7 @@ from django.http import FileResponse, HttpResponse
 from django.urls import reverse
 from django.views.generic.list import ListView
 from django.views.generic.detail import DetailView
-from django.db.models import Q, Value as V
+from django.db.models import Q, Value as V, Count, Sum, Max
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils.decorators import method_decorator
 from django.db.models.functions import Concat
@@ -265,7 +265,7 @@ def list_employer_jobs(request):
     return render(request, 'list_employer_jobs.html', context)
 
 
-@method_decorator(redirect_if_user_not_employer, name='dispatch')
+#@method_decorator(redirect_if_user_not_employer, name='dispatch')
 class SearchJobseekerView(LoginRequiredMixin, ListView):
     """Show jobseekers to employers"""
     
@@ -306,6 +306,7 @@ class SearchJobseekerView(LoginRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data()
         context["form"] = SearchJobseekerForm(self.request.GET)
+        context["is_admin"] = self.request.user.is_staff
         return context
     
 class JobPostingsView(ListView):
@@ -401,6 +402,35 @@ def saved_jobseekers(request):
 def admin_dashboard(request):
     jobseekers = Jobseeker.objects.all()
     employers = Employer.objects.all()
-    return render(request, "admin_dashboard.html", {'jobseekers' : jobseekers, 'employers':employers})
+    job_postings = JobPosting.objects.all()
+    applications = Application.objects.all()
 
+    sectors = Sector.objects.all()
+
+    jobseeker_sector_counts = Jobseeker.objects.values('sector_id').annotate(count=Count('sector_id'))
+    jobseeker_total_counts = jobseeker_sector_counts.aggregate(Max('count'))
+    for count in jobseeker_sector_counts:
+        if count['sector_id'] != None:
+            count['sector_id'] = Sector.objects.get(pk=count['sector_id'])
+            count['percentage'] = round((count['count'] / jobseeker_total_counts['count__max']) * 100)
+    job_postings_sector_counts = JobPosting.objects.values('sector_id').annotate(count=Count('sector_id'))
+    job_postings_total_counts = job_postings_sector_counts.aggregate(Max('count'))
+    for count in job_postings_sector_counts:
+        if count['sector_id'] != None:
+            count['sector_id'] = Sector.objects.get(pk=count['sector_id'])
+            count['percentage'] = round((count['count'] / job_postings_total_counts['count__max']) * 100)
+    
+
+    
+    context = {
+        'jobseekers' : jobseekers, 
+        'employers':employers, 
+        'job_postings':job_postings, 
+        'applications': applications,
+        'jobseeker_sector_counts': jobseeker_sector_counts,
+        'job_posting_sector_counts': job_postings_sector_counts,
+        'sectors' : sectors,
+    }
+
+    return render(request, "admin_dashboard.html", context)
 
