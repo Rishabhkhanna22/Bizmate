@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
+import fitz
 
 from hiring.models.job import JobPosting
 
@@ -24,6 +25,7 @@ class Jobseeker(BaseUser):
     experience = models.TextField(blank=True)
     skills = models.TextField(blank=True)
     cv_file = models.FileField(upload_to='cv_files/', null=True, blank=True)
+    parsed_cv_data = models.TextField(blank=True, null=True)
 
     class Meta:
         verbose_name = 'Jobseeker'
@@ -49,6 +51,18 @@ class Jobseeker(BaseUser):
 
     def get_experience_list(self):
         return [experience.strip() for experience in self.experience.split(",")] if self.experience else None
+    
+    def parse_cv(self):
+        # Extracts data from the uploaded CV file
+        if self.cv_file:
+            try:
+                doc = fitz.open(self.cv_file.path)  
+                text = "\n".join([page.get_text() for page in doc]) 
+                self.parsed_cv_data = text
+                self.save() 
+            except Exception as e:
+                print(f"Error parsing CV: {e}")
+
 
 
 class Employer(BaseUser):

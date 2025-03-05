@@ -13,6 +13,8 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils.decorators import method_decorator
 from django.db.models.functions import Concat
 
+import fitz
+
 from hiring.forms import (
     EmployerSignUpForm, JobseekerSignUpForm,
     SearchJobseekerForm, JobseekerProfileForm,
@@ -131,8 +133,22 @@ def edit_profile(request):
     if request.method == 'POST':
         if form.is_valid():
             form.save()
+            if 'cv_file' in request.FILES:
+                parse_cv(profile)
             return redirect('dashboard')  
     return render(request, 'edit_profile.html', {'form': form})
+
+def parse_cv(jobseeker):
+    # Extracts data from a jobseeker's CV 
+    if jobseeker.cv_file:
+        try:
+            doc = fitz.open(jobseeker.cv_file.path) 
+            extracted_text = "\n".join([page.get_text() for page in doc]) 
+            jobseeker.parsed_cv_data = extracted_text  
+            jobseeker.save() 
+            print(f"Parsed CV for {jobseeker.user.username}")
+        except Exception as e:
+            print(f"Error parsing CV: {e}")
 
 @login_required
 def notifications(request):
@@ -156,7 +172,7 @@ def change_notification_to_read(request, notification_id):
 def download_cv(request):
     jobseeker = get_object_or_404(Jobseeker, user=request.user)
      
-    if not jobseeker.cv_file.name:
+    if not jobseeker.cv_file or not jobseeker.cv_file.name:
         return HttpResponse("No CV uploaded", status=404)
 
     return FileResponse(jobseeker.cv_file.open(), as_attachment=True)
