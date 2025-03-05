@@ -8,9 +8,12 @@ from django.http import FileResponse, HttpResponse
 from django.urls import reverse
 from django.views.generic.list import ListView
 from django.views.generic.detail import DetailView
-from django.db.models import Q, Value as V
+from django.db.models import Q, Value as V, Count, Sum, Max
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils.decorators import method_decorator
 from django.db.models.functions import Concat
+
+import fitz
 
 from hiring.forms import (
     EmployerSignUpForm, JobseekerSignUpForm,
@@ -25,6 +28,11 @@ from hiring.models import (
     Sector, Availability, Location, Education,
     Notification,
 )
+
+from .recommendation import job_recommendation
+from .recommendation.employer_recommendation import recommend_employers
+
+
 
 """ Custom Decorators """
 def redirect_if_user_logged_in(func):
@@ -46,6 +54,14 @@ def redirect_if_user_not_employer(func):
 def redirect_if_user_not_jobseeker(func):
     def decorator(request, *args, **kwargs):
         if not Jobseeker.objects.filter(user=request.user).exists():
+            return redirect('dashboard')
+        else:
+            return func(request, *args, **kwargs)
+    return decorator
+
+def redirect_if_user_not_admin(func):
+    def decorator(request, *args, **kwargs):
+        if not request.user.is_staff:
             return redirect('dashboard')
         else:
             return func(request, *args, **kwargs)
@@ -134,9 +150,22 @@ def edit_profile(request):
     if request.method == 'POST':
         if form.is_valid():
             form.save()
-            return redirect('dashboard')
+            if 'cv_file' in request.FILES:
+                parse_cv(profile)
+            return redirect('dashboard')  
     return render(request, 'edit_profile.html', {'form': form})
 
+def parse_cv(jobseeker):
+    # Extracts data from a jobseeker's CV 
+    if jobseeker.cv_file:
+        try:
+            doc = fitz.open(jobseeker.cv_file.path) 
+            extracted_text = "\n".join([page.get_text() for page in doc]) 
+            jobseeker.parsed_cv_data = extracted_text  
+            jobseeker.save() 
+            print(f"Parsed CV for {jobseeker.user.username}")
+        except Exception as e:
+            print(f"Error parsing CV: {e}")
 
 @login_required
 def notifications(request):
@@ -159,7 +188,7 @@ def change_notification_to_read(request, notification_id):
 @redirect_if_user_not_jobseeker
 def download_cv(request):
     jobseeker = get_object_or_404(Jobseeker, user=request.user)
-    if not jobseeker.cv_file.name:
+    if not jobseeker.cv_file or not jobseeker.cv_file.name:
         return HttpResponse("No CV uploaded", status=404)
     return FileResponse(jobseeker.cv_file.open(), as_attachment=True)
 
@@ -288,7 +317,7 @@ def list_employer_jobs(request):
     return render(request, 'list_employer_jobs.html', context)
 
 
-@method_decorator(redirect_if_user_not_employer, name='dispatch')
+#@method_decorator(redirect_if_user_not_employer, name='dispatch')
 class SearchJobseekerView(LoginRequiredMixin, ListView):
     model = Jobseeker
     context_object_name = "jobseekers"
@@ -323,6 +352,7 @@ class SearchJobseekerView(LoginRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data()
         context["form"] = SearchJobseekerForm(self.request.GET)
+        context["is_admin"] = self.request.user.is_staff
         return context
 
 
@@ -413,3 +443,88 @@ def view_applicants(request):
         job_posting__created_by=request.user
     ).select_related('job_posting', 'jobseeker', 'jobseeker__user')
     return render(request, 'view_applicants.html', {'applications': applications})
+
+def job_recommendations(request):
+    """View to display recommended jobs to a logged-in jobseeker."""
+    try:
+        jobseeker = Jobseeker.objects.get(user=request.user)
+    except Jobseeker.DoesNotExist:
+        return render(request, "job_recommendations.html", {"jobs": [], "error": "Jobseeker profile not found!"})
+
+    jobs = job_recommendation.recommend_jobs(jobseeker)
+    
+    return render(request, "job_recommendations.html", {"jobs": jobs})
+
+@login_required
+def employer_recommendations(request):
+    try:
+        jobseeker = Jobseeker.objects.get(user=request.user)
+    except Jobseeker.DoesNotExist:
+        return render(request, "employer_recommendations.html", {"employers": [], "error": "Jobseeker profile not found!"})
+
+    employers = recommend_employers(jobseeker) 
+    
+    return render(request, "employer_recommendations.html", {"employers": employers})
+
+@redirect_if_user_not_admin
+def admin_dashboard(request):
+    jobseekers = Jobseeker.objects.all()
+    employers = Employer.objects.all()
+    job_postings = JobPosting.objects.all()
+    applications = Application.objects.all()
+
+    sectors = Sector.objects.all()
+
+    jobseeker_sector_counts = Jobseeker.objects.values('sector_id').annotate(count=Count('sector_id'))
+    jobseeker_total_counts = jobseeker_sector_counts.aggregate(Max('count'))
+    for count in jobseeker_sector_counts:
+        if count['sector_id'] != None:
+            count['sector_id'] = Sector.objects.get(pk=count['sector_id'])
+            count['percentage'] = round((count['count'] / jobseeker_total_counts['count__max']) * 100)
+    job_postings_sector_counts = JobPosting.objects.values('sector_id').annotate(count=Count('sector_id'))
+    job_postings_total_counts = job_postings_sector_counts.aggregate(Max('count'))
+    for count in job_postings_sector_counts:
+        if count['sector_id'] != None:
+            count['sector_id'] = Sector.objects.get(pk=count['sector_id'])
+            count['percentage'] = round((count['count'] / job_postings_total_counts['count__max']) * 100)
+    
+
+    
+    context = {
+        'jobseekers' : jobseekers, 
+        'employers':employers, 
+        'job_postings':job_postings, 
+        'applications': applications,
+        'jobseeker_sector_counts': jobseeker_sector_counts,
+        'job_posting_sector_counts': job_postings_sector_counts,
+        'sectors' : sectors,
+    }
+
+    return render(request, "admin_dashboard.html", context)
+
+@login_required
+@redirect_if_user_not_admin
+def delete(request, model, jobseeker_id):
+    model_mapping = {
+        'jobseeker': Jobseeker,
+        'employer': Employer,
+        'job_posting': JobPosting,
+    }
+
+    if model not in model_mapping:
+        return redirect('admin_dashboard')
+
+    object = get_object_or_404(model_mapping[model], id=jobseeker_id)
+    object.delete()
+
+    messages.success(request, f'{model} succesfully deleted')
+
+    return redirect('admin_dashboard')
+
+@login_required
+@redirect_if_user_not_admin
+def deactivate_user(request, user_id):
+    user = User.objects.get(id=user_id)
+    user.is_active = False
+    user.save()
+    return redirect('admin_dashboard')
