@@ -67,6 +67,14 @@ def redirect_if_user_not_admin(func):
             return func(request, *args, **kwargs)
     return decorator
 
+def redirect_if_user_is_jobseeker(func):
+    def decorator(request, *args, **kwargs):
+        if Jobseeker.objects.filter(user=request.user).exists():
+            return redirect('dashboard')
+        else:
+            return func(request, *args, **kwargs)
+    return decorator
+
 
 @redirect_if_user_logged_in
 def landing(request):
@@ -316,7 +324,7 @@ def list_employer_jobs(request):
     return render(request, 'list_employer_jobs.html', context)
 
 
-#@method_decorator(redirect_if_user_not_employer, name='dispatch')
+@method_decorator(redirect_if_user_is_jobseeker, name='dispatch')
 class SearchJobseekerView(LoginRequiredMixin, ListView):
     model = Jobseeker
     context_object_name = "jobseekers"
@@ -384,10 +392,10 @@ class EmployerListView(LoginRequiredMixin, ListView):
     model = Employer
     template_name = "employer_list.html"
     paginate_by = 25
-    ordering = ["company_name.name"]
+    ordering = ["company_name"]
 
     def get_queryset(self):
-        if company_name := self.request.GET.get("company_name.name"):
+        if company_name := self.request.GET.get("company_name"):
             return super().get_queryset().filter(company_name__icontains=company_name)
         return super().get_queryset()
 
@@ -397,6 +405,7 @@ class EmployerDetailView(LoginRequiredMixin, DetailView):
     template_name = "employer_detail.html"
 
 
+@method_decorator(redirect_if_user_is_jobseeker, name='dispatch')
 class JobseekerDetailView(LoginRequiredMixin, DetailView):
     model = Jobseeker
     template_name = "jobseeker_details.html"
