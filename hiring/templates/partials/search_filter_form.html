@@ -26,7 +26,7 @@
                         {% include "partials/form_fields.html" %}
                     </div>
                     <div class="modal-footer">
-                        <a class="btn btn-outline-secondary col" href="{% if request.GET.query %}?query={{ request.GET.query }}{% endif %}">Reset</a>
+                        <a class="btn btn-outline-secondary col" href="{{ request.path }}{% if request.GET.query %}?query={{ request.GET.query }}{% endif %}">Reset</a>
                         <button class="btn btn-primary col" type="submit">Apply</button>
                     </div>
                 </div>
