@@ -194,6 +194,10 @@ class FilterJobPostingsForm(forms.Form):
             self.cleaned_data.pop("availabilities__in")
         # Remove filters with empty values (recheck this if adding CharField to this form)
         self.cleaned_data = {k: v for k, v in self.cleaned_data.items() if v is not None}
+        # Show form error if min salary > max salary
+        if (mins := self.cleaned_data.get("salary__gte")) is not None and (maxs := self.cleaned_data.get("salary__lte")) is not None and mins > maxs:
+            self.add_error("salary__gte", "Must be less than or equal to Max Salary")
+            self.add_error("salary__lte", "Must be greater than or equal to Min Salary")
         # Convert minimum_criteria__level__lte from Education object to level (integer)
         if education := self.cleaned_data.get("minimum_criteria__level__lte"):
             self.cleaned_data["minimum_criteria__level__lte"] = education.level
