@@ -2,12 +2,16 @@
 {% block title %}Edit Job{% endblock %}
 {% block content %}
 {% if user.is_authenticated %}
-    <h1>Edit Job Listing</h1>
-    <form method="post" action="{% url 'edit_job' job_id%}">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Submit</button>
-    </form>
+    <div class="container">
+        <div class="row">
+            <h1>Edit Job Listing</h1>
+            <form method="post" action="{% url 'edit_job' job_id%}">
+                {% csrf_token %}
+                {% include "partials/form_fields.html" %}
+                <button class="btn btn-primary" type="submit">Submit</button>
+            </form>
+        </div>
+    </div>
 {% else %}
     <p>You are not logged in.</p>
 {% endif %}
