@@ -3,14 +3,7 @@
 {% block content %}
 <div class="container">
     <div class="row">
-        <form method="get">
-            <div class="input-group mb-3">
-                <!-- Search input -->
-                <input name="company_name" value="{{ request.GET.company_name.name }}" type="text" class="form-control" placeholder="Search">
-                <!-- Search button -->
-                <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i></button>
-            </div>
-        </form>
+        {% include "partials/search_filter_form.html" with filters=False %}
         {% for employer in object_list %}
             <a href="{% url 'employer_detail' employer.id %}" class="text-decoration-none mb-2">
                 <div class="card">

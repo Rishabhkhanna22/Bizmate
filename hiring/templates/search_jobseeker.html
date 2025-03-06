@@ -3,42 +3,11 @@
 {% block content %}
 <div class="container">
     <h3 class="text-center mt-5">Search Jobseekers</h3>
-    
-    <form method="get" action="{% url 'search_jobseeker' %}" class="mt-3">
-        <div class="input-group mb-3">
-            <input name="query" value="{{ request.GET.query }}" type="text" class="form-control" placeholder="Search jobseekers">
-            
-            <!-- Filters Button -->
-            <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#filtersModal">
-                <i class="bi bi-sliders"></i> Filters
-            </button>
 
-            <!-- Search Button -->
-            <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i></button>
-        </div>
-
-        <!-- Filters Modal -->
-        <div class="modal fade" id="filtersModal" tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="filtersModalLabel">Search Filters</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body">
-                        {{ form.as_p }}
-                    </div>
-                    <div class="modal-footer mt-3">
-                        <a class="btn btn-outline-secondary col" href="{% url 'search_jobseeker' %}{% if request.GET.query %}?query={{ request.GET.query }}{% endif %}">Reset</a>
-                        <button type="submit" class="btn btn-primary col">Apply Filters</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </form>
+    {% include "partials/search_filter_form.html" with filters=True %}
 
     <!-- Jobseeker Listings -->
-    <div class="row mt-4">
+    <div class="mt-4">
         {% for jobseeker in jobseekers %}
             <div class="col-12 mb-3">
                 <a href="{% url 'jobseeker_details' jobseeker.id %}" class="text-decoration-none text-dark mb-2">

@@ -163,6 +163,7 @@ class FilterJobPostingsForm(forms.Form):
     availabilities__in = forms.ModelMultipleChoiceField(
         queryset=Availability.objects.all(),
         widget=forms.CheckboxSelectMultiple,
+        label="Availability",
         required=False,
     )
     location = forms.ModelChoiceField(queryset=Location.objects.all(), required=False)

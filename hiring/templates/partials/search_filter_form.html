@@ -1,0 +1,36 @@
+<!-- Search and filters -->
+<form method="get">
+    <div class="input-group mb-3">
+        <!-- Search input -->
+        <input name="query" value="{{ request.GET.query }}" type="text" class="form-control" placeholder="Search">
+        <!-- Show/hide filters button -->
+        {% if filters %}
+            <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#modalFilter">
+                <i class="bi bi-sliders"></i> Filters
+            </button>
+        {% endif %}
+        <!-- Search button -->
+        <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i></button>
+    </div>
+    <!-- Filters -->
+    {% if filters %}
+        <div class="modal mb-3" id="modalFilter" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Search Filters</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <!-- Filter form fields -->
+                        {% include "partials/form_fields.html" %}
+                    </div>
+                    <div class="modal-footer">
+                        <a class="btn btn-outline-secondary col" href="{% if request.GET.query %}?query={{ request.GET.query }}{% endif %}">Reset</a>
+                        <button class="btn btn-primary col" type="submit">Apply</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</form>
