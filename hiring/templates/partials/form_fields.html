@@ -7,7 +7,7 @@
         {% elif field|field_type == "modelmultiplechoicefield" %}
             {% for choice in field %}
                 <div class="form-check">
-                    <input class="form-check-input" type="checkbox" value="{{ choice.value }}" id="{{ choice.id_for_label }}">
+                    <input class="form-check-input" type="checkbox" value="{{ choice.data.value }}" id="{{ choice.id_for_label }}">
                     <label class="form-check-label" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label>
                 </div>
             {% endfor %}
