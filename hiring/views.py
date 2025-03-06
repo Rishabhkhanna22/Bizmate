@@ -517,7 +517,7 @@ def admin_dashboard(request):
 
 @login_required
 @redirect_if_user_not_admin
-def delete(request, model, jobseeker_id):
+def delete(request, model, id):
     model_mapping = {
         'jobseeker': Jobseeker,
         'employer': Employer,
@@ -527,8 +527,12 @@ def delete(request, model, jobseeker_id):
     if model not in model_mapping:
         return redirect('admin_dashboard')
 
-    object = get_object_or_404(model_mapping[model], id=jobseeker_id)
-    object.delete()
+    object = get_object_or_404(model_mapping[model], id=id)
+    if model != 'job_posting':
+        # Delete user it inherits
+        User.objects.get(id=object.user.id).delete()
+    else:
+        object.delete()
 
     messages.success(request, f'{model} succesfully deleted')
 
