@@ -1,7 +1,7 @@
 {% load widget_tweaks %}
 {% for field in form %}
     <div class="mb-3">
-        <label for="{{ field.id_for_label}}" class="form-label">{{ field.label }}</label>
+        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
         {% if field|field_type == "modelmultiplechoicefield" %}
             {% for choice in field %}
                 <div class="form-check">
