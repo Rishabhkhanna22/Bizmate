@@ -51,8 +51,14 @@
                             </ul>
                         </li>
                     {% else %}
+                        <li class="nav-item d-lg-none">
+                            <a class="nav-link" href="{% url 'landing' %}">Home</a>
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'login' %}">Sign In</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'account_type' %}">Sign Up</a>
                         </li>
                     {% endif %}
                 </ul>
