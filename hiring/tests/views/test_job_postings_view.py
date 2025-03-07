@@ -61,9 +61,12 @@ class JobPostingsViewTestCase(TestCase):
         self.assertNotContains(response, "Facebook - Software Engineer")
 
     def test_job_postings_education_filter(self):
-        response = self.client.get(f"{self.url}?minimum_criteria__level__lte=2")
+        response = self.client.get(f"{self.url}?minimum_criteria__level__gte=2")
         self.assertContains(response, "Doe Company - Worker")
-        self.assertNotContains(response, "Facebook - Software Engineer")
+        self.assertContains(response, "Facebook - Software Engineer")
+        response = self.client.get(f"{self.url}?minimum_criteria__level__gte=4")
+        self.assertNotContains(response, "Doe Company - Worker")
+        self.assertContains(response, "Facebook - Software Engineer")
 
     def test_job_postings_salary_filter(self):
         response = self.client.get(f"{self.url}?salary__gte=50000&salary__lte=100000")
@@ -172,12 +175,12 @@ class JobPostingsViewTestCase(TestCase):
 
 #     def test_job_postings_education_filter(self):
 #         self.show_filters()
-#         select = Select(self.driver.find_element(By.NAME, "minimum_criteria__level__lte"))
-#         select.select_by_visible_text("A-level")
+#         select = Select(self.driver.find_element(By.NAME, "minimum_criteria__level__gte"))
+#         select.select_by_visible_text("Bachelor's Degree")
 #         self.filter_button.click()
 #         listings = self.driver.find_elements(By.CLASS_NAME, "card")
 #         self.assertEqual(len(listings), 1)
-#         self.assertIn("Doe Company", listings[0].text)
+#         self.assertIn("Facebook", listings[0].text)
 
 #     def test_job_postings_salary_filter(self):
 #         self.show_filters()
