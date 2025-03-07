@@ -29,6 +29,8 @@ from hiring.helpers import (
     _signup, redirect_if_user_logged_in,
     redirect_if_user_not_employer, redirect_if_user_not_jobseeker,
     redirect_if_user_not_admin, redirect_if_user_is_jobseeker,
+    UserIsJobseekerMixin, UserIsNotJobseekerMixin,
+    UserIsEmployerMixin, UserIsNotEmployerMixin,
     parse_cv,
 )
 
@@ -250,8 +252,7 @@ def list_employer_jobs(request):
     return render(request, 'list_employer_jobs.html', context)
 
 
-@method_decorator(redirect_if_user_is_jobseeker, name='dispatch')
-class SearchJobseekerView(LoginRequiredMixin, ListView):
+class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
     model = Jobseeker
     context_object_name = "jobseekers"
     template_name = "search_jobseeker.html"
@@ -289,7 +290,7 @@ class SearchJobseekerView(LoginRequiredMixin, ListView):
         return context
 
 
-class JobPostingsView(ListView):
+class JobPostingsView(UserIsNotEmployerMixin, ListView):
     model = JobPosting
     template_name = "job_postings.html"
     paginate_by = 25
@@ -318,12 +319,12 @@ class JobPostingsView(ListView):
         return {**super().get_context_data(), "form": FilterJobPostingsForm(self.request.GET)}
 
 
-class JobPostingDetailView(DetailView):
+class JobPostingDetailView(UserIsNotEmployerMixin, DetailView):
     model = JobPosting
     template_name = "job_detail.html"
 
 
-class EmployerListView(LoginRequiredMixin, ListView):
+class EmployerListView(UserIsJobseekerMixin, ListView):
     model = Employer
     template_name = "employer_list.html"
     paginate_by = 25
@@ -335,13 +336,12 @@ class EmployerListView(LoginRequiredMixin, ListView):
         return super().get_queryset()
 
 
-class EmployerDetailView(LoginRequiredMixin, DetailView):
+class EmployerDetailView(UserIsJobseekerMixin, DetailView):
     model = Employer
     template_name = "employer_detail.html"
 
 
-@method_decorator(redirect_if_user_is_jobseeker, name='dispatch')
-class JobseekerDetailView(LoginRequiredMixin, DetailView):
+class JobseekerDetailView(UserIsNotJobseekerMixin, DetailView):
     model = Jobseeker
     template_name = "jobseeker_details.html"
 
