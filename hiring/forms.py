@@ -139,6 +139,14 @@ class CreateJobForm(forms.ModelForm):
             raise forms.ValidationError("Company name cannot be empty.")
         return company
 
+    def clean(self):
+        minimum_criteria = self.cleaned_data.get("minimum_criteria")
+        desired_criteria = self.cleaned_data.get("desired_criteria")
+        if minimum_criteria is not None and desired_criteria is not None:
+            if minimum_criteria.level > desired_criteria.level:
+                self.add_error("minimum_criteria", "Cannot be higher than desired criteria.")
+                self.add_error("desired_criteria", "Cannot be lower than minimum criteria.")
+
     def save(self, commit=True):
         jobposting = super().save(commit=False)
         company = self.cleaned_data.get('company')
