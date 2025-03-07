@@ -4,29 +4,29 @@
 <div class="container mt-5">
     <div class="card">
         <div class="card-body">
-            <h1 class="card-title">{{ job.title }}</h1>
-            <p class="card-text">{{ job.description }}</p>
-            <p class="card-text"><strong>Company:</strong> <a href="{% url 'employer_detail' job.created_by.employer.id %}">{{ job.company.name }}</a></p>
-            <p class="card-text"><strong>Location:</strong> {{ job.location }}</p>
+            <h1 class="card-title">{{ object.title }}</h1>
+            <p class="card-text">{{ object.description }}</p>
+            <p class="card-text"><strong>Company:</strong> <a href="{% url 'employer_detail' object.created_by.employer.id %}">{{ object.company.name }}</a></p>
+            <p class="card-text"><strong>Location:</strong> {{ object.location }}</p>
 
             {% if user.is_authenticated and user.jobseeker %}
                 <div class="mt-4">
-                    {% if job in user.jobseeker.favourite_jobs %}
-                        <a href="{% url 'remove_from_favourites' job.id %}" class="btn btn-danger">
+                    {% if object in user.jobseeker.favourite_jobs %}
+                        <a href="{% url 'remove_from_favourites' object.id %}" class="btn btn-danger">
                             <i class="bi bi-heart-fill"></i> Remove from Favourites
                         </a>
                     {% else %}
-                        <a href="{% url 'add_to_favourites' job.id %}" class="btn btn-outline-danger">
+                        <a href="{% url 'add_to_favourites' object.id %}" class="btn btn-outline-danger">
                             <i class="bi bi-heart"></i> Add to Favourites
                         </a>
                     {% endif %}
 
-                    {% if job in user.jobseeker.applied_jobs %}
+                    {% if object in user.jobseeker.applied_jobs %}
                         <p class="mt-3 text-success">
                             <i class="bi bi-check-circle-fill"></i> You have already applied for this job.
                         </p>
                     {% else %}
-                        <a href="{% url 'apply_for_job' job.id %}" class="btn btn-primary mt-3">
+                        <a href="{% url 'apply_for_job' object.id %}" class="btn btn-primary mt-3">
                             <i class="bi bi-send-fill"></i> Apply Now
                         </a>
                     {% endif %}

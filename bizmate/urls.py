@@ -30,7 +30,7 @@ urlpatterns = [
 
     path('create_job/',views.create_job, name='create_job'),
     path('edit_job/<int:job_id>/',views.edit_job, name='edit_job'),
-    path('jobs/<int:job_id>/', views.job_detail, name='job_detail'),
+    path('jobs/<int:pk>/', views.JobPostingDetailView.as_view(), name='job_detail'),
     path('job_postings/', views.JobPostingsView.as_view(), name='job_postings'),
 
     path('jobs/<int:job_id>/add_to_favourites/', views.add_to_favourites, name='add_to_favourites'),
