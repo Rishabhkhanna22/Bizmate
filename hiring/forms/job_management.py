@@ -19,7 +19,7 @@ class CreateJobForm(forms.ModelForm):
             'desired_criteria',
         ]
         widgets = {
-            'availabilities': forms.CheckboxSelectMultiple,
+            'availabilities': forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
         }
 
     def clean_company(self):
