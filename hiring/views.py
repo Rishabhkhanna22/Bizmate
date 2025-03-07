@@ -1,6 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from django.contrib.auth import login
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -12,8 +11,6 @@ from django.db.models import Q, Value as V, Count, Sum, Max
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils.decorators import method_decorator
 from django.db.models.functions import Concat
-
-import fitz
 
 from hiring.forms import (
     EmployerSignUpForm, JobseekerSignUpForm,
@@ -28,52 +25,15 @@ from hiring.models import (
     Sector, Availability, Location, Education,
     Notification, Company
 )
+from hiring.helpers import (
+    _signup, redirect_if_user_logged_in,
+    redirect_if_user_not_employer, redirect_if_user_not_jobseeker,
+    redirect_if_user_not_admin, redirect_if_user_is_jobseeker,
+    parse_cv,
+)
 
 from .recommendation import job_recommendation
 from .recommendation.employer_recommendation import recommend_employers
-
-
-
-""" Custom Decorators """
-def redirect_if_user_logged_in(func):
-    def decorator(request, *args, **kwargs):
-        if request.user.is_authenticated:
-            return redirect('dashboard')
-        else:
-            return func(request, *args, **kwargs)
-    return decorator
-
-def redirect_if_user_not_employer(func):
-    def decorator(request, *args, **kwargs):
-        if not Employer.objects.filter(user=request.user).exists():
-            return redirect('dashboard')
-        else:
-            return func(request, *args, **kwargs)
-    return decorator
-
-def redirect_if_user_not_jobseeker(func):
-    def decorator(request, *args, **kwargs):
-        if not Jobseeker.objects.filter(user=request.user).exists():
-            return redirect('dashboard')
-        else:
-            return func(request, *args, **kwargs)
-    return decorator
-
-def redirect_if_user_not_admin(func):
-    def decorator(request, *args, **kwargs):
-        if not request.user.is_staff:
-            return redirect('dashboard')
-        else:
-            return func(request, *args, **kwargs)
-    return decorator
-
-def redirect_if_user_is_jobseeker(func):
-    def decorator(request, *args, **kwargs):
-        if Jobseeker.objects.filter(user=request.user).exists():
-            return redirect('dashboard')
-        else:
-            return func(request, *args, **kwargs)
-    return decorator
 
 
 @redirect_if_user_logged_in
@@ -162,17 +122,6 @@ def edit_profile(request):
             return redirect('dashboard')  
     return render(request, 'edit_profile.html', {'form': form})
 
-def parse_cv(jobseeker):
-    # Extracts data from a jobseeker's CV 
-    if jobseeker.cv_file:
-        try:
-            doc = fitz.open(jobseeker.cv_file.path) 
-            extracted_text = "\n".join([page.get_text() for page in doc]) 
-            jobseeker.parsed_cv_data = extracted_text  
-            jobseeker.save() 
-            print(f"Parsed CV for {jobseeker.user.username}")
-        except Exception as e:
-            print(f"Error parsing CV: {e}")
 
 @login_required
 def notifications(request):
@@ -198,23 +147,6 @@ def download_cv(request):
     if not jobseeker.cv_file or not jobseeker.cv_file.name:
         return HttpResponse("No CV uploaded", status=404)
     return FileResponse(jobseeker.cv_file.open(), as_attachment=True)
-
-
-def _validate_form(request, form):
-    if form.is_valid():
-        user_type = form.save()
-        login(request, user_type.user)
-        return redirect('dashboard')
-
-
-def _signup(request, form_class, template_name):
-    if request.method == 'POST':
-        form = form_class(request.POST)
-        response =  _validate_form(request, form)
-        if response:
-            return response
-    form = form_class()
-    return render(request, template_name, {'form': form})
 
 
 @login_required
