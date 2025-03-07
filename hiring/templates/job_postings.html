@@ -18,6 +18,7 @@
                             {% endfor %}
                         </h6>
                         <p class="card-text">{{ job.description|truncatechars:"200" }}</p>
+                        <p class="card-text text-muted"><strong>Minimum Qualification:</strong> {{ job.minimum_criteria }}</p>
                         <p class="card-text text-muted">Created {{ job.created_at|date:"d/m/y" }}</p>
                         <form method="post" action="{% url 'delete' 'job_posting' job.id %}">
                             {% csrf_token %}
