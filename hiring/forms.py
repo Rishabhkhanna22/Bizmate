@@ -139,6 +139,14 @@ class CreateJobForm(forms.ModelForm):
             raise forms.ValidationError("Company name cannot be empty.")
         return company
 
+    def clean(self):
+        minimum_criteria = self.cleaned_data.get("minimum_criteria")
+        desired_criteria = self.cleaned_data.get("desired_criteria")
+        if minimum_criteria is not None and desired_criteria is not None:
+            if minimum_criteria.level > desired_criteria.level:
+                self.add_error("minimum_criteria", "Cannot be higher than desired criteria.")
+                self.add_error("desired_criteria", "Cannot be lower than minimum criteria.")
+
     def save(self, commit=True):
         jobposting = super().save(commit=False)
         company = self.cleaned_data.get('company')
@@ -159,17 +167,18 @@ class CreateJobForm(forms.ModelForm):
 class FilterJobPostingsForm(forms.Form):
     """Form for filtering and sorting job postings in JobPostingsView."""
 
-    sector = forms.ModelChoiceField(queryset=Sector.objects.all(), required=False)
+    sector = forms.ModelChoiceField(queryset=Sector.objects.all(), empty_label="Any", required=False)
     availabilities__in = forms.ModelMultipleChoiceField(
         queryset=Availability.objects.all(),
         widget=forms.CheckboxSelectMultiple,
         label="Availability",
         required=False,
     )
-    location = forms.ModelChoiceField(queryset=Location.objects.all(), required=False)
-    minimum_criteria__level__lte = forms.ModelChoiceField(
+    location = forms.ModelChoiceField(queryset=Location.objects.all(), empty_label="Any", required=False)
+    minimum_criteria__level__gte = forms.ModelChoiceField(
         queryset=Education.objects.all(),
-        label="Education",
+        label="Min Qualification",
+        empty_label="-",
         required=False,
     )
     salary__gte = forms.IntegerField(min_value=0, step_size=1000, label="Min Salary", required=False)
@@ -198,9 +207,10 @@ class FilterJobPostingsForm(forms.Form):
         if (mins := self.cleaned_data.get("salary__gte")) is not None and (maxs := self.cleaned_data.get("salary__lte")) is not None and mins > maxs:
             self.add_error("salary__gte", "Must be less than or equal to Max Salary")
             self.add_error("salary__lte", "Must be greater than or equal to Min Salary")
-        # Convert minimum_criteria__level__lte from Education object to level (integer)
-        if education := self.cleaned_data.get("minimum_criteria__level__lte"):
-            self.cleaned_data["minimum_criteria__level__lte"] = education.level
+        # Convert from Education object to level (integer)
+        if education := self.cleaned_data.get("minimum_criteria__level__gte"):
+            self.cleaned_data["minimum_criteria__level__gte"] = education.level
+
 
 class ApplicationForm(forms.ModelForm):
     class Meta:

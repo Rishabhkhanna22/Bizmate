@@ -223,7 +223,7 @@ def add_to_favourites(request, job_id):
     job = get_object_or_404(JobPosting, id=job_id)
     job_seeker = Jobseeker.objects.get(user=request.user)
     Favourite.objects.get_or_create(job_seeker=job_seeker, job_posting=job)
-    return redirect('job_detail', job_id=job_id)
+    return redirect('job_detail', pk=job_id)
 
 
 @login_required
@@ -232,7 +232,7 @@ def remove_from_favourites(request, job_id):
     job = get_object_or_404(JobPosting, id=job_id)
     job_seeker = Jobseeker.objects.get(user=request.user)
     Favourite.objects.filter(job_seeker=job_seeker, job_posting=job).delete()
-    return redirect('job_detail', job_id=job_id)
+    return redirect('job_detail', pk=job_id)
 
 
 @login_required
@@ -250,7 +250,7 @@ def apply_for_job(request, job_id):
 
     if Application.objects.filter(jobseeker=jobseeker, job_posting=job).exists():
         messages.info(request, "You have already applied for this job.")
-        return redirect('job_detail', job_id=job_id)
+        return redirect('job_detail', pk=job_id)
 
     application = Application(jobseeker=jobseeker, job_posting=job)
 
@@ -261,7 +261,7 @@ def apply_for_job(request, job_id):
             profile_form.save()
             application_form.save()
             messages.success(request, "Your application has been submitted.")
-            return redirect('job_detail', job_id=job_id)
+            return redirect('job_detail', pk=job_id)
     else:
         application_form = ApplicationForm(instance=application)
         profile_form = JobseekerProfileForm(instance=jobseeker)
@@ -271,12 +271,6 @@ def apply_for_job(request, job_id):
         'profile_form': profile_form,
         'job': job,
     })
-
-
-@login_required
-def job_detail(request, job_id):
-    job = get_object_or_404(JobPosting, id=job_id)
-    return render(request, 'job_detail.html', {'job': job})
 
 
 @login_required
@@ -390,6 +384,11 @@ class JobPostingsView(ListView):
 
     def get_context_data(self, **kwargs):
         return {**super().get_context_data(), "form": FilterJobPostingsForm(self.request.GET)}
+
+
+class JobPostingDetailView(LoginRequiredMixin, DetailView):
+    model = JobPosting
+    template_name = "job_detail.html"
 
 
 class EmployerListView(LoginRequiredMixin, ListView):
