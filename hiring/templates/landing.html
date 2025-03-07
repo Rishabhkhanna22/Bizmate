@@ -10,6 +10,10 @@
         <p class="lead">Your gateway to endless opportunities<br>where jobseekers find careers and employers discover top talent.</p>
         <a class="btn btn-primary" href="{% url 'account_type' %}" role="button">Join Now</a>
         <a class="btn btn-secondary" href="{% url 'login' %}" role="button">Sign In</a>
+        <div class="mt-5">
+            {% url "job_postings" as job_postings_url %}
+            {% include "partials/search_filter_form.html" with search_form_action=job_postings_url filters=False %}
+        </div>
     </div>
 </section>
 {% endblock %}

@@ -8,25 +8,25 @@
             <p class="card-text">{{ object.description }}</p>
             <p class="card-text"><strong>Company:</strong> <a href="{% url 'employer_detail' object.created_by.employer.id %}">{{ object.company.name }}</a></p>
             <p class="card-text"><strong>Location:</strong> {{ object.location }}</p>
-            {% if object.minimum_criteria %}
-                <p class="card-text">
-                    <strong>Minimum Qualification:</strong> {{ object.minimum_criteria }}
-                    {% if user.jobseeker.education %}
-                        {% if user.jobseeker.education.level < object.minimum_criteria.level %}
-                            <i class="bi bi-x-circle-fill text-danger" title="You do not meet the required qualification level."></i>
-                        {% else %}
-                            <i class="bi bi-check-circle-fill text-success" title="You meet the required qualification level."></i>
+            {% with is_auth=user.is_authenticated min_criteria=object.minimum_criteria %}
+                {% if min_criteria %}
+                    <p class="card-text">
+                        <strong>Minimum Qualification:</strong> {{ min_criteria }}
+                        {% if is_auth and user.jobseeker.education %}
+                            {% if user.jobseeker.education.level < min_criteria.level %}
+                                <i class="bi bi-x-circle-fill text-danger" title="You do not meet the required qualification level."></i>
+                            {% else %}
+                                <i class="bi bi-check-circle-fill text-success" title="You meet the required qualification level."></i>
+                            {% endif %}
                         {% endif %}
-                    {% endif %}
-                </p>
-            {% endif %}
-            {% if object.desired_criteria %}
-                <p class="card-text"><strong>Preferred Qualification:</strong> {{ object.desired_criteria }}</p>
-            {% endif %}
+                    </p>
+                {% endif %}
+                {% if object.desired_criteria %}
+                    <p class="card-text"><strong>Preferred Qualification:</strong> {{ object.desired_criteria }}</p>
+                {% endif %}
 
-            {% if user.is_authenticated and user.jobseeker %}
                 <div class="mt-4">
-                    {% if object in user.jobseeker.favourite_jobs %}
+                    {% if is_auth and object in user.jobseeker.favourite_jobs %}
                         <a href="{% url 'remove_from_favourites' object.id %}" class="btn btn-danger">
                             <i class="bi bi-heart-fill"></i> Remove from Favourites
                         </a>
@@ -37,25 +37,23 @@
                     {% endif %}
                 </div>
                 <div class="mt-4">
-                    {% if object in user.jobseeker.applied_jobs %}
+                    {% if is_auth and object in user.jobseeker.applied_jobs %}
                         <p class="text-success">
                             <i class="bi bi-check-circle-fill"></i> You have already applied for this job.
                         </p>
+                    {% elif is_auth and min_criteria.level and user.jobseeker.education.level < min_criteria.level %}
+                        <button class="btn btn-primary" disabled>
+                            <i class="bi bi-send-fill"></i> Apply Now
+                        </button>
+                        <small class="text-muted">You do not meet the required qualification level.</small>
                     {% else %}
-                        {% comment %}Allow users with no education set to apply{% endcomment %}
-                        {% if user.jobseeker.education.level < object.minimum_criteria.level %}
-                            <button class="btn btn-primary" disabled>
-                                <i class="bi bi-send-fill"></i> Apply Now
-                            </button>
-                            <small class="text-muted">You do not meet the required qualification level.</small>
-                        {% else %}
-                            <a href="{% url 'apply_for_job' object.id %}" class="btn btn-primary">
-                                <i class="bi bi-send-fill"></i> Apply Now
-                            </a>
-                        {% endif %}
+                        {# Allow users whose education is blank to apply #}
+                        <a href="{% url 'apply_for_job' object.id %}" class="btn btn-primary">
+                            <i class="bi bi-send-fill"></i> Apply Now
+                        </a>
                     {% endif %}
                 </div>
-            {% endif %}
+            {% endwith %}
         </div>
     </div>
 </div>

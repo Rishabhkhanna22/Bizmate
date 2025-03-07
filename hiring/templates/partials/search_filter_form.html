@@ -1,5 +1,5 @@
 <!-- Search and filters -->
-<form method="get">
+<form method="get" {% if search_form_action %}action="{{ search_form_action }}"{% endif %}>
     <div class="input-group mb-3">
         <!-- Search input -->
         <input name="query" value="{{ request.GET.query }}" type="text" class="form-control" placeholder="Search">

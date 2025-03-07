@@ -318,7 +318,7 @@ class JobPostingsView(ListView):
         return {**super().get_context_data(), "form": FilterJobPostingsForm(self.request.GET)}
 
 
-class JobPostingDetailView(LoginRequiredMixin, DetailView):
+class JobPostingDetailView(DetailView):
     model = JobPosting
     template_name = "job_detail.html"
 
