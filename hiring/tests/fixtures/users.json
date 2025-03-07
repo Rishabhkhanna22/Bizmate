@@ -7,8 +7,8 @@
             "last_login": "2025-01-29T21:19:33.018Z", 
             "is_superuser": false,
             "username": "@johndoe",
-            "first_name": "",
-            "last_name": "",
+            "first_name": "John",
+            "last_name": "Doe",
             "email": "",
             "is_staff": false,
             "is_active": true,
@@ -24,12 +24,10 @@
             "user": 1,
             "profile_picture": "",
             "company_name": "Doe Company",
-            "about": "",
+            "about": "test",
             "saved_jobseekers": []
         }
     },
-
-
     {
         "model": "auth.user",
         "pk": 2,
@@ -55,8 +53,64 @@
             "user": 2,
             "profile_picture": "",
             "company_name": "Meta",
-            "about": "",
+            "about": "test",
             "saved_jobseekers": []
+        }
+    },
+    {       
+        "model": "auth.user",
+        "pk": 3,
+        "fields": {
+            "password": "pbkdf2_sha256$870000$RGJ6MivPmKLqNEgHBOFhCF$3kFZSXYdjZAmqyTebZFlfg992pWrUEBO3jokoJ0IJ4Y=",
+            "last_login": "2025-01-29T21:19:33.018Z", 
+            "is_superuser": false,
+            "username": "@bobsmith",
+            "first_name": "Bob",
+            "last_name": "Smith",
+            "email": "",
+            "is_staff": false,
+            "is_active": true,
+            "date_joined": "2025-01-29T21:19:32.798Z",
+            "groups": [],
+            "user_permissions": []
+        }
+    },
+    {
+        "model": "hiring.jobseeker",
+        "pk": 1,
+        "fields": {
+            "user": 3,
+            "profile_picture": "",
+            "experience": "Worked as a banana farmer",
+            "skills": "Collecting Bananas"
+        }
+    },
+    {       
+        "model": "auth.user",
+        "pk": 4,
+        "fields": {
+            "password": "pbkdf2_sha256$870000$RGJ6MivPmKLqNEgHBOFhCF$3kFZSXYdjZAmqyTebZFlfg992pWrUEBO3jokoJ0IJ4Y=",
+            "last_login": "2025-01-29T21:19:33.018Z", 
+            "is_superuser": false,
+            "username": "@thedon",
+            "first_name": "The",
+            "last_name": "Don",
+            "email": "",
+            "is_staff": false,
+            "is_active": true,
+            "date_joined": "2025-01-29T21:19:32.798Z",
+            "groups": [],
+            "user_permissions": []
+        }
+    },
+    {
+        "model": "hiring.jobseeker",
+        "pk": 2,
+        "fields": {
+            "user": 4,
+            "profile_picture": "",
+            "experience": "Everything",
+            "skills": "Splitting Heads"
         }
     }
 ]

@@ -1,56 +1,64 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from django.contrib.auth import login
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import FileResponse, HttpResponse
 from django.urls import reverse
 from django.views.generic.list import ListView
-from django.db.models import Q
+from django.views.generic.detail import DetailView
+from django.db.models import Q, Value as V, Count, Sum, Max
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.utils.decorators import method_decorator
+from django.db.models.functions import Concat
 
 from hiring.forms import (
     EmployerSignUpForm, JobseekerSignUpForm,
     SearchJobseekerForm, JobseekerProfileForm,
-    EmployerProfileForm, UserSignUpForm,
+    EmployerProfileForm,
     CreateJobForm, FilterJobPostingsForm,
+    ApplicationForm,
 )
 from hiring.models import (
     Jobseeker, Employer,
     JobPosting, Application, Favourite,
     Sector, Availability, Location, Education,
-    Notification,
+    Notification, Company
+)
+from hiring.helpers import (
+    _signup, redirect_if_user_logged_in,
+    redirect_if_user_not_employer, redirect_if_user_not_jobseeker,
+    redirect_if_user_not_admin, redirect_if_user_is_jobseeker,
+    parse_cv,
 )
 
-def redirect_if_user_logged_in(func):
-    def decorator(request):
-        if request.user.is_authenticated:
-            return redirect('dashboard')
-        else:
-            return func(request)
-    return decorator
+from .recommendation import job_recommendation
+from .recommendation.employer_recommendation import recommend_employers
+
 
 @redirect_if_user_logged_in
 def landing(request):
     return render(request, 'landing.html')
 
+
 @redirect_if_user_logged_in
 def account_type(request):
     return render(request, 'account_type.html')
 
-# View for employer signup page
+
 @redirect_if_user_logged_in
 def employer_signup(request):
     return _signup(request, EmployerSignUpForm, 'employer_signup.html')
 
-# View for jobseeker signup page
+
 @redirect_if_user_logged_in
 def jobseeker_signup(request):
     return _signup(request, JobseekerSignUpForm, 'jobseeker_signup.html')
 
-# View for the dashboard page
+
 @login_required
 def dashboard(request):
-    jobseeker = getattr(request.user, 'jobseeker', None) if request.user.is_authenticated else None
+    jobseeker = getattr(request.user, 'jobseeker', None)
     applications = Application.objects.filter(jobseeker=jobseeker).select_related('job_posting') if jobseeker else Application.objects.none()
 
     status_filter = request.GET.get('status', None)
@@ -59,58 +67,71 @@ def dashboard(request):
     applications = applications.order_by('-applied_at') if sort_order == 'newest' else applications.order_by('applied_at')
     return render(request, 'dashboard.html', {'applications': applications})
 
+
 @login_required
-def send_invite(request, jobseeker_id):
+@redirect_if_user_not_employer
+def invite_job_for_jobseeker(request, jobseeker_id):
+    jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
+    employer = Employer.objects.get(user=request.user)
+    job_postings = JobPosting.objects.filter(created_by=request.user)
+    return render(request, 'select_job_for_invite.html', {
+        'job_postings': job_postings,
+        'jobseeker': jobseeker,
+    })
+
+
+@login_required
+@redirect_if_user_not_employer
+def send_job_invite(request, jobseeker_id, job_id):
     if request.method != "POST":
-        return redirect('search_jobseeker')
+        return redirect('invite_job_for_jobseeker', jobseeker_id=jobseeker_id)
 
     employer = Employer.objects.get(user=request.user)
-
     jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
+    job = get_object_or_404(JobPosting, id=job_id, created_by=request.user)
+    notification_message = f"{employer.company_name.name} invites you to apply for a position."
 
-    notification_message = f"{employer.company_name} invites you to apply for a position."
     Notification.objects.create(
-        recipient=jobseeker.user,
-        type=notification_message
+         recipient=jobseeker.user,
+         type=notification_message,
+         job=job
     )
 
-    messages.success(request, "Invitation sent!")
+    messages.success(request, f"Invitation for '{job.title}' sent to {jobseeker.user.username}!")
     return redirect('search_jobseeker')
 
-# View for account management
+@login_required
 def edit_profile(request):
     profile = None
-    form = None 
+    form = None
     if Jobseeker.objects.filter(user=request.user).exists():
         profile = Jobseeker.objects.get(user=request.user)
-        form = JobseekerProfileForm(request.POST or None, 
-                                    request.FILES or None, 
-                                    instance=profile)
+        form = JobseekerProfileForm(request.POST or None, request.FILES or None, instance=profile)
     elif Employer.objects.filter(user=request.user).exists():
         profile = Employer.objects.get(user=request.user)
-        form = EmployerProfileForm(request.POST or None,
-                                   request.FILES or None, 
-                                   instance=profile)
-        
+        form = EmployerProfileForm(request.POST or None, request.FILES or None, instance=profile)
+
     if profile is None:
         return redirect('dashboard')
-    
+
     if request.method == 'POST':
         if form.is_valid():
             form.save()
+            if 'cv_file' in request.FILES:
+                parse_cv(profile)
             return redirect('dashboard')  
-        else:
-            print("Form Errors:", form.errors)
-
     return render(request, 'edit_profile.html', {'form': form})
 
+
+@login_required
 def notifications(request):
     user = request.user
     read_notifications = Notification.objects.filter(recipient=user, is_read=True).order_by('created_at')
     unread_notifications = Notification.objects.filter(recipient=user, is_read=False).order_by('created_at')
-
     return render(request, 'notifications.html', {'read_notifications': read_notifications,'unread_notifications': unread_notifications})
 
+
+@login_required
 def change_notification_to_read(request, notification_id):
     if request.method == 'POST':
         notification = get_object_or_404(Notification, id=notification_id)
@@ -118,84 +139,75 @@ def change_notification_to_read(request, notification_id):
         notification.save()
     return redirect('notifications')
 
-@login_required
-def search_jobseeker(request):
-    if not Employer.objects.filter(user=request.user).exists():
-        return redirect('dashboard')
-
-    form = SearchJobseekerForm(request.GET)
-    jobseekers = form.filter_jobseekers()
-
-    return render(request, 'search_jobseeker.html', {'form': form, 'jobseekers': jobseekers})
 
 @login_required
-def jobseeker_details(request, jobseeker_id):
-    jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
-    return render(request, 'jobseeker_details.html', {'jobseeker': jobseeker})
-
-@login_required
-# View for downloading CV
+@redirect_if_user_not_jobseeker
 def download_cv(request):
     jobseeker = get_object_or_404(Jobseeker, user=request.user)
-     
-    if not jobseeker.cv_file.name:
+    if not jobseeker.cv_file or not jobseeker.cv_file.name:
         return HttpResponse("No CV uploaded", status=404)
-
     return FileResponse(jobseeker.cv_file.open(), as_attachment=True)
 
-# Helper function to validate form data
-def _validate_form(request, form):
-    if form.is_valid():
-        user_type = form.save()
-        login(request, user_type.user)
-        return redirect('dashboard')
-
-# Helper function to handle user signup
-def _signup(request, form_class, template_name):
-    if request.method == 'POST':
-        form = form_class(request.POST)
-        response =  _validate_form(request, form)
-        if response: return response
-    form = form_class()
-    return render(request, template_name, {'form': form})
 
 @login_required
+@redirect_if_user_not_jobseeker
 def add_to_favourites(request, job_id):
     job = get_object_or_404(JobPosting, id=job_id)
-    job_seeker = request.user.jobseeker
+    job_seeker = Jobseeker.objects.get(user=request.user)
     Favourite.objects.get_or_create(job_seeker=job_seeker, job_posting=job)
-    return redirect('job_detail', job_id=job_id)
+    return redirect('job_detail', pk=job_id)
+
 
 @login_required
+@redirect_if_user_not_jobseeker
 def remove_from_favourites(request, job_id):
     job = get_object_or_404(JobPosting, id=job_id)
-    job_seeker = request.user.jobseeker
+    job_seeker = Jobseeker.objects.get(user=request.user)
     Favourite.objects.filter(job_seeker=job_seeker, job_posting=job).delete()
-    return redirect('job_detail', job_id=job_id)
+    return redirect('job_detail', pk=job_id)
+
 
 @login_required
+@redirect_if_user_not_jobseeker
 def view_favourites(request):
-    job_seeker = request.user.jobseeker
+    job_seeker = Jobseeker.objects.get(user=request.user)
     favourites = Favourite.objects.filter(job_seeker=job_seeker)
     return render(request, 'favourites.html', {'favourites': favourites})
+
 
 @login_required
 def apply_for_job(request, job_id):
     job = get_object_or_404(JobPosting, id=job_id)
-    job_seeker = request.user.jobseeker
-    Application.objects.get_or_create(jobseeker=job_seeker, job_posting=job)
-    return redirect('job_detail', job_id=job_id)
+    jobseeker = get_object_or_404(Jobseeker, user=request.user)
+
+    if Application.objects.filter(jobseeker=jobseeker, job_posting=job).exists():
+        messages.info(request, "You have already applied for this job.")
+        return redirect('job_detail', pk=job_id)
+
+    application = Application(jobseeker=jobseeker, job_posting=job)
+
+    if request.method == "POST":
+        application_form = ApplicationForm(request.POST, instance=application)
+        profile_form = JobseekerProfileForm(request.POST, request.FILES, instance=jobseeker)
+        if application_form.is_valid() and profile_form.is_valid():
+            profile_form.save()
+            application_form.save()
+            messages.success(request, "Your application has been submitted.")
+            return redirect('job_detail', pk=job_id)
+    else:
+        application_form = ApplicationForm(instance=application)
+        profile_form = JobseekerProfileForm(instance=jobseeker)
+
+    return render(request, 'apply_for_job.html', {
+        'application_form': application_form,
+        'profile_form': profile_form,
+        'job': job,
+    })
+
 
 @login_required
-def job_detail(request, job_id):
-    job = get_object_or_404(JobPosting, id=job_id)
-    return render(request, 'job_detail.html', {'job': job})
-
-@login_required
+@redirect_if_user_not_employer
 def create_job(request):
-    if not Employer.objects.filter(user=request.user).exists():
-        return redirect('dashboard')
-
     if request.method == 'POST':
         form = CreateJobForm(request.POST)
         if form.is_valid():
@@ -208,49 +220,76 @@ def create_job(request):
         form = CreateJobForm()
     return render(request, 'create_job.html', {'form': form})
 
+
 @login_required
+@redirect_if_user_not_employer
 def edit_job(request, job_id):
-    if not Employer.objects.filter(user=request.user).exists():
-        return redirect('dashboard')
-    
     if not JobPosting.objects.filter(id=job_id).exists():
         messages.error(request, "Job Listing does not exist")
         return redirect('dashboard')
-
     job = JobPosting.objects.get(id=job_id)
-
     if not job.created_by == request.user:
         messages.error(request, "You are not the creator of this job listing.")
         return redirect('dashboard')
-
     if request.method == 'POST':
         form = CreateJobForm(request.POST, instance=job)
         if form.is_valid():
             form.save()
-            return redirect(reverse('list_employer_jobs'))
+            return redirect('list_employer_jobs')
     else:
         form = CreateJobForm(instance=job)
-    context = {
-        'form': form,
-        'job_id': job_id
-    }
+    context = {'form': form, 'job_id': job_id}
     return render(request, 'edit_job.html', context)
 
+
 @login_required
+@redirect_if_user_not_employer
 def list_employer_jobs(request):
-    if not Employer.objects.filter(user=request.user).exists():
-        return redirect('dashboard')
-
     job_postings = JobPosting.objects.filter(created_by=request.user)
-    context = {
-        'job_postings': job_postings
-    }
-
+    context = {'job_postings': job_postings}
     return render(request, 'list_employer_jobs.html', context)
 
-class JobPostingsView(ListView):
-    """Show job postings to job seekers."""
 
+@method_decorator(redirect_if_user_is_jobseeker, name='dispatch')
+class SearchJobseekerView(LoginRequiredMixin, ListView):
+    model = Jobseeker
+    context_object_name = "jobseekers"
+    template_name = "search_jobseeker.html"
+    paginate_by = 25
+
+    def get_ordering(self):
+        if self.request.GET.get("sort_by") == "name":
+            return ("user__first_name", "user__last_name")
+        else:
+            return("-availability")
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if query := self.request.GET.get("query", "").strip():
+            queryset = queryset.annotate(full_name=Concat('user__first_name', V(' '), 'user__last_name')).filter(
+                Q(full_name__icontains=query) |
+                Q(user__username__icontains=query)
+            )
+        if skills := self.request.GET.get('skills'):
+            skill_list = [skill.strip().lower() for skill in skills.split(",")]
+            for skill in skill_list:
+                queryset = queryset.filter(skills__icontains=skill)
+        if experience := self.request.GET.get('experience'):
+            experience_list = [exper.strip().lower() for exper in experience.split(",")]
+            for experience in experience_list:
+                queryset = queryset.filter(experience__icontains=experience)
+        filters = {k: v for k, v in self.request.GET.items() if v and k not in ["query", "sort_by", "skills", "experience", "page"]}
+        queryset = queryset.filter(**filters)
+        return queryset.distinct()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data()
+        context["form"] = SearchJobseekerForm(self.request.GET)
+        context["is_admin"] = self.request.user.is_staff
+        return context
+
+
+class JobPostingsView(ListView):
     model = JobPosting
     template_name = "job_postings.html"
     paginate_by = 25
@@ -264,45 +303,178 @@ class JobPostingsView(ListView):
         # Title and description
         if query := self.request.GET.get("query"):
             queryset = queryset.filter(Q(title__icontains=query) | Q(description__icontains=query))
-        # Availability (Get entire list)
-        if availability := self.request.GET.getlist("availability"):
-            queryset = queryset.filter(availabilities__in=availability)
-        # Other filters excluding sort, query, availability, and empty filters
-        filters = {k: v for k, v in self.request.GET.items() if v and k not in ("sort", "query", "availability")}
-        queryset = queryset.filter(**filters)
+        # Filters
+        if (form := FilterJobPostingsForm(self.request.GET)).is_valid():
+            queryset = queryset.filter(**form.cleaned_data)
+        else:
+            return self.model.objects.none()
+        # Employer (only available from employer detail page)
+        if created_by_id := self.request.GET.get("created_by_id"):
+            queryset = queryset.filter(created_by_id=created_by_id)
 
         return queryset.distinct()
 
     def get_context_data(self, **kwargs):
-        context = super().get_context_data()
-        context["filter_form"] = FilterJobPostingsForm(self.request.GET)
-        return context
+        return {**super().get_context_data(), "form": FilterJobPostingsForm(self.request.GET)}
+
+
+class JobPostingDetailView(DetailView):
+    model = JobPosting
+    template_name = "job_detail.html"
+
+
+class EmployerListView(LoginRequiredMixin, ListView):
+    model = Employer
+    template_name = "employer_list.html"
+    paginate_by = 25
+    ordering = ["company_name"]
+
+    def get_queryset(self):
+        if query := self.request.GET.get("query"):
+            return super().get_queryset().filter(company_name__icontains=query)
+        return super().get_queryset()
+
+
+class EmployerDetailView(LoginRequiredMixin, DetailView):
+    model = Employer
+    template_name = "employer_detail.html"
+
+
+@method_decorator(redirect_if_user_is_jobseeker, name='dispatch')
+class JobseekerDetailView(LoginRequiredMixin, DetailView):
+    model = Jobseeker
+    template_name = "jobseeker_details.html"
+
 
 @login_required
-def job_applicants(request, job_id):  
-    job = get_object_or_404(Job, id=job_id, created_by=request.user)  
-    applications = job.applications.all()
+@redirect_if_user_not_employer
+def job_applicants(request, job_id):
+    job = get_object_or_404(JobPosting, id=job_id, created_by=request.user)
+    applications = job.application_set.all()
     return render(request, 'applicants.html', {'job': job, 'applications': applications})
 
-@login_required
-def save_jobseeker(request, jobseeker_id):
-    employer = get_object_or_404(Employer, user=request.user)  # Get the employer profile
-    jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
-    
-    employer.saved_jobseekers.add(jobseeker)  # Add jobseeker to saved list
-    return redirect("saved_jobseekers")
 
 @login_required
+@redirect_if_user_not_employer
+def save_jobseeker(request, jobseeker_id):
+    employer = get_object_or_404(Employer, user=request.user)
+    jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
+    employer.saved_jobseekers.add(jobseeker)
+    return redirect("saved_jobseekers")
+
+
+@login_required
+@redirect_if_user_not_employer
 def unsave_jobseeker(request, jobseeker_id):
     employer = get_object_or_404(Employer, user=request.user)
     jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
-    
-    employer.saved_jobseekers.remove(jobseeker)  # Remove jobseeker from saved list
+    employer.saved_jobseekers.remove(jobseeker)
     return redirect("saved_jobseekers")
 
+
 @login_required
+@redirect_if_user_not_employer
 def saved_jobseekers(request):
     employer = get_object_or_404(Employer, user=request.user)
-    saved = employer.saved_jobseekers.all()  # Get all saved jobseekers
-    
+    saved = employer.saved_jobseekers.all()
     return render(request, "saved_jobseekers.html", {"saved_jobseekers": saved})
+
+@login_required
+def view_applicants(request):
+    employer = get_object_or_404(Employer, user=request.user)
+    applications = Application.objects.filter(
+        job_posting__created_by=request.user
+    ).select_related('job_posting', 'jobseeker', 'jobseeker__user')
+    return render(request, 'view_applicants.html', {'applications': applications})
+
+def job_recommendations(request):
+    if Employer.objects.filter(user=request.user).exists():
+        return redirect("dashboard")
+    try:
+        jobseeker = Jobseeker.objects.get(user=request.user)
+    except Jobseeker.DoesNotExist:
+        return render(request, "job_recommendations.html", {"jobs": [], "error": "Jobseeker profile not found!"})
+
+    jobs = job_recommendation.recommend_jobs(jobseeker)
+    
+    return render(request, "job_recommendations.html", {"jobs": jobs})
+
+@login_required
+def employer_recommendations(request):
+    if Employer.objects.filter(user=request.user).exists():
+        return redirect("dashboard")
+    try:
+        jobseeker = Jobseeker.objects.get(user=request.user)
+    except Jobseeker.DoesNotExist:
+        return render(request, "employer_recommendations.html", {"employers": [], "error": "Jobseeker profile not found!"})
+
+    employers = recommend_employers(jobseeker) 
+    
+    return render(request, "employer_recommendations.html", {"employers": employers})
+
+@redirect_if_user_not_admin
+def admin_dashboard(request):
+    jobseekers = Jobseeker.objects.all()
+    employers = Employer.objects.all()
+    job_postings = JobPosting.objects.all()
+    applications = Application.objects.all()
+
+    sectors = Sector.objects.all()
+
+    jobseeker_sector_counts = Jobseeker.objects.values('sector_id').annotate(count=Count('sector_id'))
+    jobseeker_total_counts = jobseeker_sector_counts.aggregate(Max('count'))
+    for count in jobseeker_sector_counts:
+        if count['sector_id'] != None:
+            count['sector_id'] = Sector.objects.get(pk=count['sector_id'])
+            count['percentage'] = round((count['count'] / jobseeker_total_counts['count__max']) * 100)
+    job_postings_sector_counts = JobPosting.objects.values('sector_id').annotate(count=Count('sector_id'))
+    job_postings_total_counts = job_postings_sector_counts.aggregate(Max('count'))
+    for count in job_postings_sector_counts:
+        if count['sector_id'] != None:
+            count['sector_id'] = Sector.objects.get(pk=count['sector_id'])
+            count['percentage'] = round((count['count'] / job_postings_total_counts['count__max']) * 100)
+    
+
+    
+    context = {
+        'jobseekers' : jobseekers, 
+        'employers':employers, 
+        'job_postings':job_postings, 
+        'applications': applications,
+        'jobseeker_sector_counts': jobseeker_sector_counts,
+        'job_posting_sector_counts': job_postings_sector_counts,
+        'sectors' : sectors,
+    }
+
+    return render(request, "admin_dashboard.html", context)
+
+@login_required
+@redirect_if_user_not_admin
+def delete(request, model, id):
+    model_mapping = {
+        'jobseeker': Jobseeker,
+        'employer': Employer,
+        'job_posting': JobPosting,
+    }
+
+    if model not in model_mapping:
+        return redirect('admin_dashboard')
+
+    object = get_object_or_404(model_mapping[model], id=id)
+    if model != 'job_posting':
+        # Delete user it inherits
+        User.objects.get(id=object.user.id).delete()
+    else:
+        object.delete()
+
+    messages.success(request, f'{model} succesfully deleted')
+
+    return redirect('admin_dashboard')
+
+@login_required
+@redirect_if_user_not_admin
+def deactivate_user(request, user_id):
+    user = User.objects.get(id=user_id)
+    user.is_active = False
+    user.save()
+    return redirect('admin_dashboard')
