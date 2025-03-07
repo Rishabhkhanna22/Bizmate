@@ -15,7 +15,7 @@ from django.db.models.functions import Concat
 from hiring.forms import (
     EmployerSignUpForm, JobseekerSignUpForm,
     SearchJobseekerForm, JobseekerProfileForm,
-    EmployerProfileForm, UserSignUpForm,
+    EmployerProfileForm,
     CreateJobForm, FilterJobPostingsForm,
     ApplicationForm,
 )

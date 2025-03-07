@@ -1,0 +1,86 @@
+from django import forms
+from django.db.models import Q
+
+from hiring.models import Jobseeker, Sector, Availability, Location, Education
+
+
+class SearchJobseekerForm(forms.Form):
+    """Form for filtering and sorting job seekers in SearchJobseekerView."""
+
+    skills = forms.CharField(
+        label="Skills",
+        required=False,
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "E.g., Python, Java, Django"})
+    )
+    experience = forms.CharField(
+        label="Experience",
+        required=False,
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "E.g. NotApple"})
+    )
+    availability = forms.ModelChoiceField(
+        queryset=Availability.objects.all(),
+        label="Availability",
+        required=False
+    )
+    location = forms.ModelChoiceField(
+        queryset=Location.objects.all(),
+        label="Location",
+        required=False,
+    )
+    sort_by = forms.ChoiceField(
+        label="Sort By",
+        choices=[
+            ("name", "Name (A-Z)"),
+            ("availability", "Availability"),
+        ],
+        required=False,
+        widget=forms.Select(attrs={"class": "form-control"})
+    )
+
+
+class FilterJobPostingsForm(forms.Form):
+    """Form for filtering and sorting job postings in JobPostingsView."""
+
+    sector = forms.ModelChoiceField(queryset=Sector.objects.all(), empty_label="Any", required=False)
+    availabilities__in = forms.ModelMultipleChoiceField(
+        queryset=Availability.objects.all(),
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
+        label="Availability",
+        required=False,
+    )
+    location = forms.ModelChoiceField(queryset=Location.objects.all(), empty_label="Any", required=False)
+    minimum_criteria__level__gte = forms.ModelChoiceField(
+        queryset=Education.objects.all(),
+        label="Min Qualification",
+        empty_label="-",
+        required=False,
+    )
+    salary__gte = forms.IntegerField(min_value=0, step_size=1000, label="Min Salary", required=False)
+    salary__lte = forms.IntegerField(min_value=0, step_size=1000, label="Max Salary", required=False)
+    sort = forms.ChoiceField(
+        label="Sort By",
+        choices=(
+            ("-created_at", "Newest First"),
+            ("created_at", "Oldest First"),
+            ("-salary", "Salary (High to Low)"),
+            ("salary", "Salary (Low to High)"),
+        ),
+        required=False,
+    )
+
+    def clean(self):
+        super().clean()
+        # Remove sort
+        self.cleaned_data.pop("sort")
+        # Remove availabilities if empty
+        if (av := self.cleaned_data.get("availabilities__in")) is not None and not av.exists():
+            self.cleaned_data.pop("availabilities__in")
+        # Remove filters with empty values (recheck this if adding CharField to this form)
+        self.cleaned_data = {k: v for k, v in self.cleaned_data.items() if v is not None}
+        # Show form error if min salary > max salary
+        if (mins := self.cleaned_data.get("salary__gte")) is not None and (maxs := self.cleaned_data.get("salary__lte")) is not None and mins > maxs:
+            self.add_error("salary__gte", "Must be less than or equal to Max Salary")
+            self.add_error("salary__lte", "Must be greater than or equal to Min Salary")
+        # Convert from Education object to level (integer)
+        if education := self.cleaned_data.get("minimum_criteria__level__gte"):
+            self.cleaned_data["minimum_criteria__level__gte"] = education.level
