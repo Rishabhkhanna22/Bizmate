@@ -26,16 +26,12 @@ from hiring.models import (
     Notification, Company
 )
 from hiring.helpers import (
-    _signup, redirect_if_user_logged_in,
-    redirect_if_user_not_employer, redirect_if_user_not_jobseeker,
-    redirect_if_user_not_admin, redirect_if_user_is_jobseeker,
-    UserIsJobseekerMixin, UserIsNotJobseekerMixin,
-    UserIsEmployerMixin, UserIsNotEmployerMixin,
+    _signup,
+    redirect_if_user_logged_in, redirect_if_user_not_employer, redirect_if_user_not_jobseeker, redirect_if_user_not_admin, redirect_if_user_is_jobseeker,
+    UserIsJobseekerMixin, UserIsNotJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin,
     parse_cv,
+    recommend_employers, recommend_jobs,
 )
-
-from .recommendation import job_recommendation
-from .recommendation.employer_recommendation import recommend_employers
 
 
 @redirect_if_user_logged_in
@@ -395,7 +391,7 @@ def job_recommendations(request):
     except Jobseeker.DoesNotExist:
         return render(request, "job_recommendations.html", {"jobs": [], "error": "Jobseeker profile not found!"})
 
-    jobs = job_recommendation.recommend_jobs(jobseeker)
+    jobs = recommend_jobs(jobseeker)
     
     return render(request, "job_recommendations.html", {"jobs": jobs})
 

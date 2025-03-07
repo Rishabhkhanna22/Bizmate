@@ -6,3 +6,4 @@ from hiring.helpers.authorisation import (
     UserIsEmployerMixin, UserIsNotEmployerMixin,
 )
 from hiring.helpers.profile import parse_cv
+from hiring.helpers.recommendation import recommend_employers, recommend_jobs

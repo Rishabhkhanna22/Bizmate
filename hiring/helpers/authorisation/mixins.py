@@ -27,7 +27,7 @@ class UserIsEmployerMixin(UserRoleMixin):
 
 
 class UserIsNotEmployerMixin(UserIsEmployerMixin):
-    """Class for restricting CBVs to only non employers."""
+    """Class for restricting CBVs to only non employers (including unauthenticated users)."""
     def test_func(self):
         return not super().test_func()
 
@@ -39,6 +39,6 @@ class UserIsJobseekerMixin(UserRoleMixin):
 
 
 class UserIsNotJobseekerMixin(UserIsJobseekerMixin):
-    """Class for restricting CBVs to only non job seekers."""
+    """Class for restricting CBVs to only non job seekers (including unauthenticated users)."""
     def test_func(self):
         return not super().test_func()
