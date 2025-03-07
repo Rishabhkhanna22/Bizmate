@@ -10,12 +10,12 @@ class SearchJobseekerForm(forms.Form):
     skills = forms.CharField(
         label="Skills",
         required=False,
-        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "E.g., Python, Java, Django"})
+        widget=forms.TextInput(attrs={"placeholder": "E.g., Python, Java, Django"})
     )
     experience = forms.CharField(
         label="Experience",
         required=False,
-        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "E.g. NotApple"})
+        widget=forms.TextInput(attrs={"placeholder": "E.g. NotApple"})
     )
     availability = forms.ModelChoiceField(
         queryset=Availability.objects.all(),
@@ -34,7 +34,6 @@ class SearchJobseekerForm(forms.Form):
             ("availability", "Availability"),
         ],
         required=False,
-        widget=forms.Select(attrs={"class": "form-control"})
     )
 
 
