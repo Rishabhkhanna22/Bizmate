@@ -170,7 +170,7 @@ class FilterJobPostingsForm(forms.Form):
     sector = forms.ModelChoiceField(queryset=Sector.objects.all(), empty_label="Any", required=False)
     availabilities__in = forms.ModelMultipleChoiceField(
         queryset=Availability.objects.all(),
-        widget=forms.CheckboxSelectMultiple,
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
         label="Availability",
         required=False,
     )
