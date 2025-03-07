@@ -11,10 +11,12 @@
             {% if object.minimum_criteria %}
                 <p class="card-text">
                     <strong>Minimum Qualification:</strong> {{ object.minimum_criteria }}
-                    {% if user.jobseeker.education.level < object.minimum_criteria.level %}
-                        <i class="bi bi-x-circle-fill text-danger" title="You do not meet the required qualification."></i>
-                    {% elif user.jobseeker.education %}
-                        <i class="bi bi-check-circle-fill text-success" title="You meet the required qualification."></i>
+                    {% if user.jobseeker.education %}
+                        {% if user.jobseeker.education.level < object.minimum_criteria.level %}
+                            <i class="bi bi-x-circle-fill text-danger" title="You do not meet the required qualification level."></i>
+                        {% else %}
+                            <i class="bi bi-check-circle-fill text-success" title="You meet the required qualification level."></i>
+                        {% endif %}
                     {% endif %}
                 </p>
             {% endif %}

@@ -175,10 +175,10 @@ class FilterJobPostingsForm(forms.Form):
         required=False,
     )
     location = forms.ModelChoiceField(queryset=Location.objects.all(), empty_label="Any", required=False)
-    minimum_criteria__level__lte = forms.ModelChoiceField(
+    minimum_criteria = forms.ModelChoiceField(
         queryset=Education.objects.all(),
-        label="Max Education Level",
-        empty_label="-",
+        label="Education",
+        empty_label="Any",
         required=False,
     )
     salary__gte = forms.IntegerField(min_value=0, step_size=1000, label="Min Salary", required=False)
@@ -207,9 +207,6 @@ class FilterJobPostingsForm(forms.Form):
         if (mins := self.cleaned_data.get("salary__gte")) is not None and (maxs := self.cleaned_data.get("salary__lte")) is not None and mins > maxs:
             self.add_error("salary__gte", "Must be less than or equal to Max Salary")
             self.add_error("salary__lte", "Must be greater than or equal to Min Salary")
-        # Convert from Education object to level (integer)
-        if education := self.cleaned_data.get("minimum_criteria__level__lte"):
-            self.cleaned_data["minimum_criteria__level__lte"] = education.level
 
 
 class ApplicationForm(forms.ModelForm):
