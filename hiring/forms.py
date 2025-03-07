@@ -159,19 +159,14 @@ class CreateJobForm(forms.ModelForm):
 class FilterJobPostingsForm(forms.Form):
     """Form for filtering and sorting job postings in JobPostingsView."""
 
-    sector = forms.ModelChoiceField(queryset=Sector.objects.all(), required=False)
+    sector = forms.ModelChoiceField(queryset=Sector.objects.all(), empty_label="Any", required=False)
     availabilities__in = forms.ModelMultipleChoiceField(
         queryset=Availability.objects.all(),
         widget=forms.CheckboxSelectMultiple,
         label="Availability",
         required=False,
     )
-    location = forms.ModelChoiceField(queryset=Location.objects.all(), required=False)
-    minimum_criteria__level__lte = forms.ModelChoiceField(
-        queryset=Education.objects.all(),
-        label="Education",
-        required=False,
-    )
+    location = forms.ModelChoiceField(queryset=Location.objects.all(), empty_label="Any", required=False)
     salary__gte = forms.IntegerField(min_value=0, step_size=1000, label="Min Salary", required=False)
     salary__lte = forms.IntegerField(min_value=0, step_size=1000, label="Max Salary", required=False)
     sort = forms.ChoiceField(
@@ -198,9 +193,7 @@ class FilterJobPostingsForm(forms.Form):
         if (mins := self.cleaned_data.get("salary__gte")) is not None and (maxs := self.cleaned_data.get("salary__lte")) is not None and mins > maxs:
             self.add_error("salary__gte", "Must be less than or equal to Max Salary")
             self.add_error("salary__lte", "Must be greater than or equal to Min Salary")
-        # Convert minimum_criteria__level__lte from Education object to level (integer)
-        if education := self.cleaned_data.get("minimum_criteria__level__lte"):
-            self.cleaned_data["minimum_criteria__level__lte"] = education.level
+
 
 class ApplicationForm(forms.ModelForm):
     class Meta:
