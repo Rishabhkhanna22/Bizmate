@@ -4,7 +4,7 @@
         "pk": 1,
         "fields": {
             "title": "Worker",
-            "company": "Doe Company",
+            "company": 1,
             "description": "Work in our company to earn money and do a job.",
             "salary": 30000,
             "sector": 10,
@@ -23,7 +23,7 @@
         "pk": 2,
         "fields": {
             "title": "Software Engineer",
-            "company": "Facebook",
+            "company": 2,
             "description": "Build apps and other stuff.",
             "salary": 100000,
             "sector": 9,
