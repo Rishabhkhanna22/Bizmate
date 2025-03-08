@@ -17,14 +17,22 @@ class SearchJobseekerForm(forms.Form):
         required=False,
         widget=forms.TextInput(attrs={"placeholder": "E.g. NotApple"})
     )
+    education = forms.ModelChoiceField(
+        queryset=Education.objects.all(),
+        label="Education",
+        empty_label="Any",
+        required=False
+    )
     availability = forms.ModelChoiceField(
         queryset=Availability.objects.all(),
         label="Availability",
+        empty_label="Any",
         required=False
     )
     location = forms.ModelChoiceField(
         queryset=Location.objects.all(),
         label="Location",
+        empty_label="Any",
         required=False,
     )
     sort_by = forms.ChoiceField(
