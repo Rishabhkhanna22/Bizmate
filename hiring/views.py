@@ -11,19 +11,20 @@ from django.db.models import Q, Value as V, Count, Sum, Max
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils.decorators import method_decorator
 from django.db.models.functions import Concat
+from django.utils.timezone import now
 
 from hiring.forms import (
     EmployerSignUpForm, JobseekerSignUpForm,
     SearchJobseekerForm, JobseekerProfileForm,
     EmployerProfileForm,
     CreateJobForm, FilterJobPostingsForm,
-    ApplicationForm,
+    ApplicationForm, MessageForm
 )
 from hiring.models import (
     Jobseeker, Employer,
     JobPosting, Application, Favourite,
     Sector, Availability, Location, Education,
-    Notification, Company
+    Notification, Company, Message, Conversation
 )
 from hiring.helpers import (
     _signup,
@@ -474,3 +475,56 @@ def deactivate_user(request, user_id):
     user.is_active = False
     user.save()
     return redirect('admin_dashboard')
+
+@login_required
+def message_list(request):
+    conversations = Conversation.objects.filter(participants=request.user)
+    return render(request, 'message_list.html', {'conversations': conversations})
+
+@login_required
+def conversation_detail(request, user_id):
+    other_user = get_object_or_404(User, id=user_id)
+    conversation = Conversation.objects.filter(participants=request.user).filter(participants=other_user).first()
+    
+    if not conversation:
+        return render(request, 'conversation_detail.html', {'conversation': None, 'error': 'No conversation found. Start a new one by sending a message.'})
+    
+    messages = Message.objects.filter(conversation=conversation).order_by('timestamp')
+    return render(request, 'conversation_detail.html', {
+        'conversation': conversation, 
+        'messages': messages,
+        'other_user': other_user
+        })
+
+@login_required
+def send_message(request, user_id):
+    sender = request.user
+    recipient = get_object_or_404(User, id=user_id)
+
+    conversation = Conversation.objects.filter(participants=sender).filter(participants=recipient).first()
+
+    if not conversation:
+        conversation = Conversation.objects.create()
+        conversation.participants.set([sender, recipient])  
+
+    if request.method == "POST":
+        content = request.POST.get("content")
+        if content:
+            Message.objects.create(conversation=conversation, 
+                                   sender=sender, 
+                                   receiver=recipient,
+                                   content=content, 
+                                   timestamp=now())
+            return redirect("message_detail", user_id=recipient.id)
+
+    return render(request, "send_message.html", {"recipient": recipient, "conversation": conversation})
+
+@login_required
+def start_conversation(request):
+    query = request.GET.get("query", "")
+    users = User.objects.exclude(id=request.user.id)
+
+    if query:
+        users = users.filter(username__icontains=query)
+
+    return render(request, "start_conversation.html", {"users": users})

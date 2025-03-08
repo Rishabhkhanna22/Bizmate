@@ -59,6 +59,11 @@ urlpatterns = [
     path('list_employer_jobs/', views.list_employer_jobs, name='list_employer_jobs'),
 
     path('view_applicants/', views.view_applicants, name='view_applicants'),
+
+    path('messages/', views.message_list, name='message_list'),  
+    path('messages/<int:user_id>/', views.conversation_detail, name='message_detail'),  
+    path('messages/send/<int:user_id>/', views.send_message, name='send_message'),
+     path('messages/start/', views.start_conversation, name='start_conversation'),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

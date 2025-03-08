@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Start Conversation{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Start a New Conversation</h2>
+
+    <form method="GET" action="{% url 'start_conversation' %}" class="mb-4">
+        <input type="text" name="query" class="form-control" placeholder="Search for a user...">
+        <button type="submit" class="btn btn-primary mt-2">Search</button>
+    </form>
+
+    {% if users %}
+        <ul class="list-group">
+            {% for user in users %}
+                <li class="list-group-item">
+                    <a href="{% url 'send_message' user.id %}">{{ user.username }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No users found.</p>
+    {% endif %}
+</div>
+{% endblock %}
