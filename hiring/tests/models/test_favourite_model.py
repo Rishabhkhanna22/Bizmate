@@ -5,7 +5,7 @@ from django.db.utils import IntegrityError
 
 from datetime import datetime
 
-from hiring.models import Favourite, Jobseeker, JobPosting
+from hiring.models import Favourite, Jobseeker, JobPosting, Company
 
 class FavouriteTestCase(TestCase):
     """Tests for Favourite model."""
@@ -19,7 +19,7 @@ class FavouriteTestCase(TestCase):
     def setUp(self):
         self.user = User.objects.get(username="@thedon")
         self.jobseeker = Jobseeker.objects.get(user=self.user)
-        self.posting = JobPosting.objects.get(company="Doe Company")
+        self.posting = JobPosting.objects.get(company=1)
         self.favourite = Favourite.objects.create(job_seeker=self.jobseeker, job_posting=self.posting)
 
     def test_favourite_is_valid(self):
@@ -75,7 +75,7 @@ class FavouriteTestCase(TestCase):
             self.favourite.job_posting = True
 
     def test_favourite_other_job_posting_valid(self):
-        self.favourite.job_posting = JobPosting.objects.get(company="Facebook") if self.favourite.job_posting.company != "Facebook" else JobPosting.objects.get(company="Doe Company")
+        self.favourite.job_posting = JobPosting.objects.get(company=2) if self.favourite.job_posting.company.name != "Meta" else JobPosting.objects.get(company=1)
         self._assert_favourite_is_valid()
 
     def test_favourite_delete_job_posting_jobposting_deletes_favourite(self):
@@ -97,7 +97,7 @@ class FavouriteTestCase(TestCase):
     '''
     def test_favourite_saved_on_auto_now_add(self):
         user = User.objects.get(username="@zuck")
-        favourite = Favourite.objects.create(job_seeker=Jobseeker.objects.create(user=user), job_posting=JobPosting.objects.get(company="Facebook"))
+        favourite = Favourite.objects.create(job_seeker=Jobseeker.objects.create(user=user), job_posting=JobPosting.objects.get(company=2))
         self.assertIsNotNone(favourite.saved_on)
         original_saved_on = favourite.saved_on
         new_datetime = datetime.now()

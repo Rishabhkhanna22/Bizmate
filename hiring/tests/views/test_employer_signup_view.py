@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 from django.contrib.auth.models import User
-from hiring.models import Employer
+from hiring.models import Employer, Company
 
 class EmployerSignUpViewTestCase(TestCase):
 
@@ -37,7 +37,8 @@ class EmployerSignUpViewTestCase(TestCase):
         response = self.client.post(self.url, data=self.form_data)
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(username='').exists())
-        self.assertFalse(Employer.objects.filter(company_name='Tech Corp').exists())
+        company = Company.objects.get(name='Tech Corp')
+        self.assertFalse(Employer.objects.filter(company_name=company).exists())
 
     def test_redirect_when_logged_in(self):
         self.client.login(username='@johndoe', password='Password123')

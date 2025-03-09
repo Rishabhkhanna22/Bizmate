@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.contrib.auth.models import User
 
 from hiring.forms import CreateJobForm
-from hiring.models import JobPosting
+from hiring.models import JobPosting, Company
 
 class EditJobTestCase(TestCase):
 
@@ -19,7 +19,7 @@ class EditJobTestCase(TestCase):
         self.url = reverse('edit_job', args=[self.job.id])
         self.form_input = {
             "title": "Worker2",
-            "company": "Doe Company",
+            "company": 1,
             "description": "Work in our company to earn money and do a job.",
             "salary": "30000",
             "sector": 1,

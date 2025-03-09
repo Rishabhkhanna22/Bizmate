@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.contrib.auth.models import User
 
 from hiring.forms import CreateJobForm
-from hiring.models import JobPosting, Employer
+from hiring.models import JobPosting, Employer, Company
 
 class ListEmployerJobsTestCase(TestCase):
 
@@ -43,7 +43,7 @@ class ListEmployerJobsTestCase(TestCase):
         other_user = User.objects.create_user(username='@janedoe', password='Password123')
         Employer.objects.create(
             user=other_user,
-            company_name="The Jane Company",
+            company_name=Company.objects.create(name="The Jane Company", description="description"),
             about="Making the Janes famous"
         )
         

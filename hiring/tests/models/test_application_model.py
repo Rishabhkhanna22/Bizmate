@@ -6,7 +6,7 @@ from django.db.utils import IntegrityError
 from datetime import datetime
 from django.utils.timezone import is_aware
 
-from hiring.models import Jobseeker, JobPosting, Application
+from hiring.models import Jobseeker, JobPosting, Application, Company
 
 class ApplicationTestCase(TestCase):
     """Tests for Application model."""
@@ -22,8 +22,8 @@ class ApplicationTestCase(TestCase):
         self.user2 = User.objects.get(username="@thedon")
         self.jobseeker = Jobseeker.objects.get(user=self.user)
         self.jobseeker2 = Jobseeker.objects.get(user=self.user2)
-        self.jobposting = JobPosting.objects.get(company="Facebook")
-        self.jobposting2 = JobPosting.objects.get(company="Doe Company")
+        self.jobposting = JobPosting.objects.get(company=2)
+        self.jobposting2 = JobPosting.objects.get(company=1)
         self.application = Application.objects.create(jobseeker=self.jobseeker, job_posting=self.jobposting)
 
     def test_application_is_valid(self):
