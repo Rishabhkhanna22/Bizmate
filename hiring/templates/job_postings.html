@@ -3,6 +3,7 @@
 {% block content %}
 <div class="container mt-5">
     <div class="row">
+        <h3 class="mb-4">Job Postings</h3>
         {% include "partials/search_filter_form.html" with filters=True %}
         {% for job in object_list %}
             <a href="{% url 'job_detail' job.id %}" class="text-decoration-none mb-2">

@@ -4,7 +4,7 @@
 <div class="container mt-5">
     <div class="card">
         <div class="card-body">
-            <h1 class="card-title">{{ object.title }}</h1>
+            <h2 class="card-title">{{ object.title }}</h2>
             <p class="card-text">{{ object.description }}</p>
             <p class="card-text"><strong>Company:</strong> <a href="{% url 'employer_detail' object.created_by.employer.id %}">{{ object.company.name }}</a></p>
             <p class="card-text"><strong>Location:</strong> {{ object.location }}</p>
