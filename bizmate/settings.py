@@ -26,7 +26,10 @@ SECRET_KEY = 'django-insecure-89s10o5=irpk==l&gq4!c$afygy+z1y5=v94sbfr6@=yy=0#ev
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+if DEBUG:
+    ALLOWED_HOSTS = ["*"]
+else:
+    ALLOWED_HOSTS = [] # TODO: Add URL(s) for deployed site
 
 
 # Application definition
