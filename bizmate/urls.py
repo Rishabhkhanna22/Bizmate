@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 from django.contrib.auth import views as auth_views
 from hiring import views
 from django.conf import settings
@@ -35,7 +35,7 @@ urlpatterns = [
 
     path('jobs/<int:job_id>/add_to_favourites/', views.add_to_favourites, name='add_to_favourites'),
     path('jobs/<int:job_id>/remove_from_favourites/', views.remove_from_favourites, name='remove_from_favourites'),
-    path('favourites/', views.view_favourites, name='view_favourites'),
+    path('favourites/', views.FavouriteListView.as_view(), name='view_favourites'),
 
     path('job/<int:job_id>/', views.job_applicants, name='applicants'),
     path('jobs/<int:job_id>/apply/', views.apply_for_job, name='apply_for_job'),
@@ -59,6 +59,8 @@ urlpatterns = [
     path('list_employer_jobs/', views.list_employer_jobs, name='list_employer_jobs'),
 
     path('view_applicants/', views.view_applicants, name='view_applicants'),
+
+    path('', include('pwa.urls')),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

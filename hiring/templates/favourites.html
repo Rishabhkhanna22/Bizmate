@@ -2,21 +2,16 @@
 {% block title %}Favourites{% endblock %}
 {% block content %}
 <div class="container mt-5">
-    <h1 class="mb-4">Your Favourite Jobs</h1>
-    <div class="list-group">
-        {% for favourite in favourites %}
-            <a href="{% url 'job_detail' favourite.job_posting.id %}" class="list-group-item list-group-item-action">
-                <div class="d-flex justify-content-between align-items-center">
-                    <h5 class="mb-1">{{ favourite.job_posting.title }}</h5>
-                    <small class="text-muted">{{ favourite.job_posting.company_name.name }}</small>
-                </div>
-                <p class="mb-1">{{ favourite.job_posting.location }}</p>
-            </a>
+    <div class="row">
+        <h3 class="mb-4">Your Favourite Jobs</h3>
+        {% for favourite in object_list %}
+            {% include "partials/job_posting_list_card.html" with job=favourite.job_posting %}
         {% empty %}
             <div class="d-flex justify-content-between align-items-center">
                 <h5 class="mb-1">You haven't favourited any job postings yet...</h5>
             </div>
         {% endfor %}
+        {% include "partials/paginator.html" %}
     </div>
 </div>
 {% endblock %}
