@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <h1 class="mt-5">Admin_Dashboard</h1>
+    <div class="row mt-5">
+        <div class="col-md-6 col-sm-12 mb-3">
+            <div class="card h-100">
+                <h5 class="card-title mt-3 ms-3">Quick Stats</h5>
+                <div class="card-body">
+                    <table class="table table-striped table-dark table-hover">
+                        <thead>
+                            <tr>
+                                <th scope="col">Stat</th>
+                                <th scope="col">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="table-active">
+                                <th scope="row">Jobseekers</th>
+                                <td>{{ jobseekers.count }}</td>
+                            </tr>
+                            <tr class="table-active">
+                                <th scope="row">Employers</th>
+                                <td>{{ employers.count }}</td>
+                            </tr>
+                            <tr class="table-active">
+                                <th scope="row">Job_Postings</th>
+                                <td>{{ job_postings.count }}</td>
+                            </tr>
+                            <tr class="table-active">
+                                <th scope="row">Applications</th>
+                                <td>{{ applications.count }}</td>
+                            </tr>
+                            <tr class="table-active">
+                                <th scope="row">Advertisements</th>
+                                <td>0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-sm-12 mb-3">
+            <a href="/job_postings" class="text-decoration-none mb-2">
+                <div class="card h-100">
+                    <h5 class="card-title mt-3 ms-3">Job Postings</h5>
+                    <div class="card-body">     
+                        {% for sector in job_posting_sector_counts %}
+                            <div class="mb-2">
+                                {% if sector.sector_id is not None %}
+                                    <strong>{{ sector.sector_id }}</strong>
+                                    <div class="progress" role="progressbar" aria-label="{{ sector.sector_id }}" aria-valuenow="{{ sector.count }}" aria-valuemin="0" aria-valuemax="100">
+                                        <div class="progress-bar bg-info text-dark" style="width: {{ sector.percentage }}%"><strong>{{ sector.count }}</strong></div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}               
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6 col-sm-12 mb-3">
+            <a href="/search_jobseeker" class="text-decoration-none mb-2">
+                <div class="card h-100">
+                    <h5 class="card-title mt-3 ms-3">Jobseekers</h5>
+                    <div class="card-body">
+                        {% for sector in jobseeker_sector_counts %}
+                            <div class="mb-2">
+                                {% if sector.sector_id is not None %}
+                                    <strong>{{ sector.sector_id }}</strong>
+                                    <div class="progress" role="progressbar" aria-label="{{ sector.sector_id }}" aria-valuenow="{{ sector.count }}" aria-valuemin="0" aria-valuemax="100">
+                                        <div class="progress-bar bg-info text-dark" style="width: {{ sector.percentage }}%"><strong>{{ sector.count }}</strong></div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6 col-sm-12 mb-3">
+            <a href="/employers" class="text-decoration-none mb-2">
+                <div class="card h-100">
+                    <h5 class="card-title mt-3 ms-3">Employers</h5>
+                    <div class="card-body">
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

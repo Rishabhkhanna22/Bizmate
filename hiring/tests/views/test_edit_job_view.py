@@ -42,8 +42,8 @@ class EditJobTestCase(TestCase):
 
     def test_get_edit_job_as_not_employer(self):
         self.client.logout()
-        other_user = User.objects.create_user(username='@janedoe', password='Password123')
-        self.client.login(username="@janedoe", password='Password123')
+        self.client.login(username="@bobsmith", password='Password123')
+
         response = self.client.get(self.url, follow=True)
         expected_redirect_url = reverse('dashboard')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
@@ -52,8 +52,10 @@ class EditJobTestCase(TestCase):
         before_count = JobPosting.objects.count()
         response = self.client.post(self.url, self.form_input, follow = True)
         after_count = JobPosting.objects.count()
+        
         self.assertEqual(after_count, before_count)
         self.assertEqual(JobPosting.objects.first().title, self.form_input['title'])
+        
         expected_redirect_url = reverse('list_employer_jobs')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
@@ -62,6 +64,7 @@ class EditJobTestCase(TestCase):
         self.form_input['salary'] = 'S'
         response = self.client.post(self.url, self.form_input, follow = True)
         after_count = JobPosting.objects.count()
+        
         self.assertEqual(after_count, before_count)
 
         self.assertEqual(response.status_code, 200)
@@ -82,6 +85,6 @@ class EditJobTestCase(TestCase):
         self.job.created_by = other_user
         self.job.save()
 
-        response = self.client.get(self.url)
+        response = self.client.get(self.url, follow=True)
         expected_redirect_url = reverse('dashboard')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)

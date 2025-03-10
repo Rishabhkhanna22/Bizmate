@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Create Job{% endblock %}
+{% block content %}
+{% if user.is_authenticated %}
+    <div class="container">
+        <div class="row">
+            <h1>Create Job Listing</h1>
+            <form method="post" action="{% url 'create_job' %}">
+                {% csrf_token %}
+                {% include "partials/form_fields.html" %}
+                <button class="btn btn-primary" type="submit">Submit</button>
+            </form>
+        </div>
+    </div>
+{% else %}
+    <p>You are not logged in.</p>
+{% endif %}
+{% endblock %}

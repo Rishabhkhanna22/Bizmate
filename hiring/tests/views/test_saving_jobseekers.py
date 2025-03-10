@@ -3,82 +3,86 @@ from django.contrib.auth.models import User
 from hiring.models import Jobseeker, Employer
 from django.urls import reverse
 
-class JobseekerViewsTests(TestCase):
+class JobseekerViewsTestCase(TestCase):
+
+    fixtures = [
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/preferences.json'
+    ]
 
     def setUp(self):
-        # Create a user (Employer) and a Jobseeker
-        self.employer_user = User.objects.create_user(username="employer1", password="password")
-        self.jobseeker_user = User.objects.create_user(username="jobseeker1", password="password")
-        self.jobseeker = Jobseeker.objects.create(user=self.jobseeker_user, first_name="Job", last_name="Seeker")
-        self.employer = Employer.objects.create(user=self.employer_user)
+        self.jobseeker = Jobseeker.objects.first()
+        self.employer = Employer.objects.first()
         
-        # URLs
-        self.save_url = reverse('save_jobseeker', kwargs={'jobseeker_id': self.jobseeker.id})
-        self.unsave_url = reverse('unsave_jobseeker', kwargs={'jobseeker_id': self.jobseeker.id})
+        self.save_url = reverse('save_jobseeker', args=[1])
+        self.unsave_url = reverse('unsave_jobseeker', args=[1])
         self.saved_url = reverse('saved_jobseekers')
 
-    def test_save_jobseeker(self):
-        # Login as employer
-        self.client.login(username='employer1', password='password')
+        self.client.login(username='@johndoe', password='Password123')
+
+    def test_urls(self):
+        self.assertEqual(self.save_url, '/employer/save/1/')
+        self.assertEqual(self.unsave_url, '/employer/unsave/1/')
+        self.assertEqual(self.saved_url, '/employer/saved/')
+
+    def test_get_urls_not_logged_in(self):
+        self.client.logout()
+        expected_redirect_url = f'{reverse('login')}?next=/employer/'
+
+        save_response = self.client.post(self.save_url, follow=True)
+        self.assertRedirects(save_response, f'{expected_redirect_url}save/1/', status_code=302, target_status_code=200)
         
-        # Ensure jobseeker is not saved yet
+        unsave_response = self.client.post(self.unsave_url, follow=True)
+        self.assertRedirects(unsave_response, f'{expected_redirect_url}unsave/1/', status_code=302, target_status_code=200)
+
+        saved_response = self.client.get(self.saved_url, follow=True)
+        self.assertRedirects(saved_response, f'{expected_redirect_url}saved/', status_code=302, target_status_code=200)
+
+    def test_get_urls_as_not_employer(self):
+        self.client.logout()
+        self.client.login(username='@bobsmith', password='Password123')
+        expected_redirect_url = reverse('dashboard')
+
+        save_response = self.client.post(self.save_url, follow=True)
+        self.assertRedirects(save_response, expected_redirect_url, status_code=302, target_status_code=200)
+        
+        unsave_response = self.client.post(self.unsave_url, follow=True)
+        self.assertRedirects(unsave_response, expected_redirect_url, status_code=302, target_status_code=200)
+
+        saved_response = self.client.get(self.saved_url, follow=True)
+        self.assertRedirects(saved_response, expected_redirect_url, status_code=302, target_status_code=200)
+
+    def test_save_jobseeker(self):
         self.assertNotIn(self.jobseeker, self.employer.saved_jobseekers.all())
         
-        # Save jobseeker
-        response = self.client.post(self.save_url)
-        
-        # Check the employer saved the jobseeker
-        self.assertRedirects(response, self.saved_url)
+        response = self.client.post(self.save_url, follow=True)
+        expected_redirect_url = self.saved_url
+        self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
         self.assertIn(self.jobseeker, self.employer.saved_jobseekers.all())
     
     def test_unsave_jobseeker(self):
-        # Login as employer
-        self.client.login(username='employer1', password='password')
-        
-        # Save the jobseeker first
         self.employer.saved_jobseekers.add(self.jobseeker)
-        
-        # Ensure jobseeker is saved
         self.assertIn(self.jobseeker, self.employer.saved_jobseekers.all())
         
-        # Now unsave jobseeker
-        response = self.client.post(self.unsave_url)
-        
-        # Check jobseeker is removed from the saved list
-        self.assertRedirects(response, self.saved_url)
+        response = self.client.post(self.unsave_url, follow=True)
+        expected_redirect_url = self.saved_url
+        self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
+
         self.assertNotIn(self.jobseeker, self.employer.saved_jobseekers.all())
 
     def test_saved_jobseekers(self):
-        # Login as employer
-        self.client.login(username='employer1', password='password')
-        
-        # Ensure no saved jobseekers initially
         response = self.client.get(self.saved_url)
-        self.assertContains(response, "No saved jobseekers")
+        self.assertContains(response, "You haven't saved any jobseekers yet.")
         
-        # Save a jobseeker
         self.employer.saved_jobseekers.add(self.jobseeker)
-        
-        # Ensure the saved jobseekers appear
         response = self.client.get(self.saved_url)
-        self.assertContains(response, self.jobseeker.first_name)
+        self.assertContains(response, self.jobseeker.user.first_name)
         
     def test_save_jobseeker_invalid(self):
-        # Login as employer
-        self.client.login(username='employer1', password='password')
-        
-        # Try to save a non-existing jobseeker
         response = self.client.post(reverse('save_jobseeker', kwargs={'jobseeker_id': 99999}))
-        
-        # Should return 404 as jobseeker doesn't exist
         self.assertEqual(response.status_code, 404)
 
     def test_unsave_jobseeker_invalid(self):
-        # Login as employer
-        self.client.login(username='employer1', password='password')
-        
-        # Try to unsave a jobseeker that is not saved
         response = self.client.post(reverse('unsave_jobseeker', kwargs={'jobseeker_id': 99999}))
-        
-        # Should return 404 as jobseeker doesn't exist
         self.assertEqual(response.status_code, 404)

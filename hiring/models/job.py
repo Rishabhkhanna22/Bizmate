@@ -5,7 +5,7 @@ from django.core.validators import MinLengthValidator
 
 class JobPosting(models.Model):
     title = models.CharField(max_length=50, validators=[MinLengthValidator(4)])
-    company = models.CharField(max_length=100, blank=False)
+    company = models.ForeignKey("Company", on_delete=models.CASCADE)
     description = models.TextField(max_length=5000)
     salary = models.PositiveIntegerField()
 
