@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Job Postings{% endblock %}
 {% block content %}
-<div class="container">
+<div class="container mt-5">
     <div class="row">
         {% include "partials/search_filter_form.html" with filters=True %}
         {% for job in object_list %}
