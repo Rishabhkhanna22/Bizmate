@@ -180,10 +180,3 @@ PWA_APP_SHORTCUTS = [
         ],
     }
 ]
-PWA_APP_SCREENSHOTS = [
-    {
-      "src": "/static/images/icons/splash-750x1334.png",
-      "sizes": "750x1334",
-      "type": "image/png"
-    }
-]
