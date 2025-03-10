@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 from django.contrib.auth import views as auth_views
 from hiring import views
 from django.conf import settings
@@ -59,6 +59,8 @@ urlpatterns = [
     path('list_employer_jobs/', views.list_employer_jobs, name='list_employer_jobs'),
 
     path('view_applicants/', views.view_applicants, name='view_applicants'),
+
+    path('', include('pwa.urls')),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
