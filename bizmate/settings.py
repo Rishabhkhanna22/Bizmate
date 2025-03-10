@@ -162,10 +162,22 @@ PWA_APP_SHORTCUTS = [
     {
         "name": "Dashboard",
         "url": "/dashboard",
+        "icons": [
+            {
+                "src": "/static/icons/home.png",
+                "sizes": "96x96",
+            }
+        ],
     },
     {
         "name": "Profile",
         "url": "/edit_profile",
+        "icons": [
+            {
+                "src": "/static/icons/profile.png",
+                "sizes": "96x96",
+            }
+        ],
     }
 ]
 PWA_APP_SCREENSHOTS = [
