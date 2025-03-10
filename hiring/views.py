@@ -479,7 +479,19 @@ def deactivate_user(request, user_id):
 @login_required
 def message_list(request):
     conversations = Conversation.objects.filter(participants=request.user)
-    return render(request, 'message_list.html', {'conversations': conversations})
+
+    conversation_data = []
+    for conversation in conversations:
+        other_user = conversation.participants.exclude(id=request.user.id).first()
+        if other_user:
+            conversation_data.append({
+                "conversation": conversation,
+                "other_user": other_user
+            })
+
+    return render(request, 'message_list.html', {
+        'conversations': conversation_data
+        })
 
 @login_required
 def conversation_detail(request, user_id):
@@ -487,9 +499,14 @@ def conversation_detail(request, user_id):
     conversation = Conversation.objects.filter(participants=request.user).filter(participants=other_user).first()
     
     if not conversation:
-        return render(request, 'conversation_detail.html', {'conversation': None, 'error': 'No conversation found. Start a new one by sending a message.'})
+        return render(request, 'conversation_detail.html', {
+            'conversation': None, 
+            'error': 'No conversation found. Start a new one by sending a message.',
+            'other_user': other_user
+            })
     
     messages = Message.objects.filter(conversation=conversation).order_by('timestamp')
+
     return render(request, 'conversation_detail.html', {
         'conversation': conversation, 
         'messages': messages,
@@ -514,10 +531,13 @@ def send_message(request, user_id):
                                    sender=sender, 
                                    receiver=recipient,
                                    content=content, 
-                                   timestamp=now())
+                                   )
             return redirect("message_detail", user_id=recipient.id)
 
-    return render(request, "send_message.html", {"recipient": recipient, "conversation": conversation})
+    return render(request, "send_message.html", {
+        "recipient": recipient, 
+        "conversation": conversation
+        })
 
 @login_required
 def start_conversation(request):

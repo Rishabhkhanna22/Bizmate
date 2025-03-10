@@ -7,18 +7,19 @@
     <h2>Your Conversations</h2>
     {% if conversations %}
         <ul class="list-group">
-            {% for conversation in conversations %}
-                <li class="list-group-item d-flex justify-content-between align-items-center">
-                    <a href="{% url 'message_detail' conversation.id %}">
-                        Conversation with 
-                        {% for participant in conversation.participants.all %}
-                            {% if participant != request.user %}
-                                {{ participant.username }}
-                            {% endif %}
-                        {% endfor %}
-                    </a>
-                    <span class="badge bg-primary rounded-pill">{{ conversation.messages.count }}</span>
-                </li>
+            {% for data in conversations %}
+                {% if data.other_user %}  
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="{% url 'message_detail' user_id=data.other_user.id %}">
+                            Chat with {{ data.other_user.username }}
+                        </a>
+                        <span class="badge bg-primary rounded-pill">
+                            {{ data.conversation.messages.count }}
+                        </span>
+                    </li>
+                {% else %}
+                    <li class="list-group-item">No conversation found.</li>
+                {% endif %}
             {% endfor %}
         </ul>
     {% else %}
@@ -34,3 +35,4 @@
 </form>
 </div>
 {% endblock %}
+
