@@ -23,6 +23,12 @@
                             <li class="nav-item">
                                 <a class="nav-link" href="{% url 'job_postings' %}">Job Postings</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'view_favourites' %}">Favourites</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'employer_list' %}">Companies</a>
+                            </li>
                         {% elif user.employer %}
                             <li class="nav-item">
                                 <a class="nav-link" href="{% url 'create_job' %}">Post a Job</a>
