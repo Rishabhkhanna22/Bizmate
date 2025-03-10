@@ -147,36 +147,24 @@ USE_THOUSAND_SEPARATOR = True
 PWA_APP_NAME = "Bizmate App"
 PWA_APP_DESCRIPTION = "App for finding jobs and job seekers."
 PWA_APP_ICONS = [
-    {
-        "src": "/static/images/my_app_icon.png",
-        "sizes": "160x160"
-    }
+    {"src": "/static/images/my_app_icon.png", "sizes": "160x160"},
 ]
 PWA_APP_SPLASH_SCREEN = [
     {
         "src": "/static/images/icons/splash-640x1136.png",
-        "media": "(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)"
+        "media": "(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)",
     }
 ]
 PWA_APP_SHORTCUTS = [
     {
         "name": "Dashboard",
         "url": "/dashboard",
-        "icons": [
-            {
-                "src": "/static/icons/home.png",
-                "sizes": "96x96",
-            }
-        ],
+        "icons": [{"src": "/static/icons/home.png", "sizes": "96x96"}],
     },
     {
         "name": "Profile",
         "url": "/edit_profile",
-        "icons": [
-            {
-                "src": "/static/icons/profile.png",
-                "sizes": "96x96",
-            }
-        ],
-    }
+        "icons": [{"src": "/static/icons/profile.png", "sizes": "96x96"}],
+    },
 ]
+PWA_APP_DEBUG_MODE = DEBUG
