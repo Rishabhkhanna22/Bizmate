@@ -165,12 +165,14 @@ def remove_from_favourites(request, job_id):
     return redirect('job_detail', pk=job_id)
 
 
-@login_required
-@redirect_if_user_not_jobseeker
-def view_favourites(request):
-    job_seeker = Jobseeker.objects.get(user=request.user)
-    favourites = Favourite.objects.filter(job_seeker=job_seeker)
-    return render(request, 'favourites.html', {'favourites': favourites})
+class FavouriteListView(UserIsJobseekerMixin, ListView):
+    model = Favourite
+    template_name = "favourites.html"
+    paginate_by = 25
+    ordering = ["-saved_on"]
+
+    def get_queryset(self):
+        return super().get_queryset().filter(job_seeker=self.request.user.jobseeker)
 
 
 @login_required
