@@ -1,6 +1,7 @@
+import fitz
+
 from django.db import models
 from django.contrib.auth.models import User
-import fitz
 
 from hiring.models.job import JobPosting
 

@@ -1,12 +1,15 @@
-from django.core.management.base import BaseCommand
-from django.db import transaction
-from django.contrib.auth.models import User
-from hiring.models.preferences import Sector, Availability, Location, Education
-from hiring.models.user import Jobseeker, Employer
-from hiring.models.job import JobPosting, Application, Favourite
-from hiring.models.company import Company
-from django.utils.timezone import now
 import random
+
+from django.core.management.base import BaseCommand
+from django.contrib.auth.models import User
+from django.db import transaction
+from django.utils.timezone import now
+
+from hiring.models import (
+    Jobseeker, Employer, Company, JobPosting, Application, Favourite,
+    Sector, Availability, Location, Education,
+)
+
 
 class Command(BaseCommand):
     help = 'Seed the database with sample data'
