@@ -1,12 +1,13 @@
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.contrib.auth.models import User
+from django.db.utils import IntegrityError
 
 from datetime import datetime
 
 from hiring.models import Jobseeker, Employer, Company, Rating
 
-class Rating(TestCase):
+class RatingTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
@@ -17,22 +18,26 @@ class Rating(TestCase):
     def setUp(self):
         self.jobseeker = Jobseeker.objects.first()
         self.company = Company.objects.first()
-        self.rating = Rating.objects.create(
+        Rating.objects.create(
             jobseeker=self.jobseeker,
             company=self.company,
             value=1
         )
+        self.rating = Rating.objects.first()
 
     def test_valid_rating_is_valid(self):
         self._assert_rating_is_valid()
 
-    def test_invalid_jobseeker_is_invalid(self):
-        self.rating.jobseeker = "S"
-        self._assert_rating_is_invalid()
+    def test_null_jobseeker_is_invalid(self):
+        self.rating.jobseeker = None
+        with self.assertRaises(ValueError):
+            self.rating.save()
+        
 
     def test_updating_jobseeker_is_invalid(self):
         self.rating.jobseeker = Jobseeker.objects.all()[1]
-        self._assert_rating_is_invalid()
+        with self.assertRaises(ValueError):
+            self.rating.save()
 
     def test_delete_jobseeker_deletes_rating(self):
         beforeCount = Rating.objects.count()
@@ -40,13 +45,15 @@ class Rating(TestCase):
         afterCount = Rating.objects.count()
         self.assertEqual(beforeCount, afterCount + 1)
 
-    def test_invalid_company_is_invalid(self):
-        self.rating.company = "S"
-        self._assert_rating_is_invalid()
+    def test_null_company_is_invalid(self):
+        self.rating.company = None
+        with self.assertRaises(ValueError):
+            self.rating.save()
 
     def test_updating_company_is_invalid(self):
         self.rating.company = Company.objects.all()[1]
-        self._assert_rating_is_invalid()
+        with self.assertRaises(ValueError):
+            self.rating.save()
 
     def test_delete_company_deletes_rating(self):
         beforeCount = Rating.objects.count()
@@ -54,23 +61,23 @@ class Rating(TestCase):
         afterCount = Rating.objects.count()
         self.assertEqual(beforeCount, afterCount + 1)
 
-    def test_invalid_value_is_invalid():
-        self.rating.value = "S"
+    def test_null_value_is_invalid(self):
+        self.rating.value = None
         self._assert_rating_is_invalid()
 
-    def test_value_lt_0_invalid():
+    def test_value_lt_0_invalid(self):
         self.rating.value = -1
         self._assert_rating_is_invalid()
 
-    def test_value_gte_0_is_valid():
+    def test_value_gte_0_is_valid(self):
         self.rating.value = 0
         self._assert_rating_is_valid()
 
-    def test_value_lt_5_is_valid():
+    def test_value_lt_5_is_valid(self):
         self.rating.value = 5
         self._assert_rating_is_valid()
 
-    def test_value_gt_5_is_invalid():
+    def test_value_gt_5_is_invalid(self):
         self.rating.value = 6
         self._assert_rating_is_invalid()
 
@@ -84,6 +91,11 @@ class Rating(TestCase):
         self.rating.refresh_from_db()
         new_time = self.rating.created_at
         self.assertEqual(initial_time, new_time)
+
+    def test_updating_created_at_is_invalid(self):
+        self.rating.created_at = datetime.now()
+        with self.assertRaises(ValueError):
+            self.rating.save()
 
     def test_rating_updated_at_is_datetime(self):
         self.assertIsInstance(self.rating.updated_at, datetime)

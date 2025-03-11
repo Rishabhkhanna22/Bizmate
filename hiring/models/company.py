@@ -13,9 +13,27 @@ class Rating(models.Model):
     jobseeker = models.ForeignKey("Jobseeker", on_delete=models.CASCADE, related_name="jobseeker_ratings", editable=False)
     company = models.ForeignKey("Company", on_delete=models.CASCADE, related_name="employer_ratings", editable=False)
     value = models.PositiveSmallIntegerField(validators=[MaxValueValidator(5)])
-    created_at = models.DateTimeField(auto_now_add=True, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["-created_at"]
+
+    @classmethod
+    def from_db(cls, db, field_names, values):
+        instance = super().from_db(db, field_names, values)
+        instance._loaded_values = dict(
+            zip(field_names, (value for value in values if value is not models.DEFERRED))
+        )
+        return instance
+
+    def save(self, **kwargs):
+        if (not self._state.adding):
+            if (self.jobseeker_id != self._loaded_values["jobseeker_id"]):
+                raise ValueError("Updating the value of jobseeker is not allowed")
+            elif (self.company_id != self._loaded_values["company_id"]):
+                raise ValueError("Updating the value of company is not allowed")
+            elif (self.created_at != self._loaded_values["created_at"]):
+                raise ValueError("Updating the value of created_at is not allowed")
+        super().save(**kwargs)
 
