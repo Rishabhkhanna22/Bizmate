@@ -129,3 +129,38 @@ class EditProfileViewTestCase(TestCase):
 
         self.assertIsNotNone(Jobseeker.objects.first().cv_file)
         self.assertTrue(Jobseeker.objects.first().cv_file.name.endswith('.pdf'))
+    
+    def test_get_edit_jobseeker_profile_view_as_admin_user(self):
+        self.client.login(username="@admin", password="Password123")
+        response = self.client.get(f"{self.url}?user_id={Jobseeker.objects.first().user.id}")
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'edit_profile.html')
+
+        self.assertIn('form', response.context)
+        form = response.context['form']
+        self.assertTrue(isinstance(form, JobseekerProfileForm))
+        self.assertFalse(form.is_bound)
+    
+    def test_post_edit_jobseeker_profile_view_as_admin_user(self):
+        self.client.login(username="@admin", password="Password123")
+        data = {
+            'skills': 'Collecting Oranges',
+            'experience': 'Worked as an orange farmer'
+        }
+        response = self.client.post(f"{self.url}?user_id={Jobseeker.objects.first().user.id}", data, follow=True)
+        expected_redirect_url = reverse('dashboard')
+        self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
+
+        self.assertEqual(Jobseeker.objects.first().skills, 'Collecting Oranges')
+        self.assertEqual(Jobseeker.objects.first().experience, 'Worked as an orange farmer')
+
+    def test_get_edit_employer_profile_view_as_admin_user(self):
+        self.client.login(username="@admin", password="Password123")
+        response = self.client.get(f"{self.url}?user_id={Employer.objects.first().user.id}")
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'edit_profile.html')
+
+        self.assertIn('form', response.context)
+        form = response.context['form']
+        self.assertTrue(isinstance(form, EmployerProfileForm))
+        self.assertFalse(form.is_bound)
