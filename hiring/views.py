@@ -3,7 +3,7 @@ from django.contrib import messages
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import FileResponse, HttpResponse
+from django.http import FileResponse, HttpResponse, HttpResponseForbidden
 from django.urls import reverse
 from django.views.generic.list import ListView
 from django.views.generic.detail import DetailView
@@ -499,11 +499,7 @@ def conversation_detail(request, user_id):
     conversation = Conversation.objects.filter(participants=request.user).filter(participants=other_user).first()
     
     if not conversation:
-        return render(request, 'conversation_detail.html', {
-            'conversation': None, 
-            'error': 'No conversation found. Start a new one by sending a message.',
-            'other_user': other_user
-            })
+        return HttpResponseForbidden("You do not have permission to access this conversation.")
     
     messages = Message.objects.filter(conversation=conversation).order_by('timestamp')
 

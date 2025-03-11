@@ -14,7 +14,7 @@
                             Chat with {{ data.other_user.username }}
                         </a>
                         <span class="badge bg-primary rounded-pill">
-                            {{ data.conversation.messages.count }}
+                            {{ data.conversation.message_set.count }}
                         </span>
                     </li>
                 {% else %}
