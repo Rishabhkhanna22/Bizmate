@@ -11,13 +11,10 @@ class AdminDashboardViewCase(TestCase):
     ]
 
     def setUp(self):
-        self.admin_user = User.objects.create_user(username='admin', password='pass123', is_staff=True)
-        self.admin_user.save()
-
         self.url = reverse('admin_dashboard')
-        self.client.login(username='admin', password='pass123')
+        self.client.login(username='@admin', password='Password123')
 
-    def test_admin_dashboard_accessible(self):
+    def test_admin_dashboard(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'admin_dashboard.html')
@@ -30,12 +27,13 @@ class AdminDashboardViewCase(TestCase):
         self.assertIn('applications', response.context)
         self.assertIn('jobseeker_sector_counts', response.context)
         self.assertIn('job_posting_sector_counts', response.context)
+        self.assertIn('employer_company_counts', response.context)
         self.assertIn('sectors', response.context)
+        self.assertIn('companies', response.context)
 
     def test_redirect_if_not_admin(self):
         self.client.logout()
-        regular_user = User.objects.create_user(username='user', password='pass123')
-        self.client.login(username='user', password='pass123')
+        self.client.login(username='@johndoe', password='Password123')
         response = self.client.get(self.url, follow=True)
         expected_redirect_url = reverse('dashboard')
         self.assertRedirects(response, expected_redirect_url, status_code=302)
