@@ -47,6 +47,19 @@ class EditJobTestCase(TestCase):
         response = self.client.get(self.url, follow=True)
         expected_redirect_url = reverse('dashboard')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
+    
+    def test_get_edit_job_as_admin_user(self):
+        self.client.logout()
+        self.client.login(username="@admin", password='Password123')
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'edit_job.html')
+        
+        self.assertIn('form', response.context)
+        form = response.context['form']
+        self.assertTrue(isinstance(form, CreateJobForm))
+        self.assertFalse(form.is_bound)
 
     def test_post_with_valid_data(self):
         before_count = JobPosting.objects.count()
