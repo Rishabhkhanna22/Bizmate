@@ -65,6 +65,11 @@
                                                 {% csrf_token %}
                                                 <button type="submit" onclick="return confirm('Are you sure you want to deactivate this user? \nThis action cannot be reversed!!!')" class="btn btn-warning">Deactivate</button>
                                             </form>
+                                            <form method="get" action="{% url 'edit_profile' %}">
+                                                <input type="hidden" name="user_id" value="{{ jobseeker.user.id }}">
+                                                <button type="submit" class="btn btn-primary">Edit</button>
+                                            </form>
+
                                     {% endif %}
                                 </div>
                             </div>

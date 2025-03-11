@@ -33,7 +33,7 @@
             <h5 class="card-text mt-4">
                 <strong>Availability:</strong> <span class="badge rounded-pill bg-warning text-bg-info">{{ jobseeker.availability }}</span>
             </h5>
-            <div class="btn-group btn-group" role="group" aria-label="Jobseeker actions">
+            <div class="btn-group btn-group mt-3" role="group" aria-label="Jobseeker actions">
                 {% if not request.user.is_staff %}
                         <form method="post" action="{% url 'invite_job_for_jobseeker' jobseeker.id %}">
                             {% csrf_token %}
@@ -51,6 +51,10 @@
                         <form method="post" action="{% url 'deactivate' jobseeker.user.id %}">
                             {% csrf_token %}
                             <button type="submit" onclick="return confirm('Are you sure you want to deactivate this user? \nThis action cannot be reversed!!!')" class="btn btn-warning">Deactivate</button>
+                        </form>
+                        <form method="get" action="{% url 'edit_profile' %}">
+                            <input type="hidden" name="user_id" value="{{ jobseeker.user.id }}">
+                            <button type="submit" class="btn btn-primary">Edit</button>
                         </form>
                 {% endif %}
             </div>
