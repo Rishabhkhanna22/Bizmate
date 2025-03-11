@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
 import fitz
+import uuid
 
 from hiring.models.job import JobPosting
 
@@ -10,6 +11,8 @@ class BaseUser(models.Model):
 
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     profile_picture = models.ImageField(upload_to='profile_pics/', null=True, blank=True)
+    is_verified = models.BooleanField(default=False)
+    verification_token = models.UUIDField(default=uuid.uuid4, unique=true,  editable=False)  #generates unique token for verification 
 
     class Meta:
         abstract = True
@@ -51,15 +54,15 @@ class Jobseeker(BaseUser):
 
     def get_experience_list(self):
         return [experience.strip() for experience in self.experience.split(",")] if self.experience else None
-    
+
     def parse_cv(self):
         # Extracts data from the uploaded CV file
         if self.cv_file:
             try:
-                doc = fitz.open(self.cv_file.path)  
-                text = "\n".join([page.get_text() for page in doc]) 
+                doc = fitz.open(self.cv_file.path)
+                text = "\n".join([page.get_text() for page in doc])
                 self.parsed_cv_data = text
-                self.save() 
+                self.save()
             except Exception as e:
                 print(f"Error parsing CV: {e}")
 

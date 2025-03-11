@@ -12,7 +12,10 @@ from django.db.models import Q, Value as V, Count, Sum, Max
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils.decorators import method_decorator
 from django.db.models.functions import Concat
+from django.core.mail import send_mail
+from django.conf import settings
 
+import uuid
 import fitz
 
 from hiring.forms import (
@@ -120,37 +123,37 @@ def send_invite(request, jobseeker_id):
 @login_required
 def edit_profile(request):
     profile = None
-    form = None 
+    form = None
     if Jobseeker.objects.filter(user=request.user).exists():
         profile = Jobseeker.objects.get(user=request.user)
-        form = JobseekerProfileForm(request.POST or None, 
-                                    request.FILES or None, 
+        form = JobseekerProfileForm(request.POST or None,
+                                    request.FILES or None,
                                     instance=profile)
     elif Employer.objects.filter(user=request.user).exists():
         profile = Employer.objects.get(user=request.user)
         form = EmployerProfileForm(request.POST or None,
-                                   request.FILES or None, 
+                                   request.FILES or None,
                                    instance=profile)
-        
+
     if profile is None:
         return redirect('dashboard')
-    
+
     if request.method == 'POST':
         if form.is_valid():
             form.save()
             if 'cv_file' in request.FILES:
                 parse_cv(profile)
-            return redirect('dashboard')  
+            return redirect('dashboard')
     return render(request, 'edit_profile.html', {'form': form})
 
 def parse_cv(jobseeker):
-    # Extracts data from a jobseeker's CV 
+    # Extracts data from a jobseeker's CV
     if jobseeker.cv_file:
         try:
-            doc = fitz.open(jobseeker.cv_file.path) 
-            extracted_text = "\n".join([page.get_text() for page in doc]) 
-            jobseeker.parsed_cv_data = extracted_text  
-            jobseeker.save() 
+            doc = fitz.open(jobseeker.cv_file.path)
+            extracted_text = "\n".join([page.get_text() for page in doc])
+            jobseeker.parsed_cv_data = extracted_text
+            jobseeker.save()
             print(f"Parsed CV for {jobseeker.user.username}")
         except Exception as e:
             print(f"Error parsing CV: {e}")
@@ -176,18 +179,39 @@ def change_notification_to_read(request, notification_id):
 # View for downloading CV
 def download_cv(request):
     jobseeker = get_object_or_404(Jobseeker, user=request.user)
-     
+
     if not jobseeker.cv_file or not jobseeker.cv_file.name:
         return HttpResponse("No CV uploaded", status=404)
 
     return FileResponse(jobseeker.cv_file.open(), as_attachment=True)
 
+def send_verification_email(user):
+    """Send an optional email verification link."""
+    if hasattr(user, 'baseuser') and user.baseuser:
+        verification_link = f"http://127.0.0.1:8000/verify/{user.baseuser.verification_token}/"
+        send_mail(
+            "Verify Your Email (Optional)",
+            f"Click the link to verify your email: {verification_link}",
+            settings.EMAIL_HOST_USER,
+            [user.email],
+    )
+
+
 # Helper function to validate form data
 def _validate_form(request, form):
     if form.is_valid():
         user_type = form.save()
+        send_verification_email(user_type.user)
         login(request, user_type.user)
         return redirect('dashboard')
+
+def verify_email(request, token):
+    """Verify the user's email """
+    user = get_object_or_404(User, baseuser__verification_token=token)
+    user.baseuser.is_verified = True
+    user.baseuser.verification_token = None  # Remove token after verification
+    user.baseuser.save()
+    return HttpResponse(" You are now verified! :D ")
 
 # Helper function to handle user signup
 def _signup(request, form_class, template_name):
@@ -289,7 +313,7 @@ def list_employer_jobs(request):
 #@method_decorator(redirect_if_user_not_employer, name='dispatch')
 class SearchJobseekerView(LoginRequiredMixin, ListView):
     """Show jobseekers to employers"""
-    
+
     model = Jobseeker
     context_object_name = "jobseekers"
     template_name = "search_jobseeker.html"
@@ -300,7 +324,7 @@ class SearchJobseekerView(LoginRequiredMixin, ListView):
             return ("user__first_name", "user__last_name")
         else:
             return("-availability")
-    
+
     def get_queryset(self):
         queryset = super().get_queryset()
         if query := self.request.GET.get("query", "").strip():
@@ -308,7 +332,7 @@ class SearchJobseekerView(LoginRequiredMixin, ListView):
                 Q(full_name__icontains=query) |
                 Q(user__username__icontains=query)
             )
-        
+
         if skills := self.request.GET.get('skills'):
             skill_list = [skill.strip().lower() for skill in skills.split(",")]
             for skill in skill_list:
@@ -318,7 +342,7 @@ class SearchJobseekerView(LoginRequiredMixin, ListView):
             experience_list = [exper.strip().lower() for exper in experience.split(",")]
             for experience in experience_list:
                 queryset = queryset.filter(experience__icontains=experience)
-        
+
         filters = {k: v for k, v in self.request.GET.items() if v and k not in ["query", "sort_by", "skills", "experience", "page"]}
         queryset = queryset.filter(**filters)
 
@@ -329,7 +353,7 @@ class SearchJobseekerView(LoginRequiredMixin, ListView):
         context["form"] = SearchJobseekerForm(self.request.GET)
         context["is_admin"] = self.request.user.is_staff
         return context
-    
+
 class JobPostingsView(ListView):
     """Show job postings to job seekers."""
 
@@ -387,8 +411,8 @@ class JobseekerDetailView(LoginRequiredMixin, DetailView):
 
 @login_required
 @redirect_if_user_not_employer
-def job_applicants(request, job_id):  
-    job = get_object_or_404(JobPosting, id=job_id, created_by=request.user)  
+def job_applicants(request, job_id):
+    job = get_object_or_404(JobPosting, id=job_id, created_by=request.user)
     applications = job.application_set.all()
     return render(request, 'applicants.html', {'job': job, 'applications': applications})
 
@@ -397,7 +421,7 @@ def job_applicants(request, job_id):
 def save_jobseeker(request, jobseeker_id):
     employer = get_object_or_404(Employer, user=request.user)  # Get the employer profile
     jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
-    
+
     employer.saved_jobseekers.add(jobseeker)  # Add jobseeker to saved list
     return redirect("saved_jobseekers")
 
@@ -406,7 +430,7 @@ def save_jobseeker(request, jobseeker_id):
 def unsave_jobseeker(request, jobseeker_id):
     employer = get_object_or_404(Employer, user=request.user)
     jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
-    
+
     employer.saved_jobseekers.remove(jobseeker)  # Remove jobseeker from saved list
     return redirect("saved_jobseekers")
 
@@ -415,7 +439,7 @@ def unsave_jobseeker(request, jobseeker_id):
 def saved_jobseekers(request):
     employer = get_object_or_404(Employer, user=request.user)
     saved = employer.saved_jobseekers.all()  # Get all saved jobseekers
-    
+
     return render(request, "saved_jobseekers.html", {"saved_jobseekers": saved})
 
 @login_required
@@ -427,7 +451,7 @@ def job_recommendations(request):
         return render(request, "job_recommendations.html", {"jobs": [], "error": "Jobseeker profile not found!"})
 
     jobs = job_recommendation.recommend_jobs(jobseeker)
-    
+
     return render(request, "job_recommendations.html", {"jobs": jobs})
 
 @login_required
@@ -437,8 +461,8 @@ def employer_recommendations(request):
     except Jobseeker.DoesNotExist:
         return render(request, "employer_recommendations.html", {"employers": [], "error": "Jobseeker profile not found!"})
 
-    employers = recommend_employers(jobseeker) 
-    
+    employers = recommend_employers(jobseeker)
+
     return render(request, "employer_recommendations.html", {"employers": employers})
 
 @redirect_if_user_not_admin
@@ -462,13 +486,13 @@ def admin_dashboard(request):
         if count['sector_id'] != None:
             count['sector_id'] = Sector.objects.get(pk=count['sector_id'])
             count['percentage'] = round((count['count'] / job_postings_total_counts['count__max']) * 100)
-    
 
-    
+
+
     context = {
-        'jobseekers' : jobseekers, 
-        'employers':employers, 
-        'job_postings':job_postings, 
+        'jobseekers' : jobseekers,
+        'employers':employers,
+        'job_postings':job_postings,
         'applications': applications,
         'jobseeker_sector_counts': jobseeker_sector_counts,
         'job_posting_sector_counts': job_postings_sector_counts,

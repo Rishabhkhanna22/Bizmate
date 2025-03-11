@@ -10,9 +10,12 @@ from hiring.models import Employer, Jobseeker, JobPosting, Sector, Availability,
 class UserSignUpForm(forms.Form):
     username = forms.CharField(max_length=100)
     password = forms.CharField(max_length=100, widget=forms.PasswordInput)
+    email = forms.EmailField(max_length=300, required=True)
 
     def save(self):
-        user = User.objects.create_user(username=self.cleaned_data['username'], password=self.cleaned_data['password'])
+        user = User.objects.create_user(username=self.cleaned_data['username'],
+        password=self.cleaned_data['password'],
+        email=self.cleaned_data['email'])
         return user
 
 # Employer sign-up form
@@ -54,7 +57,7 @@ class EmployerProfileForm(forms.ModelForm):
 
     class Meta:
         model = Employer
-        fields = ['company_name', 'about', 'profile_picture'] 
+        fields = ['company_name', 'about', 'profile_picture']
 
 #Jobseeker account management form
 class JobseekerProfileForm(forms.ModelForm):
