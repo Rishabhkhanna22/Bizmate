@@ -222,13 +222,15 @@ def create_job(request):
 
 
 @login_required
-@redirect_if_user_not_employer
+@redirect_if_user_is_jobseeker
 def edit_job(request, job_id):
     if not JobPosting.objects.filter(id=job_id).exists():
         messages.error(request, "Job Listing does not exist")
         return redirect('dashboard')
     job = JobPosting.objects.get(id=job_id)
-    if not job.created_by == request.user:
+    if request.user.is_staff:
+        messages.info(request, "You are admin. Edit Responsibily")
+    elif not job.created_by == request.user:
         messages.error(request, "You are not the creator of this job listing.")
         return redirect('dashboard')
     if request.method == 'POST':
