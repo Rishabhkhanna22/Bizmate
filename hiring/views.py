@@ -102,6 +102,9 @@ def send_job_invite(request, jobseeker_id, job_id):
 def edit_profile(request):
     profile = None
     form = None
+    if request.user.is_staff and 'user_id' in request.GET:
+        request.user = User.objects.get(pk=request.GET.get('user_id'))
+        messages.info(request, "You are admin. Edit Responsibily")
     if Jobseeker.objects.filter(user=request.user).exists():
         profile = Jobseeker.objects.get(user=request.user)
         form = JobseekerProfileForm(request.POST or None, request.FILES or None, instance=profile)
