@@ -1,36 +1,29 @@
-from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import FileResponse, HttpResponse
-from django.urls import reverse
-from django.views.generic.list import ListView
-from django.views.generic.detail import DetailView
+from django.contrib.auth.models import User
 from django.db.models import Q, Value as V, Count, Sum, Max
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.utils.decorators import method_decorator
 from django.db.models.functions import Concat
+from django.http import FileResponse, HttpResponse
+from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
+from django.views.generic.detail import DetailView
+from django.views.generic.list import ListView
 
 from hiring.forms import (
-    EmployerSignUpForm, JobseekerSignUpForm,
-    SearchJobseekerForm, JobseekerProfileForm,
-    EmployerProfileForm,
-    CreateJobForm, FilterJobPostingsForm,
-    ApplicationForm,
+    EmployerSignUpForm, JobseekerSignUpForm, SearchJobseekerForm, JobseekerProfileForm,
+    EmployerProfileForm, CreateJobForm, FilterJobPostingsForm, ApplicationForm,
 )
 from hiring.models import (
-    Jobseeker, Employer,
-    JobPosting, Application, Favourite,
+    Jobseeker, Employer, JobPosting, Application, Favourite,
     Sector, Availability, Location, Education,
-    Notification, Company
+    Notification, Company,
 )
 from hiring.helpers import (
     _signup,
     redirect_if_user_logged_in, redirect_if_user_not_employer, redirect_if_user_not_jobseeker, redirect_if_user_not_admin, redirect_if_user_is_jobseeker,
     UserIsJobseekerMixin, UserIsNotJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin,
     parse_cv,
-    recommend_employers, recommend_jobs,
+    recommend_employers, recommend_jobs, #recommend_jobseekers_for_employer,
 )
 
 

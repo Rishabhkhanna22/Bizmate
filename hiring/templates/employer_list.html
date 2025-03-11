@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Employers{% endblock %}
 {% block content %}
-<div class="container">
+<div class="container mt-5">
     <div class="row">
+        <h3 class="mb-4">Employers</h3>
         {% include "partials/search_filter_form.html" with filters=False %}
         {% for employer in object_list %}
             <a href="{% url 'employer_detail' employer.id %}" class="text-decoration-none mb-2">

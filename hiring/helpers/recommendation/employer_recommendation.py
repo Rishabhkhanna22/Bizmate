@@ -3,8 +3,9 @@ import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.preprocessing import OneHotEncoder
-from hiring.models.user import Jobseeker, Employer
-from hiring.models.job import JobPosting
+
+from hiring.models import Jobseeker, Employer, JobPosting
+
 
 def recommend_employers(jobseeker, top_n=5):
     if not isinstance(jobseeker, Jobseeker):
