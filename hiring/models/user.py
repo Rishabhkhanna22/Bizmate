@@ -2,6 +2,7 @@ import fitz
 
 from django.db import models
 from django.contrib.auth.models import User
+from django.core.validators import FileExtensionValidator
 
 from hiring.models.job import JobPosting
 
@@ -25,7 +26,7 @@ class Jobseeker(BaseUser):
     education = models.ForeignKey("Education", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Education Level")
     experience = models.TextField(blank=True)
     skills = models.TextField(blank=True)
-    cv_file = models.FileField(upload_to='cv_files/', null=True, blank=True, verbose_name="CV File")
+    cv_file = models.FileField(upload_to='cv_files/', null=True, blank=True, verbose_name="CV File", validators=[FileExtensionValidator(allowed_extensions=["pdf"])])
     parsed_cv_data = models.TextField(blank=True, null=True)
 
     class Meta:
