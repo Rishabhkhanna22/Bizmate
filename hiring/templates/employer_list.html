@@ -14,19 +14,26 @@
                         {% endif %}
                         <h5 class="card-title">{{ employer.company_name.name }} {{ employer.user.first_name }} {{ employer.user.last_name }}</h5>
                         <p class="card-text">{{ employer.about|truncatechars:"200" }}</p>
-                        <div class="btn-group" role="group" aria-label="Employer actions">
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Employer actions">
                             {% if request.user.is_staff %}
                                 <form method="post" action="{% url 'delete' 'employer' employer.id %}">
                                     {% csrf_token %}
-                                    <button type="submit" onclick="return confirm('Are you sure you want to delete this employer? \nThis action cannot be reversed!!!')" class="btn btn-danger btn-sm">Delete</button>
+                                    <button type="submit" onclick="return confirm('Are you sure you want to delete this employer? \nThis action cannot be reversed!!!')" class="btn btn-danger">Delete</button>
                                 </form>
-                                <form method="post" action="{% url 'deactivate' employer.user.id %}">
-                                    {% csrf_token %}
-                                    <button type="submit" onclick="return confirm('Are you sure you want to deactivate this user? \nThis action cannot be reversed!!!')" class="btn btn-warning btn-sm">Deactivate</button>
-                                </form>
+                                {% if employer.user.is_active %}
+                                    <form method="post" action="{% url 'toggle_active' employer.user.id 'deactivate' %}">
+                                        {% csrf_token %}
+                                        <button type="submit" onclick="return confirm('Are you sure you want to deactivate this user? \nThis action cannot be reversed!!!')" class="btn btn-warning">Deactivate</button>
+                                    </form>
+                                {% else %}
+                                    <form method="post" action="{% url 'toggle_active' employer.user.id 'activate' %}">
+                                        {% csrf_token %}
+                                        <button type="submit" onclick="return confirm('Are you sure you want to activate this user? \nThis action cannot be reversed!!!')" class="btn btn-success">Activate</button>
+                                    </form>
+                                {% endif %}
                                 <form method="get" action="{% url 'edit_profile' %}">
                                     <input type="hidden" name="user_id" value="{{ employer.user.id }}">
-                                    <button type="submit" class="btn btn-info btn-sm">Edit</button>
+                                    <button type="submit" class="btn btn-info">Edit</button>
                                 </form>
                             {% endif %}
                         </div>
