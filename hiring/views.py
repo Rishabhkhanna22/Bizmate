@@ -277,6 +277,10 @@ class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
                 queryset = queryset.filter(experience__icontains=experience)
         filters = {k: v for k, v in self.request.GET.items() if v and k not in ["query", "sort_by", "skills", "experience", "page"]}
         queryset = queryset.filter(**filters)
+
+        if not self.request.user.is_staff:
+            queryset = queryset.filter(user__is_active=True)
+
         return queryset.distinct()
 
     def get_context_data(self, **kwargs):
@@ -473,14 +477,21 @@ def delete(request, model, id):
     else:
         object.delete()
 
-    messages.success(request, f'{model} succesfully deleted')
+    messages.success(request, f'{model} successfully deleted')
 
     return redirect('admin_dashboard')
 
 @login_required
 @redirect_if_user_not_admin
-def deactivate_user(request, user_id):
-    user = User.objects.get(id=user_id)
-    user.is_active = False
+def toggle_active(request, user_id, choice):
+    user = get_object_or_404(User, id=user_id)
+    if choice == 'activate':
+        user.is_active = True
+        message = "User made active"
+    else:
+        user.is_active = False
+        message = "User made inactive"
     user.save()
+
+    messages.success(request, message)
     return redirect('admin_dashboard')
