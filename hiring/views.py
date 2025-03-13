@@ -38,6 +38,9 @@ from hiring.helpers import (
 def landing(request):
     return render(request, 'landing.html')
 
+def hire(request):
+    return render(request, 'hire.html')
+
 def roles(request):
     return render(request, 'roles.html')
 
@@ -53,8 +56,8 @@ def jobseeker_signup(request):
 
 
 @login_required
-def dashboard(request):
-    return render(request, 'dashboard.html')
+def home(request):
+    return render(request, 'home.html')
 
 # View for account management
 @login_required

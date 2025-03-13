@@ -10,13 +10,14 @@ urlpatterns = [
     path('admin_dashboard', views.admin_dashboard, name='admin_dashboard'),
 
     path('', views.landing, name='landing'),
-    path('dashboard/', views.dashboard, name='dashboard'),
+    path('hire/', views.hire, name='hire'),
+    path('home/', views.home, name='home'),
 
     path('roles/', views.roles, name='roles'),
     path('employer_signup/', views.employer_signup, name='employer_signup'),
     path('jobseeker_signup/', views.jobseeker_signup, name='jobseeker_signup'),
-    path('login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
-    path('logout/', auth_views.LogoutView.as_view(next_page='landing'), name='logout'),
+    path('sign_in/', auth_views.LoginView.as_view(template_name='sign_in.html'), name='sign_in'),
+    path('sign_out/', auth_views.LogoutView.as_view(next_page='landing'), name='sign_out'),
 
     path('profile/', views.profile, name='profile'),
     path('download_cv/', views.download_cv, name='download_cv'),
