@@ -1,0 +1,26 @@
+<section class="d-flex vh-100 w-50">
+    <div class="w-100">
+        <h5 class="m-3">Job Recommendations</h5>
+        <hr class="m-3">
+        <ul class="d-flex flex-column justify-content-center align-items-center">
+            {% for job in jobs %}
+                <div class="card mb-3 w-75">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ job.title }}</h5>
+                        <div class="d-flex text-muted">
+                            <p class="card-subtitle">{{ job.company }}</p>
+                            <p class="card-subtitle mx-1">-</p>
+                            <p class="card-subtitle">{{ job.location }}</p>
+                        </div>
+                        <div class="d-flex">
+                            <p class="card-text">{{ job.salary }}</p>
+                            <p class="card-text mx-2">{{ job.type }}</p>
+                        </div>
+                        <p class="card-text">{{ job.description }}</p>
+                </div>
+            {% empty %}
+                <p>No recommendations are available at the moment.</p>
+            {% endfor %}
+        </ul>
+    </div>
+</section>

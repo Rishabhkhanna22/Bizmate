@@ -1,4 +1,13 @@
 {% extends 'base.html' %}
-{% block title %}Landing{% endblock %}
+{% block title %}Employer Home{% endblock %}
 {% block content %}
+    {% if user.is_authenticated %}
+        {% if user.employer %}
+        {% elif user.jobseeker %}
+            <div class="d-flex mt-3 justify-content-center w-75 mx-auto">
+                {% include "partials/job_recommendations.html" %}
+                {% include "partials/employer_recommendations.html" %}
+            </div>
+        {% endif %}
+    {% endif %}
 {% endblock %}

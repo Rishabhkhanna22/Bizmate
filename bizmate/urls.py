@@ -11,12 +11,17 @@ urlpatterns = [
 
     path('', views.landing, name='landing'),
     path('hire/', views.hire, name='hire'),
+
     path('employer/register', views.register_employer, name='register_employer'),
     path('jobseeker/register', views.register_jobseeker, name='register_jobseeker'),
+    
     path('sign_in/', auth_views.LoginView.as_view(template_name='sign_in.html'), name='sign_in'),
     path('sign_out/', auth_views.LogoutView.as_view(next_page='landing'), name='sign_out'),
 
     path('home/', views.home, name='home'),
+    
+    path("jobrecommendations/", views.job_recommendations, name="job_recommendations"),
+    path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
 
     path('profile/', views.profile, name='profile'),
     path('download_cv/', views.download_cv, name='download_cv'),
@@ -41,11 +46,6 @@ urlpatterns = [
 
     path('job/<int:job_id>/', views.job_applicants, name='applicants'),
     path('jobs/<int:job_id>/apply/', views.apply_for_job, name='apply_for_job'),
-
-
-    path("jobrecommendations/", views.job_recommendations, name="job_recommendations"),
-    path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
-
 
     path('search_jobseeker/', views.SearchJobseekerView.as_view(), name='search_jobseeker'),
     path('jobseeker/<int:pk>/', views.JobseekerDetailView.as_view(), name='jobseeker_details'),

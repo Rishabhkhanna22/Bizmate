@@ -54,6 +54,32 @@ def register_jobseeker(request):
 def home(request):
     return render(request, 'home.html')
 
+@login_required
+def job_recommendations(request):
+    if Employer.objects.filter(user=request.user).exists():
+        return redirect("dashboard")
+    try:
+        jobseeker = Jobseeker.objects.get(user=request.user)
+    except Jobseeker.DoesNotExist:
+        return render(request, "job_recommendations.html", {"jobs": [], "error": "Jobseeker profile not found!"})
+
+    jobs = recommend_jobs(jobseeker)
+    
+    return render(request, "job_recommendations.html", {"jobs": jobs})
+
+@login_required
+def employer_recommendations(request):
+    if Employer.objects.filter(user=request.user).exists():
+        return redirect("dashboard")
+    try:
+        jobseeker = Jobseeker.objects.get(user=request.user)
+    except Jobseeker.DoesNotExist:
+        return render(request, "employer_recommendations.html", {"employers": [], "error": "Jobseeker profile not found!"})
+
+    employers = recommend_employers(jobseeker) 
+    
+    return render(request, "employer_recommendations.html", {"employers": employers})
+
 # View for account management
 @login_required
 def profile(request):
@@ -422,31 +448,6 @@ def view_applicants(request):
         job_posting__created_by=request.user
     ).select_related('job_posting', 'jobseeker', 'jobseeker__user')
     return render(request, 'view_applicants.html', {'applications': applications})
-
-def job_recommendations(request):
-    if Employer.objects.filter(user=request.user).exists():
-        return redirect("dashboard")
-    try:
-        jobseeker = Jobseeker.objects.get(user=request.user)
-    except Jobseeker.DoesNotExist:
-        return render(request, "job_recommendations.html", {"jobs": [], "error": "Jobseeker profile not found!"})
-
-    jobs = recommend_jobs(jobseeker)
-    
-    return render(request, "job_recommendations.html", {"jobs": jobs})
-
-@login_required
-def employer_recommendations(request):
-    if Employer.objects.filter(user=request.user).exists():
-        return redirect("dashboard")
-    try:
-        jobseeker = Jobseeker.objects.get(user=request.user)
-    except Jobseeker.DoesNotExist:
-        return render(request, "employer_recommendations.html", {"employers": [], "error": "Jobseeker profile not found!"})
-
-    employers = recommend_employers(jobseeker) 
-    
-    return render(request, "employer_recommendations.html", {"employers": employers})
 
 @redirect_if_user_not_admin
 def admin_dashboard(request):
