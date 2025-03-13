@@ -22,11 +22,11 @@
                 {% for jobseeker in jobseekers %}
                     <tr>
                         <td>{{ jobseeker.user.get_full_name }}</td>
-                        <td>{{ jobseeker.skills }}</td>
-                        <td>{{ jobseeker.experience }}</td>
-                        <td>{{ jobseeker.sector.name }}</td>
-                        <td>{{ jobseeker.availability.name }}</td>
-                        <td>{{ jobseeker.location.code }}</td>
+                        <td>{{ jobseeker.skills|default:"N/A" }}</td>
+                        <td>{{ jobseeker.experience|default:"N/A" }}</td>
+                        <td>{{ jobseeker.sector.name|default:"N/A" }}</td>
+                        <td>{{ jobseeker.availability.name|default:"N/A" }}</td>
+                        <td>{{ jobseeker.location.code|default:"N/A" }}</td>
                     </tr>
                 {% endfor %}
             </tbody>
