@@ -329,12 +329,15 @@ class JobPostingDetailView(UserIsNotEmployerMixin, DetailView):
 class EmployerListView(UserIsNotEmployerMixin, ListView):
     model = Employer
     paginate_by = 25
-    ordering = ["company_name"]
+    ordering = ["company_name__name"]
 
     def get_queryset(self):
         if query := self.request.GET.get("query"):
-            return super().get_queryset().filter(company_name__icontains=query)
+            return super().get_queryset().filter(company_name__name__icontains=query)
         return super().get_queryset()
+
+    def get_context_data(self):
+        return {**super().get_context_data(), "form": True}
 
 
 class EmployerDetailView(UserIsNotEmployerMixin, DetailView):
