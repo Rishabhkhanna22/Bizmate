@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 from pathlib import Path
 import os
 
+from django.contrib.messages import constants as messages
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -140,6 +142,11 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_REDIRECT_URL = '/dashboard/'  # Replace '/dashboard/' with your desired URL
 
 LOGIN_URL = '/login/'
+
+# Convert Django ERROR messages to Bootstrap DANGER messages
+MESSAGE_TAGS = {
+    messages.ERROR: "danger",
+}
 
 # Comma separator for numbers
 USE_THOUSAND_SEPARATOR = True

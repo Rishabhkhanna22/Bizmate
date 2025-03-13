@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 
 from datetime import datetime
 
-from hiring.models import JobPosting, Sector, Availability, Location, Education
+from hiring.models import JobPosting, Company, Sector, Availability, Location, Education
 
 class JobPostingTestCase(TestCase):
     """Tests for JobPosting model."""
@@ -17,7 +17,7 @@ class JobPostingTestCase(TestCase):
 
     def setUp(self):
         self.user = User.objects.get(username="@johndoe")
-        self.posting = JobPosting.objects.get(company="Doe Company")
+        self.posting = JobPosting.objects.get(company__name="Doe Company")
 
     def test_valid_posting_is_valid(self):
         self._assert_job_posting_is_valid()
@@ -59,23 +59,15 @@ class JobPostingTestCase(TestCase):
     """Company field"""
 
     def test_posting_company_is_str(self):
-        self.assertIsInstance(self.posting.company, str)
-
-    def test_posting_blank_company_invalid(self):
-        self.posting.company = ""
-        self._assert_job_posting_is_invalid()
+        self.assertIsInstance(self.posting.company, Company)
 
     def test_posting_null_company_invalid(self):
         self.posting.company = None
         self._assert_job_posting_is_invalid()
 
     def test_posting_company_equal_100_valid(self):
-        self.posting.company = "x" * 100
+        self.posting.company = Company.objects.get_or_create(name="abcd")[0]
         self._assert_job_posting_is_valid()
-
-    def test_posting_company_gt_100_invalid(self):
-        self.posting.company = "x" * 101
-        self._assert_job_posting_is_invalid()
 
     """Description field"""
 
@@ -332,7 +324,8 @@ class JobPostingTestCase(TestCase):
         self._assert_job_posting_is_valid()
 
     def test_posting_updated_at_auto_now(self):
-        posting = JobPosting.objects.create(title="test", company="test", description="test", salary=0, location=Location.objects.get(code=1), created_by=self.user)
+        test_company = Company.objects.get_or_create(name="test")[0]
+        posting = JobPosting.objects.create(title="test", company=test_company, description="test", salary=0, location=Location.objects.get(code=1), created_by=self.user)
         self.assertIsNotNone(posting.updated_at)
         old_updated_at = posting.updated_at
         posting.title = "test2"

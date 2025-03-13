@@ -2,7 +2,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.contrib.auth.models import User
 
-from hiring.models import Employer, Jobseeker
+from hiring.models import Employer, Jobseeker, Company
 
 class EmployerTestCase(TestCase):
     """Tests for Employer model."""
@@ -20,9 +20,9 @@ class EmployerTestCase(TestCase):
         self._assert_employer_is_valid()
 
     def test_employer_to_str(self):
-        self.assertEqual(str(self.employer), f"Employer: {self.employer.company_name}")
-        self.employer.company_name = "abcde"
-        self.assertEqual(str(self.employer), f"Employer: abcde")
+        self.assertEqual(str(self.employer), f"Employer: {self.employer.company_name.name} - {self.employer.user.first_name} {self.employer.user.last_name}")
+        self.employer.company_name = Company.objects.get_or_create(name="Meta")[0]
+        self.assertEqual(str(self.employer), f"Employer: Meta - {self.employer.user.first_name} {self.employer.user.last_name}")
 
     """User field"""
 
@@ -45,23 +45,15 @@ class EmployerTestCase(TestCase):
     """Company name field"""
 
     def test_employer_company_name_is_str(self):
-        self.assertIsInstance(self.employer.company_name, str)
+        self.assertIsInstance(self.employer.company_name, Company)
 
-    def test_employer_blank_company_name_invalid(self):
-        self.employer.company_name = ""
-        self._assert_employer_is_invalid()
-
-    def test_employer_null_company_name_invalid(self):
+    def test_employer_null_company_invalid(self):
         self.employer.company_name = None
         self._assert_employer_is_invalid()
 
     def test_employer_company_name_equal_50_valid(self):
-        self.employer.company_name = "x" * 50
+        self.employer.company_name = Company.objects.get_or_create(name="Doe Company")[0]
         self._assert_employer_is_valid()
-
-    def test_employer_company_name_gt_50_invalid(self):
-        self.employer.company_name = "x" * 51
-        self._assert_employer_is_invalid()
 
     """About field"""
 

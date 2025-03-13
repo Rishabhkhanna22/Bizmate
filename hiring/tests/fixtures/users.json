@@ -146,5 +146,62 @@
             "groups": [],
             "user_permissions": []
         }
+    },
+    {       
+        "model": "auth.user",
+        "pk": 6,
+        "fields": {
+            "password": "pbkdf2_sha256$870000$RGJ6MivPmKLqNEgHBOFhCF$3kFZSXYdjZAmqyTebZFlfg992pWrUEBO3jokoJ0IJ4Y=",
+            "last_login": "2025-01-29T21:19:33.018Z", 
+            "is_superuser": false,
+            "username": "@cole",
+            "first_name": "Cole",
+            "last_name": "Palmer",
+            "email": "",
+            "is_staff": false,
+            "is_active": false,
+            "date_joined": "2025-01-29T21:19:32.798Z",
+            "groups": [],
+            "user_permissions": []
+        }
+    },
+    {
+        "model": "hiring.jobseeker",
+        "pk": 3,
+        "fields": {
+            "user": 6,
+            "profile_picture": "",
+            "experience": "Everything",
+            "skills": "Splitting Heads"
+        }
+    },
+    {       
+        "model": "auth.user",
+        "pk": 7,
+        "fields": {
+            "password": "pbkdf2_sha256$870000$RGJ6MivPmKLqNEgHBOFhCF$3kFZSXYdjZAmqyTebZFlfg992pWrUEBO3jokoJ0IJ4Y=",
+            "last_login": "2025-01-29T21:19:33.018Z", 
+            "is_superuser": false,
+            "username": "@james",
+            "first_name": "James",
+            "last_name": "Chadwick",
+            "email": "",
+            "is_staff": false,
+            "is_active": false,
+            "date_joined": "2025-01-29T21:19:32.798Z",
+            "groups": [],
+            "user_permissions": []
+        }
+    },
+    {
+        "model": "hiring.employer",
+        "pk": 3,
+        "fields": {
+            "user": 7,
+            "profile_picture": "",
+            "company_name": 2,
+            "about": "test",
+            "saved_jobseekers": []
+        }
     }
 ]

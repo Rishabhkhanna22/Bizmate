@@ -1,10 +1,12 @@
 from django.test import TestCase
 from django.urls import reverse
 from django.contrib.auth.models import User
+from django.contrib.messages import get_messages
 
 from hiring.models import Employer, Jobseeker, JobPosting
 
 class DeleteViewTestCase(TestCase):
+    """Delete instance of model view"""
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
@@ -30,6 +32,10 @@ class DeleteViewTestCase(TestCase):
 
         self.assertEqual(users_before_count, users_after_count+1)
         self.assertEqual(jobseekers_before_count, jobseekers_after_count+1)
+
+        messages = list(get_messages(response.wsgi_request))
+        self.assertEqual(len(messages), 1)
+        self.assertEqual(str(messages[0]), 'jobseeker successfully deleted')
     
     def test_delete_employer_instance(self):
         self.url = reverse('delete', args=['employer', Employer.objects.first().id])
@@ -47,6 +53,10 @@ class DeleteViewTestCase(TestCase):
         self.assertEqual(users_before_count, users_after_count+1)
         self.assertEqual(employers_before_count, employers_after_count+1)
 
+        messages = list(get_messages(response.wsgi_request))
+        self.assertEqual(len(messages), 1)
+        self.assertEqual(str(messages[0]), 'employer successfully deleted')
+
     def test_delete_job_posting_instance(self):
         self.url = reverse('delete', args=['job_posting', JobPosting.objects.first().id])
 
@@ -59,9 +69,75 @@ class DeleteViewTestCase(TestCase):
         job_posting_after_count = JobPosting.objects.count()
 
         self.assertEqual(job_posting_before_count, job_posting_after_count+1)
+
+        messages = list(get_messages(response.wsgi_request))
+        self.assertEqual(len(messages), 1)
+        self.assertEqual(str(messages[0]), 'job_posting successfully deleted')
     
     def test_invalid_object_redirects_admin_dashboard(self):
         self.url = reverse('delete', args=['invalid_model', JobPosting.objects.first().id])
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, '/admin_dashboard')
+    
+    def test_delete_non_existent_jobseeker_instance_invalid(self):
+        self.url = reverse('delete', args=['jobseeker', 9999])
+
+        jobseekers_before_count = Jobseeker.objects.count()
+        users_before_count = User.objects.count()
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 404)
+
+        jobseekers_after_count = Jobseeker.objects.count()
+        users_after_count = User.objects.count()
+
+        self.assertEqual(users_before_count, users_after_count)
+        self.assertEqual(jobseekers_before_count, jobseekers_after_count)
+    
+    def test_delete_non_existent_employer_instance_invalid(self):
+        self.url = reverse('delete', args=['employer', 9999])
+
+        employers_before_count = Employer.objects.count()
+        users_before_count = User.objects.count()
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 404)
+
+        employers_after_count = Employer.objects.count()
+        users_after_count = User.objects.count()
+
+        self.assertEqual(users_before_count, users_after_count)
+        self.assertEqual(employers_before_count, employers_after_count)
+    
+    def test_delete_non_existent_job_posting_instance_invalid(self):
+        self.url = reverse('delete', args=['job_posting', 9999])
+
+        job_posting_before_count = JobPosting.objects.count()
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 404)
+
+        job_posting_after_count = JobPosting.objects.count()
+
+        self.assertEqual(job_posting_before_count, job_posting_after_count)
+    
+    def test_invalid_for_jobseeker(self):
+        self.client.logout()
+        self.client.login(username='@bobsmith', password='Password123')
+
+        self.url = reverse('delete', args=['jobseeker', Jobseeker.objects.first().id])
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, '/dashboard/')
+    
+    def test_invalid_for_employer(self):
+        self.client.logout()
+        self.client.login(username='@johndoe', password='Password123')
+
+        self.url = reverse('delete', args=['jobseeker', Jobseeker.objects.first().id])
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, '/dashboard/')

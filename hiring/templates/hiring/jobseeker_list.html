@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Search Jobseekers{% endblock %}
+{% block content %}
+<div class="container">
+    <h3 class="text-center mt-5">Search Jobseekers</h3>
+
+    {% include "partials/search_filter_form.html" with filters=True %}
+
+    <!-- Jobseeker Listings -->
+    <div class="mt-4">
+        {% for jobseeker in jobseekers %}
+            <div class="col-12 mb-3">
+                {% include "partials/jobseeker_list_card.html" %}
+            </div>
+        {% empty %}
+            <div class="col-12 text-center">
+                <div class="border rounded p-3">
+                    No jobseekers found.
+                </div>
+            </div>
+        {% endfor %}
+        {% include "partials/paginator.html" %}
+    </div>
+</div>
+{% endblock %}

@@ -162,14 +162,16 @@ def remove_from_favourites(request, job_id):
     return redirect('job_detail', pk=job_id)
 
 
-class FavouriteListView(UserIsJobseekerMixin, ListView):
-    model = Favourite
-    template_name = "favourites.html"
+class FavouriteJobPostingListView(UserIsJobseekerMixin, ListView):
+    model = JobPosting
     paginate_by = 25
-    ordering = ["-saved_on"]
+    ordering = ["-favourite__saved_on"]
 
     def get_queryset(self):
-        return super().get_queryset().filter(job_seeker=self.request.user.jobseeker)
+        return super().get_queryset().filter(favourite__job_seeker=self.request.user.jobseeker)
+
+    def get_context_data(self, **kwargs):
+        return {**super().get_context_data(), "title": "Favourites"}
 
 
 @login_required
@@ -241,25 +243,16 @@ def edit_job(request, job_id):
     return render(request, 'edit_job.html', context)
 
 
-@login_required
-@redirect_if_user_not_employer
-def list_employer_jobs(request):
-    job_postings = JobPosting.objects.filter(created_by=request.user)
-    context = {'job_postings': job_postings}
-    return render(request, 'list_employer_jobs.html', context)
-
-
 class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
     model = Jobseeker
     context_object_name = "jobseekers"
-    template_name = "search_jobseeker.html"
     paginate_by = 25
 
     def get_ordering(self):
         if self.request.GET.get("sort_by") == "name":
             return ("user__first_name", "user__last_name")
         else:
-            return("-availability")
+            return ("-availability",)
 
     def get_queryset(self):
         queryset = super().get_queryset()
@@ -278,6 +271,10 @@ class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
                 queryset = queryset.filter(experience__icontains=experience)
         filters = {k: v for k, v in self.request.GET.items() if v and k not in ["query", "sort_by", "skills", "experience", "page"]}
         queryset = queryset.filter(**filters)
+
+        if not self.request.user.is_staff:
+            queryset = queryset.filter(user__is_active=True)
+
         return queryset.distinct()
 
     def get_context_data(self, **kwargs):
@@ -287,9 +284,8 @@ class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
         return context
 
 
-class JobPostingsView(UserIsNotEmployerMixin, ListView):
+class JobPostingListView(ListView):
     model = JobPosting
-    template_name = "job_postings.html"
     paginate_by = 25
 
     def get_ordering(self):
@@ -313,34 +309,49 @@ class JobPostingsView(UserIsNotEmployerMixin, ListView):
         return queryset.distinct()
 
     def get_context_data(self, **kwargs):
-        return {**super().get_context_data(), "form": FilterJobPostingsForm(self.request.GET)}
+        context = super().get_context_data()
+        context["form"] = FilterJobPostingsForm(self.request.GET)
+        if created_by_id := self.request.GET.get("created_by_id"):
+            company_name = get_object_or_404(Company, employer__user_id=created_by_id).name
+            context["title"] = f"{company_name}'s Job Postings"
+        return context
+
+
+class EmployerJobPostingListView(UserIsEmployerMixin, JobPostingListView):
+    def get_queryset(self):
+        return super().get_queryset().filter(created_by=self.request.user)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data()
+        context["is_employer"] = True
+        context["title"] = "My Job Postings"
+        return context
 
 
 class JobPostingDetailView(UserIsNotEmployerMixin, DetailView):
     model = JobPosting
-    template_name = "job_detail.html"
 
 
 class EmployerListView(UserIsNotEmployerMixin, ListView):
     model = Employer
-    template_name = "employer_list.html"
     paginate_by = 25
-    ordering = ["company_name"]
+    ordering = ["company_name__name"]
 
     def get_queryset(self):
         if query := self.request.GET.get("query"):
-            return super().get_queryset().filter(company_name__icontains=query)
+            return super().get_queryset().filter(company_name__name__icontains=query)
         return super().get_queryset()
+
+    def get_context_data(self):
+        return {**super().get_context_data(), "form": True}
 
 
 class EmployerDetailView(UserIsNotEmployerMixin, DetailView):
     model = Employer
-    template_name = "employer_detail.html"
 
 
 class JobseekerDetailView(UserIsNotJobseekerMixin, DetailView):
     model = Jobseeker
-    template_name = "jobseeker_details.html"
 
 
 @login_required
@@ -488,14 +499,21 @@ def delete(request, model, id):
     else:
         object.delete()
 
-    messages.success(request, f'{model} succesfully deleted')
+    messages.success(request, f'{model} successfully deleted')
 
     return redirect('admin_dashboard')
 
 @login_required
 @redirect_if_user_not_admin
-def deactivate_user(request, user_id):
-    user = User.objects.get(id=user_id)
-    user.is_active = False
+def toggle_active(request, user_id, choice):
+    user = get_object_or_404(User, id=user_id)
+    if choice == 'activate':
+        user.is_active = True
+        message = "User made active"
+    else:
+        user.is_active = False
+        message = "User made inactive"
     user.save()
+
+    messages.success(request, message)
     return redirect('admin_dashboard')
