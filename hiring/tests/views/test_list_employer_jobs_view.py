@@ -24,7 +24,7 @@ class ListEmployerJobsTestCase(TestCase):
     def test_get_list_employer_job(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'jobposting_list.html')
+        self.assertTemplateUsed(response, 'hiring/jobposting_list.html')
 
         self.assertIn('job_postings', response.context)
         job_postings = response.context['job_postings']
@@ -53,7 +53,7 @@ class ListEmployerJobsTestCase(TestCase):
 
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'jobposting_list.html')
+        self.assertTemplateUsed(response, 'hiring/jobposting_list.html')
 
         self.assertIn('job_postings', response.context)
         job_postings = response.context['job_postings']

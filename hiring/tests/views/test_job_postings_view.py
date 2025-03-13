@@ -24,7 +24,7 @@ class JobPostingListViewTestCase(TestCase):
     def test_job_postings_view(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "jobposting_list.html")
+        self.assertTemplateUsed(response, "hiring/jobposting_list.html")
 
         self.assertContains(response, "Facebook - Software Engineer")
         self.assertContains(response, "Doe Company - Worker")

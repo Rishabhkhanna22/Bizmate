@@ -31,7 +31,7 @@ class JobDetailViewTestCase(TestCase):
         
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed('job_detail.html')
+        self.assertTemplateUsed('hiring/jobposting_detail.html')
         
         self.assertIn('job', response.context)
         self.assertIsInstance(response.context['job'], JobPosting)
@@ -40,7 +40,7 @@ class JobDetailViewTestCase(TestCase):
     def test_get_job_detail_as_jobseeker(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed('job_detail.html')
+        self.assertTemplateUsed('hiring/jobposting_detail.html')
         
         self.assertIn('job', response.context)
         self.assertIsInstance(response.context['job'], JobPosting)

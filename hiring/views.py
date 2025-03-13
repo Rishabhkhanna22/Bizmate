@@ -245,14 +245,13 @@ def edit_job(request, job_id):
 class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
     model = Jobseeker
     context_object_name = "jobseekers"
-    template_name = "search_jobseeker.html"
     paginate_by = 25
 
     def get_ordering(self):
         if self.request.GET.get("sort_by") == "name":
             return ("user__first_name", "user__last_name")
         else:
-            return("-availability")
+            return ("-availability",)
 
     def get_queryset(self):
         queryset = super().get_queryset()
@@ -325,12 +324,10 @@ class EmployerJobPostingListView(UserIsEmployerMixin, JobPostingListView):
 
 class JobPostingDetailView(UserIsNotEmployerMixin, DetailView):
     model = JobPosting
-    template_name = "job_detail.html"
 
 
 class EmployerListView(UserIsNotEmployerMixin, ListView):
     model = Employer
-    template_name = "employer_list.html"
     paginate_by = 25
     ordering = ["company_name"]
 
@@ -342,12 +339,10 @@ class EmployerListView(UserIsNotEmployerMixin, ListView):
 
 class EmployerDetailView(UserIsNotEmployerMixin, DetailView):
     model = Employer
-    template_name = "employer_detail.html"
 
 
 class JobseekerDetailView(UserIsNotJobseekerMixin, DetailView):
     model = Jobseeker
-    template_name = "jobseeker_details.html"
 
 
 @login_required

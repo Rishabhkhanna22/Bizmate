@@ -40,7 +40,7 @@ class ViewFavouritesTestCase(TestCase):
     def test_get_view_favourite_logged_in(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed('jobposting_list.html')
+        self.assertTemplateUsed('hiring/jobposting_list.html')
 
         self.assertIn('favourites', response.context)
         favourites = response.context['favourites']
@@ -51,7 +51,7 @@ class ViewFavouritesTestCase(TestCase):
         Favourite.objects.create(job_seeker=self.jobseeker, job_posting=self.job2)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed('jobposting_list.html')
+        self.assertTemplateUsed('hiring/jobposting_list.html')
 
         self.assertIn('favourites', response.context)
         favourites = response.context['favourites']
@@ -62,7 +62,7 @@ class ViewFavouritesTestCase(TestCase):
         Favourite.objects.filter(job_seeker=self.jobseeker).delete()
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed('jobposting_list.html')
+        self.assertTemplateUsed('hiring/jobposting_list.html')
 
         self.assertIn('favourites', response.context)
         favourites = response.context['favourites']
@@ -73,7 +73,7 @@ class ViewFavouritesTestCase(TestCase):
         Favourite.objects.create(job_seeker=Jobseeker.objects.get(pk=2), job_posting=self.job2)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed('jobposting_list.html')
+        self.assertTemplateUsed('hiring/jobposting_list.html')
 
         self.assertIn('favourites', response.context)
         favourites = response.context['favourites']
