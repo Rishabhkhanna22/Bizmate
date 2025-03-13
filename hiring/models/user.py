@@ -68,7 +68,7 @@ class Jobseeker(BaseUser):
 class Employer(BaseUser):
     """Employer model inheriting from BaseUser."""
 
-    company_name = models.ForeignKey("Company", on_delete=models.CASCADE)
+    company_name = models.CharField(max_length=100, verbose_name="Company Name")
     about = models.TextField(max_length=500)
     saved_jobseekers = models.ManyToManyField(Jobseeker, related_name="saved_by_employers")
 
@@ -77,4 +77,4 @@ class Employer(BaseUser):
         verbose_name_plural = 'Employers'
 
     def __str__(self):
-        return f"Employer: {self.company_name.name} - {self.user.first_name} {self.user.last_name}"
+        return f"Employer: {self.company_name}"
