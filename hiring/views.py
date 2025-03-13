@@ -161,7 +161,7 @@ def remove_from_favourites(request, job_id):
     return redirect('job_detail', pk=job_id)
 
 
-class FavouriteListView(UserIsJobseekerMixin, ListView):
+class FavouriteJobPostingListView(UserIsJobseekerMixin, ListView):
     model = JobPosting
     paginate_by = 25
     ordering = ["-favourite__saved_on"]
@@ -242,18 +242,6 @@ def edit_job(request, job_id):
     return render(request, 'edit_job.html', context)
 
 
-class EmployerJobPostingListView(UserIsEmployerMixin, ListView):
-    model = JobPosting
-    paginate_by = 25
-    ordering = ["-created_at"]
-
-    def get_queryset(self):
-        return super().get_queryset().filter(created_by=self.request.user)
-
-    def get_context_data(self, **kwargs):
-        return {**super().get_context_data(), "is_employer": True, "title": "My Job Postings"}
-
-
 class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
     model = Jobseeker
     context_object_name = "jobseekers"
@@ -296,7 +284,7 @@ class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
         return context
 
 
-class JobPostingListView(UserIsNotEmployerMixin, ListView):
+class JobPostingListView(ListView):
     model = JobPosting
     paginate_by = 25
 
@@ -322,6 +310,17 @@ class JobPostingListView(UserIsNotEmployerMixin, ListView):
 
     def get_context_data(self, **kwargs):
         return {**super().get_context_data(), "form": FilterJobPostingsForm(self.request.GET)}
+
+
+class EmployerJobPostingListView(UserIsEmployerMixin, JobPostingListView):
+    def get_queryset(self):
+        return super().get_queryset().filter(created_by=self.request.user)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data()
+        context["is_employer"] = True
+        context["title"] = "My Job Postings"
+        return context
 
 
 class JobPostingDetailView(UserIsNotEmployerMixin, DetailView):
