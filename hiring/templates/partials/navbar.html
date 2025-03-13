@@ -29,17 +29,26 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" href="{% url 'view_favourites' %}">
-                                    <i class="bi bi-heart d-lg-none"></i>&ensp;Favourites
+                                    <i class="bi bi-heart-fill d-lg-none"></i>&ensp;Favourites
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            <li class="nav-item dropdown d-none d-lg-flex">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                    Recommendations
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{% url 'job_recommendations' %}">Job</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'employer_recommendations' %}">Employer</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item d-lg-none">
                                 <a class="nav-link" href="{% url 'job_recommendations' %}">
-                                    <i class="bi bi-star d-lg-none"></i>&ensp;Job Recommendations
+                                    <i class="bi bi-star-fill d-lg-none"></i>&ensp;Job Recommendations
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            <li class="nav-item d-lg-none">
                                 <a class="nav-link" href="{% url 'employer_recommendations' %}">
-                                    <i class="bi bi-star d-lg-none"></i>&ensp;Employer Recommendations
+                                    <i class="bi bi-star-fill d-lg-none"></i>&ensp;Employer Recommendations
                                 </a>
                             </li>
                             <li class="nav-item">
@@ -70,7 +79,7 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" href="#">
-                                    <i class="bi bi-star d-lg-none"></i>&ensp;Recommendations
+                                    <i class="bi bi-star d-lg-none"></i>&ensp;Job Seeker Recommendations
                                 </a>
                             </li>
                             <li class="nav-item">
