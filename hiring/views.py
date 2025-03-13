@@ -41,19 +41,13 @@ def landing(request):
 def hire(request):
     return render(request, 'hire.html')
 
-def roles(request):
-    return render(request, 'roles.html')
-
+@redirect_if_user_logged_in
+def join_employer(request):
+    return _signup(request, EmployerSignUpForm, 'join_employer.html')
 
 @redirect_if_user_logged_in
-def employer_signup(request):
-    return _signup(request, EmployerSignUpForm, 'employer_signup.html')
-
-
-@redirect_if_user_logged_in
-def jobseeker_signup(request):
-    return _signup(request, JobseekerSignUpForm, 'jobseeker_signup.html')
-
+def join_jobseeker(request):
+    return _signup(request, JobseekerSignUpForm, 'join_jobseeker.html')
 
 @login_required
 def home(request):

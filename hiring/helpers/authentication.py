@@ -6,7 +6,7 @@ def _validate_form(request, form):
     if form.is_valid():
         user_type = form.save()
         login(request, user_type.user)
-        return redirect('dashboard')
+        return redirect('home')
 
 
 def _signup(request, form_class, template_name):
