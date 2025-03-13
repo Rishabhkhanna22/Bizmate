@@ -7,7 +7,7 @@ from django.contrib.auth.models import User
 
 
 class JobPostingListViewTestCase(TestCase):
-    """Test job postings view."""
+    """Test job posting list view."""
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
