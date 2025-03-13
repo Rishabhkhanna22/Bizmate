@@ -38,16 +38,17 @@ from hiring.helpers import (
 def landing(request):
     return render(request, 'landing.html')
 
+@redirect_if_user_logged_in
 def hire(request):
     return render(request, 'hire.html')
 
 @redirect_if_user_logged_in
-def join_employer(request):
-    return _signup(request, EmployerSignUpForm, 'join_employer.html')
+def register_employer(request):
+    return _signup(request, EmployerSignUpForm, 'register_employer.html')
 
 @redirect_if_user_logged_in
-def join_jobseeker(request):
-    return _signup(request, JobseekerSignUpForm, 'join_jobseeker.html')
+def register_jobseeker(request):
+    return _signup(request, JobseekerSignUpForm, 'register_jobseeker.html')
 
 @login_required
 def home(request):
