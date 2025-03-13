@@ -47,7 +47,7 @@
                                 {% endif %}
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="{% url 'edit_profile' %}">Profile</a></li>
+                                <li><a class="dropdown-item" href="{% url 'profile' %}">Profile</a></li>
                                 <li>
                                     <form method="post" action="{% url 'logout' %}">
                                         {% csrf_token %}
@@ -62,9 +62,6 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'login' %}">Sign In</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'account_type' %}">Sign Up</a>
                         </li>
                     {% endif %}
                 </ul>
