@@ -80,6 +80,11 @@
                             </li>
                         {% endif %}
                         <li class="nav-item d-lg-none">
+                            <a class="nav-link" href="{% url 'notifications' %}">
+                                <i class="bi bi-bell-fill"></i>&ensp;Notifications
+                            </a>
+                        </li>
+                        <li class="nav-item d-lg-none">
                             <a class="nav-link" href="{% url 'edit_profile' %}">
                                 <i class="bi bi-person-fill"></i>&ensp;Profile
                             </a>
@@ -101,6 +106,7 @@
                                 {{ user.first_name }}{% if user.employer %} ({{ user.employer.company_name }}){% endif %}
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{% url 'notifications' %}">Notifications</a></li>
                                 <li><a class="dropdown-item" href="{% url 'edit_profile' %}">Profile</a></li>
                                 <li>
                                     <form method="post" action="{% url 'logout' %}">
