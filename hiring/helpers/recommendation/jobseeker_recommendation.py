@@ -24,8 +24,8 @@ def recommend_jobseekers_for_employer(employer, top_n=5):
     preferred_skills_experience_invited = []
     preferred_sectors_saved = []
     preferred_sectors_invited = []
-    preferred_availabilities_saved = []
-    preferred_availabilities_invited = []
+    preferred_availability_saved = []
+    preferred_availability_invited = []
     preferred_locations_saved = []
     preferred_locations_invited = []
 
@@ -34,7 +34,7 @@ def recommend_jobseekers_for_employer(employer, top_n=5):
         if js.sector:
             preferred_sectors_saved.append(js.sector.name)
         if js.availability:
-            preferred_availabilities_saved.append(js.availability.name)
+            preferred_availability_saved.append(js.availability.name)
         if js.location:
             preferred_locations_saved.append(str(js.location.code))
 
@@ -43,7 +43,7 @@ def recommend_jobseekers_for_employer(employer, top_n=5):
         if js.sector:
             preferred_sectors_invited.append(js.sector.name)
         if js.availability:
-            preferred_availabilities_invited.append(js.availability.name)
+            preferred_availability_invited.append(js.availability.name)
         if js.location:
             preferred_locations_invited.append(str(js.location.code))
 
@@ -56,8 +56,8 @@ def recommend_jobseekers_for_employer(employer, top_n=5):
     avg_sector = max(set(preferred_sectors_saved + preferred_sectors_invited),
                      key=(preferred_sectors_saved + preferred_sectors_invited).count) if preferred_sectors_saved or preferred_sectors_invited else "OT"
 
-    avg_availability = max(set(preferred_availabilities_saved + preferred_availabilities_invited),
-                           key=(preferred_availabilities_saved + preferred_availabilities_invited).count) if preferred_availabilities_saved or preferred_availabilities_invited else "FT"
+    avg_availability = max(set(preferred_availability_saved + preferred_availability_invited),
+                           key=(preferred_availability_saved + preferred_availability_invited).count) if preferred_availability_saved or preferred_availability_invited else "FT"
 
     avg_location = max(set(preferred_locations_saved + preferred_locations_invited),
                        key=(preferred_locations_saved + preferred_locations_invited).count) if preferred_locations_saved or preferred_locations_invited else "1"

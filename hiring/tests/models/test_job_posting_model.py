@@ -203,32 +203,32 @@ class JobPostingTestCase(TestCase):
         self.posting.refresh_from_db()
         self.assertIsNone(self.posting.sector)
 
-    """Availabilities field"""
+    """availability field"""
 
-    def test_posting_availabilities_are_availabilities(self):
-        for availability in self.posting.availabilities.all():
+    def test_posting_availability_are_availability(self):
+        for availability in self.posting.availability.all():
             self.assertIsInstance(availability, Availability)
 
-    def test_posting_null_availabilities_valid(self):
-        self.posting.availabilities.set([])
+    def test_posting_null_availability_valid(self):
+        self.posting.availability.set([])
         self._assert_job_posting_is_valid()
 
-    def test_posting_bool_availabilities_invalid(self):
+    def test_posting_bool_availability_invalid(self):
         with self.assertRaises(TypeError):
-            self.posting.availabilities.set(True)
+            self.posting.availability.set(True)
 
-    def test_posting_invalid_availabilities_invalid(self):
+    def test_posting_invalid_availability_invalid(self):
         with self.assertRaises(ValidationError):
-            self.posting.availabilities.add(Availability.objects.create(name="AA"))
-            self.availability = self.posting.availabilities.all()[len(self.posting.availabilities.all()) - 1]
+            self.posting.availability.add(Availability.objects.create(name="AA"))
+            self.availability = self.posting.availability.all()[len(self.posting.availability.all()) - 1]
             self.availability.full_clean()
 
-    def test_posting_many_availabilities_valid(self):
-        old_count = self.posting.availabilities.count()
-        availability = (set(Availability.objects.all()) - set(self.posting.availabilities.all())).pop()
-        self.posting.availabilities.add(availability)
+    def test_posting_many_availability_valid(self):
+        old_count = self.posting.availability.count()
+        availability = (set(Availability.objects.all()) - set(self.posting.availability.all())).pop()
+        self.posting.availability.add(availability)
         self._assert_job_posting_is_valid()
-        self.assertEqual(self.posting.availabilities.count() - old_count, 1)
+        self.assertEqual(self.posting.availability.count() - old_count, 1)
 
     """Location field"""
 

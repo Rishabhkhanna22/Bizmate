@@ -10,10 +10,10 @@ class AvailabilityTestCase(TestCase):
     fixtures = ['hiring/tests/fixtures/preferences.json']
 
     def setUp(self):
-        self.availabilities = Availability.objects.all()
+        self.availability = Availability.objects.all()
 
-    def test_valid_availabilities(self):
-        for availability in self.availabilities:
+    def test_valid_availability(self):
+        for availability in self.availability:
             try:
                 availability.full_clean()
             except (ValidationError):
@@ -25,12 +25,12 @@ class AvailabilityTestCase(TestCase):
             a.full_clean()
 
     def test_availability_default_FT(self):
-        self.availabilities.delete()
+        self.availability.delete()
         a = Availability.objects.create()
         self.assertEqual(a.name, "FT")
 
     def test_availability_to_str(self):
-        a = self.availabilities.get(name="FT")
+        a = self.availability.get(name="FT")
         self.assertEqual(str(a), Availability.AvailabilityChoices("FT").label)
 
     def test_availability_unique(self):

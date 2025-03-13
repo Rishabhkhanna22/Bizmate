@@ -48,10 +48,10 @@ class JobPostingsViewTestCase(TestCase):
         self.assertNotContains(response, "Doe Company - Worker")
 
     def test_job_postings_availability_filter(self):
-        response = self.client.get(f"{self.url}?availabilities__in=1")
+        response = self.client.get(f"{self.url}?availability__in=1")
         self.assertContains(response, "Facebook - Software Engineer")
         self.assertNotContains(response, "Doe Company - Worker")
-        response = self.client.get(f"{self.url}?availabilities__in=1&availabilities__in=2")
+        response = self.client.get(f"{self.url}?availability__in=1&availability__in=2")
         self.assertContains(response, "Facebook - Software Engineer")
         self.assertNotContains(response, "Doe Company - Worker")
 
@@ -158,7 +158,7 @@ class JobPostingsViewTestCase(TestCase):
 
 #     def test_job_postings_availability_filter(self):
 #         self.show_filters()
-#         self.driver.find_element(By.ID, "id_availabilities__in_0").click()
+#         self.driver.find_element(By.ID, "id_availability__in_0").click()
 #         self.filter_button.click()
 #         listings = self.driver.find_elements(By.CLASS_NAME, "card")
 #         self.assertEqual(len(listings), 1)

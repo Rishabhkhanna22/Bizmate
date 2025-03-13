@@ -36,7 +36,7 @@ def recommend_jobs(jobseeker, top_n=5):
             "description": job.description,
             "skills": job.description,
             "sector": job.sector.name if job.sector else "OT",
-            "availability": job.availabilities.all()[0].name if job.availabilities.exists() else "FT",
+            "availability": job.availability.all()[0].name if job.availability.exists() else "FT",
             "location": job.location.code if job.location else 1,
             "education": job.minimum_criteria.level if job.minimum_criteria else 0
         })
