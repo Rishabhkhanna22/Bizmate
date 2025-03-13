@@ -5,6 +5,7 @@ from django.contrib.auth.models import User
 from hiring.forms import CreateJobForm
 from hiring.models import JobPosting, Employer
 
+
 class ListEmployerJobsTestCase(TestCase):
 
     fixtures = [
@@ -23,8 +24,8 @@ class ListEmployerJobsTestCase(TestCase):
     def test_get_list_employer_job(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'list_employer_jobs.html')
-        
+        self.assertTemplateUsed(response, 'jobposting_list.html')
+
         self.assertIn('job_postings', response.context)
         job_postings = response.context['job_postings']
         self.assertTrue(job_postings.exists())
@@ -35,7 +36,7 @@ class ListEmployerJobsTestCase(TestCase):
         self.client.logout()
         self.client.login(username="@bobsmith", password='Password123')
         response = self.client.get(self.url, follow=True)
-        
+
         expected_redirect_url = reverse('dashboard')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
@@ -46,16 +47,14 @@ class ListEmployerJobsTestCase(TestCase):
             company_name="The Jane Company",
             about="Making the Janes famous"
         )
-        
+
         self.client.logout()
         self.client.login(username="@janedoe", password='Password123')
-        
+
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'list_employer_jobs.html')
-        
+        self.assertTemplateUsed(response, 'jobposting_list.html')
+
         self.assertIn('job_postings', response.context)
         job_postings = response.context['job_postings']
         self.assertFalse(job_postings.exists())
-        
-        

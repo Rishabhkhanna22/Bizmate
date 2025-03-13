@@ -27,11 +27,10 @@ urlpatterns = [
     path('invite_job_for_jobseeker/<int:jobseeker_id>/', views.invite_job_for_jobseeker, name='invite_job_for_jobseeker'),
     path('send_job_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
 
-
     path('create_job/',views.create_job, name='create_job'),
     path('edit_job/<int:job_id>/',views.edit_job, name='edit_job'),
     path('jobs/<int:pk>/', views.JobPostingDetailView.as_view(), name='job_detail'),
-    path('job_postings/', views.JobPostingsView.as_view(), name='job_postings'),
+    path('job_postings/', views.JobPostingListView.as_view(), name='job_postings'),
 
     path('jobs/<int:job_id>/add_to_favourites/', views.add_to_favourites, name='add_to_favourites'),
     path('jobs/<int:job_id>/remove_from_favourites/', views.remove_from_favourites, name='remove_from_favourites'),
@@ -55,7 +54,7 @@ urlpatterns = [
     path('employer/saved/', views.saved_jobseekers, name='saved_jobseekers'),
     path('employer/save/<int:jobseeker_id>/', views.save_jobseeker, name='save_jobseeker'),
     path('employer/unsave/<int:jobseeker_id>/', views.unsave_jobseeker, name='unsave_jobseeker'),
-    path('list_employer_jobs/', views.list_employer_jobs, name='list_employer_jobs'),
+    path('list_employer_jobs/', views.EmployerJobPostingListView.as_view(), name='list_employer_jobs'),
 
     path('', include('pwa.urls')),
 ]

@@ -1,16 +1,18 @@
 {% extends 'base.html' %}
-{% block title %}Job Postings{% endblock %}
+{% block title %}{{ title|default:"Job Postings" }}{% endblock %}
 {% block content %}
 <div class="container mt-5">
     <div class="row">
-        <h3 class="mb-4">Job Postings</h3>
-        {% include "partials/search_filter_form.html" with filters=True %}
+        <h3 class="mb-4">{{ title|default:"Job Postings" }}</h3>
+        {% if form %}
+            {% include "partials/search_filter_form.html" with filters=True %}
+        {% endif %}
         {% for job in object_list %}
             {% include "partials/job_posting_list_card.html" %}
         {% empty %}
             <div>
                 <div class="border rounded text-center p-3">
-                    No jobs found.
+                    Nothing here yet.
                 </div>
             </div>
         {% endfor %}

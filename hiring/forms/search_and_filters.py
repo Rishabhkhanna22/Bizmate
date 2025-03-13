@@ -46,7 +46,7 @@ class SearchJobseekerForm(forms.Form):
 
 
 class FilterJobPostingsForm(forms.Form):
-    """Form for filtering and sorting job postings in JobPostingsView."""
+    """Form for filtering and sorting job postings in JobPostingListView."""
 
     sector = forms.ModelChoiceField(queryset=Sector.objects.all(), empty_label="Any", required=False)
     availabilities__in = forms.ModelMultipleChoiceField(

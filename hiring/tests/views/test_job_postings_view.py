@@ -5,7 +5,8 @@ from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.urls import reverse
 from django.contrib.auth.models import User
 
-class JobPostingsViewTestCase(TestCase):
+
+class JobPostingListViewTestCase(TestCase):
     """Test job postings view."""
 
     fixtures = [
@@ -23,7 +24,7 @@ class JobPostingsViewTestCase(TestCase):
     def test_job_postings_view(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "job_postings.html")
+        self.assertTemplateUsed(response, "jobposting_list.html")
 
         self.assertContains(response, "Facebook - Software Engineer")
         self.assertContains(response, "Doe Company - Worker")
@@ -102,7 +103,7 @@ class JobPostingsViewTestCase(TestCase):
 # from selenium.webdriver.support import expected_conditions as EC
 # from hiring.tests.helpers.selenium import create_web_driver
 
-# class JobPostingsViewStaticLiveServerTestCase(StaticLiveServerTestCase):
+# class JobPostingListViewStaticLiveServerTestCase(StaticLiveServerTestCase):
 #     """Test job postings view using Selenium."""
 
 #     fixtures = [
