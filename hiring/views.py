@@ -308,7 +308,12 @@ class JobPostingListView(ListView):
         return queryset.distinct()
 
     def get_context_data(self, **kwargs):
-        return {**super().get_context_data(), "form": FilterJobPostingsForm(self.request.GET)}
+        context = super().get_context_data()
+        context["form"] = FilterJobPostingsForm(self.request.GET)
+        if created_by_id := self.request.GET.get("created_by_id"):
+            company_name = get_object_or_404(Company, employer__user_id=created_by_id).name
+            context["title"] = f"{company_name}'s Job Postings"
+        return context
 
 
 class EmployerJobPostingListView(UserIsEmployerMixin, JobPostingListView):

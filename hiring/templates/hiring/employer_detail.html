@@ -7,7 +7,7 @@
             {% if object.profile_picture %}
                 <img src="{{ object.profile_picture.url }}" class="object-fit-contain mb-1" style="height: 100px;">
             {% endif %}
-            <h2 class="card-title">{{ object.company_name.name }} {{ object.user.first_name }} {{ object.user.last_name }}</h2>
+            <h2 class="card-title">{{ object.company_name.name }} ({{ object.user.first_name }} {{ object.user.last_name }})</h2>
             <p class="card-text">{{ object.about }}</p>
             <a
                 href="{% url 'job_postings' %}?created_by_id={{ employer.user_id }}"
