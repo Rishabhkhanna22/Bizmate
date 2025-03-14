@@ -1,0 +1,101 @@
+from django.contrib.auth.models import User
+from django.db.models import Q
+from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse, reverse_lazy
+from django.views.generic.detail import DetailView
+from django.views.generic.list import ListView
+from django.views.generic.edit import FormView, DeleteView
+
+from hiring.forms import (
+    RatingForm, FilterRatingForm
+)
+from hiring.models import (
+    Jobseeker, Employer, Company, Rating
+)
+from hiring.helpers import (
+    UserIsJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin, UserRoleMixin,
+    
+)
+
+class RatingFormView(UserIsJobseekerMixin, FormView):
+    template_name = "rating_form.html"
+    model = Rating
+    form_class = RatingForm
+
+    def setup(self, request, *args, **kwargs):
+        super().setup(request, *args, **kwargs)
+        self.jobseeker = Jobseeker.objects.get(user=self.request.user)
+        self.company = get_object_or_404(Company, pk=self.kwargs['company_id'])
+
+    def form_valid(self, form):
+        rating = form.save(commit=False)
+        rating.jobseeker = self.jobseeker
+        rating.company = self.company
+        rating.save()
+        return redirect(rating.get_absolute_url())
+
+    
+    def get_context_data(self, **kwargs):
+        return {**super().get_context_data(**kwargs), 'company': self.company}
+
+    def get_form_kwargs(self):
+        form_kwargs = super().get_form_kwargs()
+        
+        if (Rating.objects.filter(jobseeker=self.jobseeker, company=self.company).exists()):
+            form_kwargs['instance'] = Rating.objects.get(jobseeker=self.jobseeker, company=self.company)
+        
+        return form_kwargs
+
+class RatingDetailView(UserRoleMixin, DetailView):
+    queryset = Rating.objects.all()
+
+class RatingListView(UserRoleMixin, ListView):
+    model = Rating
+    paginate_by = 25
+    #template_name = ''
+
+    def get_ordering(self):
+        return self.request.GET.get("sort", "-created_at")
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        # Title and description
+        if query := self.request.GET.get("query"):
+            queryset = queryset.filter(Q(company__name__icontains=query))
+        # Filters
+        if (form := FilterRatingForm(self.request.GET)).is_valid():
+            queryset = queryset.filter(**form.cleaned_data)
+        else:
+            return self.model.objects.none()
+        
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        return {**super().get_context_data(), "form": FilterRatingForm(self.request.GET)}
+
+class CompanyRatingListView(UserIsEmployerMixin, RatingListView):
+
+    def get_queryset(self):
+        return super().get_queryset().filter(company=self.request.user.employer.company_name)
+
+    def get_context_data(self, **kwargs):
+        return {**super().get_context_data(), "title": f'Ratings for {self.request.user.employer.company_name.name}'}
+
+class JobseekerRatingListView(UserIsJobseekerMixin, RatingListView):
+
+    def get_queryset(self):
+        return super().get_queryset().filter(jobseeker=self.request.user.jobseeker)
+
+    def get_context_data(self, **kwargs):
+        return {**super().get_context_data(), "title": "My Ratings"}
+
+class DeleteRatingView(UserIsNotEmployerMixin, DeleteView):
+    model = Rating
+    success_url = reverse_lazy('list_rating')
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if jobseeker := self.request.user.jobseeker:
+            return queryset.filter(jobseeker=jobseeker)
+        else:
+            return queryset

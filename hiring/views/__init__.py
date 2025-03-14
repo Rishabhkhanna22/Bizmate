@@ -6,3 +6,4 @@ from hiring.views.job_view import *
 from hiring.views.notification_view import *
 from hiring.views.profile import *
 from hiring.views.recommendations_view import *
+from hiring.views.rating_views import *
