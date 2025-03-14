@@ -56,6 +56,13 @@ urlpatterns = [
     path('employer/unsave/<int:jobseeker_id>/', views.unsave_jobseeker, name='unsave_jobseeker'),
     path('list_employer_jobs/', views.EmployerJobPostingListView.as_view(), name='list_employer_jobs'),
 
+    path('rate/<int:company_id>/', views.RatingFormView.as_view(), name='rate_company'),
+    path('rating/<int:pk>/view/', views.RatingDetailView.as_view(), name='rating_view'),
+    path('rating/list/', views.RatingListView.as_view(), name='list_rating'),
+    path('company_rating/', views.CompanyRatingListView.as_view(), name='list_company_rating'),
+    path('jobseeker_rating/', views.JobseekerRatingListView.as_view(), name='list_jobseeker_rating'),
+    path('rating/<int:pk>/delete/', views.DeleteRatingView.as_view(), name='delete_rating'),
+
     path('', include('pwa.urls')),
 ]
 
