@@ -20,6 +20,7 @@ class Command(BaseCommand):
     """Command to (unseed and) seed database."""
 
     ADMIN_USER_COUNT = 5
+    JOBSEEKER_COUNT = 50
     DEFAULT_PASSWORD = "Password123"
     help = 'Seed the database with sample data'
     
@@ -49,6 +50,7 @@ class Command(BaseCommand):
 
         self.install_fixtures()
         self.create_admin_users()
+        self.create_jobseekers()
 
         # # Create job postings 
         # self.stdout.write(self.style.SUCCESS("Creating job postings..."))
@@ -82,7 +84,10 @@ class Command(BaseCommand):
             "last_name": last_name,
         }
 
-    def create_user(self, data):
+    def create_user(self, data=None):
+        if data is None:
+            data = self.generate_user_data()
+
         try:
             return User.objects.create_user(**{**data, "password": self.DEFAULT_PASSWORD})
         except:
@@ -92,21 +97,19 @@ class Command(BaseCommand):
         for i in range(self.ADMIN_USER_COUNT):
             self.create_user({**self.generate_user_data(), "is_superuser": True, "is_staff": True})
 
-    def create_jobseeker_user(self, data=None):
-        if data is None:
-            data = self.generate_user_data()
-        user = self.create_user(data)
-        Jobseeker.objects.create(
-            user=user,
-            sector=Sector.objects.order_by("?").first(),
-            availability=Availability.objects.order_by("?").first(),
-            location=Location.objects.order_by("?").first(),
-            education=Education.objects.order_by("?").first(),
-            experience="Python, Django, JavaScript",
-            skills="Teamwork, Communication",
-            cv_file=None,
-        )
-        return user
+    def create_jobseekers(self):
+        for i in range(self.JOBSEEKER_COUNT):
+            if (user := self.create_user()) is not None:
+                Jobseeker.objects.create(
+                    user=user,
+                    sector=Sector.objects.order_by("?").first(),
+                    availability=Availability.objects.order_by("?").first(),
+                    location=Location.objects.order_by("?").first(),
+                    education=Education.objects.order_by("?").first(),
+                    experience="Python, Django, JavaScript",
+                    skills="Teamwork, Communication",
+                    cv_file=None,
+                )
 
     def create_users(self):
         users = []
