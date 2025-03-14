@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Rate Company{% endblock %}
+{% block content %}
+{% if user.is_authenticated %}
+    <div class="container mt-5">
+        <div class="row">
+            <h3>Rate {{ company.name }}</h3>
+            <form method="post" action="{% url 'rate_company' company.id%}">
+                {% csrf_token %}
+                {% include "partials/form_fields.html" %}
+                <button class="btn btn-primary" type="submit">Submit</button>
+            </form>
+        </div>
+    </div>
+{% else %}
+    <p>You are not logged in.</p>
+{% endif %}
+{% endblock %}

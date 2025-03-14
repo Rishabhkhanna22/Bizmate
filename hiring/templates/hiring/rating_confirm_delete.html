@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Rating{% endblock %}
+{% block content %}
+{% if user.is_authenticated %}
+    <div class="container mt-5">
+        <div class="row">
+            <h3>Rating for {{ object.company.name }}</h3>
+            <p>{{ object.value }} Stars</p>
+            <p>Last Updated At: {{ object.updated_at }}</p>
+            <p>Created At: {{ object.created_at }}</p>
+        </div>
+        <form method="post" action="{{ request.path }}">
+            {% csrf_token %}
+            <button class="btn btn-primary" type="submit">Delete Rating</button>
+        </form>
+    </div>
+{% else %}
+    <p>You are not logged in.</p>
+{% endif %}
+{% endblock %}
