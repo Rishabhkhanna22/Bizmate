@@ -324,11 +324,11 @@ class EmployerListView(UserIsJobseekerMixin, ListView):
     model = Employer
     template_name = "employer_list.html"
     paginate_by = 25
-    ordering = ["company_name"]
+    ordering = ["company_name__name"]
 
     def get_queryset(self):
         if query := self.request.GET.get("query"):
-            return super().get_queryset().filter(company_name__icontains=query)
+            return super().get_queryset().filter(company_name__name__icontains=query)
         return super().get_queryset()
 
 

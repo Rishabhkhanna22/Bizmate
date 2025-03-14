@@ -81,6 +81,19 @@ class EmployerTestCase(TestCase):
         self.employer.about = "x" * 100000
         self._assert_employer_is_valid()
 
+    """Is Manager field"""
+
+    def test_employer_is_manager_is_bool(self):
+        self.assertIsInstance(self.employer.is_manager, bool)
+
+    def test_employer_null_is_manager_invalid(self):
+        self.employer.is_manager = None
+        self._assert_employer_is_invalid()
+
+    def test_employer_opposite_is_manager_valid(self):
+        self.employer.is_manager = not self.employer.is_manager
+        self._assert_employer_is_valid()
+
     """Saved jobseekers field"""
 
     def test_employer_saved_jobseekers_are_jobseekers(self):

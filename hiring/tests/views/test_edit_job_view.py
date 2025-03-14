@@ -19,7 +19,7 @@ class EditJobTestCase(TestCase):
         self.url = reverse('edit_job', args=[self.job.id])
         self.form_input = {
             "title": "Worker2",
-            "company": 1,
+            "str_company": "Doe Company",
             "description": "Work in our company to earn money and do a job.",
             "salary": "30000",
             "sector": 1,

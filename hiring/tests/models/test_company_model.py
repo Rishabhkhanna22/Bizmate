@@ -57,6 +57,27 @@ class CompanyTestCase(TestCase):
         self.company.description = "x" * 100000
         self._assert_company_is_valid()
 
+    """Access token field"""
+
+    def test_company_access_token_is_str(self):
+        self.assertIsInstance(self.company.access_token, str)
+
+    def test_company_blank_access_token_invalid(self):
+        self.company.access_token = ""
+        self._assert_company_is_invalid()
+
+    def test_company_null_access_token_invalid(self):
+        self.company.access_token = None
+        self._assert_company_is_invalid()
+
+    def test_company_access_token_equal_100_valid(self):
+        self.company.access_token = "x" * 100
+        self._assert_company_is_valid()
+
+    def test_company_access_token_gt_100_invalid(self):
+        self.company.access_token = "x" * 101
+        self._assert_company_is_invalid()
+
     """Helpers"""
 
     def _assert_company_is_valid(self):

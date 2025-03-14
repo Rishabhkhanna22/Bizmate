@@ -78,27 +78,23 @@ class EditProfileViewTestCase(TestCase):
     def test_post_edit_profile_view_as_employer(self):
         self.client.login(username="@johndoe", password="Password123")
         data = {
-            'company_name': 'John Company',
             'about': 'Being a company'
         }
         response = self.client.post(self.url, data, follow=True)
         expected_redirect_url = reverse('dashboard')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
-        self.assertEqual(Employer.objects.first().company_name, 'John Company')
         self.assertEqual(Employer.objects.first().about, 'Being a company')
 
     def test_post_invalid_data_as_employer(self):
         self.client.login(username="@johndoe", password="Password123")
         data = {
-            'company_name': 'x' * 51,
             'about': 'Being a company'
         }
         response = self.client.post(self.url, data)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'edit_profile.html')
 
-        self.assertEqual(Employer.objects.first().company_name, 'Doe Company')
         self.assertEqual(Employer.objects.first().about, 'test')
 
         self.assertIn('form', response.context)

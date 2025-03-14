@@ -22,7 +22,8 @@
         "pk": 1,
         "fields": {
             "name": "Doe Company",
-            "description": "Company created by Doe in 1977"
+            "description": "Company created by Doe in 1977",
+            "access_token": "h-t3cUCXr0azJeLAgzD8R5KG_3jIpmj2zWrOjeprxXI"
         }
     },
     {
@@ -33,6 +34,7 @@
             "profile_picture": "",
             "company_name": 1,
             "about": "test",
+            "is_manager": true,
             "saved_jobseekers": []
         }
     },
@@ -59,7 +61,8 @@
         "pk": 2,
         "fields": {
             "name": "Meta",
-            "description": "Company created by Meta in 2021 rebranded from facebook"
+            "description": "Company created by Meta in 2021 rebranded from facebook",
+            "access_token": "jt7gXfc8FvjicG4u3fSsT9VGG0b07g0Vwf15rCsL6-s"
         }
     },
     {
@@ -70,6 +73,7 @@
             "profile_picture": "",
             "company_name": 2,
             "about": "test",
+            "is_manager": true,
             "saved_jobseekers": []
         }
     },

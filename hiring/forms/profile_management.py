@@ -7,7 +7,7 @@ class EmployerProfileForm(forms.ModelForm):
 
     class Meta:
         model = Employer
-        fields = ['company_name', 'about', 'profile_picture']
+        fields = ['about', 'profile_picture']
 
 
 class JobseekerProfileForm(forms.ModelForm):

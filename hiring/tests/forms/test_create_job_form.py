@@ -5,7 +5,7 @@ from django import forms
 
 import datetime
 
-from hiring.models import JobPosting, Sector, Availability, Location, Education
+from hiring.models import JobPosting, Sector, Availability, Location, Education, Company
 from hiring.forms import CreateJobForm
 
 class CreateJobFormTestCase(TestCase):
@@ -21,9 +21,10 @@ class CreateJobFormTestCase(TestCase):
         self.availability_ft = Availability.objects.get_or_create(name="FT")[0]
         self.sector_ot = Sector.objects.get_or_create(name="OT")[0]
         self.location_8 = Location.objects.get_or_create(code=8)[0]
+        self.company = Company.objects.get_or_create(name="Doe Company")[0]
         self.form_data = {
             "title": "Worker",
-            "company": "Doe Company",
+            "str_company": self.company.name,
             "description": "Work in our company to earn money and do a job.",
             "availabilities": [self.availability_ft],
             "sector": self.sector_ot,
@@ -49,7 +50,7 @@ class CreateJobFormTestCase(TestCase):
         form = CreateJobForm()
         expected_fields = {
             "title": forms.CharField,
-            "company": forms.CharField,
+            "str_company": forms.CharField,
             "description": forms.CharField,
             "salary": forms.IntegerField,
             "sector": forms.ModelChoiceField,
@@ -89,14 +90,14 @@ class CreateJobFormTestCase(TestCase):
     def test_overshort_title_invalid(self):
         self.assertFieldInvalid(field="title", value='x' * 3)
 
-    def test_blank_company_invalid(self):
-        self.assertFieldInvalid(field="company", value="")
+    def test_null_str_company_invalid(self):
+        self.assertFieldInvalid(field="str_company", value=None)
 
-    def test_null_company_invalid(self):
-        self.assertFieldInvalid(field="company", value=None)
+    def test_blank_str_company_invalid(self):
+        self.assertFieldInvalid(field="str_company", value="")
 
-    def test_overlong_company_invalid(self):
-        self.assertFieldInvalid(field="company", value='x' * 101)
+    def test_unexisting_str_company_invalid(self):
+        self.assertFieldInvalid(field="str_company", value="abcde")
 
     def test_blank_description_invalid(self):
         self.assertFieldInvalid(field="description", value="")

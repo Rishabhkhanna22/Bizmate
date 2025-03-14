@@ -1,15 +1,14 @@
 from django import forms
-from hiring.models import JobPosting, Application
+from hiring.models import JobPosting, Application, Company
 
 
 class CreateJobForm(forms.ModelForm):
-    company = forms.CharField(max_length=100)
+    str_company = forms.CharField(max_length=100)
 
     class Meta:
         model = JobPosting
         fields = [
             'title',
-            'company',
             'description',
             'salary',
             'sector',
@@ -22,11 +21,13 @@ class CreateJobForm(forms.ModelForm):
             'availabilities': forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
         }
 
-    def clean_company(self):
-        company = self.cleaned_data.get('company', '').strip()
-        if not company:
+    def clean_str_company(self):
+        company_name = self.cleaned_data.get('str_company', '').strip()
+        if not company_name:
             raise forms.ValidationError("Company name cannot be empty.")
-        return company
+        elif not Company.objects.filter(name=company_name).exists():
+            raise forms.ValidationError("Company does not exist.")
+        return company_name
 
     def clean(self):
         minimum_criteria = self.cleaned_data.get("minimum_criteria")
@@ -38,8 +39,8 @@ class CreateJobForm(forms.ModelForm):
 
     def save(self, commit=True):
         jobposting = super().save(commit=False)
-        company = self.cleaned_data.get('company')
-        company, created = Company.objects.get_or_create(name=company)
+        company_name = self.cleaned_data['str_company'].strip()
+        company = Company.objects.get(name=company_name)
         jobposting.company = company
 
         if commit:
