@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 from django.db.models import Count, Max
 from django.shortcuts import render, redirect, get_object_or_404
 from hiring.models import Jobseeker, Employer, JobPosting, Application,Sector, Company, AdminActivityLog
-from hiring.helpers import redirect_if_user_not_admin, get_company_counts, get_sector_counts
+from hiring.helpers import redirect_if_user_not_admin, get_company_counts, get_sector_counts, log_admin_action
 
 @redirect_if_user_not_admin
 def admin_dashboard(request):
@@ -35,6 +35,9 @@ def delete(request, model, id):
         return redirect('admin_dashboard')
 
     object = get_object_or_404(model_mapping[model], id=id)
+
+    log_admin_action(request.user, 'DELETE', object)
+    
     if model != 'job_posting':
         # Delete user it inherits
         User.objects.get(id=object.user.id).delete()
@@ -56,6 +59,8 @@ def toggle_active(request, user_id, choice):
         user.is_active = False
         message = "User made inactive"
     user.save()
+
+    log_admin_action(request.user, choice.capitalize(), getattr(user, 'jobseeker', None) or getattr(user, 'employer', None))
 
     messages.success(request, message)
     return redirect('admin_dashboard')
