@@ -24,8 +24,9 @@ from hiring.helpers import (
     redirect_if_user_logged_in, redirect_if_user_not_employer, redirect_if_user_not_jobseeker, redirect_if_user_not_admin, redirect_if_user_is_jobseeker,
     UserIsJobseekerMixin, UserIsNotJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin, UserRoleMixin,
     parse_cv,
-    recommend_employers, recommend_jobs, #recommend_jobseekers_for_employer,
+    recommend_employers, recommend_jobs, recommend_jobseekers
 )
+
 
 
 @redirect_if_user_logged_in
@@ -309,7 +310,12 @@ class JobPostingListView(ListView):
         return queryset.distinct()
 
     def get_context_data(self, **kwargs):
-        return {**super().get_context_data(), "form": FilterJobPostingsForm(self.request.GET)}
+        context = super().get_context_data()
+        context["form"] = FilterJobPostingsForm(self.request.GET)
+        if created_by_id := self.request.GET.get("created_by_id"):
+            company_name = get_object_or_404(Company, employer__user_id=created_by_id).name
+            context["title"] = f"{company_name}'s Job Postings"
+        return context
 
 
 class EmployerJobPostingListView(UserIsEmployerMixin, JobPostingListView):
@@ -415,7 +421,21 @@ def employer_recommendations(request):
     
     return render(request, "employer_recommendations.html", {"employers": employers})
 
-@redirect_if_user_not_admin
+@login_required
+def jobseeker_recommendations(request):
+    if not Employer.objects.filter(user=request.user).exists():
+        return redirect("dashboard")
+    
+    try:
+        employer = Employer.objects.get(user=request.user)
+    except Employer.DoesNotExist:
+        return render(request, "jobseeker_recommendations.html", {"jobseekers": [], "error": "Employer profile not found!"})
+
+    jobseekers = recommend_jobseekers(employer)
+    
+    return render(request, "jobseeker_recommendations.html", {"jobseekers": jobseekers})
+
+
 def admin_dashboard(request):
     jobseekers = Jobseeker.objects.all()
     employers = Employer.objects.all()

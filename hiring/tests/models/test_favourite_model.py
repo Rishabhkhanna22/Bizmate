@@ -5,7 +5,7 @@ from django.db.utils import IntegrityError
 
 from datetime import datetime
 
-from hiring.models import Favourite, Jobseeker, JobPosting
+from hiring.models import Favourite, Jobseeker, JobPosting, Company
 
 class FavouriteTestCase(TestCase):
     """Tests for Favourite model."""
@@ -19,7 +19,8 @@ class FavouriteTestCase(TestCase):
     def setUp(self):
         self.user = User.objects.get(username="@thedon")
         self.jobseeker = Jobseeker.objects.get(user=self.user)
-        self.posting = JobPosting.objects.get(company="Doe Company")
+        self.company = Company.objects.get(name="Doe Company")
+        self.posting = JobPosting.objects.get(company=self.company)
         self.favourite = Favourite.objects.create(job_seeker=self.jobseeker, job_posting=self.posting)
 
     def test_favourite_is_valid(self):
@@ -75,7 +76,7 @@ class FavouriteTestCase(TestCase):
             self.favourite.job_posting = True
 
     def test_favourite_other_job_posting_valid(self):
-        self.favourite.job_posting = JobPosting.objects.get(company="Facebook") if self.favourite.job_posting.company != "Facebook" else JobPosting.objects.get(company="Doe Company")
+        self.favourite.job_posting = JobPosting.objects.get(company=self.company) if self.favourite.job_posting.company != "Facebook" else JobPosting.objects.get(company="Doe Company")
         self._assert_favourite_is_valid()
 
     def test_favourite_delete_job_posting_jobposting_deletes_favourite(self):

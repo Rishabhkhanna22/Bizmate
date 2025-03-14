@@ -2,7 +2,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.contrib.auth.models import User
 
-class AdminDashboardViewCase(TestCase):
+class AdminDashboardViewTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',

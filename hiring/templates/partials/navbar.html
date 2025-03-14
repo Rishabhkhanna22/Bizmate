@@ -29,17 +29,26 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" href="{% url 'view_favourites' %}">
-                                    <i class="bi bi-heart d-lg-none"></i>&ensp;Favourites
+                                    <i class="bi bi-heart-fill d-lg-none"></i>&ensp;Favourites
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            <li class="nav-item dropdown d-none d-lg-flex">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                    Recommendations
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{% url 'job_recommendations' %}">Job</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'employer_recommendations' %}">Employer</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item d-lg-none">
                                 <a class="nav-link" href="{% url 'job_recommendations' %}">
-                                    <i class="bi bi-star d-lg-none"></i>&ensp;Job Recommendations
+                                    <i class="bi bi-star-fill d-lg-none"></i>&ensp;Job Recommendations
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            <li class="nav-item d-lg-none">
                                 <a class="nav-link" href="{% url 'employer_recommendations' %}">
-                                    <i class="bi bi-star d-lg-none"></i>&ensp;Employer Recommendations
+                                    <i class="bi bi-star-fill d-lg-none"></i>&ensp;Employer Recommendations
                                 </a>
                             </li>
                             <li class="nav-item">
@@ -70,7 +79,7 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" href="#">
-                                    <i class="bi bi-star d-lg-none"></i>&ensp;Recommendations
+                                    <i class="bi bi-star d-lg-none"></i>&ensp;Job Seeker Recommendations
                                 </a>
                             </li>
                             <li class="nav-item">
@@ -78,7 +87,25 @@
                                     <i class="bi bi-bookmark d-lg-none"></i>&ensp;Saved Job Seekers
                                 </a>
                             </li>
+                        {% elif user.is_staff %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'search_jobseeker' %}">Jobseekers</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'job_postings' %}">Job Postings</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'employer_list' %}">Employers</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'activity_log' %}">History</a>
+                            </li>
                         {% endif %}
+                        <li class="nav-item d-lg-none">
+                            <a class="nav-link" href="{% url 'notifications' %}">
+                                <i class="bi bi-bell-fill"></i>&ensp;Notifications
+                            </a>
+                        </li>
                         <li class="nav-item d-lg-none">
                             <a class="nav-link" href="{% url 'edit_profile' %}">
                                 <i class="bi bi-person-fill"></i>&ensp;Profile
@@ -101,6 +128,7 @@
                                 {{ user.first_name }}{% if user.employer %} ({{ user.employer.company_name }}){% endif %}
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{% url 'notifications' %}">Notifications</a></li>
                                 <li><a class="dropdown-item" href="{% url 'edit_profile' %}">Profile</a></li>
                                 <li>
                                     <form method="post" action="{% url 'logout' %}">

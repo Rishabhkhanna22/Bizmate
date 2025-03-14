@@ -42,6 +42,8 @@ urlpatterns = [
 
     path("jobrecommendations/", views.job_recommendations, name="job_recommendations"),
     path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
+    path('jobseeker_recommendations/', views.jobseeker_recommendations, name='jobseeker_recommendations'),
+
 
     path('search_jobseeker/', views.SearchJobseekerView.as_view(), name='search_jobseeker'),
     path('jobseeker/<int:pk>/', views.JobseekerDetailView.as_view(), name='jobseeker_details'),
@@ -62,6 +64,13 @@ urlpatterns = [
     path('company_rating/', views.CompanyRatingListView.as_view(), name='list_company_rating'),
     path('jobseeker_rating/', views.JobseekerRatingListView.as_view(), name='list_jobseeker_rating'),
     path('rating/<int:pk>/delete/', views.DeleteRatingView.as_view(), name='delete_rating'),
+    path('view_applicants/', views.view_applicants, name='view_applicants'),
+
+    #path('messages/', views.message_list, name='message_list'),  
+    #path('messages/<int:user_id>/', views.conversation_detail, name='message_detail'),  
+    #path('messages/send/<int:user_id>/', views.send_message, name='send_message'),
+    #path('messages/start/', views.start_conversation, name='start_conversation'),
+    path('activity_log/', views.activity_log_view, name='activity_log'),
 
     path('', include('pwa.urls')),
 ]
