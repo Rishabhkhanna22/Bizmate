@@ -1,5 +1,6 @@
 from django.db import models
 from django.core.validators import MaxValueValidator
+from django.urls import reverse
 
 
 class Company(models.Model):
@@ -18,6 +19,8 @@ class Rating(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        unique_together = ['jobseeker', 'company']
+        
 
     @classmethod
     def from_db(cls, db, field_names, values):
@@ -37,3 +40,5 @@ class Rating(models.Model):
                 raise ValueError("Updating the value of created_at is not allowed")
         super().save(**kwargs)
 
+    def get_absolute_url(self):
+        return reverse('rating_view', args=[self.pk])
