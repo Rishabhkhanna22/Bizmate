@@ -2,6 +2,7 @@
 
 import django.core.validators
 import django.db.models.deletion
+import hiring.models.company
 import django.utils.timezone
 from django.conf import settings
 from django.db import migrations, models
@@ -29,6 +30,7 @@ class Migration(migrations.Migration):
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('name', models.CharField(max_length=100)),
                 ('description', models.TextField(max_length=10000)),
+                ('access_token', models.CharField(default=hiring.models.company.generate_access_token, max_length=100)),
             ],
         ),
         migrations.CreateModel(
@@ -107,6 +109,7 @@ class Migration(migrations.Migration):
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('profile_picture', models.ImageField(blank=True, null=True, upload_to='profile_pics/', verbose_name='Profile Picture')),
                 ('about', models.TextField(max_length=500)),
+                ('is_manager', models.BooleanField(default=False)),
                 ('company_name', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='hiring.company')),
                 ('user', models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL)),
                 ('saved_jobseekers', models.ManyToManyField(related_name='saved_by_employers', to='hiring.jobseeker')),

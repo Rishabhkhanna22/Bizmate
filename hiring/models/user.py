@@ -72,6 +72,7 @@ class Employer(BaseUser):
 
     company_name = models.ForeignKey("Company", on_delete=models.CASCADE)
     about = models.TextField(max_length=500)
+    is_manager = models.BooleanField(default=False)
     saved_jobseekers = models.ManyToManyField(Jobseeker, related_name="saved_by_employers")
 
     class Meta:

@@ -8,7 +8,6 @@ class EmployerProfileFormTestCase(TestCase):
     def setUp(self):
         self.form_data = {
             "profile_picture": None,
-            "company_name": "Tech Corp", 
             "about": "Software company",
         }
     
@@ -21,11 +20,8 @@ class EmployerProfileFormTestCase(TestCase):
     
     def test_form_has_necessary_fields(self):
         form = EmployerProfileForm(data=self.form_data)
-
         self.assertIn('profile_picture', form.fields)
         self.assertTrue(isinstance(form.fields['profile_picture'], forms.ImageField))
-        self.assertIn('company_name', form.fields)
-        self.assertTrue(isinstance(form.fields['company_name'], forms.CharField))
         self.assertIn('about', form.fields)
         self.assertTrue(isinstance(form.fields['about'], forms.CharField))
     
@@ -38,14 +34,8 @@ class EmployerProfileFormTestCase(TestCase):
         form = EmployerProfileForm(data=self.form_data)
         self.assertTrue(form.is_valid())
     
-    def test_blank_company_name_is_invalid(self):
-        self.assertFieldInvalid('company_name', '')
-    
     def test_blank_about_is_invalid(self):
         self.assertFieldInvalid('about', '')
-    
-    def test_null_company_name_is_invalid(self):
-        self.assertFieldInvalid('company_name', None)
     
     def test_null_about_is_invalid(self):
         self.assertFieldInvalid('about', None)

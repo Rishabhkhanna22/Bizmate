@@ -72,32 +72,27 @@ class EditProfileViewTestCase(TestCase):
 
     def test_post_edit_profile_view_as_employer(self):
         self.client.login(username="@johndoe", password="Password123")
-        company, _ = Company.objects.get_or_create(name="John Company")
         data = {
-            'company_name': company.id,  
             'about': 'Being a company'
             }
         response = self.client.post(self.url, data, follow=True)
+        
         if 'form' in response.context:
             print("Form Errors:", response.context['form'].errors)
             expected_redirect_url = reverse('dashboard')
             self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
             employer = Employer.objects.first()
-            self.assertEqual(employer.company_name.id, company.id) 
             self.assertEqual(employer.about, 'Being a company')
 
     def test_post_invalid_data_as_employer(self):
         self.client.login(username="@johndoe", password="Password123")
         employer = Employer.objects.first()
-        old_company_name = employer.company_name
         old_about = employer.about
-        data = {'company_name': 'x' * 51}  
         response = self.client.post(self.url, data)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'edit_profile.html')
         employer.refresh_from_db()
-        self.assertEqual(employer.company_name, old_company_name)  
-        self.assertEqual(employer.about, old_about)  
+        self.assertEqual(employer.about, old_about)
         self.assertIn('form', response.context)
         self.assertIsInstance(response.context['form'], EmployerProfileForm)
         self.assertTrue(response.context['form'].is_bound)

@@ -2,7 +2,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.contrib.auth.models import User
 
-from hiring.models import Jobseeker, Company, Sector, Availability, Location, Education, JobPosting, Favourite, Application
+from hiring.models import Jobseeker, Sector, Availability, Location, Education, JobPosting, Favourite, Application, Company
 
 class JobseekerTestCase(TestCase):
     """Tests for Jobseeker model."""
@@ -33,16 +33,12 @@ class JobseekerTestCase(TestCase):
         self.assertEqual(self.jobseeker._get_fullname, f"{self.jobseeker.user.first_name} {self.jobseeker.user.last_name}")
 
     def test_jobseeker_favourite_jobs(self):
-        meta = Company.objects.get_or_create(name="Meta")[0]
-        doe_company = Company.objects.get_or_create(name="Doe Company")[0]
-        posting = JobPosting.objects.get(company=meta) if self.user.username == "@johndoe" else JobPosting.objects.get(company=doe_company)
+        posting = JobPosting.objects.get(company=2) if self.user.username == "@johndoe" else JobPosting.objects.get(company=1)
         favourite = Favourite.objects.create(job_seeker=self.jobseeker, job_posting=posting)
         self.assertEqual(list(self.jobseeker.favourite_jobs), [posting])
 
     def test_jobseeker_applied_jobs(self):
-        meta = Company.objects.get_or_create(name="Meta")[0]
-        doe_company = Company.objects.get_or_create(name="Doe Company")[0]
-        posting = JobPosting.objects.get(company=meta) if self.user.username == "@johndoe" else JobPosting.objects.get(company=doe_company)
+        posting = JobPosting.objects.get(company=2) if self.user.username == "@johndoe" else JobPosting.objects.get(company=1)
         application = Application.objects.create(jobseeker=self.jobseeker, job_posting=posting)
         self.assertEqual(list(self.jobseeker.applied_jobs), [posting])
 

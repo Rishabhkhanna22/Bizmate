@@ -5,7 +5,6 @@ from django.contrib.auth.models import User
 from hiring.forms import CreateJobForm
 from hiring.models import JobPosting, Employer, Company
 
-
 class ListEmployerJobsTestCase(TestCase):
     """Test job posting list view for employer."""
 

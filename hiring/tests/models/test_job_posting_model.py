@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 
 from datetime import datetime
 
-from hiring.models import JobPosting, Company, Sector, Availability, Location, Education
+from hiring.models import JobPosting, Sector, Availability, Location, Education, Company
 
 class JobPostingTestCase(TestCase):
     """Tests for JobPosting model."""
@@ -17,7 +17,7 @@ class JobPostingTestCase(TestCase):
 
     def setUp(self):
         self.user = User.objects.get(username="@johndoe")
-        self.posting = JobPosting.objects.get(company__name="Doe Company")
+        self.posting = JobPosting.objects.get(company=1)
 
     def test_valid_posting_is_valid(self):
         self._assert_job_posting_is_valid()
@@ -58,16 +58,25 @@ class JobPostingTestCase(TestCase):
 
     """Company field"""
 
-    def test_posting_company_is_str(self):
+    def test_posting_company_is_company(self):
         self.assertIsInstance(self.posting.company, Company)
 
     def test_posting_null_company_invalid(self):
         self.posting.company = None
         self._assert_job_posting_is_invalid()
 
-    def test_posting_company_equal_100_valid(self):
-        self.posting.company = Company.objects.get_or_create(name="abcd")[0]
+    def test_posting_bool_company_invalid(self):
+        with self.assertRaises(ValueError):
+            self.posting.company = True
+
+    def test_posting_other_company_valid(self):
+        self.posting.company = Company.objects.exclude(name=self.posting.company.name)[0]
         self._assert_job_posting_is_valid()
+
+    def test_posting_delete_company_deletes_job_posting(self):
+        old_count = JobPosting.objects.count()
+        self.posting.company.delete()
+        self.assertEqual(old_count - JobPosting.objects.count(), 1)
 
     """Description field"""
 
@@ -299,7 +308,7 @@ class JobPostingTestCase(TestCase):
     # Will only work after setting created_at field to noneditable
     '''
     def test_posting_created_at_auto_now_add(self):
-        posting = JobPosting.objects.create(title="test", company="test", description="test", salary=0, location=Location.objects.get(code=1), created_by=self.user)
+        posting = JobPosting.objects.create(title="test", company=Company.objects.get(name="Doe Company"), description="test", salary=0, location=Location.objects.get(code=1), created_by=self.user)
         self.assertIsNotNone(posting.created_at)
         original_created_at = posting.created_at
         new_datetime = datetime.now()
@@ -324,8 +333,7 @@ class JobPostingTestCase(TestCase):
         self._assert_job_posting_is_valid()
 
     def test_posting_updated_at_auto_now(self):
-        test_company = Company.objects.get_or_create(name="test")[0]
-        posting = JobPosting.objects.create(title="test", company=test_company, description="test", salary=0, location=Location.objects.get(code=1), created_by=self.user)
+        posting = JobPosting.objects.create(title="test", company=Company.objects.get(name="Doe Company"), description="test", salary=0, location=Location.objects.get(code=1), created_by=self.user)
         self.assertIsNotNone(posting.updated_at)
         old_updated_at = posting.updated_at
         posting.title = "test2"
