@@ -20,9 +20,10 @@ class Command(BaseCommand):
     """Command to (unseed and) seed database."""
 
     ADMIN_USER_COUNT = 5
-    JOBSEEKER_COUNT = 50
-    COMPANY_COUNT = 10
-    EMPLOYERS_PER_COMPANY_COUNT = 10
+    JOBSEEKER_COUNT = 10
+    COMPANY_COUNT = 3
+    EMPLOYERS_PER_COMPANY = 3
+    JOB_POSTINGS_PER_COMPANY = 20
     DEFAULT_PASSWORD = "Password123"
     help = 'Seed the database with sample data'
     
@@ -51,14 +52,12 @@ class Command(BaseCommand):
             Favourite.objects.all().delete()
 
         self.install_fixtures()
+        self.get_preferences()
         self.seed_admin_users()
         self.seed_jobseekers()
         self.seed_companies()
         self.seed_employers()
-
-        # # Create job postings 
-        # self.stdout.write(self.style.SUCCESS("Creating job postings..."))
-        # jobs = self.create_jobs(companies, employers)
+        self.seed_job_postings()
 
         # # Create favourites 
         # self.stdout.write(self.style.SUCCESS("Creating favourites..."))
@@ -79,7 +78,15 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("Seeding static data..."))
         management.call_command(loaddata.Command(), "fixtures.json")
 
+    def get_preferences(self):
+        """Get Sector, Availability, Location, Education objects."""
+        self.sectors = Sector.objects.all()
+        self.availabilities = Availability.objects.all()
+        self.locations = Location.objects.all()
+        self.educations = Education.objects.all()
+
     def generate_user_data(self):
+        """Generate random username, email, first name, last name."""
         first_name, last_name = self.fake.first_name(), self.fake.last_name()
         return {
             "username": f"{first_name.lower()}{random.randint(1,1000)}",
@@ -89,6 +96,7 @@ class Command(BaseCommand):
         }
 
     def create_user(self, data=None):
+        """Create a user."""
         if data is None:
             data = self.generate_user_data()
         try:
@@ -143,8 +151,8 @@ class Command(BaseCommand):
         num_companies = len(companies)
         # For each company...
         for i, company in enumerate(companies, start=1):
-            for j in range(1, self.EMPLOYERS_PER_COMPANY_COUNT + 1):
-                print(f"Seeding employer {j}/{self.EMPLOYERS_PER_COMPANY_COUNT} for company {i}/{num_companies}", end="\r")
+            for j in range(1, self.EMPLOYERS_PER_COMPANY + 1):
+                print(f"Seeding employer {j}/{self.EMPLOYERS_PER_COMPANY} for company {i}/{num_companies}", end="\r")
                 # Create a user
                 if (user := self.create_user()) is not None:
                     # Create employer entry (make first employer the manager)
@@ -156,25 +164,36 @@ class Command(BaseCommand):
                     )
                 clear_line()
 
-    # Create job postings for each employer
-    def create_jobs(self, companies, employers):
-        jobs = []
-        for i in range(50):  # Creating 10 job postings
-            job = JobPosting.objects.create(
-                title=f"Job {i+1}",
-                company=companies[random.randint(0, len(companies)-1)],
-                description="This is a sample job description.",
-                salary=random.randint(30000, 100000),
-                sector=Sector.objects.order_by("?").first(),
-                location=Location.objects.order_by("?").first(),
-                minimum_criteria=Education.objects.order_by("?").first(),
-                desired_criteria=Education.objects.order_by("?").first(),
-                application_is_open=True,
-                created_by=employers[random.randint(0, len(employers)-1)].user
-            )
-            jobs.append(job)
-
-        return jobs
+    def seed_job_postings(self):
+        """Seed job postings."""
+        self.stdout.write(self.style.SUCCESS("Seeding job postings..."))
+        companies = Company.objects.exclude(id=1)
+        num_companies = len(companies)
+        # For each company...
+        for i, company in enumerate(companies, start=1):
+            # Get all employers in company
+            employers = company.employer_set.all()
+            for j in range(1, self.JOB_POSTINGS_PER_COMPANY + 1):
+                print(f"Seeding job posting {j}/{self.JOB_POSTINGS_PER_COMPANY} for company {i}/{num_companies}", end="\r")
+                # Create job posting
+                minimum_criteria = random.choice(self.educations)
+                job_posting = JobPosting.objects.create(
+                    title=self.fake.job(),
+                    company=company,
+                    description="\n\n".join(self.fake.texts(
+                        nb_texts=random.choice(range(1, 7)),
+                        max_nb_chars=500,
+                    )),
+                    salary=random.choice(range(20_000, 250_000, 1_000)),
+                    sector=random.choice(self.sectors),
+                    location=random.choice(self.locations),
+                    minimum_criteria=minimum_criteria,
+                    desired_criteria=random.choice(self.educations.filter(level__gte=minimum_criteria.level)),
+                    created_by=random.choice(employers).user,
+                )
+                # Set job availability
+                job_posting.availabilities.set(random.sample(list(self.availabilities), random.randint(0, len(self.availabilities))))
+                clear_line()
 
     # Create favourites for jobseekers
     def create_favourites(self, jobseekers, jobs):
