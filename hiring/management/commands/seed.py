@@ -12,10 +12,25 @@ from hiring.models import (
     Sector, Availability, Location, Education,
 )
 
+USER_FIXTURES = {
+    "admins": [
+        {"username": "john", "email": "john@example.com", "first_name": "John", "last_name": "Doe", "is_superuser": True, "is_staff": True},
+    ],
+    "employers": [
+        {"username": "jane", "email": "jane@example.com", "first_name": "Jane", "last_name": "Doe"},
+        {"username": "zuck", "email": "zuck@example.com", "first_name": "Mark", "last_name": "Zuckerberg"},
+    ],
+    "jobseekers": [
+        {"username": "bob", "email": "bob@example.com", "first_name": "Bob", "last_name": "Smith"},
+    ]
+}
+
 
 class Command(BaseCommand):
     """Command to (unseed and) seed database."""
 
+    USER_COUNT = 100
+    DEFAULT_PASSWORD = "Password123"
     help = 'Seed the database with sample data'
     
     def __init__(self, *args, **kwargs):
@@ -42,10 +57,8 @@ class Command(BaseCommand):
             Application.objects.all().delete()
             Favourite.objects.all().delete()
 
-        # Seed static data 
-        self.stdout.write(self.style.SUCCESS("Seeding static data..."))
-        self.seed_static_data()
-        
+        self.seed_fixtures()
+
         # Create users (jobseekers and employers)
         self.stdout.write(self.style.SUCCESS("Creating users..."))
         companies, jobseekers, employers = self.create_users()
@@ -68,21 +81,45 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS("Seeding completed!"))
 
-    # Seed static data for Sector, Availability, Location, and Education
-    def seed_static_data(self):
-        for sector_code, sector_name in Sector.SectorChoices.choices:
+    def seed_fixtures(self):
+        """Seed static data for User, Sector, Availability, Location, and Education."""
+        self.stdout.write(self.style.SUCCESS("Seeding static data..."))
+
+        for admin in USER_FIXTURES["admins"]:
+            user = self.create_user(admin)
+        for employer in USER_FIXTURES["employers"]:
+            self.create_user(employer)
+        for jobseeker in USER_FIXTURES["jobseekers"]:
+            self.create_user(jobseeker)
+
+        for sector_code in Sector.SectorChoices.values:
             Sector.objects.get_or_create(name=sector_code)
 
-        for availability_code, availability_name in Availability.AvailabilityChoices.choices:
+        for availability_code in Availability.AvailabilityChoices.values:
             Availability.objects.get_or_create(name=availability_code)
 
-        for location_code, location_name in Location.LocationChoices.choices:
+        for location_code in Location.LocationChoices.values:
             Location.objects.get_or_create(code=location_code)
 
-        for education_level, education_name in Education.EducationChoices.choices:
+        for education_level in Education.EducationChoices.values:
             Education.objects.get_or_create(level=education_level)
 
-    # Create users with random names
+    def create_user(self, data=None):
+        if data is None:
+            first_name, last_name = self.fake.first_name(), self.fake.last_name()
+            data = {
+                "username": f"{first_name.lower()}{random.randint(1,1000)}",
+                "email": f"{first_name.lower()}.{last_name.lower()}{random.randint(1, 1000)}@example.com",
+                "first_name": first_name,
+                "last_name": last_name,
+            }
+
+        try:
+            return User.objects.create_user(**{**data, "password": self.DEFAULT_PASSWORD})
+        except:
+            pass
+
+
     def create_users(self):
         users = []
         for i in range(100):
