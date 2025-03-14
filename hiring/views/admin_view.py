@@ -59,3 +59,8 @@ def toggle_active(request, user_id, choice):
 
     messages.success(request, message)
     return redirect('admin_dashboard')
+
+@redirect_if_user_not_admin
+def activity_log_view(request):
+    logs = AdminActivityLog.objects.all().order_by('-timestamp')
+    return render(request, 'activity_log.html', {'logs': logs})
