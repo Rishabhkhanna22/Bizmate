@@ -12,6 +12,7 @@ class EmployerProfileForm(forms.ModelForm):
 
 class JobseekerProfileForm(forms.ModelForm):
     profile_picture = forms.ImageField(required=False)
+    cv_file = forms.FileField(required=False, label="CV File", widget=forms.FileInput(attrs={"accept": "application/pdf"}))
 
     class Meta:
         model = Jobseeker

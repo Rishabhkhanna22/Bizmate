@@ -27,7 +27,7 @@ class JobseekerDetailsViewTestCase(TestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'jobseeker_details.html')
+        self.assertTemplateUsed(response, 'hiring/jobseeker_detail.html')
         self.assertContains(response, "Worked as a banana farmer")
         self.assertContains(response, "Collecting Bananas")
         self.assertContains(response, "London")

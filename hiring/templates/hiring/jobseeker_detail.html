@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Jobseeker Details{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="card border-secondary mt-5">
+        <div class="card-body">
+            <h2 class="card-title"> {{ jobseeker.user.get_full_name }}</h2>
+            <h5 class="card-subtitle text-body-secondary mt-4"> Location:
+                <i class="bi bi-geo-alt"></i> {{ jobseeker.location }}
+            </h5>
+            <h5 class="card-text mt-4"><strong>Skills:</strong> 
+                {% for skill in jobseeker.get_skills_list %}
+                    <span class="badge rounded-pill bg-info text-bg-info">{{ skill }}</span>
+                {% empty %}
+                    <span class="text-muted">Not specified</span> 
+                {% endfor %}
+            </h5>
+            <h5 class="card-text mt-4"><strong>Experience:</strong> 
+                {% for experience in jobseeker.get_experience_list %}
+                    <span class="badge rounded-pill bg-info text-bg-info">{{ experience }}</span>
+                {% empty %}
+                    <span class="text-muted">Not specified</span> 
+                {% endfor %}
+            </h5>
+            <h5 class="card-text mt-4">
+                <strong>Education:</strong> 
+                {% if jobseeker.education %} 
+                    {{ jobseeker.education }}
+                {% else %}
+                    <span class="text-muted">Not specified</span> 
+                {% endif %}
+            </h5>
+            <h5 class="card-text mt-4">
+                <strong>Availability:</strong> <span class="badge rounded-pill bg-warning text-bg-info">{{ jobseeker.availability }}</span>
+            </h5>
+            <div class="btn-group btn-group mt-3" role="group" aria-label="Jobseeker actions">
+                {% if not request.user.is_staff %}
+                    <form method="post" action="{% url 'invite_job_for_jobseeker' jobseeker.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success">Invite</button>
+                    </form>
+                    <form method="post" action="{% url 'save_jobseeker' jobseeker.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </form>
+                {% else %}
+                    <form method="post" action="{% url 'delete' 'jobseeker' jobseeker.id %}">
+                        {% csrf_token %}
+                        <button type="submit" onclick="return confirm('Are you sure you want to delete this user? \nThis action cannot be reversed!!!')" class="btn btn-danger">Delete</button>
+                    </form>
+                    {% if jobseeker.user.is_active %}
+                        <form method="post" action="{% url 'toggle_active' jobseeker.user.id 'deactivate' %}">
+                            {% csrf_token %}
+                            <button type="submit" onclick="return confirm('Are you sure you want to deactivate this user?')" class="btn btn-warning">Deactivate</button>
+                        </form>
+                    {% else %}
+                        <form method="post" action="{% url 'toggle_active' jobseeker.user.id 'activate' %}">
+                            {% csrf_token %}
+                            <button type="submit" onclick="return confirm('Are you sure you want to activate this user?')" class="btn btn-success">Activate</button>
+                        </form>
+                    {% endif %}
+                    <form method="get" action="{% url 'edit_profile' %}">
+                        <input type="hidden" name="user_id" value="{{ jobseeker.user.id }}">
+                        <button type="submit" class="btn btn-primary">Edit</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

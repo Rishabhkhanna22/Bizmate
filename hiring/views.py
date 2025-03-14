@@ -1,37 +1,31 @@
-from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import FileResponse, HttpResponse
-from django.urls import reverse
-from django.views.generic.list import ListView
-from django.views.generic.detail import DetailView
+from django.contrib.auth.models import User
 from django.db.models import Q, Value as V, Count, Sum, Max
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.utils.decorators import method_decorator
 from django.db.models.functions import Concat
+from django.http import FileResponse, HttpResponse
+from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
+from django.views.generic.detail import DetailView
+from django.views.generic.list import ListView
 
 from hiring.forms import (
-    EmployerSignUpForm, JobseekerSignUpForm,
-    SearchJobseekerForm, JobseekerProfileForm,
-    EmployerProfileForm,
-    CreateJobForm, FilterJobPostingsForm,
-    ApplicationForm,
+    EmployerSignUpForm, JobseekerSignUpForm, SearchJobseekerForm, JobseekerProfileForm,
+    EmployerProfileForm, CreateJobForm, FilterJobPostingsForm, ApplicationForm,
 )
 from hiring.models import (
-    Jobseeker, Employer,
-    JobPosting, Application, Favourite,
+    Jobseeker, Employer, JobPosting, Application, Favourite,
     Sector, Availability, Location, Education,
-    Notification, Company
+    Notification, Company,
 )
 from hiring.helpers import (
     _signup,
     redirect_if_user_logged_in, redirect_if_user_not_employer, redirect_if_user_not_jobseeker, redirect_if_user_not_admin, redirect_if_user_is_jobseeker,
     UserIsJobseekerMixin, UserIsNotJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin,
     parse_cv,
-    recommend_employers, recommend_jobs,
+    recommend_employers, recommend_jobs, recommend_jobseekers
 )
+
 
 
 @redirect_if_user_logged_in
@@ -102,6 +96,9 @@ def send_job_invite(request, jobseeker_id, job_id):
 def edit_profile(request):
     profile = None
     form = None
+    if request.user.is_staff and 'user_id' in request.GET:
+        request.user = User.objects.get(pk=request.GET.get('user_id'))
+        messages.info(request, "You are admin. Edit Responsibily")
     if Jobseeker.objects.filter(user=request.user).exists():
         profile = Jobseeker.objects.get(user=request.user)
         form = JobseekerProfileForm(request.POST or None, request.FILES or None, instance=profile)
@@ -165,12 +162,16 @@ def remove_from_favourites(request, job_id):
     return redirect('job_detail', pk=job_id)
 
 
-@login_required
-@redirect_if_user_not_jobseeker
-def view_favourites(request):
-    job_seeker = Jobseeker.objects.get(user=request.user)
-    favourites = Favourite.objects.filter(job_seeker=job_seeker)
-    return render(request, 'favourites.html', {'favourites': favourites})
+class FavouriteJobPostingListView(UserIsJobseekerMixin, ListView):
+    model = JobPosting
+    paginate_by = 25
+    ordering = ["-favourite__saved_on"]
+
+    def get_queryset(self):
+        return super().get_queryset().filter(favourite__job_seeker=self.request.user.jobseeker)
+
+    def get_context_data(self, **kwargs):
+        return {**super().get_context_data(), "title": "Favourites"}
 
 
 @login_required
@@ -220,13 +221,15 @@ def create_job(request):
 
 
 @login_required
-@redirect_if_user_not_employer
+@redirect_if_user_is_jobseeker
 def edit_job(request, job_id):
     if not JobPosting.objects.filter(id=job_id).exists():
         messages.error(request, "Job Listing does not exist")
         return redirect('dashboard')
     job = JobPosting.objects.get(id=job_id)
-    if not job.created_by == request.user:
+    if request.user.is_staff:
+        messages.info(request, "You are admin. Edit Responsibily")
+    elif not job.created_by == request.user:
         messages.error(request, "You are not the creator of this job listing.")
         return redirect('dashboard')
     if request.method == 'POST':
@@ -240,25 +243,16 @@ def edit_job(request, job_id):
     return render(request, 'edit_job.html', context)
 
 
-@login_required
-@redirect_if_user_not_employer
-def list_employer_jobs(request):
-    job_postings = JobPosting.objects.filter(created_by=request.user)
-    context = {'job_postings': job_postings}
-    return render(request, 'list_employer_jobs.html', context)
-
-
 class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
     model = Jobseeker
     context_object_name = "jobseekers"
-    template_name = "search_jobseeker.html"
     paginate_by = 25
 
     def get_ordering(self):
         if self.request.GET.get("sort_by") == "name":
             return ("user__first_name", "user__last_name")
         else:
-            return("-availability")
+            return ("-availability",)
 
     def get_queryset(self):
         queryset = super().get_queryset()
@@ -277,6 +271,10 @@ class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
                 queryset = queryset.filter(experience__icontains=experience)
         filters = {k: v for k, v in self.request.GET.items() if v and k not in ["query", "sort_by", "skills", "experience", "page"]}
         queryset = queryset.filter(**filters)
+
+        if not self.request.user.is_staff:
+            queryset = queryset.filter(user__is_active=True)
+
         return queryset.distinct()
 
     def get_context_data(self, **kwargs):
@@ -286,9 +284,8 @@ class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
         return context
 
 
-class JobPostingsView(UserIsNotEmployerMixin, ListView):
+class JobPostingListView(ListView):
     model = JobPosting
-    template_name = "job_postings.html"
     paginate_by = 25
 
     def get_ordering(self):
@@ -312,17 +309,31 @@ class JobPostingsView(UserIsNotEmployerMixin, ListView):
         return queryset.distinct()
 
     def get_context_data(self, **kwargs):
-        return {**super().get_context_data(), "form": FilterJobPostingsForm(self.request.GET)}
+        context = super().get_context_data()
+        context["form"] = FilterJobPostingsForm(self.request.GET)
+        if created_by_id := self.request.GET.get("created_by_id"):
+            company_name = get_object_or_404(Company, employer__user_id=created_by_id).name
+            context["title"] = f"{company_name}'s Job Postings"
+        return context
+
+
+class EmployerJobPostingListView(UserIsEmployerMixin, JobPostingListView):
+    def get_queryset(self):
+        return super().get_queryset().filter(created_by=self.request.user)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data()
+        context["is_employer"] = True
+        context["title"] = "My Job Postings"
+        return context
 
 
 class JobPostingDetailView(UserIsNotEmployerMixin, DetailView):
     model = JobPosting
-    template_name = "job_detail.html"
 
 
-class EmployerListView(UserIsJobseekerMixin, ListView):
+class EmployerListView(UserIsNotEmployerMixin, ListView):
     model = Employer
-    template_name = "employer_list.html"
     paginate_by = 25
     ordering = ["company_name__name"]
 
@@ -331,15 +342,16 @@ class EmployerListView(UserIsJobseekerMixin, ListView):
             return super().get_queryset().filter(company_name__name__icontains=query)
         return super().get_queryset()
 
+    def get_context_data(self):
+        return {**super().get_context_data(), "form": True}
 
-class EmployerDetailView(UserIsJobseekerMixin, DetailView):
+
+class EmployerDetailView(UserIsNotEmployerMixin, DetailView):
     model = Employer
-    template_name = "employer_detail.html"
 
 
 class JobseekerDetailView(UserIsNotJobseekerMixin, DetailView):
     model = Jobseeker
-    template_name = "jobseeker_details.html"
 
 
 @login_required
@@ -408,12 +420,27 @@ def employer_recommendations(request):
     
     return render(request, "employer_recommendations.html", {"employers": employers})
 
-@redirect_if_user_not_admin
+@login_required
+def jobseeker_recommendations(request):
+    if not Employer.objects.filter(user=request.user).exists():
+        return redirect("dashboard")
+    
+    try:
+        employer = Employer.objects.get(user=request.user)
+    except Employer.DoesNotExist:
+        return render(request, "jobseeker_recommendations.html", {"jobseekers": [], "error": "Employer profile not found!"})
+
+    jobseekers = recommend_jobseekers(employer)
+    
+    return render(request, "jobseeker_recommendations.html", {"jobseekers": jobseekers})
+
+
 def admin_dashboard(request):
     jobseekers = Jobseeker.objects.all()
     employers = Employer.objects.all()
     job_postings = JobPosting.objects.all()
     applications = Application.objects.all()
+    companies = Company.objects.all()
 
     sectors = Sector.objects.all()
 
@@ -429,6 +456,13 @@ def admin_dashboard(request):
         if count['sector_id'] != None:
             count['sector_id'] = Sector.objects.get(pk=count['sector_id'])
             count['percentage'] = round((count['count'] / job_postings_total_counts['count__max']) * 100)
+        
+    employer_company_counts = Employer.objects.values('company_name_id').annotate(count=Count('company_name_id'))
+    employer_company_total_counts = employer_company_counts.aggregate(Max('count'))
+    for count in employer_company_counts:
+        if count['company_name_id'] != None:
+            count['company_name_id'] = Company.objects.get(pk=count['company_name_id'])
+            count['percentage'] = round((count['count'] / employer_company_total_counts['count__max']) * 100)
     
 
     
@@ -439,7 +473,9 @@ def admin_dashboard(request):
         'applications': applications,
         'jobseeker_sector_counts': jobseeker_sector_counts,
         'job_posting_sector_counts': job_postings_sector_counts,
+        'employer_company_counts': employer_company_counts,
         'sectors' : sectors,
+        'companies': companies,
     }
 
     return render(request, "admin_dashboard.html", context)
@@ -463,14 +499,21 @@ def delete(request, model, id):
     else:
         object.delete()
 
-    messages.success(request, f'{model} succesfully deleted')
+    messages.success(request, f'{model} successfully deleted')
 
     return redirect('admin_dashboard')
 
 @login_required
 @redirect_if_user_not_admin
-def deactivate_user(request, user_id):
-    user = User.objects.get(id=user_id)
-    user.is_active = False
+def toggle_active(request, user_id, choice):
+    user = get_object_or_404(User, id=user_id)
+    if choice == 'activate':
+        user.is_active = True
+        message = "User made active"
+    else:
+        user.is_active = False
+        message = "User made inactive"
     user.save()
+
+    messages.success(request, message)
     return redirect('admin_dashboard')

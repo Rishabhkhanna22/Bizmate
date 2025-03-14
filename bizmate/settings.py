@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 from pathlib import Path
 import os
 
+from django.contrib.messages import constants as messages
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -26,7 +28,10 @@ SECRET_KEY = 'django-insecure-89s10o5=irpk==l&gq4!c$afygy+z1y5=v94sbfr6@=yy=0#ev
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+if DEBUG:
+    ALLOWED_HOSTS = ["*"]
+else:
+    ALLOWED_HOSTS = [] # TODO: Add URL(s) for deployed site
 
 
 # Application definition
@@ -40,6 +45,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'widget_tweaks',
     'hiring',
+    'pwa',
 ]
 
 MIDDLEWARE = [
@@ -120,6 +126,10 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'static'),
+]
+
 # Media files
 MEDIA_URL = '/media/'  
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
@@ -133,5 +143,38 @@ LOGIN_REDIRECT_URL = '/dashboard/'  # Replace '/dashboard/' with your desired UR
 
 LOGIN_URL = '/login/'
 
+# Convert Django ERROR messages to Bootstrap DANGER messages
+MESSAGE_TAGS = {
+    messages.ERROR: "danger",
+}
+
 # Comma separator for numbers
 USE_THOUSAND_SEPARATOR = True
+
+
+# Progressive Web App
+
+PWA_APP_NAME = "Bizmate App"
+PWA_APP_DESCRIPTION = "App for finding jobs and job seekers."
+PWA_APP_ICONS = [
+    {"src": "/static/images/my_app_icon.png", "sizes": "160x160"},
+]
+PWA_APP_SPLASH_SCREEN = [
+    {
+        "src": "/static/images/icons/splash-640x1136.png",
+        "media": "(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)",
+    }
+]
+PWA_APP_SHORTCUTS = [
+    {
+        "name": "Dashboard",
+        "url": "/dashboard",
+        "icons": [{"src": "/static/icons/home.png", "sizes": "96x96"}],
+    },
+    {
+        "name": "Profile",
+        "url": "/edit_profile",
+        "icons": [{"src": "/static/icons/profile.png", "sizes": "96x96"}],
+    },
+]
+PWA_APP_DEBUG_MODE = DEBUG

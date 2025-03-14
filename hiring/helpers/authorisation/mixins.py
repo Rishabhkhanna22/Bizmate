@@ -17,6 +17,7 @@ class UserRoleMixin(UserPassesTestMixin):
         if self.request.user.is_authenticated:
             messages.error(self.request, "You do not have permission to view that page.")
             return redirect(reverse("dashboard"))
+        messages.error(self.request, "Please log in to view that page.")
         return redirect_to_login(self.request.get_full_path())
 
 

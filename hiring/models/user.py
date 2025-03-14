@@ -1,6 +1,8 @@
+import fitz
+
 from django.db import models
 from django.contrib.auth.models import User
-import fitz
+from django.core.validators import FileExtensionValidator
 
 from hiring.models.job import JobPosting
 
@@ -9,7 +11,7 @@ class BaseUser(models.Model):
     """Abstract base model for users."""
 
     user = models.OneToOneField(User, on_delete=models.CASCADE)
-    profile_picture = models.ImageField(upload_to='profile_pics/', null=True, blank=True)
+    profile_picture = models.ImageField(upload_to='profile_pics/', null=True, blank=True, verbose_name="Profile Picture")
 
     class Meta:
         abstract = True
@@ -24,7 +26,7 @@ class Jobseeker(BaseUser):
     education = models.ForeignKey("Education", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Education Level")
     experience = models.TextField(blank=True)
     skills = models.TextField(blank=True)
-    cv_file = models.FileField(upload_to='cv_files/', null=True, blank=True)
+    cv_file = models.FileField(upload_to='cv_files/', null=True, blank=True, verbose_name="CV File", validators=[FileExtensionValidator(allowed_extensions=["pdf"])])
     parsed_cv_data = models.TextField(blank=True, null=True)
 
     class Meta:

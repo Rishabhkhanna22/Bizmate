@@ -21,7 +21,7 @@ class EmployerListViewTestCase(TestCase):
 
     def test_employer_list_template(self):
         response = self.client.get(self.url)
-        self.assertTemplateUsed(response, "employer_list.html")
+        self.assertTemplateUsed(response, "hiring/employer_list.html")
 
     def test_employer_list_view(self):
         response = self.client.get(self.url)

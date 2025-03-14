@@ -20,9 +20,9 @@ class EmployerTestCase(TestCase):
         self._assert_employer_is_valid()
 
     def test_employer_to_str(self):
-        self.assertEqual(str(self.employer), f"Employer: {self.employer.company_name.name} - {self.user.first_name} {self.user.last_name}")
-        self.employer.company_name.name = "abcde"
-        self.assertEqual(str(self.employer), f"Employer: abcde - {self.user.first_name} {self.user.last_name}")
+        self.assertEqual(str(self.employer), f"Employer: {self.employer.company_name.name} - {self.employer.user.first_name} {self.employer.user.last_name}")
+        self.employer.company_name = Company.objects.get_or_create(name="Meta")[0]
+        self.assertEqual(str(self.employer), f"Employer: Meta - {self.employer.user.first_name} {self.employer.user.last_name}")
 
     """User field"""
 

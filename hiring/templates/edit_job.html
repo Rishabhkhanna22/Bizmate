@@ -2,9 +2,9 @@
 {% block title %}Edit Job{% endblock %}
 {% block content %}
 {% if user.is_authenticated %}
-    <div class="container">
+    <div class="container mt-5">
         <div class="row">
-            <h1>Edit Job Listing</h1>
+            <h3>Edit Job Listing</h3>
             <form method="post" action="{% url 'edit_job' job_id%}">
                 {% csrf_token %}
                 {% include "partials/form_fields.html" %}

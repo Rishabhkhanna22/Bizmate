@@ -1,5 +1,5 @@
 from django.contrib import admin
-from hiring.models import JobPosting, Jobseeker, Favourite, Application, Notification, Employer, Sector, Availability, Location, Education, Company
+from hiring.models import JobPosting, Jobseeker, Favourite, Application, Notification, Employer, Sector, Availability, Location, Education, Company, AdminActivityLog
 
 
 admin.site.register(Favourite)
@@ -27,6 +27,7 @@ admin.site.register(Sector)
 admin.site.register(Availability)
 admin.site.register(Location)
 admin.site.register(Education)
+admin.site.register(AdminActivityLog)
 
 # Custom admin for JobPosting model
 @admin.register(JobPosting)
