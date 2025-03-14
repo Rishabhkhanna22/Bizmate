@@ -2,7 +2,10 @@ import random
 
 from faker import Faker
 
+from django.core import management
 from django.core.management.base import BaseCommand
+from django.core.management.commands import loaddata
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.utils.timezone import now
@@ -11,19 +14,6 @@ from hiring.models import (
     Jobseeker, Employer, Company, JobPosting, Application, Favourite,
     Sector, Availability, Location, Education,
 )
-
-USER_FIXTURES = {
-    "admins": [
-        {"username": "john", "email": "john@example.com", "first_name": "John", "last_name": "Doe", "is_superuser": True, "is_staff": True},
-    ],
-    "employers": [
-        {"username": "jane", "email": "jane@example.com", "first_name": "Jane", "last_name": "Doe"},
-        {"username": "zuck", "email": "zuck@example.com", "first_name": "Mark", "last_name": "Zuckerberg"},
-    ],
-    "jobseekers": [
-        {"username": "bob", "email": "bob@example.com", "first_name": "Bob", "last_name": "Smith"},
-    ]
-}
 
 
 class Command(BaseCommand):
@@ -85,24 +75,7 @@ class Command(BaseCommand):
         """Seed static data for User, Sector, Availability, Location, and Education."""
         self.stdout.write(self.style.SUCCESS("Seeding static data..."))
 
-        for admin in USER_FIXTURES["admins"]:
-            self.create_admin_user(admin)
-        for employer in USER_FIXTURES["employers"]:
-            self.create_employer_user(employer)
-        for jobseeker in USER_FIXTURES["jobseekers"]:
-            self.create_jobseeker_user(jobseeker)
-
-        for sector_code in Sector.SectorChoices.values:
-            Sector.objects.get_or_create(name=sector_code)
-
-        for availability_code in Availability.AvailabilityChoices.values:
-            Availability.objects.get_or_create(name=availability_code)
-
-        for location_code in Location.LocationChoices.values:
-            Location.objects.get_or_create(code=location_code)
-
-        for education_level in Education.EducationChoices.values:
-            Education.objects.get_or_create(level=education_level)
+        management.call_command(loaddata.Command(), "fixtures.json")
 
     def generate_user_data(self):
         first_name, last_name = self.fake.first_name(), self.fake.last_name()
@@ -113,15 +86,15 @@ class Command(BaseCommand):
             "last_name": last_name,
         }
 
-    def create_admin_user(self, data=None):
-        if data is None:
-            data = self.generate_user_data()
-        return self.create_user({**data, "is_superuser": True, "is_staff": True})
+    def create_admin_user(self, user_data=None):
+        if user_data is None:
+            user_data = self.generate_user_data()
+        return self.create_user({**user_data, "is_superuser": True, "is_staff": True})
 
-    def create_employer_user(self, data=None):
-        if data is None:
-            data = self.generate_user_data()
-        user = self.create_user(data)
+    def create_employer_user(self, user_data=None, company=None):
+        if user_data is None:
+            user_data = self.generate_user_data()
+        user = self.create_user(user_data)
         # TODO
 
     def create_jobseeker_user(self, data=None):
