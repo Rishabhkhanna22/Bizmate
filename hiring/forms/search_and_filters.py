@@ -91,3 +91,32 @@ class FilterJobPostingsForm(forms.Form):
         # Convert from Education object to level (integer)
         if education := self.cleaned_data.get("minimum_criteria__level__gte"):
             self.cleaned_data["minimum_criteria__level__gte"] = education.level
+
+class FilterRatingForm(forms.Form):
+
+    value__gte = forms.IntegerField(min_value=0, max_value=5, step_size=1, label="Min Rating", required=False)
+    value__lte = forms.IntegerField(min_value=0, max_value=5, step_size=1, label="Max Rating", required=False)
+    sort = forms.ChoiceField(
+        label="Sort By",
+        choices=(
+            ("-created_at", "Newest First"),
+            ("created_at", "Oldest First"),
+            ("-updated_at", "Newest Updated"),
+            ("updated_at", "Oldest Updated"),
+            ("-value", "Rating (High to Low)"),
+            ("value", "Rating (Low to High)"),
+        ),
+        required=False,
+    )
+
+    def clean(self):
+        super().clean()
+        # Remove sort
+        self.cleaned_data.pop("sort")
+        # Remove filters with empty values (recheck this if adding CharField to this form)
+        self.cleaned_data = {k: v for k, v in self.cleaned_data.items() if v is not None}
+        # Show form error if min salary > max salary
+        if (mins := self.cleaned_data.get("value__gte")) is not None and (maxs := self.cleaned_data.get("value__lte")) is not None and mins > maxs:
+            self.add_error("value__gte", "Must be less than or equal to Max Rating")
+            self.add_error("value__lte", "Must be greater than or equal to Min Rating")
+

@@ -1,4 +1,5 @@
 from hiring.forms.authentication import EmployerSignUpForm, JobseekerSignUpForm
 from hiring.forms.job_management import CreateJobForm, ApplicationForm
 from hiring.forms.profile_management import EmployerProfileForm, JobseekerProfileForm
-from hiring.forms.search_and_filters import SearchJobseekerForm,  FilterJobPostingsForm
+from hiring.forms.search_and_filters import SearchJobseekerForm,  FilterJobPostingsForm, FilterRatingForm
+from hiring.forms.ratings import RatingForm
