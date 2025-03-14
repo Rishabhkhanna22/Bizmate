@@ -19,7 +19,7 @@ from hiring.models import (
 class Command(BaseCommand):
     """Command to (unseed and) seed database."""
 
-    USER_COUNT = 100
+    ADMIN_USER_COUNT = 5
     DEFAULT_PASSWORD = "Password123"
     help = 'Seed the database with sample data'
     
@@ -47,34 +47,30 @@ class Command(BaseCommand):
             Application.objects.all().delete()
             Favourite.objects.all().delete()
 
-        self.seed_fixtures()
+        self.install_fixtures()
+        self.create_admin_users()
 
-        # Create users (jobseekers and employers)
-        self.stdout.write(self.style.SUCCESS("Creating users..."))
-        companies, jobseekers, employers = self.create_users()
+        # # Create job postings 
+        # self.stdout.write(self.style.SUCCESS("Creating job postings..."))
+        # jobs = self.create_jobs(companies, employers)
 
-        # Create job postings 
-        self.stdout.write(self.style.SUCCESS("Creating job postings..."))
-        jobs = self.create_jobs(companies, employers)
+        # # Create favourites 
+        # self.stdout.write(self.style.SUCCESS("Creating favourites..."))
+        # self.create_favourites(jobseekers, jobs)
 
-        # Create favourites 
-        self.stdout.write(self.style.SUCCESS("Creating favourites..."))
-        self.create_favourites(jobseekers, jobs)
+        # # Create job applications
+        # self.stdout.write(self.style.SUCCESS("Creating applications..."))
+        # self.create_applications(jobseekers, jobs)
 
-        # Create job applications
-        self.stdout.write(self.style.SUCCESS("Creating applications..."))
-        self.create_applications(jobseekers, jobs)
-
-        # Create notifications
-        self.stdout.write(self.style.SUCCESS("Creating notifications..."))
-        self.create_notifications()
+        # # Create notifications
+        # self.stdout.write(self.style.SUCCESS("Creating notifications..."))
+        # self.create_notifications()
 
         self.stdout.write(self.style.SUCCESS("Seeding completed!"))
 
-    def seed_fixtures(self):
+    def install_fixtures(self):
         """Seed static data for User, Sector, Availability, Location, and Education."""
         self.stdout.write(self.style.SUCCESS("Seeding static data..."))
-
         management.call_command(loaddata.Command(), "fixtures.json")
 
     def generate_user_data(self):
@@ -86,16 +82,15 @@ class Command(BaseCommand):
             "last_name": last_name,
         }
 
-    def create_admin_user(self, user_data=None):
-        if user_data is None:
-            user_data = self.generate_user_data()
-        return self.create_user({**user_data, "is_superuser": True, "is_staff": True})
+    def create_user(self, data):
+        try:
+            return User.objects.create_user(**{**data, "password": self.DEFAULT_PASSWORD})
+        except:
+            pass
 
-    def create_employer_user(self, user_data=None, company=None):
-        if user_data is None:
-            user_data = self.generate_user_data()
-        user = self.create_user(user_data)
-        # TODO
+    def create_admin_users(self):
+        for i in range(self.ADMIN_USER_COUNT):
+            self.create_user({**self.generate_user_data(), "is_superuser": True, "is_staff": True})
 
     def create_jobseeker_user(self, data=None):
         if data is None:
@@ -112,12 +107,6 @@ class Command(BaseCommand):
             cv_file=None,
         )
         return user
-
-    def create_user(self, data):
-        try:
-            return User.objects.create_user(**{**data, "password": self.DEFAULT_PASSWORD})
-        except:
-            pass
 
     def create_users(self):
         users = []
