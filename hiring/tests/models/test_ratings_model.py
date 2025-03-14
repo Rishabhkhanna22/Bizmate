@@ -108,6 +108,11 @@ class RatingTestCase(TestCase):
         new_time = self.rating.updated_at
         self.assertNotEqual(initial_time, new_time)
 
+    def test_duplicate_rating_invalid(self):
+        other_rating = Rating(jobseeker=self.jobseeker, company=self.company, value=1)
+        with self.assertRaises(ValidationError):
+            other_rating.full_clean()
+
     def _assert_rating_is_valid(self):
         try:
             self.rating.full_clean()
