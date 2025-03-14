@@ -80,9 +80,53 @@ def employer_recommendations(request):
     
     return render(request, "employer_recommendations.html", {"employers": employers})
 
-# View for account management
 @login_required
 def profile(request):
+    profile = None
+    form = None
+    if Jobseeker.objects.filter(user=request.user).exists():
+        profile = Jobseeker.objects.get(user=request.user)
+        if request.method == 'POST':
+            form = JobseekerProfileForm(request.POST or None, request.FILES or None, instance=profile)
+            if form.is_valid():
+                profile = form.save()
+                request.user.first_name = request.POST.get('first_name')
+                request.user.last_name = request.POST.get('last_name')
+                new_username = request.POST.get('username')
+                if new_username and new_username != request.user.username:
+                    if not User.objects.filter(username=new_username).exists():
+                        request.user.username = new_username
+                    else:
+                        messages.error(request, "Username already exists")
+                request.user.save()
+                if 'cv_file' in request.FILES:
+                    parse_cv(profile)
+                return redirect('home')
+            else:
+                print("Form Errors:", form.errors)
+        else:
+            form = JobseekerProfileForm(instance=profile)
+    elif Employer.objects.filter(user=request.user).exists():
+        profile = Employer.objects.get(user=request.user)
+        if request.method == 'POST':
+            form = EmployerProfileForm(request.POST, request.FILES, instance=profile)
+            if form.is_valid():
+                profile = form.save()
+                new_username = request.POST.get('username')
+                if new_username and new_username != request.user.username:
+                    if not User.objects.filter(username=new_username).exists():
+                        request.user.username = new_username
+                    else:
+                        messages.error(request, "Username already exists")
+                request.user.save()
+                return redirect('home')
+        else:
+            form = EmployerProfileForm(instance=profile)
+    return render(request, 'profile.html', {'form': form})
+
+# View for account management
+@login_required
+def profiles(request):
     jobseeker = getattr(request.user, 'jobseeker', None)
     applications = Application.objects.filter(jobseeker=jobseeker).select_related('job_posting') if jobseeker else Application.objects.none()
 
@@ -124,31 +168,6 @@ def send_job_invite(request, jobseeker_id, job_id):
 
     messages.success(request, f"Invitation for '{job.title}' sent to {jobseeker.user.username}!")
     return redirect('search_jobseeker')
-
-@login_required
-def edit_profile(request):
-    profile = None
-    form = None
-    if Jobseeker.objects.filter(user=request.user).exists():
-        profile = Jobseeker.objects.get(user=request.user)
-        form = JobseekerProfileForm(request.POST or None, request.FILES or None, instance=profile)
-    elif Employer.objects.filter(user=request.user).exists():
-        profile = Employer.objects.get(user=request.user)
-        form = EmployerProfileForm(request.POST or None, request.FILES or None, instance=profile)
-
-    if profile is None:
-        return redirect('dashboard')
-
-    if request.method == 'POST':
-        if form.is_valid():
-            form.save()
-            if 'cv_file' in request.FILES:
-                parse_cv(profile)
-            return redirect('dashboard')
-        else:
-            print("Form Errors:", form.errors)
-
-    return render(request, 'profile.html', {'form': form})
 
 @login_required
 def send_invite(request, jobseeker_id):

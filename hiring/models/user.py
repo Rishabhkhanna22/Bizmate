@@ -69,7 +69,8 @@ class Employer(BaseUser):
     """Employer model inheriting from BaseUser."""
 
     company_name = models.CharField(max_length=100, verbose_name="Company Name")
-    about = models.TextField(max_length=500)
+    about = models.TextField(max_length=200, blank=True)
+    location = models.ForeignKey("Location", on_delete=models.SET_NULL, null=True, blank=True)
     saved_jobseekers = models.ManyToManyField(Jobseeker, related_name="saved_by_employers")
 
     class Meta:

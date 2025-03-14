@@ -18,13 +18,12 @@ urlpatterns = [
     path('sign_in/', auth_views.LoginView.as_view(template_name='sign_in.html'), name='sign_in'),
     path('sign_out/', auth_views.LogoutView.as_view(next_page='landing'), name='sign_out'),
 
+    path('profile/', views.profile, name='profile'),
+
     path('home/', views.home, name='home'),
     
     path("jobrecommendations/", views.job_recommendations, name="job_recommendations"),
     path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
-
-    path('profile/', views.profile, name='profile'),
-    path('download_cv/', views.download_cv, name='download_cv'),
 
     path('applications/', views.applications, name='applications'),
 
