@@ -4,6 +4,7 @@ from hiring.models import Jobseeker, Employer, Company
 from hiring.forms import JobseekerProfileForm, EmployerProfileForm
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.conf import settings
+from django.contrib.auth.models import User
 import os
 
 class EditProfileViewTestCase(TestCase):
@@ -136,3 +137,27 @@ class EditProfileViewTestCase(TestCase):
         jobseeker = Jobseeker.objects.first()
         self.assertEqual(jobseeker.skills, 'Editing Skills')
         self.assertEqual(jobseeker.experience, 'Admin edited experience')
+    
+    def test_get_edit_employer_profile_view_as_admin_user(self):
+        self.client.login(username="@admin", password="Password123")
+        response = self.client.get(f"{self.url}?user_id={Employer.objects.first().user.id}")
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'edit_profile.html')
+
+        self.assertIn('form', response.context)
+        self.assertIsInstance(response.context['form'], EmployerProfileForm)
+    
+    def test_post_edit_employer_profile_view_as_admin_user(self):
+        self.client.login(username="@admin", password="Password123")
+        data = {'company_name':2, 'about':'Admin edited about'}
+        response = self.client.post(f"{self.url}?user_id={Employer.objects.first().user.id}", data, follow=True)
+        self.assertRedirects(response, reverse('dashboard'), status_code=302, target_status_code=200)
+
+        employer = Employer.objects.first()
+        self.assertEqual(employer.about, 'Admin edited about')
+
+    def test_get_edit_non_existent_user_profile_view_as_admin_user_is_invalid(self):
+        self.client.login(username="@admin", password="Password123")
+        response = self.client.get(f"{self.url}?user_id={9999}")
+        
+        self.assertEqual(response.status_code, 404)

@@ -14,7 +14,7 @@ def edit_profile(request):
     form = None
     user = request.user
     if request.user.is_staff and 'user_id' in request.GET:
-        user = User.objects.get(pk=request.GET.get('user_id'))
+        user = get_object_or_404(User, id=request.GET.get('user_id'))
         messages.info(request, "You are an admin. Edit Responsibily")
     if Jobseeker.objects.filter(user=user).exists():
         profile = Jobseeker.objects.get(user=user)
