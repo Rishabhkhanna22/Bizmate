@@ -86,11 +86,11 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("Seeding static data..."))
 
         for admin in USER_FIXTURES["admins"]:
-            user = self.create_user(admin)
+            self.create_admin_user(admin)
         for employer in USER_FIXTURES["employers"]:
-            self.create_user(employer)
+            self.create_employer_user(employer)
         for jobseeker in USER_FIXTURES["jobseekers"]:
-            self.create_user(jobseeker)
+            self.create_jobseeker_user(jobseeker)
 
         for sector_code in Sector.SectorChoices.values:
             Sector.objects.get_or_create(name=sector_code)
@@ -104,25 +104,41 @@ class Command(BaseCommand):
         for education_level in Education.EducationChoices.values:
             Education.objects.get_or_create(level=education_level)
 
-    def create_user(self, data=None):
-        if data is None:
-            first_name, last_name = self.fake.first_name(), self.fake.last_name()
-            data = {
-                "username": f"{first_name.lower()}{random.randint(1,1000)}",
-                "email": f"{first_name.lower()}.{last_name.lower()}{random.randint(1, 1000)}@example.com",
-                "first_name": first_name,
-                "last_name": last_name,
-            }
+    def generate_user_data(self):
+        first_name, last_name = self.fake.first_name(), self.fake.last_name()
+        return {
+            "username": f"{first_name.lower()}{random.randint(1,1000)}",
+            "email": f"{first_name.lower()}.{last_name.lower()}{random.randint(1, 1000)}@example.com",
+            "first_name": first_name,
+            "last_name": last_name,
+        }
 
+    def create_admin_user(self, data=None):
+        if data is None:
+            data = self.generate_user_data()
+        return self.create_user({**data, "is_superuser": True, "is_staff": True})
+
+    def create_employer_user(self, data=None):
+        if data is None:
+            data = self.generate_user_data()
+        user = self.create_user(data)
+        # TODO
+
+    def create_jobseeker_user(self, data=None):
+        if data is None:
+            data = self.generate_user_data()
+        user = self.create_user(data)
+        # TODO
+
+    def create_user(self, data):
         try:
             return User.objects.create_user(**{**data, "password": self.DEFAULT_PASSWORD})
         except:
             pass
 
-
     def create_users(self):
         users = []
-        for i in range(100):
+        for i in range(self.USER_COUNT):
             first_name = self.fake.first_name()
             last_name = self.fake.last_name()  
 
@@ -163,12 +179,6 @@ class Command(BaseCommand):
         ]
 
         return companies, jobseekers, employers
-
-    def create_jobseeker(self):
-        pass
-
-    def create_employer_and_company(self):
-        pass
 
     # Create job postings for each employer
     def create_jobs(self, companies, employers):
