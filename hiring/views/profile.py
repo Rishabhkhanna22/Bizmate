@@ -5,32 +5,34 @@ from django.http import FileResponse, HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from hiring.forms import JobseekerProfileForm, EmployerProfileForm
 from hiring.models import Jobseeker, Employer
-from hiring.helpers import redirect_if_user_not_jobseeker, parse_cv
+from hiring.helpers import redirect_if_user_not_jobseeker, parse_cv, log_admin_action
     
 
 @login_required
 def edit_profile(request):
     profile = None
     form = None
+    user = request.user
     if request.user.is_staff and 'user_id' in request.GET:
-        request.user = User.objects.get(pk=request.GET.get('user_id'))
-        messages.info(request, "You are admin. Edit Responsibily")
-    if Jobseeker.objects.filter(user=request.user).exists():
-        profile = Jobseeker.objects.get(user=request.user)
+        user = User.objects.get(pk=request.GET.get('user_id'))
+        messages.info(request, "You are an admin. Edit Responsibily")
+    if Jobseeker.objects.filter(user=user).exists():
+        profile = Jobseeker.objects.get(user=user)
         form = JobseekerProfileForm(request.POST or None, request.FILES or None, instance=profile)
-    elif Employer.objects.filter(user=request.user).exists():
-        profile = Employer.objects.get(user=request.user)
+    elif Employer.objects.filter(user=user).exists():
+        profile = Employer.objects.get(user=user)
         form = EmployerProfileForm(request.POST or None, request.FILES or None, instance=profile)
 
     if profile is None:
         return redirect('dashboard')
 
-    if request.method == 'POST':
-        if form.is_valid():
-            form.save()
-            if 'cv_file' in request.FILES:
-                parse_cv(profile)
-            return redirect('dashboard')  
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        if request.user.is_staff:
+            log_admin_action(request.user, "EDIT", getattr(user, 'jobseeker', None) or getattr(user, 'employer', None))
+        if 'cv_file' in request.FILES:
+            parse_cv(profile)
+        return redirect('dashboard')  
     return render(request, 'edit_profile.html', {'form': form})
 
 @login_required
