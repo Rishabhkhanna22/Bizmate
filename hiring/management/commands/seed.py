@@ -22,6 +22,7 @@ class Command(BaseCommand):
     ADMIN_USER_COUNT = 5
     JOBSEEKER_COUNT = 50
     COMPANY_COUNT = 10
+    EMPLOYERS_PER_COMPANY_COUNT = 10
     DEFAULT_PASSWORD = "Password123"
     help = 'Seed the database with sample data'
     
@@ -53,6 +54,7 @@ class Command(BaseCommand):
         self.seed_admin_users()
         self.seed_jobseekers()
         self.seed_companies()
+        self.seed_employers()
 
         # # Create job postings 
         # self.stdout.write(self.style.SUCCESS("Creating job postings..."))
@@ -89,7 +91,6 @@ class Command(BaseCommand):
     def create_user(self, data=None):
         if data is None:
             data = self.generate_user_data()
-
         try:
             return User.objects.create_user(**{**data, "password": self.DEFAULT_PASSWORD})
         except:
@@ -129,49 +130,21 @@ class Command(BaseCommand):
                 )),
             )
 
-    def create_users(self):
-        users = []
-        for i in range(self.USER_COUNT):
-            first_name = self.fake.first_name()
-            last_name = self.fake.last_name()  
-
-            print(f"Debug: first_name={first_name}, last_name={last_name}, type={type(first_name)}")
-
-            user = User.objects.create_user(
-                username=f"{first_name.lower()}{random.randint(1,1000)}",
-                email=f"{first_name.lower()}.{last_name.lower()}{random.randint(1, 1000)}@example.com",
-                password="password123",
-                first_name=first_name,
-                last_name=last_name,
-            )
-            users.append(user)
-
-        # Generate random companies 
-        companies = []
-        for i in range(5):
-            company = Company.objects.create(name=self.fake.company(), description="We are hiring!")
-            companies.append(company)
-
-        # Create random jobseekers
-        jobseekers = [
-            Jobseeker.objects.create(user=users[i], 
-                                    sector=Sector.objects.order_by("?").first(),
-                                    availability=Availability.objects.order_by("?").first(),
-                                    location=Location.objects.order_by("?").first(),
-                                    education=Education.objects.order_by("?").first(),
-                                    experience="Python, Django, JavaScript",
-                                    skills="Teamwork, Communication",
-                                    cv_file=None)
-            for i in range(70)
-        ]
-
-        # Create employers 
-        employers = [
-            Employer.objects.create(user=users[i+3], company_name=companies[i])
-            for i in range(2)
-        ]
-
-        return companies, jobseekers, employers
+    def seed_employers(self):
+        """Seed employers."""
+        self.stdout.write(self.style.SUCCESS("Seeding employers..."))
+        # For each company...
+        for company in Company.objects.exclude(id=1):
+            for i in range(self.EMPLOYERS_PER_COMPANY_COUNT):
+                # Create a user
+                if (user := self.create_user()) is not None:
+                    # Create employer entry
+                    Employer.objects.create(
+                        user=user,
+                        company_name=company,
+                        about=self.fake.text(max_nb_chars=300),
+                        is_manager=i == 0,
+                    )
 
     # Create job postings for each employer
     def create_jobs(self, companies, employers):
