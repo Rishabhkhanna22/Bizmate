@@ -21,6 +21,7 @@ class Command(BaseCommand):
 
     ADMIN_USER_COUNT = 5
     JOBSEEKER_COUNT = 50
+    COMPANY_COUNT = 10
     DEFAULT_PASSWORD = "Password123"
     help = 'Seed the database with sample data'
     
@@ -49,8 +50,9 @@ class Command(BaseCommand):
             Favourite.objects.all().delete()
 
         self.install_fixtures()
-        self.create_admin_users()
-        self.create_jobseekers()
+        self.seed_admin_users()
+        self.seed_jobseekers()
+        self.seed_companies()
 
         # # Create job postings 
         # self.stdout.write(self.style.SUCCESS("Creating job postings..."))
@@ -93,12 +95,16 @@ class Command(BaseCommand):
         except:
             pass
 
-    def create_admin_users(self):
-        for i in range(self.ADMIN_USER_COUNT):
+    def seed_admin_users(self):
+        """Seed admin users."""
+        self.stdout.write(self.style.SUCCESS("Seeing admin users..."))
+        for _ in range(self.ADMIN_USER_COUNT):
             self.create_user({**self.generate_user_data(), "is_superuser": True, "is_staff": True})
 
-    def create_jobseekers(self):
-        for i in range(self.JOBSEEKER_COUNT):
+    def seed_jobseekers(self):
+        """Seed job seekers."""
+        self.stdout.write(self.style.SUCCESS("Seeding job seekers..."))
+        for _ in range(self.JOBSEEKER_COUNT):
             if (user := self.create_user()) is not None:
                 Jobseeker.objects.create(
                     user=user,
@@ -110,6 +116,18 @@ class Command(BaseCommand):
                     skills="Teamwork, Communication",
                     cv_file=None,
                 )
+
+    def seed_companies(self):
+        """Seed companies."""
+        self.stdout.write(self.style.SUCCESS("Seeding companies..."))
+        for _ in range(self.COMPANY_COUNT):
+            Company.objects.get_or_create(
+                name=self.fake.company(),
+                description="\n\n".join(self.fake.texts(
+                    nb_texts=random.choice(range(1, 9)),
+                    max_nb_chars=500,
+                )),
+            )
 
     def create_users(self):
         users = []
