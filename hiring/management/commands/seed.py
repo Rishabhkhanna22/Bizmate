@@ -128,7 +128,17 @@ class Command(BaseCommand):
         if data is None:
             data = self.generate_user_data()
         user = self.create_user(data)
-        # TODO
+        Jobseeker.objects.create(
+            user=user,
+            sector=Sector.objects.order_by("?").first(),
+            availability=Availability.objects.order_by("?").first(),
+            location=Location.objects.order_by("?").first(),
+            education=Education.objects.order_by("?").first(),
+            experience="Python, Django, JavaScript",
+            skills="Teamwork, Communication",
+            cv_file=None,
+        )
+        return user
 
     def create_user(self, data):
         try:
