@@ -5,16 +5,10 @@ from django.urls import reverse, reverse_lazy
 from django.views.generic.detail import DetailView
 from django.views.generic.list import ListView
 from django.views.generic.edit import FormView, DeleteView
-
-from hiring.forms import (
-    RatingForm, FilterRatingForm
-)
-from hiring.models import (
-    Jobseeker, Employer, Company, Rating
-)
+from hiring.forms import RatingForm, FilterRatingForm
+from hiring.models import Jobseeker, Employer, Company, Rating
 from hiring.helpers import (
-    UserIsJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin, UserRoleMixin,
-    
+    UserIsJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin, UserRoleMixin  
 )
 
 class RatingFormView(UserIsJobseekerMixin, FormView):
