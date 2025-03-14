@@ -3,7 +3,7 @@ from hiring.helpers.authorisation import (
     redirect_if_user_logged_in, redirect_if_user_not_admin,
     redirect_if_user_not_employer, redirect_if_user_not_jobseeker, redirect_if_user_is_jobseeker,
     UserIsJobseekerMixin, UserIsNotJobseekerMixin,
-    UserIsEmployerMixin, UserIsNotEmployerMixin,
+    UserIsEmployerMixin, UserIsNotEmployerMixin, UserRoleMixin
 )
 from hiring.helpers.profile import parse_cv
 from hiring.helpers.recommendation import recommend_employers, recommend_jobs#, recommend_jobseekers_for_employer
