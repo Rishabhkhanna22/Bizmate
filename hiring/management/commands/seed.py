@@ -99,13 +99,16 @@ class Command(BaseCommand):
     def seed_admin_users(self):
         """Seed admin users."""
         self.stdout.write(self.style.SUCCESS("Seeing admin users..."))
-        for _ in range(self.ADMIN_USER_COUNT):
+        for i in range(1, self.ADMIN_USER_COUNT + 1):
+            print(f"Seeding admin user {i}/{self.ADMIN_USER_COUNT}", end="\r")
             self.create_user({**self.generate_user_data(), "is_superuser": True, "is_staff": True})
+        clear_line()
 
     def seed_jobseekers(self):
         """Seed job seekers."""
         self.stdout.write(self.style.SUCCESS("Seeding job seekers..."))
-        for _ in range(self.JOBSEEKER_COUNT):
+        for i in range(1, self.JOBSEEKER_COUNT + 1):
+            print(f"Seeding job seeker {i}/{self.JOBSEEKER_COUNT}", end="\r")
             if (user := self.create_user()) is not None:
                 Jobseeker.objects.create(
                     user=user,
@@ -117,11 +120,13 @@ class Command(BaseCommand):
                     skills="Teamwork, Communication",
                     cv_file=None,
                 )
+        clear_line()
 
     def seed_companies(self):
         """Seed companies."""
         self.stdout.write(self.style.SUCCESS("Seeding companies..."))
-        for _ in range(self.COMPANY_COUNT):
+        for i in range(1, self.COMPANY_COUNT + 1):
+            print(f"Seeding company {i}/{self.COMPANY_COUNT}", end="\r")
             Company.objects.get_or_create(
                 name=self.fake.company(),
                 description="\n\n".join(self.fake.texts(
@@ -129,22 +134,27 @@ class Command(BaseCommand):
                     max_nb_chars=500,
                 )),
             )
+        clear_line()
 
     def seed_employers(self):
         """Seed employers."""
         self.stdout.write(self.style.SUCCESS("Seeding employers..."))
+        companies = Company.objects.exclude(id=1)
+        num_companies = len(companies)
         # For each company...
-        for company in Company.objects.exclude(id=1):
-            for i in range(self.EMPLOYERS_PER_COMPANY_COUNT):
+        for i, company in enumerate(companies, start=1):
+            for j in range(1, self.EMPLOYERS_PER_COMPANY_COUNT + 1):
+                print(f"Seeding employer {j}/{self.EMPLOYERS_PER_COMPANY_COUNT} for company {i}/{num_companies}", end="\r")
                 # Create a user
                 if (user := self.create_user()) is not None:
-                    # Create employer entry
+                    # Create employer entry (make first employer the manager)
                     Employer.objects.create(
                         user=user,
                         company_name=company,
                         about=self.fake.text(max_nb_chars=300),
-                        is_manager=i == 0,
+                        is_manager=j == 0,
                     )
+                clear_line()
 
     # Create job postings for each employer
     def create_jobs(self, companies, employers):
@@ -191,3 +201,8 @@ class Command(BaseCommand):
         users = User.objects.all()
         for user in users:
             Notification.objects.create(recipient=user, type="Application Submitted", created_at=now())
+
+
+def clear_line():
+    """Delete line in terminal."""
+    print(f"\r{' ' * 50}", end="\r", flush=True)
