@@ -85,6 +85,23 @@ class Command(BaseCommand):
         self.locations = Location.objects.all()
         self.educations = Education.objects.all()
 
+    def generate_paragraphs(self, num_paragraphs=3, num_sentences=5, num_words=20):
+        """
+        Generate paragraphs of random text with control over paragraph length and sentence length.
+
+        num_paragraphs: Number of paragraphs to generate.
+        num_sentences: Number of sentences in a paragraph.
+        num_words: Number of words in a sentence.
+        """
+        paragraphs = []
+        for i in range(num_paragraphs):
+            sentences = []
+            for j in range(num_sentences):
+                sentences.append(self.fake.sentence(nb_words=num_words))
+            paragraph = " ".join(sentences)
+            paragraphs.append(paragraph)
+        return "\r\n\r\n".join(paragraphs)
+
     def generate_user_data(self):
         """Generate random username, email, first name, last name."""
         first_name, last_name = self.fake.first_name(), self.fake.last_name()
@@ -137,10 +154,7 @@ class Command(BaseCommand):
             print(f"Seeding company {i}/{self.COMPANY_COUNT}", end="\r")
             Company.objects.get_or_create(
                 name=self.fake.company(),
-                description="\n\n".join(self.fake.texts(
-                    nb_texts=random.choice(range(1, 9)),
-                    max_nb_chars=500,
-                )),
+                description=self.generate_paragraphs(num_paragraphs=random.choice(range(1, 11))),
             )
         clear_line()
 
@@ -159,7 +173,10 @@ class Command(BaseCommand):
                     Employer.objects.create(
                         user=user,
                         company_name=company,
-                        about=self.fake.text(max_nb_chars=300),
+                        about=self.generate_paragraphs(
+                            num_paragraphs=random.choice(range(1, 4)),
+                            num_sentences=random.choice(range(2, 5)),
+                        ),
                         is_manager=j == 0,
                     )
                 clear_line()
@@ -180,10 +197,7 @@ class Command(BaseCommand):
                 job_posting = JobPosting.objects.create(
                     title=self.fake.job(),
                     company=company,
-                    description="\n\n".join(self.fake.texts(
-                        nb_texts=random.choice(range(1, 7)),
-                        max_nb_chars=500,
-                    )),
+                    description=self.generate_paragraphs(num_paragraphs=random.choice(range(1, 11))),
                     salary=random.choice(range(20_000, 250_000, 1_000)),
                     sector=random.choice(self.sectors),
                     location=random.choice(self.locations),
