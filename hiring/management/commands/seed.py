@@ -1,4 +1,5 @@
 import random
+from time import perf_counter
 
 from faker import Faker
 
@@ -70,6 +71,7 @@ class Command(BaseCommand):
 
         self.install_fixtures()
         self.get_preferences()
+        start_time = perf_counter()
         self.seed_admin_users()
         self.seed_jobseekers()
         self.seed_companies()
@@ -80,8 +82,8 @@ class Command(BaseCommand):
         self.seed_applications()
         self.seed_ratings()
         self.seed_admin_activity_logs()
-
-        self.stdout.write(self.style.SUCCESS("Seeding completed!"))
+        end_time = perf_counter()
+        self.stdout.write(self.style.SUCCESS(f"Seeding completed in \033[34m{round(end_time - start_time, 4)}s"))
 
     def install_fixtures(self):
         """Seed fixtures for User, Sector, Availability, Location, and Education."""
