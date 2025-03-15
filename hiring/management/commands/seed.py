@@ -160,6 +160,8 @@ class Command(BaseCommand):
                         cv_file=None,
                     )
                 )
+            clear_line()
+        print(f"Inserting job seekers into database...", end="\r")
         Jobseeker.objects.bulk_create(jobseekers_to_create, ignore_conflicts=True)
         clear_line()
 
@@ -175,6 +177,8 @@ class Command(BaseCommand):
                     description=self.generate_paragraphs(num_paragraphs=random.choice(range(1, 11))),
                 )
             )
+            clear_line()
+        print(f"Inserting companies into database...", end="\r")
         Company.objects.bulk_create(companies_to_create, ignore_conflicts=True)
         clear_line()
 
@@ -202,7 +206,9 @@ class Command(BaseCommand):
                         )
                     )
                 clear_line()
+        print(f"Inserting employers into database...", end="\r")
         Employer.objects.bulk_create(employers_to_create, ignore_conflicts=True)
+        clear_line()
 
     def seed_job_postings(self):
         """Seed job postings."""
@@ -231,10 +237,14 @@ class Command(BaseCommand):
                     )
                 )
                 clear_line()
+        print(f"Inserting job postings into database...", end="\r")
         JobPosting.objects.bulk_create(job_postings_to_create, ignore_conflicts=True)
+        clear_line()
+        print(f"Setting job posting availabilities...", end="\r")
         # Set job availability
         for job_posting in JobPosting.objects.all():
             job_posting.availabilities.set(random.sample(list(self.availabilities), random.randint(0, len(self.availabilities))))
+        clear_line()
 
     def seed_favourites(self):
         """Seed favourite job postings."""
@@ -252,7 +262,9 @@ class Command(BaseCommand):
                 # Favourite job posting
                 favourites_to_create.append(Favourite(job_seeker=jobseeker, job_posting=job_posting))
                 clear_line()
+        print(f"Inserting favourites into database...", end="\r")
         Favourite.objects.bulk_create(favourites_to_create, ignore_conflicts=True)
+        clear_line()
 
     def seed_invitations(self):
         """Seed a few invitations to apply for a job for each user."""
@@ -277,7 +289,9 @@ class Command(BaseCommand):
                     )
                 )
                 clear_line()
+        print(f"Inserting invitations into database...", end="\r")
         Notification.objects.bulk_create(invitations_to_create, ignore_conflicts=True)
+        clear_line()
 
     def seed_applications(self):
         """Seed job applications."""
@@ -295,7 +309,9 @@ class Command(BaseCommand):
                 # Apply
                 applications_to_create.append(Application(jobseeker=jobseeker, job_posting=job_posting))
                 clear_line()
+        print(f"Inserting applications into database...", end="\r")
         Application.objects.bulk_create(applications_to_create, ignore_conflicts=True)
+        clear_line()
 
     def seed_ratings(self):
         """Seed company ratings."""
@@ -313,7 +329,9 @@ class Command(BaseCommand):
                 # Rate company
                 ratings_to_create.append(Rating(jobseeker=jobseeker, company=company, value=random.randint(1, 5)))
                 clear_line()
+        print(f"Inserting ratings into database...", end="\r")
         Rating.objects.bulk_create(ratings_to_create, ignore_conflicts=True)
+        clear_line()
 
     def seed_admin_activity_logs(self):
         """Seed admin activity logs."""
@@ -335,7 +353,9 @@ class Command(BaseCommand):
                     )
                 )
             clear_line()
+        print(f"Inserting admin activity logs into database...", end="\r")
         AdminActivityLog.objects.bulk_create(logs_to_create, ignore_conflicts=True)
+        clear_line()
 
 
 def clear_line():
