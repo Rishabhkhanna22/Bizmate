@@ -144,10 +144,10 @@ class Command(BaseCommand):
             if (user := self.create_user()) is not None:
                 Jobseeker.objects.create(
                     user=user,
-                    sector=Sector.objects.order_by("?").first(),
-                    availability=Availability.objects.order_by("?").first(),
-                    location=Location.objects.order_by("?").first(),
-                    education=Education.objects.order_by("?").first(),
+                    sector=random.choice(self.sectors),
+                    availability=random.choice(self.availabilities),
+                    location=random.choice(self.locations),
+                    education=random.choice(self.educations),
                     experience="Python, Django, JavaScript",
                     skills="Teamwork, Communication",
                     cv_file=None,
