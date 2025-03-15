@@ -8,7 +8,7 @@ from django.core.management.commands import loaddata
 from django.contrib.auth.models import User
 
 from hiring.models import (
-    Jobseeker, Employer, Company, JobPosting, Application, Favourite,
+    Jobseeker, Employer, Company, Rating, JobPosting, Application, Favourite,
     Sector, Availability, Location, Education, Notification,
 )
 
@@ -54,6 +54,7 @@ class Command(BaseCommand):
             Application.objects.all().delete()
             Favourite.objects.all().delete()
             Notification.objects.all().delete()
+            Rating.objects.all().delete()
 
         self.install_fixtures()
         self.get_preferences()
@@ -65,6 +66,7 @@ class Command(BaseCommand):
         self.seed_favourites()
         self.seed_invitations()
         self.seed_applications()
+        self.seed_ratings()
 
         self.stdout.write(self.style.SUCCESS("Seeding completed!"))
 
@@ -255,6 +257,22 @@ class Command(BaseCommand):
                 print(f"Seeding application {j}/{len(jobs)} for job seeker {i}/{len(jobseekers)}", end="\r")
                 # Apply
                 Application.objects.create(jobseeker=jobseeker, job_posting=job_posting)
+                clear_line()
+
+    def seed_ratings(self):
+        """Seed company ratings."""
+        self.stdout.write(self.style.SUCCESS("Seeding ratings..."))
+        companies = list(Company.objects.all())
+        all_jobseekers = list(Jobseeker.objects.all())
+        # For each company...
+        for i, company in enumerate(companies, start=1):
+            # Get random job seekers to rate company
+            jobseekers = random.sample(all_jobseekers, random.choice(range(1, len(all_jobseekers))))
+            # For each job seeker...
+            for j, jobseeker in enumerate(jobseekers, start=1):
+                print(f"Seeding rating {j}/{len(jobseekers)} for company {i}/{len(companies)}", end="\r")
+                # Rate company
+                Rating.objects.create(jobseeker=jobseeker, company=company, value=random.randint(1, 5))
                 clear_line()
 
 
