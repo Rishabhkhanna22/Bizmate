@@ -5,14 +5,11 @@ from faker import Faker
 from django.core import management
 from django.core.management.base import BaseCommand
 from django.core.management.commands import loaddata
-from django.conf import settings
 from django.contrib.auth.models import User
-from django.db import transaction
-from django.utils.timezone import now
 
 from hiring.models import (
     Jobseeker, Employer, Company, JobPosting, Application, Favourite,
-    Sector, Availability, Location, Education,
+    Sector, Availability, Location, Education, Notification,
 )
 
 
@@ -52,6 +49,7 @@ class Command(BaseCommand):
             JobPosting.objects.all().delete()
             Application.objects.all().delete()
             Favourite.objects.all().delete()
+            Notification.objects.all().delete()
 
         self.install_fixtures()
         self.get_preferences()
@@ -61,6 +59,7 @@ class Command(BaseCommand):
         self.seed_employers()
         self.seed_job_postings()
         self.seed_favourites()
+        self.seed_invitations()
         self.seed_applications()
 
         self.stdout.write(self.style.SUCCESS("Seeding completed!"))
@@ -210,10 +209,32 @@ class Command(BaseCommand):
         for i, jobseeker in enumerate(jobseekers, start=1):
             # Get random job postings to favourite
             jobs = random.sample(all_jobs, random.choice(range(1, len(all_jobs) // 2)))
+            # For each job posting...
             for j, job_posting in enumerate(jobs, start=1):
                 print(f"Seeding favourite {j}/{len(jobs)} for job seeker {i}/{len(jobseekers)}", end="\r")
                 # Favourite job posting
                 Favourite.objects.create(job_seeker=jobseeker, job_posting=job_posting)
+                clear_line()
+
+    def seed_invitations(self):
+        """Seed a few invitations to apply for a job for each user."""
+        self.stdout.write(self.style.SUCCESS("Seeding invitations..."))
+        all_jobs = list(JobPosting.objects.all())
+        # Get all users that are job seekers
+        users = list(User.objects.filter(id__in=Jobseeker.objects.values_list("user_id", flat=True)))
+        # For each user...
+        for i, user in enumerate(users, start=1):
+            # Get random job postings to invite users to apply for
+            jobs = random.sample(all_jobs, random.choice(range(1, min(20, len(all_jobs)))))
+            # For each job posting...
+            for j, job_posting in enumerate(jobs, start=1):
+                print(f"Seeding invitation {j}/{len(jobs)} for user {i}/{len(users)}", end="\r")
+                # Send invite to user
+                Notification.objects.create(
+                    recipient=user,
+                    type=f"{job_posting.company.name} invited you to apply for a {job_posting.title} position.",
+                    job=job_posting,
+                )
                 clear_line()
 
     def seed_applications(self):
@@ -225,23 +246,12 @@ class Command(BaseCommand):
         for i, jobseeker in enumerate(jobseekers, start=1):
             # Get random job postings to apply for
             jobs = random.sample(all_jobs, random.choice(range(1, min(10, len(all_jobs)))))
+            # For each job posting...
             for j, job_posting in enumerate(jobs, start=1):
                 print(f"Seeding application {j}/{len(jobs)} for job seeker {i}/{len(jobseekers)}", end="\r")
                 # Apply
                 Application.objects.create(jobseeker=jobseeker, job_posting=job_posting)
                 clear_line()
-
-    # Generate sample notifications
-    def create_notifications(self):
-        try:
-            from hiring.models.notification import Notification
-        except ImportError:
-            print("Notification model not found, skipping notification seeding.")
-            return
-
-        users = User.objects.all()
-        for user in users:
-            Notification.objects.create(recipient=user, type="Application Submitted", created_at=now())
 
 
 def clear_line():
