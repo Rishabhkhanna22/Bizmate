@@ -21,10 +21,10 @@ from hiring.models import (
 class Command(BaseCommand):
     """Command to (unseed and) seed database."""
 
-    ADMIN_USER_COUNT = 5
-    JOBSEEKER_COUNT = 10
-    COMPANY_COUNT = 3
-    EMPLOYERS_PER_COMPANY = 3
+    ADMIN_USER_COUNT = 10
+    JOBSEEKER_COUNT = 50
+    COMPANY_COUNT = 10
+    EMPLOYERS_PER_COMPANY = 5
     JOB_POSTINGS_PER_COMPANY = 20
 
     TOTAL_JOB_POSTINGS = COMPANY_COUNT * JOB_POSTINGS_PER_COMPANY
@@ -235,7 +235,7 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("Seeding invitations..."))
         all_jobs = list(JobPosting.objects.all())
         # Get all users that are job seekers
-        users = list(User.objects.filter(id__in=Jobseeker.objects.values_list("user_id", flat=True)))
+        users = User.objects.filter(id__in=Jobseeker.objects.values_list("user_id", flat=True))
         # For each user...
         for i, user in enumerate(users, start=1):
             # Get random job postings to invite users to apply for
