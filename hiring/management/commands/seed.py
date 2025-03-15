@@ -6,6 +6,7 @@ from django.apps import apps
 from django.core import management
 from django.core.management.base import BaseCommand
 from django.core.management.commands import loaddata
+from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
 
 from hiring.models import (
@@ -34,6 +35,8 @@ class Command(BaseCommand):
     MAX_APPLICATIONS_PER_JOBSEEKER = min(10, TOTAL_JOB_POSTINGS)
 
     DEFAULT_PASSWORD = "Password123"
+    DEFAULT_PASSWORD_HASH = make_password(DEFAULT_PASSWORD)
+
     help = 'Seed the database with sample data'
 
     def __init__(self, *args, **kwargs):
@@ -124,7 +127,7 @@ class Command(BaseCommand):
         if data is None:
             data = self.generate_user_data()
         try:
-            return User.objects.create_user(**{**data, "password": self.DEFAULT_PASSWORD})
+            return User.objects.create(**{**data, "password": self.DEFAULT_PASSWORD_HASH, "is_active": True})
         except:
             pass
 
