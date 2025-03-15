@@ -106,42 +106,6 @@ class Command(BaseCommand):
         self.locations = Location.objects.all()
         self.educations = Education.objects.all()
 
-    def generate_paragraphs(self, num_paragraphs=3, num_sentences=5, num_words=20):
-        """
-        Generate paragraphs of random text with control over paragraph length and sentence length.
-
-        num_paragraphs: Number of paragraphs to generate.
-        num_sentences: Number of sentences in a paragraph.
-        num_words: Number of words in a sentence.
-        """
-        paragraphs = []
-        for i in range(num_paragraphs):
-            sentences = []
-            for j in range(num_sentences):
-                sentences.append(self.fake.sentence(nb_words=num_words))
-            paragraph = " ".join(sentences)
-            paragraphs.append(paragraph)
-        return "\r\n\r\n".join(paragraphs)
-
-    def generate_user_data(self):
-        """Generate random username, email, first name, last name."""
-        first_name, last_name = self.fake.first_name(), self.fake.last_name()
-        return {
-            "username": f"{first_name.lower()}{random.randint(1, 1000)}",
-            "email": f"{first_name.lower()}.{last_name.lower()}{random.randint(1, 1000)}@example.com",
-            "first_name": first_name,
-            "last_name": last_name,
-        }
-
-    def create_user(self, data=None):
-        """Create a user."""
-        if data is None:
-            data = self.generate_user_data()
-        try:
-            return User.objects.create(**{**data, "password": self.DEFAULT_PASSWORD_HASH, "is_active": True})
-        except:
-            pass
-
     def seed_admin_users(self):
         """Seed admin users."""
         self.print_success("Seeding admin users...")
@@ -386,9 +350,49 @@ class Command(BaseCommand):
         AdminActivityLog.objects.bulk_create(logs_to_create, ignore_conflicts=True)
         clear_line()
 
+
+    """Helpers"""
+
+
     def print_success(self, text):
         """Print text in bold and green foreground color."""
         self.stdout.write(self.style.SUCCESS(f"{text}\033[0m"))
+
+    def generate_paragraphs(self, num_paragraphs=3, num_sentences=5, num_words=20):
+        """
+        Generate paragraphs of random text with control over paragraph length and sentence length.
+
+        num_paragraphs: Number of paragraphs to generate.
+        num_sentences: Number of sentences in a paragraph.
+        num_words: Number of words in a sentence.
+        """
+        paragraphs = []
+        for i in range(num_paragraphs):
+            sentences = []
+            for j in range(num_sentences):
+                sentences.append(self.fake.sentence(nb_words=num_words))
+            paragraph = " ".join(sentences)
+            paragraphs.append(paragraph)
+        return "\r\n\r\n".join(paragraphs)
+
+    def generate_user_data(self):
+        """Generate random username, email, first name, last name."""
+        first_name, last_name = self.fake.first_name(), self.fake.last_name()
+        return {
+            "username": f"{first_name.lower()}{random.randint(1, 1000)}",
+            "email": f"{first_name.lower()}.{last_name.lower()}{random.randint(1, 1000)}@example.com",
+            "first_name": first_name,
+            "last_name": last_name,
+        }
+
+    def create_user(self, data=None):
+        """Create a user."""
+        if data is None:
+            data = self.generate_user_data()
+        try:
+            return User.objects.create(**{**data, "password": self.DEFAULT_PASSWORD_HASH, "is_active": True})
+        except:
+            pass
 
 
 def clear_line():
