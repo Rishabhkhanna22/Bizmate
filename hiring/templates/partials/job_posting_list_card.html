@@ -13,7 +13,7 @@
                     <span class="badge text-bg-info">{{ a.get_name_display }}</span>
                 {% endfor %}
             </h6>
-            <p class="card-text">{{ job.description|truncatechars:"200" }}</p>
+            <p class="card-text">{{ job.description|truncatechars:"500" }}</p>
             <p class="card-text text-muted"><strong>Minimum Qualification:</strong> {{ job.minimum_criteria }}</p>
             <p class="card-text text-muted">Created {{ job.created_at|date:"d/m/y" }}</p>
             <div class="btn-group btn-group btn-sm" role="group" aria-label="Job Posting actions">
