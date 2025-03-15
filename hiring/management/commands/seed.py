@@ -26,6 +26,13 @@ class Command(BaseCommand):
     COMPANY_COUNT = 3
     EMPLOYERS_PER_COMPANY = 3
     JOB_POSTINGS_PER_COMPANY = 20
+
+    TOTAL_JOB_POSTINGS = COMPANY_COUNT * JOB_POSTINGS_PER_COMPANY
+
+    MAX_FAVOURITES_PER_JOBSEEKER = TOTAL_JOB_POSTINGS // 2
+    MAX_INVITATIONS_PER_JOBSEEKER = min(20, TOTAL_JOB_POSTINGS)
+    MAX_APPLICATIONS_PER_JOBSEEKER = min(10, TOTAL_JOB_POSTINGS)
+
     DEFAULT_PASSWORD = "Password123"
     help = 'Seed the database with sample data'
 
@@ -162,11 +169,10 @@ class Command(BaseCommand):
         """Seed employers."""
         self.stdout.write(self.style.SUCCESS("Seeding employers..."))
         companies = Company.objects.exclude(id=1)
-        num_companies = len(companies)
         # For each company...
         for i, company in enumerate(companies, start=1):
             for j in range(1, self.EMPLOYERS_PER_COMPANY + 1):
-                print(f"Seeding employer {j}/{self.EMPLOYERS_PER_COMPANY} for company {i}/{num_companies}", end="\r")
+                print(f"Seeding employer {j}/{self.EMPLOYERS_PER_COMPANY} for company {i}/{len(companies)}", end="\r")
                 # Create a user
                 if (user := self.create_user()) is not None:
                     # Create employer entry (make first employer the manager)
@@ -185,13 +191,12 @@ class Command(BaseCommand):
         """Seed job postings."""
         self.stdout.write(self.style.SUCCESS("Seeding job postings..."))
         companies = Company.objects.exclude(id=1)
-        num_companies = len(companies)
         # For each company...
         for i, company in enumerate(companies, start=1):
             # Get all employers in company
             employers = company.employer_set.all()
             for j in range(1, self.JOB_POSTINGS_PER_COMPANY + 1):
-                print(f"Seeding job posting {j}/{self.JOB_POSTINGS_PER_COMPANY} for company {i}/{num_companies}", end="\r")
+                print(f"Seeding job posting {j}/{self.JOB_POSTINGS_PER_COMPANY} for company {i}/{len(companies)}", end="\r")
                 # Create job posting
                 minimum_criteria = random.choice(self.educations)
                 job_posting = JobPosting.objects.create(
@@ -212,15 +217,15 @@ class Command(BaseCommand):
     def seed_favourites(self):
         """Seed favourite job postings."""
         self.stdout.write(self.style.SUCCESS("Seeding favourites..."))
-        jobseekers = Jobseeker.objects.all()
+        all_jobseekers = Jobseeker.objects.all()
         all_jobs = list(JobPosting.objects.all())
         # For each job seeker...
-        for i, jobseeker in enumerate(jobseekers, start=1):
+        for i, jobseeker in enumerate(all_jobseekers, start=1):
             # Get random job postings to favourite
-            jobs = random.sample(all_jobs, random.choice(range(1, len(all_jobs) // 2)))
+            jobs = random.sample(all_jobs, random.choice(range(1, self.MAX_FAVOURITES_PER_JOBSEEKER)))
             # For each job posting...
             for j, job_posting in enumerate(jobs, start=1):
-                print(f"Seeding favourite {j}/{len(jobs)} for job seeker {i}/{len(jobseekers)}", end="\r")
+                print(f"Seeding favourite {j}/{len(jobs)} for job seeker {i}/{len(all_jobseekers)}", end="\r")
                 # Favourite job posting
                 Favourite.objects.create(job_seeker=jobseeker, job_posting=job_posting)
                 clear_line()
@@ -234,7 +239,7 @@ class Command(BaseCommand):
         # For each user...
         for i, user in enumerate(users, start=1):
             # Get random job postings to invite users to apply for
-            jobs = random.sample(all_jobs, random.choice(range(1, min(20, len(all_jobs)))))
+            jobs = random.sample(all_jobs, random.choice(range(1, self.MAX_INVITATIONS_PER_JOBSEEKER)))
             # For each job posting...
             for j, job_posting in enumerate(jobs, start=1):
                 print(f"Seeding invitation {j}/{len(jobs)} for user {i}/{len(users)}", end="\r")
@@ -249,15 +254,15 @@ class Command(BaseCommand):
     def seed_applications(self):
         """Seed job applications."""
         self.stdout.write(self.style.SUCCESS("Seeding applications..."))
-        jobseekers = Jobseeker.objects.all()
+        all_jobseekers = Jobseeker.objects.all()
         all_jobs = list(JobPosting.objects.all())
         # For each job seeker...
-        for i, jobseeker in enumerate(jobseekers, start=1):
+        for i, jobseeker in enumerate(all_jobseekers, start=1):
             # Get random job postings to apply for
-            jobs = random.sample(all_jobs, random.choice(range(1, min(10, len(all_jobs)))))
+            jobs = random.sample(all_jobs, random.choice(range(1, self.MAX_APPLICATIONS_PER_JOBSEEKER)))
             # For each job posting...
             for j, job_posting in enumerate(jobs, start=1):
-                print(f"Seeding application {j}/{len(jobs)} for job seeker {i}/{len(jobseekers)}", end="\r")
+                print(f"Seeding application {j}/{len(jobs)} for job seeker {i}/{len(all_jobseekers)}", end="\r")
                 # Apply
                 Application.objects.create(jobseeker=jobseeker, job_posting=job_posting)
                 clear_line()
@@ -265,15 +270,15 @@ class Command(BaseCommand):
     def seed_ratings(self):
         """Seed company ratings."""
         self.stdout.write(self.style.SUCCESS("Seeding ratings..."))
-        companies = list(Company.objects.all())
+        all_companies = Company.objects.all()
         all_jobseekers = list(Jobseeker.objects.all())
         # For each company...
-        for i, company in enumerate(companies, start=1):
+        for i, company in enumerate(all_companies, start=1):
             # Get random job seekers to rate company
-            jobseekers = random.sample(all_jobseekers, random.choice(range(1, len(all_jobseekers))))
+            jobseekers = random.sample(all_jobseekers, random.choice(range(1, self.JOBSEEKER_COUNT)))
             # For each job seeker...
             for j, jobseeker in enumerate(jobseekers, start=1):
-                print(f"Seeding rating {j}/{len(jobseekers)} for company {i}/{len(companies)}", end="\r")
+                print(f"Seeding rating {j}/{len(jobseekers)} for company {i}/{len(all_companies)}", end="\r")
                 # Rate company
                 Rating.objects.create(jobseeker=jobseeker, company=company, value=random.randint(1, 5))
                 clear_line()
@@ -281,17 +286,18 @@ class Command(BaseCommand):
     def seed_admin_activity_logs(self):
         """Seed admin activity logs."""
         self.stdout.write(self.style.SUCCESS("Seeding admin activity logs..."))
-        admin_users = User.objects.filter(is_staff=True)
+        all_admin_users = User.objects.filter(is_staff=True)
         action_types = [a[0] for a in AdminActivityLog.ACTION_TYPES]
+        hiring_models = [m.__name__ for m in apps.get_app_config("hiring").get_models()]
         # For each admin user...
-        for i, user in enumerate(admin_users, start=1):
-            print(f"Seeding admin activity log for user {i}/{len(admin_users)}", end="\r")
+        for i, user in enumerate(all_admin_users, start=1):
+            print(f"Seeding admin activity log for user {i}/{len(all_admin_users)}", end="\r")
             # Create some random activity logs
             for j in range(random.randint(10, 51)):
                 AdminActivityLog.objects.create(
                     admin_user=user,
                     action_type=random.choice(action_types),
-                    object_repr=random.choice([m.__name__ for m in apps.get_app_config("hiring").get_models()]),
+                    object_repr=random.choice(hiring_models),
                 )
             clear_line()
 
