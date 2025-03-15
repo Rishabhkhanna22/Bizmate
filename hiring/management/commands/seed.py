@@ -83,11 +83,11 @@ class Command(BaseCommand):
         self.seed_ratings()
         self.seed_admin_activity_logs()
         end_time = perf_counter()
-        self.stdout.write(self.style.SUCCESS(f"Seeding completed in \033[34m{round(end_time - start_time, 4)}s"))
+        self.print_success(f"Seeding completed in \033[35m{round(end_time - start_time, 4)}s")
 
     def install_fixtures(self):
         """Seed fixtures for User, Sector, Availability, Location, and Education."""
-        self.stdout.write(self.style.SUCCESS("Seeding fixtures..."))
+        self.print_success("Seeding fixtures...")
         management.call_command(loaddata.Command(), "fixtures.json")
 
     def get_preferences(self):
@@ -135,7 +135,7 @@ class Command(BaseCommand):
 
     def seed_admin_users(self):
         """Seed admin users."""
-        self.stdout.write(self.style.SUCCESS("Seeing admin users..."))
+        self.print_success("Seeding admin users...")
         for i in range(1, self.ADMIN_USER_COUNT + 1):
             print(f"Seeding admin user {i}/{self.ADMIN_USER_COUNT}", end="\r")
             self.create_user({**self.generate_user_data(), "is_superuser": True, "is_staff": True})
@@ -143,7 +143,7 @@ class Command(BaseCommand):
 
     def seed_jobseekers(self):
         """Seed job seekers."""
-        self.stdout.write(self.style.SUCCESS("Seeding job seekers..."))
+        self.print_success("Seeding job seekers...")
         jobseekers_to_create = []
         for i in range(1, self.JOBSEEKER_COUNT + 1):
             print(f"Seeding job seeker {i}/{self.JOBSEEKER_COUNT}", end="\r")
@@ -167,7 +167,7 @@ class Command(BaseCommand):
 
     def seed_companies(self):
         """Seed companies."""
-        self.stdout.write(self.style.SUCCESS("Seeding companies..."))
+        self.print_success("Seeding companies...")
         companies_to_create = []
         for i in range(1, self.COMPANY_COUNT + 1):
             print(f"Seeding company {i}/{self.COMPANY_COUNT}", end="\r")
@@ -184,7 +184,7 @@ class Command(BaseCommand):
 
     def seed_employers(self):
         """Seed employers."""
-        self.stdout.write(self.style.SUCCESS("Seeding employers..."))
+        self.print_success("Seeding employers...")
         companies = Company.objects.exclude(id=1)
         employers_to_create = []
         # For each company...
@@ -212,7 +212,7 @@ class Command(BaseCommand):
 
     def seed_job_postings(self):
         """Seed job postings."""
-        self.stdout.write(self.style.SUCCESS("Seeding job postings..."))
+        self.print_success("Seeding job postings...")
         companies = Company.objects.exclude(id=1)
         job_postings_to_create = []
         # For each company...
@@ -248,7 +248,7 @@ class Command(BaseCommand):
 
     def seed_favourites(self):
         """Seed favourite job postings."""
-        self.stdout.write(self.style.SUCCESS("Seeding favourites..."))
+        self.print_success("Seeding favourites...")
         all_jobseekers = Jobseeker.objects.all()
         all_jobs = list(JobPosting.objects.all())
         favourites_to_create = []
@@ -268,7 +268,7 @@ class Command(BaseCommand):
 
     def seed_invitations(self):
         """Seed a few invitations to apply for a job for each user."""
-        self.stdout.write(self.style.SUCCESS("Seeding invitations..."))
+        self.print_success("Seeding invitations...")
         all_jobs = list(JobPosting.objects.all())
         # Get all users that are job seekers
         users = User.objects.filter(id__in=Jobseeker.objects.values_list("user_id", flat=True))
@@ -295,7 +295,7 @@ class Command(BaseCommand):
 
     def seed_applications(self):
         """Seed job applications."""
-        self.stdout.write(self.style.SUCCESS("Seeding applications..."))
+        self.print_success("Seeding applications...")
         all_jobseekers = Jobseeker.objects.all()
         all_jobs = list(JobPosting.objects.all())
         applications_to_create = []
@@ -315,7 +315,7 @@ class Command(BaseCommand):
 
     def seed_ratings(self):
         """Seed company ratings."""
-        self.stdout.write(self.style.SUCCESS("Seeding ratings..."))
+        self.print_success("Seeding ratings...")
         all_companies = Company.objects.all()
         all_jobseekers = list(Jobseeker.objects.all())
         ratings_to_create = []
@@ -335,7 +335,7 @@ class Command(BaseCommand):
 
     def seed_admin_activity_logs(self):
         """Seed admin activity logs."""
-        self.stdout.write(self.style.SUCCESS("Seeding admin activity logs..."))
+        self.print_success("Seeding admin activity logs...")
         all_admin_users = User.objects.filter(is_staff=True)
         action_types = [a[0] for a in AdminActivityLog.ACTION_TYPES]
         hiring_models = [m.__name__ for m in apps.get_app_config("hiring").get_models()]
@@ -356,6 +356,10 @@ class Command(BaseCommand):
         print(f"Inserting admin activity logs into database...", end="\r")
         AdminActivityLog.objects.bulk_create(logs_to_create, ignore_conflicts=True)
         clear_line()
+
+    def print_success(self, text):
+        """Print text in bold and green foreground color."""
+        self.stdout.write(self.style.SUCCESS(f"{text}\033[0m"))
 
 
 def clear_line():
