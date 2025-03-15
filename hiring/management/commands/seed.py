@@ -240,11 +240,12 @@ class Command(BaseCommand):
         print(f"Inserting job postings into database...", end="\r")
         JobPosting.objects.bulk_create(job_postings_to_create, ignore_conflicts=True)
         clear_line()
-        print(f"Setting job posting availabilities...", end="\r")
         # Set job availability
-        for job_posting in JobPosting.objects.all():
+        all_jobs = JobPosting.objects.all()
+        for i, job_posting in enumerate(all_jobs, start=1):
+            print(f"Setting job posting {i}/{len(all_jobs)} availabilities", end="\r")
             job_posting.availabilities.set(random.sample(list(self.availabilities), random.randint(0, len(self.availabilities))))
-        clear_line()
+            clear_line()
 
     def seed_favourites(self):
         """Seed favourite job postings."""
