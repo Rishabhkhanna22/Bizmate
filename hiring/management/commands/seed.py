@@ -61,6 +61,7 @@ class Command(BaseCommand):
         self.seed_employers()
         self.seed_job_postings()
         self.seed_favourites()
+        self.seed_applications()
 
         self.stdout.write(self.style.SUCCESS("Seeding completed!"))
 
@@ -207,7 +208,7 @@ class Command(BaseCommand):
         all_jobs = list(JobPosting.objects.all())
         # For each job seeker...
         for i, jobseeker in enumerate(jobseekers, start=1):
-            # Get job postings to favourite
+            # Get random job postings to favourite
             jobs = random.sample(all_jobs, random.choice(range(1, len(all_jobs) // 2)))
             for j, job_posting in enumerate(jobs, start=1):
                 print(f"Seeding favourite {j}/{len(jobs)} for job seeker {i}/{len(jobseekers)}", end="\r")
@@ -215,12 +216,20 @@ class Command(BaseCommand):
                 Favourite.objects.create(job_seeker=jobseeker, job_posting=job_posting)
                 clear_line()
 
-    # Create job applications for jobseekers
-    def create_applications(self, jobseekers, jobs):
-        for jobseeker in jobseekers:
-            applied_jobs = random.sample(jobs, 2)
-            for job in applied_jobs:
-                Application.objects.get_or_create(jobseeker=jobseeker, job_posting=job)
+    def seed_applications(self):
+        """Seed job applications."""
+        self.stdout.write(self.style.SUCCESS("Seeding applications..."))
+        jobseekers = Jobseeker.objects.all()
+        all_jobs = list(JobPosting.objects.all())
+        # For each job seeker...
+        for i, jobseeker in enumerate(jobseekers, start=1):
+            # Get random job postings to apply for
+            jobs = random.sample(all_jobs, random.choice(range(1, min(10, len(all_jobs)))))
+            for j, job_posting in enumerate(jobs, start=1):
+                print(f"Seeding application {j}/{len(jobs)} for job seeker {i}/{len(jobseekers)}", end="\r")
+                # Apply
+                Application.objects.create(jobseeker=jobseeker, job_posting=job_posting)
+                clear_line()
 
     # Generate sample notifications
     def create_notifications(self):
