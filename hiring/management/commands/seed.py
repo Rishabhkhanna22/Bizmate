@@ -26,21 +26,23 @@ class Command(BaseCommand):
     JOB_POSTINGS_PER_COMPANY = 20
     DEFAULT_PASSWORD = "Password123"
     help = 'Seed the database with sample data'
-    
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fake = Faker()
 
-    # Argument to flush the database before seeding 
     def add_arguments(self, parser):
+        """Argument to flush the database before seeding."""
         parser.add_argument(
             '--flush',
             action='store_true',
             help='Delete all existing data before seeding',
         )
 
-    # If the flush argument passes, delete all existing data
     def handle(self, *args, **options):
+        """Run command."""
+
+        # If the flush argument passes, delete all existing data
         if options['flush']:
             self.stdout.write("Flushing database...")
             User.objects.all().delete()
@@ -58,24 +60,13 @@ class Command(BaseCommand):
         self.seed_companies()
         self.seed_employers()
         self.seed_job_postings()
-
-        # # Create favourites 
-        # self.stdout.write(self.style.SUCCESS("Creating favourites..."))
-        # self.create_favourites(jobseekers, jobs)
-
-        # # Create job applications
-        # self.stdout.write(self.style.SUCCESS("Creating applications..."))
-        # self.create_applications(jobseekers, jobs)
-
-        # # Create notifications
-        # self.stdout.write(self.style.SUCCESS("Creating notifications..."))
-        # self.create_notifications()
+        self.seed_favourites()
 
         self.stdout.write(self.style.SUCCESS("Seeding completed!"))
 
     def install_fixtures(self):
-        """Seed static data for User, Sector, Availability, Location, and Education."""
-        self.stdout.write(self.style.SUCCESS("Seeding static data..."))
+        """Seed fixtures for User, Sector, Availability, Location, and Education."""
+        self.stdout.write(self.style.SUCCESS("Seeding fixtures..."))
         management.call_command(loaddata.Command(), "fixtures.json")
 
     def get_preferences(self):
@@ -106,7 +97,7 @@ class Command(BaseCommand):
         """Generate random username, email, first name, last name."""
         first_name, last_name = self.fake.first_name(), self.fake.last_name()
         return {
-            "username": f"{first_name.lower()}{random.randint(1,1000)}",
+            "username": f"{first_name.lower()}{random.randint(1, 1000)}",
             "email": f"{first_name.lower()}.{last_name.lower()}{random.randint(1, 1000)}@example.com",
             "first_name": first_name,
             "last_name": last_name,
@@ -209,12 +200,20 @@ class Command(BaseCommand):
                 job_posting.availabilities.set(random.sample(list(self.availabilities), random.randint(0, len(self.availabilities))))
                 clear_line()
 
-    # Create favourites for jobseekers
-    def create_favourites(self, jobseekers, jobs):
-        for jobseeker in jobseekers:
-            fav_jobs = random.sample(jobs, 3)
-            for job in fav_jobs:
-                Favourite.objects.get_or_create(job_seeker=jobseeker, job_posting=job)
+    def seed_favourites(self):
+        """Seed favourite job postings."""
+        self.stdout.write(self.style.SUCCESS("Seeding favourites..."))
+        jobseekers = Jobseeker.objects.all()
+        all_jobs = list(JobPosting.objects.all())
+        # For each job seeker...
+        for i, jobseeker in enumerate(jobseekers, start=1):
+            # Get job postings to favourite
+            jobs = random.sample(all_jobs, random.choice(range(1, len(all_jobs) // 2)))
+            for j, job_posting in enumerate(jobs, start=1):
+                print(f"Seeding favourite {j}/{len(jobs)} for job seeker {i}/{len(jobseekers)}", end="\r")
+                # Favourite job posting
+                Favourite.objects.create(job_seeker=jobseeker, job_posting=job_posting)
+                clear_line()
 
     # Create job applications for jobseekers
     def create_applications(self, jobseekers, jobs):
