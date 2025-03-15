@@ -1,4 +1,6 @@
 import random
+import os
+import json
 from time import perf_counter
 
 from faker import Faker
@@ -7,6 +9,7 @@ from django.apps import apps
 from django.core import management
 from django.core.management.base import BaseCommand
 from django.core.management.commands import loaddata
+from django.conf import settings
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
 
@@ -44,6 +47,14 @@ class Command(BaseCommand):
         super().__init__(*args, **kwargs)
         self.fake = Faker()
         self.models = list(apps.get_app_config("hiring").get_models())
+
+        print("Loading skills from JSON file...", end="\r")
+        skills_file_path = os.path.join(settings.BASE_DIR, "data", "skills.json")
+        clear_line()
+        with open(skills_file_path, "r") as f:
+            self.skills = json.load(f)
+            print(f"Skills loaded", end="\r")
+            clear_line()
 
     def add_arguments(self, parser):
         """Argument to flush the database before seeding."""
@@ -86,7 +97,7 @@ class Command(BaseCommand):
     def install_fixtures(self):
         """Seed database fixtures."""
         self.print_success("Seeding fixtures...")
-        management.call_command(loaddata.Command(), "fixtures.json")
+        management.call_command(loaddata.Command(), os.path.join("data", "fixtures.json"))
 
     def get_preferences(self):
         """Get Sector, Availability, Location, Education objects."""
@@ -145,7 +156,9 @@ class Command(BaseCommand):
         jobseekers_to_create = []
         for i in range(1, self.JOBSEEKER_COUNT + 1):
             print(f"Generating job seeker {i}/{self.JOBSEEKER_COUNT}", end="\r")
+            # Create a user
             if (user := self.create_user()) is not None:
+                # Add job seeker
                 jobseekers_to_create.append(
                     Jobseeker(
                         user=user,
@@ -153,8 +166,8 @@ class Command(BaseCommand):
                         availability=random.choice(self.availabilities),
                         location=random.choice(self.locations),
                         education=random.choice(self.educations),
-                        experience="Python, Django, JavaScript",
-                        skills="Teamwork, Communication",
+                        experience="Teamwork, Communication",
+                        skills=", ".join(random.sample(self.skills, random.randint(10, 30))),
                         cv_file=None,
                     )
                 )
@@ -169,6 +182,7 @@ class Command(BaseCommand):
         companies_to_create = []
         for i in range(1, self.COMPANY_COUNT + 1):
             print(f"Generating company {i}/{self.COMPANY_COUNT}", end="\r")
+            # Add company
             companies_to_create.append(
                 Company(
                     name=self.fake.company(),
@@ -191,7 +205,7 @@ class Command(BaseCommand):
                 print(f"Generating employer {j}/{self.EMPLOYERS_PER_COMPANY} for company {i}/{len(companies)}", end="\r")
                 # Create a user
                 if (user := self.create_user()) is not None:
-                    # Create employer entry (make first employer the manager)
+                    # Add employer (make first employer the manager)
                     employers_to_create.append(
                         Employer(
                             user=user,
@@ -219,7 +233,7 @@ class Command(BaseCommand):
             employers = company.employer_set.all()
             for j in range(1, self.JOB_POSTINGS_PER_COMPANY + 1):
                 print(f"Generating job posting {j}/{self.JOB_POSTINGS_PER_COMPANY} for company {i}/{len(companies)}", end="\r")
-                # Create job posting
+                # Add job posting
                 minimum_criteria = random.choice(self.educations)
                 job_postings_to_create.append(
                     JobPosting(
@@ -242,6 +256,7 @@ class Command(BaseCommand):
         all_jobs = JobPosting.objects.all()
         for i, job_posting in enumerate(all_jobs, start=1):
             print(f"Setting availabilities for job posting {i}/{len(all_jobs)}", end="\r")
+            # Set random availabilities for job posting
             job_posting.availabilities.set(random.sample(list(self.availabilities), random.randint(0, len(self.availabilities))))
             clear_line()
 
@@ -258,7 +273,7 @@ class Command(BaseCommand):
             # For each job posting...
             for j, job_posting in enumerate(jobs, start=1):
                 print(f"Generating favourite {j}/{len(jobs)} for job seeker {i}/{len(all_jobseekers)}", end="\r")
-                # Favourite job posting
+                # Add favourite
                 favourites_to_create.append(Favourite(job_seeker=jobseeker, job_posting=job_posting))
                 clear_line()
         print(f"Inserting favourites into database...", end="\r")
@@ -279,7 +294,7 @@ class Command(BaseCommand):
             # For each job posting...
             for j, job_posting in enumerate(jobs, start=1):
                 print(f"Generating invitation {j}/{len(jobs)} for user {i}/{len(users)}", end="\r")
-                # Send invite to user
+                # Add invite
                 invitations_to_create.append(
                     Notification(
                         recipient=user,
@@ -305,7 +320,7 @@ class Command(BaseCommand):
             # For each job posting...
             for j, job_posting in enumerate(jobs, start=1):
                 print(f"Generating application {j}/{len(jobs)} for job seeker {i}/{len(all_jobseekers)}", end="\r")
-                # Apply
+                # Add application
                 applications_to_create.append(Application(jobseeker=jobseeker, job_posting=job_posting))
                 clear_line()
         print(f"Inserting applications into database...", end="\r")
@@ -325,7 +340,7 @@ class Command(BaseCommand):
             # For each job seeker...
             for j, jobseeker in enumerate(jobseekers, start=1):
                 print(f"Generating rating {j}/{len(jobseekers)} for company {i}/{len(all_companies)}", end="\r")
-                # Rate company
+                # Add rating
                 ratings_to_create.append(Rating(jobseeker=jobseeker, company=company, value=random.randint(1, 5)))
                 clear_line()
         print(f"Inserting ratings into database...", end="\r")
@@ -344,6 +359,7 @@ class Command(BaseCommand):
             num_logs = random.randint(10, 101)
             for j in range(1, num_logs + 1):
                 print(f"Generating admin activity log {j}/{num_logs} for user {i}/{len(all_admin_users)}", end="\r")
+                # Add log
                 logs_to_create.append(
                     AdminActivityLog.objects.create(
                         admin_user=user,
