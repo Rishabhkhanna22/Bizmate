@@ -31,9 +31,9 @@ class Command(BaseCommand):
 
     TOTAL_JOB_POSTINGS = COMPANY_COUNT * JOB_POSTINGS_PER_COMPANY
 
-    MAX_FAVOURITES_PER_JOBSEEKER = TOTAL_JOB_POSTINGS // 2
-    MAX_INVITATIONS_PER_JOBSEEKER = min(20, TOTAL_JOB_POSTINGS)
-    MAX_APPLICATIONS_PER_JOBSEEKER = min(10, TOTAL_JOB_POSTINGS)
+    MAX_FAVOURITES_PER_JOBSEEKER = min(500, TOTAL_JOB_POSTINGS // 2)
+    MAX_INVITATIONS_PER_JOBSEEKER = min(100, TOTAL_JOB_POSTINGS // 2)
+    MAX_APPLICATIONS_PER_JOBSEEKER = min(250, TOTAL_JOB_POSTINGS // 2)
 
     DEFAULT_PASSWORD = "Password123"
     DEFAULT_PASSWORD_HASH = make_password(DEFAULT_PASSWORD)
@@ -83,10 +83,10 @@ class Command(BaseCommand):
         self.seed_ratings()
         self.seed_admin_activity_logs()
         end_time = perf_counter()
-        self.print_success(f"Seeding completed in \033[35m{round(end_time - start_time, 4)}s")
+        self.print_success(f"Seeding completed in \033[35m{round(end_time - start_time, 3):,}s")
 
     def install_fixtures(self):
-        """Seed fixtures for User, Sector, Availability, Location, and Education."""
+        """Seed database fixtures."""
         self.print_success("Seeding fixtures...")
         management.call_command(loaddata.Command(), "fixtures.json")
 
