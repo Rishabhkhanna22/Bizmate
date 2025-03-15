@@ -24,10 +24,10 @@ class Command(BaseCommand):
     """Command to (unseed and) seed database."""
 
     ADMIN_USER_COUNT = 10
-    JOBSEEKER_COUNT = 50
-    COMPANY_COUNT = 10
-    EMPLOYERS_PER_COMPANY = 5
-    JOB_POSTINGS_PER_COMPANY = 20
+    JOBSEEKER_COUNT = 100
+    COMPANY_COUNT = 25
+    EMPLOYERS_PER_COMPANY = 10
+    JOB_POSTINGS_PER_COMPANY = 50
 
     TOTAL_JOB_POSTINGS = COMPANY_COUNT * JOB_POSTINGS_PER_COMPANY
 
@@ -57,7 +57,7 @@ class Command(BaseCommand):
 
         # If the flush argument passes, delete all existing data
         if options['flush']:
-            self.stdout.write(self.style.ERROR("Flushing database..."))
+            self.stdout.write(self.style.WARNING("Flushing database..."))
             User.objects.all().delete()
             Jobseeker.objects.all().delete()
             Employer.objects.all().delete()
@@ -144,36 +144,45 @@ class Command(BaseCommand):
     def seed_jobseekers(self):
         """Seed job seekers."""
         self.stdout.write(self.style.SUCCESS("Seeding job seekers..."))
+        jobseekers_to_create = []
         for i in range(1, self.JOBSEEKER_COUNT + 1):
             print(f"Seeding job seeker {i}/{self.JOBSEEKER_COUNT}", end="\r")
             if (user := self.create_user()) is not None:
-                Jobseeker.objects.create(
-                    user=user,
-                    sector=random.choice(self.sectors),
-                    availability=random.choice(self.availabilities),
-                    location=random.choice(self.locations),
-                    education=random.choice(self.educations),
-                    experience="Python, Django, JavaScript",
-                    skills="Teamwork, Communication",
-                    cv_file=None,
+                jobseekers_to_create.append(
+                    Jobseeker(
+                        user=user,
+                        sector=random.choice(self.sectors),
+                        availability=random.choice(self.availabilities),
+                        location=random.choice(self.locations),
+                        education=random.choice(self.educations),
+                        experience="Python, Django, JavaScript",
+                        skills="Teamwork, Communication",
+                        cv_file=None,
+                    )
                 )
+        Jobseeker.objects.bulk_create(jobseekers_to_create, ignore_conflicts=True)
         clear_line()
 
     def seed_companies(self):
         """Seed companies."""
         self.stdout.write(self.style.SUCCESS("Seeding companies..."))
+        companies_to_create = []
         for i in range(1, self.COMPANY_COUNT + 1):
             print(f"Seeding company {i}/{self.COMPANY_COUNT}", end="\r")
-            Company.objects.get_or_create(
-                name=self.fake.company(),
-                description=self.generate_paragraphs(num_paragraphs=random.choice(range(1, 11))),
+            companies_to_create.append(
+                Company(
+                    name=self.fake.company(),
+                    description=self.generate_paragraphs(num_paragraphs=random.choice(range(1, 11))),
+                )
             )
+        Company.objects.bulk_create(companies_to_create, ignore_conflicts=True)
         clear_line()
 
     def seed_employers(self):
         """Seed employers."""
         self.stdout.write(self.style.SUCCESS("Seeding employers..."))
         companies = Company.objects.exclude(id=1)
+        employers_to_create = []
         # For each company...
         for i, company in enumerate(companies, start=1):
             for j in range(1, self.EMPLOYERS_PER_COMPANY + 1):
@@ -181,21 +190,25 @@ class Command(BaseCommand):
                 # Create a user
                 if (user := self.create_user()) is not None:
                     # Create employer entry (make first employer the manager)
-                    Employer.objects.create(
-                        user=user,
-                        company_name=company,
-                        about=self.generate_paragraphs(
-                            num_paragraphs=random.choice(range(1, 4)),
-                            num_sentences=random.choice(range(2, 5)),
-                        ),
-                        is_manager=j == 0,
+                    employers_to_create.append(
+                        Employer(
+                            user=user,
+                            company_name=company,
+                            about=self.generate_paragraphs(
+                                num_paragraphs=random.choice(range(1, 4)),
+                                num_sentences=random.choice(range(2, 5)),
+                            ),
+                            is_manager=j == 0,
+                        )
                     )
                 clear_line()
+        Employer.objects.bulk_create(employers_to_create, ignore_conflicts=True)
 
     def seed_job_postings(self):
         """Seed job postings."""
         self.stdout.write(self.style.SUCCESS("Seeding job postings..."))
         companies = Company.objects.exclude(id=1)
+        job_postings_to_create = []
         # For each company...
         for i, company in enumerate(companies, start=1):
             # Get all employers in company
@@ -204,26 +217,31 @@ class Command(BaseCommand):
                 print(f"Seeding job posting {j}/{self.JOB_POSTINGS_PER_COMPANY} for company {i}/{len(companies)}", end="\r")
                 # Create job posting
                 minimum_criteria = random.choice(self.educations)
-                job_posting = JobPosting.objects.create(
-                    title=self.fake.job(),
-                    company=company,
-                    description=self.generate_paragraphs(num_paragraphs=random.choice(range(1, 11))),
-                    salary=random.choice(range(20_000, 250_000, 1_000)),
-                    sector=random.choice(self.sectors),
-                    location=random.choice(self.locations),
-                    minimum_criteria=minimum_criteria,
-                    desired_criteria=random.choice(self.educations.filter(level__gte=minimum_criteria.level)),
-                    created_by=random.choice(employers).user,
+                job_postings_to_create.append(
+                    JobPosting(
+                        title=self.fake.job(),
+                        company=company,
+                        description=self.generate_paragraphs(num_paragraphs=random.choice(range(1, 11))),
+                        salary=random.choice(range(20_000, 250_000, 1_000)),
+                        sector=random.choice(self.sectors),
+                        location=random.choice(self.locations),
+                        minimum_criteria=minimum_criteria,
+                        desired_criteria=random.choice(self.educations.filter(level__gte=minimum_criteria.level)),
+                        created_by=random.choice(employers).user,
+                    )
                 )
-                # Set job availability
-                job_posting.availabilities.set(random.sample(list(self.availabilities), random.randint(0, len(self.availabilities))))
                 clear_line()
+        JobPosting.objects.bulk_create(job_postings_to_create, ignore_conflicts=True)
+        # Set job availability
+        for job_posting in JobPosting.objects.all():
+            job_posting.availabilities.set(random.sample(list(self.availabilities), random.randint(0, len(self.availabilities))))
 
     def seed_favourites(self):
         """Seed favourite job postings."""
         self.stdout.write(self.style.SUCCESS("Seeding favourites..."))
         all_jobseekers = Jobseeker.objects.all()
         all_jobs = list(JobPosting.objects.all())
+        favourites_to_create = []
         # For each job seeker...
         for i, jobseeker in enumerate(all_jobseekers, start=1):
             # Get random job postings to favourite
@@ -232,8 +250,9 @@ class Command(BaseCommand):
             for j, job_posting in enumerate(jobs, start=1):
                 print(f"Seeding favourite {j}/{len(jobs)} for job seeker {i}/{len(all_jobseekers)}", end="\r")
                 # Favourite job posting
-                Favourite.objects.create(job_seeker=jobseeker, job_posting=job_posting)
+                favourites_to_create.append(Favourite(job_seeker=jobseeker, job_posting=job_posting))
                 clear_line()
+        Favourite.objects.bulk_create(favourites_to_create, ignore_conflicts=True)
 
     def seed_invitations(self):
         """Seed a few invitations to apply for a job for each user."""
@@ -241,6 +260,7 @@ class Command(BaseCommand):
         all_jobs = list(JobPosting.objects.all())
         # Get all users that are job seekers
         users = User.objects.filter(id__in=Jobseeker.objects.values_list("user_id", flat=True))
+        invitations_to_create = []
         # For each user...
         for i, user in enumerate(users, start=1):
             # Get random job postings to invite users to apply for
@@ -249,18 +269,22 @@ class Command(BaseCommand):
             for j, job_posting in enumerate(jobs, start=1):
                 print(f"Seeding invitation {j}/{len(jobs)} for user {i}/{len(users)}", end="\r")
                 # Send invite to user
-                Notification.objects.create(
-                    recipient=user,
-                    type=f"{job_posting.company.name} invited you to apply for a {job_posting.title} position.",
-                    job=job_posting,
+                invitations_to_create.append(
+                    Notification(
+                        recipient=user,
+                        type=f"{job_posting.company.name} invited you to apply for a {job_posting.title} position.",
+                        job=job_posting,
+                    )
                 )
                 clear_line()
+        Notification.objects.bulk_create(invitations_to_create, ignore_conflicts=True)
 
     def seed_applications(self):
         """Seed job applications."""
         self.stdout.write(self.style.SUCCESS("Seeding applications..."))
         all_jobseekers = Jobseeker.objects.all()
         all_jobs = list(JobPosting.objects.all())
+        applications_to_create = []
         # For each job seeker...
         for i, jobseeker in enumerate(all_jobseekers, start=1):
             # Get random job postings to apply for
@@ -269,14 +293,16 @@ class Command(BaseCommand):
             for j, job_posting in enumerate(jobs, start=1):
                 print(f"Seeding application {j}/{len(jobs)} for job seeker {i}/{len(all_jobseekers)}", end="\r")
                 # Apply
-                Application.objects.create(jobseeker=jobseeker, job_posting=job_posting)
+                applications_to_create.append(Application(jobseeker=jobseeker, job_posting=job_posting))
                 clear_line()
+        Application.objects.bulk_create(applications_to_create, ignore_conflicts=True)
 
     def seed_ratings(self):
         """Seed company ratings."""
         self.stdout.write(self.style.SUCCESS("Seeding ratings..."))
         all_companies = Company.objects.all()
         all_jobseekers = list(Jobseeker.objects.all())
+        ratings_to_create = []
         # For each company...
         for i, company in enumerate(all_companies, start=1):
             # Get random job seekers to rate company
@@ -285,8 +311,9 @@ class Command(BaseCommand):
             for j, jobseeker in enumerate(jobseekers, start=1):
                 print(f"Seeding rating {j}/{len(jobseekers)} for company {i}/{len(all_companies)}", end="\r")
                 # Rate company
-                Rating.objects.create(jobseeker=jobseeker, company=company, value=random.randint(1, 5))
+                ratings_to_create.append(Rating(jobseeker=jobseeker, company=company, value=random.randint(1, 5)))
                 clear_line()
+        Rating.objects.bulk_create(ratings_to_create, ignore_conflicts=True)
 
     def seed_admin_activity_logs(self):
         """Seed admin activity logs."""
@@ -294,17 +321,21 @@ class Command(BaseCommand):
         all_admin_users = User.objects.filter(is_staff=True)
         action_types = [a[0] for a in AdminActivityLog.ACTION_TYPES]
         hiring_models = [m.__name__ for m in apps.get_app_config("hiring").get_models()]
+        logs_to_create = []
         # For each admin user...
         for i, user in enumerate(all_admin_users, start=1):
             print(f"Seeding admin activity log for user {i}/{len(all_admin_users)}", end="\r")
             # Create some random activity logs
             for j in range(random.randint(10, 51)):
-                AdminActivityLog.objects.create(
-                    admin_user=user,
-                    action_type=random.choice(action_types),
-                    object_repr=random.choice(hiring_models),
+                logs_to_create.append(
+                    AdminActivityLog.objects.create(
+                        admin_user=user,
+                        action_type=random.choice(action_types),
+                        object_repr=random.choice(hiring_models),
+                    )
                 )
             clear_line()
+        AdminActivityLog.objects.bulk_create(logs_to_create, ignore_conflicts=True)
 
 
 def clear_line():
