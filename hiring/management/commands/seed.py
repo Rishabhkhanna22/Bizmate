@@ -2,6 +2,7 @@ import random
 
 from faker import Faker
 
+from django.apps import apps
 from django.core import management
 from django.core.management.base import BaseCommand
 from django.core.management.commands import loaddata
@@ -9,7 +10,7 @@ from django.contrib.auth.models import User
 
 from hiring.models import (
     Jobseeker, Employer, Company, Rating, JobPosting, Application, Favourite,
-    Sector, Availability, Location, Education, Notification,
+    Sector, Availability, Location, Education, Notification, AdminActivityLog,
 )
 
 
@@ -55,6 +56,7 @@ class Command(BaseCommand):
             Favourite.objects.all().delete()
             Notification.objects.all().delete()
             Rating.objects.all().delete()
+            AdminActivityLog.objects.all().delete()
 
         self.install_fixtures()
         self.get_preferences()
@@ -67,6 +69,7 @@ class Command(BaseCommand):
         self.seed_invitations()
         self.seed_applications()
         self.seed_ratings()
+        self.seed_admin_activity_logs()
 
         self.stdout.write(self.style.SUCCESS("Seeding completed!"))
 
@@ -274,6 +277,23 @@ class Command(BaseCommand):
                 # Rate company
                 Rating.objects.create(jobseeker=jobseeker, company=company, value=random.randint(1, 5))
                 clear_line()
+
+    def seed_admin_activity_logs(self):
+        """Seed admin activity logs."""
+        self.stdout.write(self.style.SUCCESS("Seeding admin activity logs..."))
+        admin_users = User.objects.filter(is_staff=True)
+        action_types = [a[0] for a in AdminActivityLog.ACTION_TYPES]
+        # For each admin user...
+        for i, user in enumerate(admin_users, start=1):
+            print(f"Seeding admin activity log for user {i}/{len(admin_users)}", end="\r")
+            # Create some random activity logs
+            for j in range(random.randint(10, 51)):
+                AdminActivityLog.objects.create(
+                    admin_user=user,
+                    action_type=random.choice(action_types),
+                    object_repr=random.choice([m.__name__ for m in apps.get_app_config("hiring").get_models()]),
+                )
+            clear_line()
 
 
 def clear_line():
