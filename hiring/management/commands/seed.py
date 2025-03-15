@@ -13,6 +13,10 @@ from hiring.models import (
 )
 
 
+# TODO: Reimplement some functions after models are changed
+# Currently, only know of Application, Jobseeker, and Employer model being changed.
+
+
 class Command(BaseCommand):
     """Command to (unseed and) seed database."""
 
@@ -41,7 +45,7 @@ class Command(BaseCommand):
 
         # If the flush argument passes, delete all existing data
         if options['flush']:
-            self.stdout.write("Flushing database...")
+            self.stdout.write(self.style.ERROR("Flushing database..."))
             User.objects.all().delete()
             Jobseeker.objects.all().delete()
             Employer.objects.all().delete()

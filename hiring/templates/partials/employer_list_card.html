@@ -4,7 +4,8 @@
             {% if employer.profile_picture %}
                 <img src="{{ employer.profile_picture.url }}" class="object-fit-contain mb-1" style="height: 40px;">
             {% endif %}
-            <h5 class="card-title">{{ employer.company_name.name }} ({{ employer.user.first_name }} {{ employer.user.last_name }})</h5>
+            <h5 class="card-title">{{ employer.company_name.name }}</h5>
+            <p class="card-text text-muted">Posted by {{ employer.user.first_name }} {{ employer.user.last_name }}</p>
             <p class="card-text">{{ employer.about|truncatechars:"300" }}</p>
             <div class="btn-group btn-group-sm" role="group" aria-label="Employer actions">
                 {% if request.user.is_staff %}
