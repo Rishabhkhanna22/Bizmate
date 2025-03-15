@@ -186,7 +186,7 @@ class Command(BaseCommand):
             companies_to_create.append(
                 Company(
                     name=self.fake.company(),
-                    description=self.generate_paragraphs(num_paragraphs=random.choice(range(1, 11))),
+                    description=self.generate_paragraphs(num_paragraphs=random.randint(1, 10)),
                 )
             )
             clear_line()
@@ -211,8 +211,8 @@ class Command(BaseCommand):
                             user=user,
                             company_name=company,
                             about=self.generate_paragraphs(
-                                num_paragraphs=random.choice(range(1, 4)),
-                                num_sentences=random.choice(range(2, 5)),
+                                num_paragraphs=random.randint(1, 3),
+                                num_sentences=random.randint(2, 4),
                             ),
                             is_manager=j == 0,
                         )
@@ -240,8 +240,8 @@ class Command(BaseCommand):
                     JobPosting(
                         title=self.fake.job(),
                         company=company,
-                        description=self.generate_paragraphs(num_paragraphs=random.choice(range(1, 11))),
-                        salary=random.choice(range(20_000, 250_000, 1_000)),
+                        description=self.generate_paragraphs(num_paragraphs=random.randint(1, 10)),
+                        salary=random.randrange(20_000, 250_000, 1_000),
                         sector=random.choice(self.sectors),
                         location=random.choice(self.locations),
                         minimum_criteria=minimum_criteria,
@@ -253,14 +253,26 @@ class Command(BaseCommand):
         print(f"Inserting job postings into database...", end="\r")
         JobPosting.objects.bulk_create(job_postings_to_create, ignore_conflicts=True)
         clear_line()
-        # Get all job postings to update (all except fixtures)
-        jobs_to_update = JobPosting.objects.exclude(company_id=1)
+        self.seed_job_posting_availabilities()
+
+    def seed_job_posting_availabilities(self):
+        """Add availabilities to job postings. Update all many-to-many fields at once."""
+        # Get job postings to update (all except fixtures)
+        job_postings = JobPosting.objects.exclude(company_id=1)
+        availability_ids = [a.id for a in self.availabilities]
+        # Get through model (intermediary table)
+        Through = JobPosting.availabilities.through
+        throughs_to_update = []
         # Set job availabilities
-        for i, job_posting in enumerate(jobs_to_update, start=1):
-            print(f"Setting availabilities for job posting {i}/{len(jobs_to_update)}", end="\r")
+        for i, job_posting in enumerate(job_postings, start=1):
+            print(f"Generating availabilities for job posting {i}/{len(job_postings)}", end="\r")
             # Set random availabilities for job posting
-            job_posting.availabilities.set(random.sample(list(self.availabilities), random.randint(0, len(self.availabilities) - 1)))
+            availabilities_to_set = random.sample(availability_ids, random.randint(0, len(availability_ids) - 1))
+            throughs_to_update.extend([Through(jobposting_id=job_posting.id, availability_id=id_) for id_ in availabilities_to_set])
             clear_line()
+        print(f"Inserting job posting availabilities into database...", end="\r")
+        Through.objects.bulk_create(throughs_to_update)
+        clear_line()
 
     def seed_favourites(self):
         """Seed favourite job postings."""
