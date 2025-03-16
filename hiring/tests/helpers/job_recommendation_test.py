@@ -10,15 +10,11 @@ class JobRecommendationTests(TestCase):
         self.user = User.objects.create(username="testuser")
         self.employer_user = User.objects.create(username="testemployer")
 
-        # ✅ Create a company instance first
-        self.company = Company.objects.create(name="TechCorp")
-
-        # ✅ Assign company to employer
+        self.company = Company.objects.create(name="TechCorp")      
         self.employer = Employer.objects.create(user=self.employer_user, company_name=self.company)
-
         self.sector = Sector.objects.create(name="IT")
         self.availability = Availability.objects.create(name="FT")
-        self.location = Location.objects.create(code=1)  # Ensure code is an integer
+        self.location = Location.objects.create(code=1)  
         self.education = Education.objects.create(level=3)
 
         self.jobseeker = Jobseeker.objects.create(
@@ -31,7 +27,6 @@ class JobRecommendationTests(TestCase):
             education=self.education
         )
 
-        # ✅ Fix: Assign `created_by=self.employer.user`
         self.job1 = JobPosting.objects.create(
             title="Software Developer",
             description="Looking for a skilled Python Developer",
@@ -40,7 +35,7 @@ class JobRecommendationTests(TestCase):
             minimum_criteria=self.education,
             salary=70000,
             company=self.company,
-            created_by=self.employer.user  # ✅ FIXED: Use employer's User instance
+            created_by=self.employer.user  
         )
 
         self.job2 = JobPosting.objects.create(
@@ -51,7 +46,7 @@ class JobRecommendationTests(TestCase):
             minimum_criteria=self.education,
             salary=80000,
             company=self.company,
-            created_by=self.employer.user  # ✅ FIXED: Use employer's User instance
+            created_by=self.employer.user  
         )
 
     @patch('hiring.models.Application.objects.filter')

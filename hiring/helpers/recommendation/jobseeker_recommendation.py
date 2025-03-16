@@ -56,8 +56,9 @@ def recommend_jobseekers(employer, top_n=5):
 
     # One-Hot Encoding for sector and location
     encoder = OneHotEncoder(handle_unknown="ignore")
-    jobseeker_features = encoder.fit_transform(jobseeker_df[["sector", "location"]].astype(str)).toarray()
-    employer_features = encoder.transform([[employer_sector, employer_location]]).toarray()
+    jobseeker_df = jobseeker_df.append({"sector": employer_sector, "location": employer_location}, ignore_index=True)
+    jobseeker_features = encoder.fit_transform(jobseeker_df[["sector", "location"]].astype(str))
+    employer_features = encoder.transform([[employer_sector, employer_location]])
 
     # Compute Euclidean distance (converted to similarity score)
     euclidean_distances = np.linalg.norm(jobseeker_features - employer_features, axis=1)
@@ -89,7 +90,7 @@ def recommend_jobseekers(employer, top_n=5):
 #     # Fetch saved and invited jobseekers
 #     saved_jobseekers = employer.saved_jobseekers.all()
 #     invite_notifications = Notification.objects.filter(
-#         type = "invite",
+#         type = "invite", #substring
 #         recipient__jobseeker__isnull=False,
 #         job__created_by=employer.user
 #     )
