@@ -28,9 +28,8 @@ class RatingFormView(UserIsJobseekerMixin, FormView):
         rating.save()
         return redirect(rating.get_absolute_url())
 
-    
     def get_context_data(self, **kwargs):
-        return {**super().get_context_data(**kwargs), 'company': self.company}
+        return {**super().get_context_data(**kwargs), 'company': self.company, 'rating_values': [1, 2, 3, 4, 5]}
 
     def get_form_kwargs(self):
         form_kwargs = super().get_form_kwargs()
