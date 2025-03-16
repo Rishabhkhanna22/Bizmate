@@ -54,7 +54,7 @@ class Command(BaseCommand):
         clear_line()
 
     def add_arguments(self, parser):
-        """Argument to flush the database before seeding."""
+        # Argument to flush the database before seeding
         parser.add_argument(
             '--flush',
             action='store_true',
@@ -71,7 +71,7 @@ class Command(BaseCommand):
             for model in self.models:
                 model.objects.all().delete()
         else:
-            self.stdout.write(self.style.WARNING("[Optional] Use --flush to delete all data before seeding"))
+            self.print_info("[Optional] Use --flush to delete all data before seeding")
 
         self.install_fixtures()
         self.get_preferences()
@@ -90,8 +90,9 @@ class Command(BaseCommand):
         end_time = perf_counter()
 
         self.print_success(f"\nSeeding completed in \033[35m{round(end_time - start_time, 3):,}s\n")
+        self.stdout.write("\033[1m\033[35mDatabase Counts")
         for model in self.models:
-            self.print_success(f"Seeded \033[34m{model.objects.count():,}\033[32m {model.__name__}s")
+            self.print_info(f"{model.objects.count():,} \033[32m{model.__name__}s")
 
     def install_fixtures(self):
         """Seed database fixtures."""
@@ -104,6 +105,7 @@ class Command(BaseCommand):
         self.availabilities = Availability.objects.all()
         self.locations = Location.objects.all()
         self.educations = Education.objects.all()
+        self.education_levels = {ed.level: ed for ed in self.educations}
 
     def seed_admin_users(self):
         """Seed admin users."""
@@ -204,8 +206,8 @@ class Command(BaseCommand):
                     sector=random.choice(self.sectors),
                     location=random.choice(self.locations),
                     minimum_criteria=minimum_criteria,
-                    desired_criteria=random.choice(self.educations.filter(level__gte=minimum_criteria.level)),
-                    created_by=random.choice(employers).user,
+                    desired_criteria=self.education_levels[random.randint(minimum_criteria.level, max(self.education_levels))],
+                    created_by_id=random.choice(employers).user_id,
                 )
                 job_postings_to_create.append(j)
                 clear_line()
@@ -356,6 +358,10 @@ class Command(BaseCommand):
     def print_success(self, text):
         """Print text in bold and green foreground color."""
         self.stdout.write(self.style.SUCCESS(f"{text}\033[0m"))
+
+    def print_info(self, text):
+        """Print text in bold and blue foreground color."""
+        self.stdout.write(f"\033[1m\033[34m{text}\033[0m")
 
     def generate_paragraphs(self, num_paragraphs=3, num_sentences=5, num_words=20):
         """
