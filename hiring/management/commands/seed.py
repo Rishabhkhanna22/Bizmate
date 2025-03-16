@@ -90,9 +90,7 @@ class Command(BaseCommand):
         end_time = perf_counter()
 
         self.print_success(f"\nSeeding completed in \033[35m{round(end_time - start_time, 3):,}s\n")
-        self.stdout.write("\033[1m\033[35mDatabase Counts")
-        for model in self.models:
-            self.print_info(f"{model.objects.count():,} \033[32m{model.__name__}s")
+        self.print_database_counts()
 
     def install_fixtures(self):
         """Seed database fixtures."""
@@ -398,6 +396,12 @@ class Command(BaseCommand):
             return User.objects.create(**{**data, "password": self.DEFAULT_PASSWORD_HASH, "is_active": True})
         except:
             pass
+
+    def print_database_counts(self):
+        """Show counts of all models."""
+        self.stdout.write("\033[1m\033[35mDatabase Counts")
+        for model in [User, *self.models]:
+            self.print_info(f"{model.objects.count():,} \033[32m{model.__name__}s")
 
 
 def clear_line():
