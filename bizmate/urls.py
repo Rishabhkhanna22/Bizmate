@@ -31,6 +31,7 @@ urlpatterns = [
     path('edit_job/<int:job_id>/',views.edit_job, name='edit_job'),
     path('jobs/<int:pk>/', views.JobPostingDetailView.as_view(), name='job_detail'),
     path('job_postings/', views.JobPostingListView.as_view(), name='job_postings'),
+    #delete job
 
     path('jobs/<int:job_id>/add_to_favourites/', views.add_to_favourites, name='add_to_favourites'),
     path('jobs/<int:job_id>/remove_from_favourites/', views.remove_from_favourites, name='remove_from_favourites'),

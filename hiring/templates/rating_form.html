@@ -7,8 +7,11 @@
             <h3>Rate {{ company.name }}</h3>
             <form method="post" action="{% url 'rate_company' company.id%}">
                 {% csrf_token %}
-                {% include "partials/form_fields.html" %}
-                <button class="btn btn-primary" type="submit">Submit</button>
+                {% for i in '12345'|make_list %}
+                    {{ forloop.counter }}
+                    <input name="value" value="{{i}}" hidden>
+                    <button class="btn btn-primary" type="submit"><i class="bi bi-star"></i></button>
+                {% endfor %}
             </form>
         </div>
     </div>
