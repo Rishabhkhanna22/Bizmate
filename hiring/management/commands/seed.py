@@ -46,7 +46,7 @@ class Command(BaseCommand):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fake = Faker()
-        self.models = list(apps.get_app_config("hiring").get_models())
+        self.models = [User, *apps.get_app_config("hiring").get_models()]
 
         print("Loading skills from JSON file...", end="\r")
         with open(os.path.join(settings.BASE_DIR, "data", "skills.json"), "r") as f:
@@ -54,24 +54,28 @@ class Command(BaseCommand):
         clear_line()
 
     def add_arguments(self, parser):
-        """Argument to flush the database before seeding."""
+        """Command arguments."""
         parser.add_argument(
-            '--flush',
-            action='store_true',
-            help='Delete all existing data before seeding',
+            "--flush",
+            action="store_true",
+            help="Delete all existing data before seeding",
+        )
+        parser.add_argument(
+            "--no-count",
+            action="store_true",
+            help="Don't count database entries after seeding",
         )
 
-    def handle(self, *args, **options):
+    def handle(self, *args, **kwargs):
         """Run command."""
 
         # If the flush argument passes, delete all existing data
-        if options['flush']:
+        if kwargs['flush']:
             self.stdout.write(self.style.WARNING("Flushing database..."))
-            User.objects.all().delete()
             for model in self.models:
                 model.objects.all().delete()
         else:
-            self.stdout.write(self.style.WARNING("[Optional] Use --flush to delete all data before seeding"))
+            self.print_info("[Optional] Use --flush to delete all data before seeding")
 
         self.install_fixtures()
         self.get_preferences()
@@ -89,9 +93,9 @@ class Command(BaseCommand):
         self.seed_admin_activity_logs()
         end_time = perf_counter()
 
-        self.print_success(f"\nSeeding completed in \033[35m{round(end_time - start_time, 3):,}s\n")
-        for model in self.models:
-            self.print_success(f"Seeded \033[34m{model.objects.count():,}\033[32m {model.__name__}s")
+        self.print_success(f"\nSeeding completed in \033[35m{round(end_time - start_time, 3):,}s")
+        if not kwargs["no_count"]:
+            self.print_database_counts()
 
     def install_fixtures(self):
         """Seed database fixtures."""
@@ -104,6 +108,7 @@ class Command(BaseCommand):
         self.availabilities = Availability.objects.all()
         self.locations = Location.objects.all()
         self.educations = Education.objects.all()
+        self.education_levels = {ed.level: ed for ed in self.educations}
 
     def seed_admin_users(self):
         """Seed admin users."""
@@ -204,8 +209,8 @@ class Command(BaseCommand):
                     sector=random.choice(self.sectors),
                     location=random.choice(self.locations),
                     minimum_criteria=minimum_criteria,
-                    desired_criteria=random.choice(self.educations.filter(level__gte=minimum_criteria.level)),
-                    created_by=random.choice(employers).user,
+                    desired_criteria=self.education_levels[random.randint(minimum_criteria.level, max(self.education_levels))],
+                    created_by_id=random.choice(employers).user_id,
                 )
                 job_postings_to_create.append(j)
                 clear_line()
@@ -215,7 +220,7 @@ class Command(BaseCommand):
         self.seed_job_posting_availabilities()
 
     def seed_job_posting_availabilities(self):
-        """Add availabilities to job postings. Update all many-to-many fields at once."""
+        """Add availabilities to job postings. Update all many-to-many fields at same time."""
         # Get job postings to update (all except fixtures)
         job_postings = JobPosting.objects.exclude(company_id=1)
         availability_ids = [a.id for a in self.availabilities]
@@ -297,7 +302,7 @@ class Command(BaseCommand):
             for j, job_posting in enumerate(jobs, start=1):
                 print(f"Generating application {j}/{len(jobs)} for job seeker {i}/{len(all_jobseekers)}", end="\r")
                 # Add application
-                a = Application(jobseeker=jobseeker, job_posting=job_posting)
+                a = Application(jobseeker=jobseeker, job_posting=job_posting, status=random.choice(Application.Status.values))
                 applications_to_create.append(a)
                 clear_line()
         print(f"Inserting applications into database...", end="\r")
@@ -357,6 +362,10 @@ class Command(BaseCommand):
         """Print text in bold and green foreground color."""
         self.stdout.write(self.style.SUCCESS(f"{text}\033[0m"))
 
+    def print_info(self, text):
+        """Print text in bold and blue foreground color."""
+        self.stdout.write(f"\033[1m\033[34m{text}\033[0m")
+
     def generate_paragraphs(self, num_paragraphs=3, num_sentences=5, num_words=20):
         """
         Generate paragraphs of random text with control over paragraph length and sentence length.
@@ -392,6 +401,12 @@ class Command(BaseCommand):
             return User.objects.create(**{**data, "password": self.DEFAULT_PASSWORD_HASH, "is_active": True})
         except:
             pass
+
+    def print_database_counts(self):
+        """Show counts of all models."""
+        self.stdout.write("\n\033[1m\033[35mDatabase Counts")
+        for model in self.models:
+            self.print_info(f"{model.objects.count():,} \033[32m{model.__name__}s")
 
 
 def clear_line():
