@@ -4,17 +4,21 @@
 <div class="container mt-5">
     <div class="card">
         <div class="card-body">
-            <h2 class="card-title">{{ object.title }}</h2>
-            <p class="card-text">{{ object.description }}</p>
+            <h2 class="card-title mb-4">{{ object.title }}</h2>
             <p class="card-text"><strong>Company:</strong> <a href="{% url 'employer_detail' object.created_by.employer.id %}">{{ object.company.name }}</a></p>
             <p class="card-text"><strong>Location:</strong> {{ object.location }}</p>
+            <p class="card-text my-4">{{ object.description|linebreaksbr }}</p>
             {% with is_auth=user.is_authenticated min_criteria=object.minimum_criteria %}
                 {% if min_criteria %}
                     <p class="card-text">
                         <strong>Minimum Qualification:</strong> {{ min_criteria }}
                         {% if is_auth and user.jobseeker.education %}
                             {% if user.jobseeker.education.level < min_criteria.level %}
-                                <i class="bi bi-x-circle-fill text-danger" title="You do not meet the required qualification level."></i>
+                                {% if object in user.jobseeker.applied_jobs %}
+                                    <i class="bi bi-dash-circle-fill text-warning" title="You applied for this job but the qualification level may have changed."></i>
+                                {% else %}
+                                    <i class="bi bi-x-circle-fill text-danger" title="You do not meet the required qualification level."></i>
+                                {% endif %}
                             {% else %}
                                 <i class="bi bi-check-circle-fill text-success" title="You meet the required qualification level."></i>
                             {% endif %}

@@ -88,6 +88,7 @@ class EditProfileViewTestCase(TestCase):
         self.client.login(username="@johndoe", password="Password123")
         employer = Employer.objects.first()
         old_about = employer.about
+        data = {'company_name': 9999}
         response = self.client.post(self.url, data)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'edit_profile.html')

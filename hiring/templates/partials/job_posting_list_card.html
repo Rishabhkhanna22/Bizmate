@@ -5,7 +5,7 @@
     <div class="card">
         <div class="card-body">
             <h5 class="card-title">{{ job.company.name }} - {{ job.title }}</h5>
-            <h6 class="card-subtitle mb-2 text-body-secondary"><i class="bi bi-geo-alt"></i> {{ job.location }}</h6>
+            <h6 class="card-subtitle mt-1 mb-3 text-body-secondary"><i class="bi bi-geo-alt"></i> {{ job.location }}</h6>
             <h6 class="card-subtitle mb-3 text-body-secondary">
                 <span class="badge text-bg-info">£{{ job.salary }}</span>
                 <span class="badge text-bg-info">{{ job.sector }}</span>
@@ -13,7 +13,7 @@
                     <span class="badge text-bg-info">{{ a.get_name_display }}</span>
                 {% endfor %}
             </h6>
-            <p class="card-text">{{ job.description|truncatechars:"200" }}</p>
+            <p class="card-text">{{ job.description|truncatechars:"500" }}</p>
             <p class="card-text text-muted"><strong>Minimum Qualification:</strong> {{ job.minimum_criteria }}</p>
             <p class="card-text text-muted">Created {{ job.created_at|date:"d/m/y" }}</p>
             <div class="btn-group btn-group btn-sm" role="group" aria-label="Job Posting actions">

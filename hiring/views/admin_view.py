@@ -60,7 +60,7 @@ def toggle_active(request, user_id, choice):
         message = "User made inactive"
     user.save()
 
-    log_admin_action(request.user, choice.capitalize(), getattr(user, 'jobseeker', None) or getattr(user, 'employer', None))
+    log_admin_action(request.user, choice.upper(), getattr(user, 'jobseeker', None) or getattr(user, 'employer', None))
 
     messages.success(request, message)
     return redirect('admin_dashboard')

@@ -1,168 +1,399 @@
 import random
+import os
+import json
+from time import perf_counter
 
-from django.core.management.base import BaseCommand
-from django.contrib.auth.models import User
-from django.db import transaction
-from django.utils.timezone import now
 from faker import Faker
 
+from django.apps import apps
+from django.core import management
+from django.core.management.base import BaseCommand
+from django.core.management.commands import loaddata
+from django.conf import settings
+from django.contrib.auth.hashers import make_password
+from django.contrib.auth.models import User
+
 from hiring.models import (
-    Jobseeker, Employer, Company, JobPosting, Application, Favourite,
-    Sector, Availability, Location, Education,
+    Jobseeker, Employer, Company, Rating, JobPosting, Application, Favourite,
+    Sector, Availability, Location, Education, Notification, AdminActivityLog,
 )
 
-# Faker instance to generate random data
-fake = Faker()
-company_name = fake.company()
+
+# TODO: Reimplement some functions after models are changed
+# Currently, only know of Application, Jobseeker, and Employer model being changed.
+
 
 class Command(BaseCommand):
+    """Command to (unseed and) seed database."""
+
+    ADMIN_USER_COUNT = 10
+    JOBSEEKER_COUNT = 200
+    COMPANY_COUNT = 40
+    EMPLOYERS_PER_COMPANY = 10
+    JOB_POSTINGS_PER_COMPANY = 30
+
+    TOTAL_JOB_POSTINGS = COMPANY_COUNT * JOB_POSTINGS_PER_COMPANY
+
+    MAX_FAVOURITES_PER_JOBSEEKER = min(240, TOTAL_JOB_POSTINGS // 1.5)
+    MAX_INVITATIONS_PER_JOBSEEKER = min(100, TOTAL_JOB_POSTINGS // 1.5)
+    MAX_APPLICATIONS_PER_JOBSEEKER = min(120, TOTAL_JOB_POSTINGS // 1.5)
+
+    DEFAULT_PASSWORD = "Password123"
+    DEFAULT_PASSWORD_HASH = make_password(DEFAULT_PASSWORD)
+
     help = 'Seed the database with sample data'
-    # Argument to flush the database before seeding 
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fake = Faker()
+        self.models = list(apps.get_app_config("hiring").get_models())
+
+        print("Loading skills from JSON file...", end="\r")
+        with open(os.path.join(settings.BASE_DIR, "data", "skills.json"), "r") as f:
+            self.skills = json.load(f)
+        clear_line()
+
     def add_arguments(self, parser):
+        """Argument to flush the database before seeding."""
         parser.add_argument(
             '--flush',
             action='store_true',
             help='Delete all existing data before seeding',
         )
 
-    # If the flush argument passes, delete all existing data
     def handle(self, *args, **options):
+        """Run command."""
+
+        # If the flush argument passes, delete all existing data
         if options['flush']:
-            self.stdout.write("Flushing database...")
+            self.stdout.write(self.style.WARNING("Flushing database..."))
             User.objects.all().delete()
-            Jobseeker.objects.all().delete()
-            Employer.objects.all().delete()
-            Company.objects.all().delete()
-            JobPosting.objects.all().delete()
-            Application.objects.all().delete()
-            Favourite.objects.all().delete()
-        # Seed static data 
-        self.stdout.write(self.style.SUCCESS("Seeding static data..."))
-        seed_static_data()
-        
-        # Create users (jobseekers and employers)
-        self.stdout.write(self.style.SUCCESS("Creating users..."))
-        companies, jobseekers, employers = create_users()
+            for model in self.models:
+                model.objects.all().delete()
+        else:
+            self.stdout.write(self.style.WARNING("[Optional] Use --flush to delete all data before seeding"))
 
-        # Create job postings 
-        self.stdout.write(self.style.SUCCESS("Creating job postings..."))
-        jobs = create_jobs(companies, employers)
+        self.install_fixtures()
+        self.get_preferences()
 
-        # Create favourites 
-        self.stdout.write(self.style.SUCCESS("Creating favourites..."))
-        create_favourites(jobseekers, jobs)
+        start_time = perf_counter()
+        self.seed_admin_users()
+        self.seed_jobseekers()
+        self.seed_companies()
+        self.seed_employers()
+        self.seed_job_postings()
+        self.seed_favourites()
+        self.seed_invitations()
+        self.seed_applications()
+        self.seed_ratings()
+        self.seed_admin_activity_logs()
+        end_time = perf_counter()
 
-        # Create job applications
-        self.stdout.write(self.style.SUCCESS("Creating applications..."))
-        create_applications(jobseekers, jobs)
+        self.print_success(f"\nSeeding completed in \033[35m{round(end_time - start_time, 3):,}s\n")
+        for model in self.models:
+            self.print_success(f"Seeded \033[34m{model.objects.count():,}\033[32m {model.__name__}s")
 
-        # Create notifications
-        self.stdout.write(self.style.SUCCESS("Creating notifications..."))
-        create_notifications()
+    def install_fixtures(self):
+        """Seed database fixtures."""
+        self.print_success("Seeding fixtures...")
+        management.call_command(loaddata.Command(), os.path.join("data", "fixtures.json"))
 
-        self.stdout.write(self.style.SUCCESS("Seeding completed!"))
+    def get_preferences(self):
+        """Get Sector, Availability, Location, Education objects."""
+        self.sectors = Sector.objects.all()
+        self.availabilities = Availability.objects.all()
+        self.locations = Location.objects.all()
+        self.educations = Education.objects.all()
 
-# Create users with random names 
-def create_users():
-    users = []
-    for i in range(100):
-        first_name = fake.first_name()
-        last_name = fake.last_name()  
+    def seed_admin_users(self):
+        """Seed admin users."""
+        self.print_success("Seeding admin users...")
+        for i in range(1, self.ADMIN_USER_COUNT + 1):
+            print(f"Generating admin user {i}/{self.ADMIN_USER_COUNT}", end="\r")
+            self.create_user({**self.generate_user_data(), "is_superuser": True, "is_staff": True})
+        clear_line()
 
-        print(f"Debug: first_name={first_name}, last_name={last_name}, type={type(first_name)}")
+    def seed_jobseekers(self):
+        """Seed job seekers."""
+        self.print_success("Seeding job seekers...")
+        jobseekers_to_create = []
+        for i in range(1, self.JOBSEEKER_COUNT + 1):
+            print(f"Generating job seeker {i}/{self.JOBSEEKER_COUNT}", end="\r")
+            # Create a user
+            if (user := self.create_user()) is not None:
+                # Add job seeker
+                j = Jobseeker(
+                    user=user,
+                    sector=random.choice(self.sectors),
+                    availability=random.choice(self.availabilities),
+                    location=random.choice(self.locations),
+                    education=random.choice(self.educations),
+                    experience="Teamwork, Communication",
+                    skills=", ".join(random.sample(self.skills, random.randint(10, 30))),
+                    cv_file=None,
+                )
+                jobseekers_to_create.append(j)
+            clear_line()
+        print(f"Inserting job seekers into database...", end="\r")
+        Jobseeker.objects.bulk_create(jobseekers_to_create, ignore_conflicts=True)
+        clear_line()
 
-        user = User.objects.create_user(
-            username=f"{first_name.lower()}{random.randint(1,1000)}",
-            email=f"{first_name.lower()}.{last_name.lower()}{random.randint(1, 1000)}@example.com",
-            password="password123",
-            first_name=first_name,
-            last_name=last_name,
-        )
-        users.append(user)
+    def seed_companies(self):
+        """Seed companies."""
+        self.print_success("Seeding companies...")
+        companies_to_create = []
+        for i in range(1, self.COMPANY_COUNT + 1):
+            print(f"Generating company {i}/{self.COMPANY_COUNT}", end="\r")
+            # Add company
+            c = Company(
+                name=self.fake.company(),
+                description=self.generate_paragraphs(num_paragraphs=random.randint(1, 10)),
+            )
+            companies_to_create.append(c)
+            clear_line()
+        print(f"Inserting companies into database...", end="\r")
+        Company.objects.bulk_create(companies_to_create, ignore_conflicts=True)
+        clear_line()
 
-    # Generate random companies 
-    companies = []
-    for i in range(5):
-        company = Company.objects.create(name=fake.company(), description="We are hiring!")
-        companies.append(company)
+    def seed_employers(self):
+        """Seed employers."""
+        self.print_success("Seeding employers...")
+        companies = Company.objects.exclude(id=1)
+        employers_to_create = []
+        # For each company...
+        for i, company in enumerate(companies, start=1):
+            for j in range(1, self.EMPLOYERS_PER_COMPANY + 1):
+                print(f"Generating employer {j}/{self.EMPLOYERS_PER_COMPANY} for company {i}/{len(companies)}", end="\r")
+                # Create a user
+                if (user := self.create_user()) is not None:
+                    # Add employer (make first employer the manager)
+                    e = Employer(
+                        user=user,
+                        company_name=company,
+                        about=self.generate_paragraphs(
+                            num_paragraphs=random.randint(1, 3),
+                            num_sentences=random.randint(2, 4),
+                        ),
+                        is_manager=j == 1,
+                    )
+                    employers_to_create.append(e)
+                clear_line()
+        print(f"Inserting employers into database...", end="\r")
+        Employer.objects.bulk_create(employers_to_create, ignore_conflicts=True)
+        clear_line()
 
-    # Create random jobseekers
-    jobseekers = [
-        Jobseeker.objects.create(user=users[i], 
-                                 sector=Sector.objects.order_by("?").first(),
-                                 availability=Availability.objects.order_by("?").first(),
-                                 location=Location.objects.order_by("?").first(),
-                                 education=Education.objects.order_by("?").first(),
-                                 experience="Python, Django, JavaScript",
-                                 skills="Teamwork, Communication",
-                                 cv_file=None)
-        for i in range(70)
-    ]
+    def seed_job_postings(self):
+        """Seed job postings."""
+        self.print_success("Seeding job postings...")
+        # Create job postings for all companies except the fixture (Meta)
+        companies = Company.objects.exclude(id=1)
+        job_postings_to_create = []
+        # For each company...
+        for i, company in enumerate(companies, start=1):
+            # Get all employers in company
+            employers = company.employer_set.all()
+            for j in range(1, self.JOB_POSTINGS_PER_COMPANY + 1):
+                print(f"Generating job posting {j}/{self.JOB_POSTINGS_PER_COMPANY} for company {i}/{len(companies)}", end="\r")
+                # Add job posting
+                minimum_criteria = random.choice(self.educations)
+                j = JobPosting(
+                    title=self.fake.job(),
+                    company=company,
+                    description=self.generate_paragraphs(num_paragraphs=random.randint(1, 10)),
+                    salary=random.randrange(20_000, 250_000, 1_000),
+                    sector=random.choice(self.sectors),
+                    location=random.choice(self.locations),
+                    minimum_criteria=minimum_criteria,
+                    desired_criteria=random.choice(self.educations.filter(level__gte=minimum_criteria.level)),
+                    created_by=random.choice(employers).user,
+                )
+                job_postings_to_create.append(j)
+                clear_line()
+        print(f"Inserting job postings into database...", end="\r")
+        JobPosting.objects.bulk_create(job_postings_to_create, ignore_conflicts=True)
+        clear_line()
+        self.seed_job_posting_availabilities()
 
-    # Create employers 
-    employers = [
-        Employer.objects.create(user=users[i+3], company_name=companies[i])
-        for i in range(2)
-    ]
+    def seed_job_posting_availabilities(self):
+        """Add availabilities to job postings. Update all many-to-many fields at once."""
+        # Get job postings to update (all except fixtures)
+        job_postings = JobPosting.objects.exclude(company_id=1)
+        availability_ids = [a.id for a in self.availabilities]
+        # Get through model (intermediary table between JobPosting and Availability)
+        Relationship = JobPosting.availabilities.through
+        relationships_to_create = []
+        # Set job availabilities
+        for i, job_posting in enumerate(job_postings, start=1):
+            print(f"Generating availabilities for job posting {i}/{len(job_postings)}", end="\r")
+            # Set random availabilities for job posting
+            availability_ids_to_add = random.sample(availability_ids, random.randint(1, len(availability_ids) - 2))
+            # Add availabilities
+            for a_id in availability_ids_to_add:
+                r = Relationship(jobposting_id=job_posting.id, availability_id=a_id)
+                relationships_to_create.append(r)
+            clear_line()
+        print(f"Inserting job posting availabilities into database...", end="\r")
+        Relationship.objects.bulk_create(relationships_to_create, ignore_conflicts=True)
+        clear_line()
 
-    return companies, jobseekers, employers
+    def seed_favourites(self):
+        """Seed favourite job postings."""
+        self.print_success("Seeding favourites...")
+        all_jobseekers = Jobseeker.objects.all()
+        all_jobs = list(JobPosting.objects.all())
+        favourites_to_create = []
+        # For each job seeker...
+        for i, jobseeker in enumerate(all_jobseekers, start=1):
+            # Get random job postings to favourite
+            jobs = random.sample(all_jobs, random.randint(1, self.MAX_FAVOURITES_PER_JOBSEEKER))
+            # For each job posting...
+            for j, job_posting in enumerate(jobs, start=1):
+                print(f"Generating favourite {j}/{len(jobs)} for job seeker {i}/{len(all_jobseekers)}", end="\r")
+                # Add favourite
+                f = Favourite(job_seeker=jobseeker, job_posting=job_posting)
+                favourites_to_create.append(f)
+                clear_line()
+        print(f"Inserting favourites into database...", end="\r")
+        Favourite.objects.bulk_create(favourites_to_create, ignore_conflicts=True)
+        clear_line()
 
-# Seed static data for Sector, Availability, Location, and Education
-def seed_static_data():
-    for sector_code, sector_name in Sector.SectorChoices.choices:
-        Sector.objects.get_or_create(name=sector_code)
+    def seed_invitations(self):
+        """Seed a few invitations to apply for a job for each user."""
+        self.print_success("Seeding invitations...")
+        all_jobs = list(JobPosting.objects.all())
+        # Get all users that are job seekers
+        users = User.objects.filter(id__in=Jobseeker.objects.values_list("user_id", flat=True))
+        invitations_to_create = []
+        # For each user...
+        for i, user in enumerate(users, start=1):
+            # Get random job postings to invite users to apply for
+            jobs = random.sample(all_jobs, random.randint(1, self.MAX_INVITATIONS_PER_JOBSEEKER))
+            # For each job posting...
+            for j, job_posting in enumerate(jobs, start=1):
+                print(f"Generating invitation {j}/{len(jobs)} for user {i}/{len(users)}", end="\r")
+                # Add invite
+                n = Notification(
+                    recipient=user,
+                    type=f"{job_posting.company.name} invited you to apply for a {job_posting.title} position.",
+                    job=job_posting,
+                )
+                invitations_to_create.append(n)
+                clear_line()
+        print(f"Inserting invitations into database...", end="\r")
+        Notification.objects.bulk_create(invitations_to_create, ignore_conflicts=True)
+        clear_line()
 
-    for availability_code, availability_name in Availability.AvailabilityChoices.choices:
-        Availability.objects.get_or_create(name=availability_code)
+    def seed_applications(self):
+        """Seed job applications."""
+        self.print_success("Seeding applications...")
+        all_jobseekers = Jobseeker.objects.all()
+        all_jobs = list(JobPosting.objects.all())
+        applications_to_create = []
+        # For each job seeker...
+        for i, jobseeker in enumerate(all_jobseekers, start=1):
+            # Get random job postings to apply for
+            jobs = random.sample(all_jobs, random.randint(1, self.MAX_APPLICATIONS_PER_JOBSEEKER))
+            # For each job posting...
+            for j, job_posting in enumerate(jobs, start=1):
+                print(f"Generating application {j}/{len(jobs)} for job seeker {i}/{len(all_jobseekers)}", end="\r")
+                # Add application
+                a = Application(jobseeker=jobseeker, job_posting=job_posting)
+                applications_to_create.append(a)
+                clear_line()
+        print(f"Inserting applications into database...", end="\r")
+        Application.objects.bulk_create(applications_to_create, ignore_conflicts=True)
+        clear_line()
 
-    for location_code, location_name in Location.LocationChoices.choices:
-        Location.objects.get_or_create(code=location_code)
+    def seed_ratings(self):
+        """Seed company ratings."""
+        self.print_success("Seeding ratings...")
+        all_companies = Company.objects.all()
+        all_jobseekers = list(Jobseeker.objects.all())
+        ratings_to_create = []
+        # For each company...
+        for i, company in enumerate(all_companies, start=1):
+            # Get random job seekers to rate company
+            jobseekers = random.sample(all_jobseekers, random.randint(1, self.JOBSEEKER_COUNT))
+            # For each job seeker...
+            for j, jobseeker in enumerate(jobseekers, start=1):
+                print(f"Generating rating {j}/{len(jobseekers)} for company {i}/{len(all_companies)}", end="\r")
+                # Add rating
+                r = Rating(jobseeker=jobseeker, company=company, value=random.randint(1, 5))
+                ratings_to_create.append(r)
+                clear_line()
+        print(f"Inserting ratings into database...", end="\r")
+        Rating.objects.bulk_create(ratings_to_create, ignore_conflicts=True)
+        clear_line()
 
-    for education_level, education_name in Education.EducationChoices.choices:
-        Education.objects.get_or_create(level=education_level)
+    def seed_admin_activity_logs(self):
+        """Seed admin activity logs."""
+        self.print_success("Seeding admin activity logs...")
+        all_admin_users = User.objects.filter(is_staff=True)
+        action_types = [a[0] for a in AdminActivityLog.ACTION_TYPES]
+        logs_to_create = []
+        # For each admin user...
+        for i, user in enumerate(all_admin_users, start=1):
+            # Create some random activity logs
+            num_logs = random.randint(10, 100)
+            for j in range(1, num_logs + 1):
+                print(f"Generating admin activity log {j}/{num_logs} for user {i}/{len(all_admin_users)}", end="\r")
+                # Add log
+                log = AdminActivityLog(
+                    admin_user=user,
+                    action_type=random.choice(action_types),
+                    object_repr=random.choice(self.models).__name__,
+                )
+                logs_to_create.append(log)
+                clear_line()
+        print(f"Inserting admin activity logs into database...", end="\r")
+        AdminActivityLog.objects.bulk_create(logs_to_create, ignore_conflicts=True)
+        clear_line()
 
-# Create job postings for each employer
-def create_jobs(companies, employers):
-    jobs = []
-    for i in range(50):  # Creating 10 job postings
-        job = JobPosting.objects.create(
-            title=f"Job {i+1}",
-            company=companies[random.randint(0, len(companies)-1)],
-            description="This is a sample job description.",
-            salary=random.randint(30000, 100000),
-            sector=Sector.objects.order_by("?").first(),
-            location=Location.objects.order_by("?").first(),
-            minimum_criteria=Education.objects.order_by("?").first(),
-            desired_criteria=Education.objects.order_by("?").first(),
-            application_is_open=True,
-            created_by=employers[random.randint(0, len(employers)-1)].user
-        )
-        jobs.append(job)
 
-    return jobs
+    """Helpers"""
 
-# Create favourites for jobseekers
-def create_favourites(jobseekers, jobs):
-    for jobseeker in jobseekers:
-        fav_jobs = random.sample(jobs, 3)
-        for job in fav_jobs:
-            Favourite.objects.get_or_create(job_seeker=jobseeker, job_posting=job)
 
-# Create job applications for jobseekers
-def create_applications(jobseekers, jobs):
-    for jobseeker in jobseekers:
-        applied_jobs = random.sample(jobs, 2)
-        for job in applied_jobs:
-            Application.objects.get_or_create(jobseeker=jobseeker, job_posting=job)
+    def print_success(self, text):
+        """Print text in bold and green foreground color."""
+        self.stdout.write(self.style.SUCCESS(f"{text}\033[0m"))
 
-# Generate sample notifications
-def create_notifications():
-    try:
-        from hiring.models.notification import Notification
-    except ImportError:
-        print("Notification model not found, skipping notification seeding.")
-        return
+    def generate_paragraphs(self, num_paragraphs=3, num_sentences=5, num_words=20):
+        """
+        Generate paragraphs of random text with control over paragraph length and sentence length.
 
-    users = User.objects.all()
-    for user in users:
-        Notification.objects.create(recipient=user, type="Application Submitted", created_at=now())
+        num_paragraphs: Number of paragraphs to generate.
+        num_sentences: Number of sentences in a paragraph.
+        num_words: Number of words in a sentence.
+        """
+        paragraphs = []
+        for i in range(num_paragraphs):
+            sentences = []
+            for j in range(num_sentences):
+                sentences.append(self.fake.sentence(nb_words=num_words))
+            paragraph = " ".join(sentences)
+            paragraphs.append(paragraph)
+        return "\r\n\r\n".join(paragraphs)
+
+    def generate_user_data(self):
+        """Generate random username, email, first name, last name."""
+        first_name, last_name = self.fake.first_name(), self.fake.last_name()
+        return {
+            "username": f"{first_name.lower()}{random.randint(1, 1000)}",
+            "email": f"{first_name.lower()}.{last_name.lower()}{random.randint(1, 1000)}@example.com",
+            "first_name": first_name,
+            "last_name": last_name,
+        }
+
+    def create_user(self, data=None):
+        """Create a user."""
+        if data is None:
+            data = self.generate_user_data()
+        try:
+            return User.objects.create(**{**data, "password": self.DEFAULT_PASSWORD_HASH, "is_active": True})
+        except:
+            pass
+
+
+def clear_line():
+    """Delete line in terminal."""
+    print(f"\r{' ' * 55}", end="\r", flush=True)
