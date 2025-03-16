@@ -302,7 +302,7 @@ class Command(BaseCommand):
             for j, job_posting in enumerate(jobs, start=1):
                 print(f"Generating application {j}/{len(jobs)} for job seeker {i}/{len(all_jobseekers)}", end="\r")
                 # Add application
-                a = Application(jobseeker=jobseeker, job_posting=job_posting)
+                a = Application(jobseeker=jobseeker, job_posting=job_posting, status=random.choice(Application.Status.values))
                 applications_to_create.append(a)
                 clear_line()
         print(f"Inserting applications into database...", end="\r")
