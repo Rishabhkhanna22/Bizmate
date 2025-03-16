@@ -46,7 +46,7 @@ class Command(BaseCommand):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fake = Faker()
-        self.models = list(apps.get_app_config("hiring").get_models())
+        self.models = [User, *apps.get_app_config("hiring").get_models()]
 
         print("Loading skills from JSON file...", end="\r")
         with open(os.path.join(settings.BASE_DIR, "data", "skills.json"), "r") as f:
@@ -54,20 +54,24 @@ class Command(BaseCommand):
         clear_line()
 
     def add_arguments(self, parser):
-        # Argument to flush the database before seeding
+        """Command arguments."""
         parser.add_argument(
-            '--flush',
-            action='store_true',
-            help='Delete all existing data before seeding',
+            "--flush",
+            action="store_true",
+            help="Delete all existing data before seeding",
+        )
+        parser.add_argument(
+            "--no-count",
+            action="store_true",
+            help="Don't count database entries after seeding",
         )
 
-    def handle(self, *args, **options):
+    def handle(self, *args, **kwargs):
         """Run command."""
 
         # If the flush argument passes, delete all existing data
-        if options['flush']:
+        if kwargs['flush']:
             self.stdout.write(self.style.WARNING("Flushing database..."))
-            User.objects.all().delete()
             for model in self.models:
                 model.objects.all().delete()
         else:
@@ -89,8 +93,9 @@ class Command(BaseCommand):
         self.seed_admin_activity_logs()
         end_time = perf_counter()
 
-        self.print_success(f"\nSeeding completed in \033[35m{round(end_time - start_time, 3):,}s\n")
-        self.print_database_counts()
+        self.print_success(f"\nSeeding completed in \033[35m{round(end_time - start_time, 3):,}s")
+        if not kwargs["no_count"]:
+            self.print_database_counts()
 
     def install_fixtures(self):
         """Seed database fixtures."""
@@ -215,7 +220,7 @@ class Command(BaseCommand):
         self.seed_job_posting_availabilities()
 
     def seed_job_posting_availabilities(self):
-        """Add availabilities to job postings. Update all many-to-many fields at once."""
+        """Add availabilities to job postings. Update all many-to-many fields at same time."""
         # Get job postings to update (all except fixtures)
         job_postings = JobPosting.objects.exclude(company_id=1)
         availability_ids = [a.id for a in self.availabilities]
@@ -399,8 +404,8 @@ class Command(BaseCommand):
 
     def print_database_counts(self):
         """Show counts of all models."""
-        self.stdout.write("\033[1m\033[35mDatabase Counts")
-        for model in [User, *self.models]:
+        self.stdout.write("\n\033[1m\033[35mDatabase Counts")
+        for model in self.models:
             self.print_info(f"{model.objects.count():,} \033[32m{model.__name__}s")
 
 
