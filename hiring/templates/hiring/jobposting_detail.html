@@ -14,7 +14,11 @@
                         <strong>Minimum Qualification:</strong> {{ min_criteria }}
                         {% if is_auth and user.jobseeker.education %}
                             {% if user.jobseeker.education.level < min_criteria.level %}
-                                <i class="bi bi-x-circle-fill text-danger" title="You do not meet the required qualification level."></i>
+                                {% if object in user.jobseeker.applied_jobs %}
+                                    <i class="bi bi-dash-circle-fill text-warning" title="You applied for this job but the qualification level may have changed."></i>
+                                {% else %}
+                                    <i class="bi bi-x-circle-fill text-danger" title="You do not meet the required qualification level."></i>
+                                {% endif %}
                             {% else %}
                                 <i class="bi bi-check-circle-fill text-success" title="You meet the required qualification level."></i>
                             {% endif %}
