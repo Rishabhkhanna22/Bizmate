@@ -30,6 +30,13 @@ class DeleteJobTestCase(TestCase):
         self.assertTrue(isinstance(job, JobPosting))
         self.assertEqual(job, self.job)
 
+    def test_get_delete_job_logged_out(self):
+        self.client.logout()
+
+        response = self.client.get(self.url, follow=True)
+        expected_redirect_url = f'/login/?next={self.url}'
+        self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
+
     def test_get_delete_job_as_not_employer(self):
         self.client.logout()
         self.client.login(username="@bobsmith", password='Password123')
