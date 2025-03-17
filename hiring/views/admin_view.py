@@ -1,10 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.db.models import Count, Max
 from django.shortcuts import render, redirect, get_object_or_404
 from hiring.models import Jobseeker, Employer, JobPosting, Application,Sector, Company, AdminActivityLog
-from hiring.helpers import redirect_if_user_not_admin, get_company_counts, get_sector_counts, log_admin_action
+from hiring.helpers import redirect_if_user_not_admin, get_company_counts, get_sector_counts, log_admin_action, UserIsAdminMixin
+from django.views.generic.list import ListView
 
 @redirect_if_user_not_admin
 def admin_dashboard(request):
@@ -65,7 +65,10 @@ def toggle_active(request, user_id, choice):
     messages.success(request, message)
     return redirect('admin_dashboard')
 
-@redirect_if_user_not_admin
-def activity_log_view(request):
-    logs = AdminActivityLog.objects.all().order_by('-timestamp')
-    return render(request, 'activity_log.html', {'logs': logs})
+class ActivityLogView(UserIsAdminMixin, ListView):
+    model = AdminActivityLog
+    paginate_by = 25
+    template_name = "activity_log.html"
+
+    def get_ordering(self):
+        return self.request.GET.get("sort", "-timestamp")
