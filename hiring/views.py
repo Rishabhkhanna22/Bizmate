@@ -367,6 +367,12 @@ class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
         context = super().get_context_data()
         context["form"] = SearchJobseekerForm(self.request.GET)
         context["is_admin"] = self.request.user.is_staff
+        if hasattr(self.request.user, 'employer'):
+            context['saved_jobseeker_ids'] = list(
+                self.request.user.employer.saved_jobseekers.values_list('id', flat=True)
+            )
+        else:
+            context['saved_jobseeker_ids'] = []
         return context
 
 
@@ -440,7 +446,7 @@ def save_jobseeker(request, jobseeker_id):
     employer = get_object_or_404(Employer, user=request.user)
     jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
     employer.saved_jobseekers.add(jobseeker)
-    return redirect("saved_jobseekers")
+    return redirect("search_jobseeker")
 
 
 @login_required
