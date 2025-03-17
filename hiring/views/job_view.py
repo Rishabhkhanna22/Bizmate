@@ -18,8 +18,8 @@ from hiring.helpers import (
 @redirect_if_user_not_jobseeker
 def add_to_favourites(request, job_id):
     job = get_object_or_404(JobPosting, id=job_id)
-    job_seeker = Jobseeker.objects.get(user=request.user)
-    Favourite.objects.get_or_create(job_seeker=job_seeker, job_posting=job)
+    Favourite.objects.get_or_create(job_seeker=request.user.jobseeker, job_posting=job)
+    messages.success(request, f"{job} added to favourites!")
     return redirect('job_detail', pk=job_id)
 
 
@@ -27,8 +27,8 @@ def add_to_favourites(request, job_id):
 @redirect_if_user_not_jobseeker
 def remove_from_favourites(request, job_id):
     job = get_object_or_404(JobPosting, id=job_id)
-    job_seeker = Jobseeker.objects.get(user=request.user)
-    Favourite.objects.filter(job_seeker=job_seeker, job_posting=job).delete()
+    Favourite.objects.filter(job_seeker=request.user.jobseeker, job_posting=job).delete()
+    messages.error(request, f"{job} removed from favourites.")
     return redirect('job_detail', pk=job_id)
 
 
