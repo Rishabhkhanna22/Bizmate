@@ -85,6 +85,7 @@ class Command(BaseCommand):
         self.seed_jobseekers()
         self.seed_companies()
         self.seed_employers()
+        self.seed_saved_jobseekers()
         self.seed_job_postings()
         self.seed_favourites()
         self.seed_invitations()
@@ -187,6 +188,18 @@ class Command(BaseCommand):
         Employer.objects.bulk_create(employers_to_create, ignore_conflicts=True)
         clear_line()
 
+    def seed_saved_jobseekers(self):
+        """Seed saved jobseekers."""
+        self.print_success("Seeding saved job seekers...")
+        all_employers = Employer.objects.all()
+        all_jobseekers = list(Jobseeker.objects.all())
+
+        for i, employer in enumerate(all_employers, start=1):
+            print(f"Seeding saved job seekers for employer {i}/{len(all_employers)}", end="\r")
+            jobseekers = random.sample(all_jobseekers, random.randint(1, 50))
+            employer.saved_jobseekers.set(jobseekers)
+            clear_line()
+
     def seed_job_postings(self):
         """Seed job postings."""
         self.print_success("Seeding job postings...")
@@ -287,40 +300,6 @@ class Command(BaseCommand):
         print(f"Inserting invitations into database...", end="\r")
         Notification.objects.bulk_create(invitations_to_create, ignore_conflicts=True)
         clear_line()
-
-    def seed_saved_jobseekers_for_random_employers(self, min_employers=50, max_employers=200, min_saved=5, max_saved=20):
-        """Seed saved jobseekers for a random amount of employers."""
-        all_employers = list(Employer.objects.all())
-        all_jobseekers = list(Jobseeker.objects.all())
-
-        if not all_employers or not all_jobseekers:
-            self.print_info("No employers or jobseekers found in the database.")
-            return
-
-        num_employers = random.randint(min_employers, min(max_employers, len(all_employers)))
-        selected_employers = random.sample(all_employers, num_employers)
-
-        self.print_success(f"Seeding saved jobseekers for {num_employers} random employers...")
-
-        for i, employer in enumerate(selected_employers, start=1):
-            print(f"Seeding employer {i}/{num_employers} - {employer.full_name} at {employer.company_name.name}", end="\r")
-
-            # Exclude already saved jobseekers
-            existing_saved_ids = set(employer.saved_jobseekers.values_list('id', flat=True))
-            available_jobseekers = [js for js in all_jobseekers if js.id not in existing_saved_ids]
-
-            if not available_jobseekers:
-                continue
-
-            num_to_save = random.randint(min_saved, min(max_saved, len(available_jobseekers)))
-            jobseekers_to_save = random.sample(available_jobseekers, num_to_save)
-
-            employer.saved_jobseekers.add(*jobseekers_to_save)
-            employer.save()
-            clear_line()
-
-        self.print_info(f"Finished seeding saved jobseekers for {num_employers} employers.\n")
-
 
     def seed_applications(self):
         """Seed job applications."""
