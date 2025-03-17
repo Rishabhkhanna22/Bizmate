@@ -24,9 +24,8 @@
                 {% if object.desired_criteria %}
                     <p class="card-text"><strong>Preferred Qualification:</strong> {{ object.desired_criteria }}</p>
                 {% endif %}
-
-                <div class="mt-4">
-                    {% if user.jobseeker %}
+                {% if user.jobseeker %}
+                    <div class="mt-4">
                         {% if is_auth and object in user.jobseeker.favourite_jobs %}
                             <a href="{% url 'remove_from_favourites' object.id %}" class="btn btn-danger">
                                 <i class="bi bi-heart-fill"></i> Remove from Favourites
@@ -36,25 +35,25 @@
                                 <i class="bi bi-heart"></i> Add to Favourites
                             </a>
                         {% endif %}
-                    {% endif %}
-                </div>
-                <div class="mt-4">
-                    {% if is_auth and object in user.jobseeker.applied_jobs %}
-                        <p class="text-success">
-                            <i class="bi bi-check-circle-fill"></i> You have already applied for this job.
-                        </p>
-                    {% elif is_auth and min_criteria.level and user.jobseeker.education.level < min_criteria.level %}
-                        <button class="btn btn-primary" disabled>
-                            <i class="bi bi-send-fill"></i> Apply Now
-                        </button>
-                        <small class="text-muted">You do not meet the required qualification level.</small>
-                    {% else %}
-                        {# Allow users whose education is blank to apply #}
-                        <a href="{% url 'apply_for_job' object.id %}" class="btn btn-primary">
-                            <i class="bi bi-send-fill"></i> Apply Now
-                        </a>
-                    {% endif %}
-                </div>
+                    </div>
+                    <div class="mt-4">
+                        {% if is_auth and object in user.jobseeker.applied_jobs %}
+                            <p class="text-success">
+                                <i class="bi bi-check-circle-fill"></i> You have already applied for this job.
+                            </p>
+                        {% elif is_auth and min_criteria.level and user.jobseeker.education.level < min_criteria.level %}
+                            <button class="btn btn-primary" disabled>
+                                <i class="bi bi-send-fill"></i> Apply Now
+                            </button>
+                            <small class="text-muted">You do not meet the required qualification level.</small>
+                        {% else %}
+                            {# Allow users whose education is blank to apply #}
+                            <a href="{% url 'apply_for_job' object.id %}" class="btn btn-primary">
+                                <i class="bi bi-send-fill"></i> Apply Now
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
             {% endwith %}
         </div>
     </div>
