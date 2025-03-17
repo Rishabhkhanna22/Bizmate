@@ -94,10 +94,14 @@ class Command(BaseCommand):
         self.seed_ratings()
         self.seed_admin_activity_logs()
         end_time = perf_counter()
+        self.print_info("\n------ SEEDING COMPLETE ------")
 
-        self.print_success(f"\nSeeding completed in \033[35m{round(end_time - start_time, 3):,}s")
         if not kwargs["no_count"]:
+            print()
+            self.total = 0
             self.print_database_counts()
+            print()
+            self.print_success(f"Seeded \033[34m{self.total:,}\033[32m objects in \033[35m{round(end_time - start_time, 3):,}s\n")
 
     def install_fixtures(self):
         """Seed database fixtures."""
@@ -429,11 +433,14 @@ class Command(BaseCommand):
 
     def print_database_counts(self):
         """Show counts of all models."""
-        self.stdout.write("\n\033[1m\033[35mDatabase Counts")
+        self.stdout.write("\033[1m\033[35mDatabase Counts")
         for model in self.models:
-            self.print_info(f"{model.objects.count():,} \033[32m{model.__name__}s")
-        self.print_info(f"{Employer.saved_jobseekers.through.objects.count():,} \033[35mM2M \033[32mEmployer <-> Jobseeker")
-        self.print_info(f"{JobPosting.availabilities.through.objects.count():,} \033[35mM2M \033[32mJobPosting <-> Availability")
+            self.total += (count := model.objects.count())
+            self.print_info(f"{count:,} \033[32m{model.__name__}s")
+        self.total += (count := Employer.saved_jobseekers.through.objects.count())
+        self.print_info(f"{count:,} \033[35mM2M \033[32mEmployer \033[35m<-> \033[32mJobseeker")
+        self.total += (count := JobPosting.availabilities.through.objects.count())
+        self.print_info(f"{count:,} \033[35mM2M \033[32mJobPosting \033[35m<-> \033[32mAvailability")
 
 
 def clear_line():
