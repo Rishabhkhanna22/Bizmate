@@ -28,7 +28,7 @@ class EditJobTestCase(TestCase):
         }
 
     def test_edit_job_url(self):
-        self.assertEqual(self.url, f'/edit_job/{self.job.id}/')
+        self.assertEqual(self.url, f'/job/{self.job.id}/update/')
 
     def test_get_edit_job(self):
         response = self.client.get(self.url)

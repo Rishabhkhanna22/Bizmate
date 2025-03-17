@@ -28,10 +28,10 @@ urlpatterns = [
     path('send_job_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
 
     path('create_job/',views.JobCreateView.as_view(), name='create_job'),
-    path('edit_job/<int:pk>/',views.JobUpdateView.as_view(), name='edit_job'),
+    path('job/<int:pk>/update/',views.JobUpdateView.as_view(), name='edit_job'),
     path('jobs/<int:pk>/', views.JobPostingDetailView.as_view(), name='job_detail'),
     path('job_postings/', views.JobPostingListView.as_view(), name='job_postings'),
-    #delete job
+    path('job/<int:pk>/delete/', views.JobDeleteView.as_view(), name='delete_job'),
 
     path('jobs/<int:job_id>/add_to_favourites/', views.add_to_favourites, name='add_to_favourites'),
     path('jobs/<int:job_id>/remove_from_favourites/', views.remove_from_favourites, name='remove_from_favourites'),

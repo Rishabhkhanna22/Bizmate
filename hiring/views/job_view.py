@@ -6,7 +6,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse, reverse_lazy
 from django.views.generic.detail import DetailView
 from django.views.generic.list import ListView
-from django.views.generic.edit import CreateView, UpdateView
+from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from hiring.forms import SearchJobseekerForm, JobseekerProfileForm, CreateJobForm, FilterJobPostingsForm, ApplicationForm
 from hiring.models import Jobseeker, Employer, JobPosting, Application, Favourite, Company
 from hiring.helpers import redirect_if_user_not_employer, redirect_if_user_not_jobseeker, redirect_if_user_is_jobseeker, UserIsJobseekerMixin, UserIsNotJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin
@@ -93,6 +93,21 @@ class JobUpdateView(UserIsNotJobseekerMixin, UpdateView):
             return queryset
         else:
             return queryset.filter(created_by=self.request.user)
+
+class JobDeleteView(UserIsNotJobseekerMixin, DeleteView):
+    model = JobPosting
+    success_url = reverse_lazy('list_employer_jobs')
+    context_object_name = 'job'
+    #May need to add separate redirect urls for admin and employer as employer_list_jobs only
+    #works for employers, not admin
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if self.request.user.is_staff:
+            return queryset
+        else:
+            return queryset.filter(created_by=self.request.user)
+
 
 class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
     model = Jobseeker

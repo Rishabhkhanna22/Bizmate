@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Delete Job{% endblock %}
+{% block content %}
+{% if user.is_authenticated %}
+    <div class="container mt-5">
+        {% include "partials/job_posting_list_card.html" %}
+        <form method="post" action="{{ request.path }}">
+            {% csrf_token %}
+            <button class="btn btn-primary" type="submit">Delete Job Posting</button>
+        </form>
+    </div>
+{% else %}
+    <p>You are not logged in.</p>
+{% endif %}
+{% endblock %}
