@@ -113,7 +113,7 @@ class EditProfileViewTestCase(TestCase):
         self.assertTrue(jobseeker.cv_file.name.endswith('.pdf'))
         file_path = jobseeker.cv_file.path
         self.assertTrue(os.path.exists(file_path), f"File {file_path} does not exist!")
-        print("File saved successfully:", file_path)
+        jobseeker.cv_file.delete()
 
     def test_get_edit_jobseeker_profile_view_as_admin_user(self):
         self.client.login(username="@admin", password="Password123")
