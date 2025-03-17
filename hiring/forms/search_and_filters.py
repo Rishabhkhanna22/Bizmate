@@ -115,7 +115,7 @@ class FilterRatingForm(forms.Form):
         self.cleaned_data.pop("sort")
         # Remove filters with empty values (recheck this if adding CharField to this form)
         self.cleaned_data = {k: v for k, v in self.cleaned_data.items() if v is not None}
-        # Show form error if min salary > max salary
+        # Show form error if min rating > max rating
         if (mins := self.cleaned_data.get("value__gte")) is not None and (maxs := self.cleaned_data.get("value__lte")) is not None and mins > maxs:
             self.add_error("value__gte", "Must be less than or equal to Max Rating")
             self.add_error("value__lte", "Must be greater than or equal to Min Rating")

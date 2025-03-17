@@ -48,24 +48,16 @@ class RatingFormTestCase(TestCase):
         self.assertEqual(before_count + 1, after_count)
 
     def test_blank_value_invalid(self):
-        self.form_data['value'] = ''
-        form = RatingForm(self.form_data)
-        self.assertFalse(form.is_valid())
+        self._assert_change_value_invalid("")
 
     def test_null_value_invalid(self):
-        self.form_data['value'] = None
-        form = RatingForm(self.form_data)
-        self.assertFalse(form.is_valid())
+        self._assert_change_value_invalid(None)
 
     def test_value_lt_0_invalid(self):
-        self.form_data['value'] = -1
-        form = RatingForm(self.form_data)
-        self.assertFalse(form.is_valid())
+        self._assert_change_value_invalid(-1)
 
     def test_value_gt_5_invalid(self):
-        self.form_data['value'] = 6
-        form = RatingForm(self.form_data)
-        self.assertFalse(form.is_valid())
+        self._assert_change_value_invalid(6)
 
     def test_duplicate_rating_invalid(self):
         form = RatingForm(data=self.form_data)
@@ -78,5 +70,10 @@ class RatingFormTestCase(TestCase):
         
         with self.assertRaises(ValidationError):
             rating.full_clean()
+
+    def _assert_change_value_invalid(self, value):
+        self.form_data['value'] = value
+        form = RatingForm(self.form_data)
+        self.assertFalse(form.is_valid())
         
         
