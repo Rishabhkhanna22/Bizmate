@@ -208,23 +208,28 @@ class Command(BaseCommand):
         self.print_success("Seeding saved job seekers...")
         # Get employers to update
         all_employers = Employer.objects.all()
-        # Get all job seeker IDs
-        jobseeker_ids = list(Jobseeker.objects.values_list("id", flat=True))
-        # Get through model (intermediary table between Employer and Jobseeker)
-        Relationship = Employer.saved_jobseekers.through
-        relationships_to_create = []
+        # Get all job seekers
+        all_jobseekers = list(Jobseeker.objects.all())
+
         # For each employer...
         for i, employer in enumerate(all_employers, start=1):
             print(f"Generating saved job seekers for employer {i}/{len(all_employers)}", end="\r")
-            # Get IDs of random job seekers to save
-            jobseeker_ids_to_add = random.sample(jobseeker_ids, random.randint(1, self.MAX_SAVED_JOBSEEKERS_PER_EMPLOYER))
-            # Add saved job seekers
-            for j_id in jobseeker_ids_to_add:
-                r = Relationship(employer_id=employer.id, jobseeker_id=j_id)
-                relationships_to_create.append(r)
+            # Skip if no Jobseekers
+            if not all_jobseekers:
+                continue
+
+            # Pick a random number of jobseekers to save
+            jobseekers_to_add = random.sample(
+                all_jobseekers,
+                random.randint(1, self.MAX_SAVED_JOBSEEKERS_PER_EMPLOYER)
+            )
+            
+            employer.saved_jobseekers.add(*jobseekers_to_add)
+
             clear_line()
+
         print(f"Inserting saved job seekers into database...", end="\r")
-        Relationship.objects.bulk_create(relationships_to_create, ignore_conflicts=True)
+
         clear_line()
 
     def seed_job_postings(self):

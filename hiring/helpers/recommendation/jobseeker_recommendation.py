@@ -1,79 +1,3 @@
-# import numpy as np
-# import pandas as pd
-# from sklearn.feature_extraction.text import TfidfVectorizer
-# from sklearn.metrics.pairwise import cosine_similarity
-# from sklearn.preprocessing import OneHotEncoder
-
-# from hiring.models import Jobseeker, Employer, JobPosting
-
-
-# def recommend_jobseekers(employer, top_n=5):
-#     if not isinstance(employer, Employer):
-#         return []
-    
-#     # Get all job postings by the employer
-#     job_postings = JobPosting.objects.filter(created_by=employer.user)
-    
-#     if not job_postings.exists():
-#         return []
-
-#     # Aggregate job descriptions for the employer
-#     employer_job_descriptions = " ".join(job.description for job in job_postings)
-#     employer_sector = job_postings.first().sector.name if job_postings.first() and job_postings.first().sector else "OT"
-#     employer_location = job_postings.first().location.code if job_postings.first() and job_postings.first().location else 1
-
-#     # Fetch all jobseekers
-#     jobseekers = Jobseeker.objects.all()
-    
-#     if not jobseekers.exists():
-#         return []
-
-#     jobseeker_data = []
-#     for jobseeker in jobseekers:
-#         jobseeker_skills = jobseeker.skills if jobseeker.skills else ""
-#         jobseeker_experience = jobseeker.experience if jobseeker.experience else ""
-#         jobseeker_sector = jobseeker.sector.name if jobseeker.sector else "OT"
-#         jobseeker_location = jobseeker.location.code if jobseeker.location else 1
-
-#         jobseeker_data.append({
-#             "id": jobseeker.id,
-#             "name": jobseeker._get_fullname,
-#             "skills_experience": jobseeker_skills + " " + jobseeker_experience,
-#             "sector": jobseeker_sector,
-#             "location": jobseeker_location,
-#         })
-
-#     jobseeker_df = pd.DataFrame(jobseeker_data)
-
-#     # TF-IDF Vectorization for skills + experience
-#     vectorizer = TfidfVectorizer(stop_words="english")
-#     jobseeker_skills_exp = jobseeker_df["skills_experience"].fillna("")
-#     tfidf_matrix = vectorizer.fit_transform(jobseeker_skills_exp)
-#     employer_vector = vectorizer.transform([employer_job_descriptions])
-
-#     # Compute cosine similarity between jobseekers and the employer's job postings
-#     cosine_similarities = cosine_similarity(employer_vector, tfidf_matrix).flatten()
-
-#     # One-Hot Encoding for sector and location
-#     encoder = OneHotEncoder(handle_unknown="ignore")
-#     jobseeker_df = jobseeker_df.append({"sector": employer_sector, "location": employer_location}, ignore_index=True)
-#     jobseeker_features = encoder.fit_transform(jobseeker_df[["sector", "location"]].astype(str))
-#     employer_features = encoder.transform([[employer_sector, employer_location]])
-
-#     # Compute Euclidean distance (converted to similarity score)
-#     euclidean_distances = np.linalg.norm(jobseeker_features - employer_features, axis=1)
-#     euclidean_similarities = 1 / (1 + euclidean_distances)
-
-#     # Hybrid Score: 70% from content similarity, 30% from sector & location match
-#     hybrid_scores = (cosine_similarities * 0.7) + (euclidean_similarities * 0.3)
-
-#     jobseeker_df["score"] = hybrid_scores
-#     recommended_jobseekers = jobseeker_df.sort_values("score", ascending=False).head(top_n)
-
-#     return Jobseeker.objects.filter(id__in=recommended_jobseekers["id"].tolist())
-
-
-
 import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -86,11 +10,14 @@ from hiring.models.job import JobPosting
 
 def recommend_jobseekers(user, top_n=5):
     """Recommend jobseekers based on an employer's saved & invited jobseekers."""
+
+    # Get Employer object for the logged in user 
     employer = Employer.objects.get(user=user)
+
     # Fetch saved and invited jobseekers
     saved_jobseekers = employer.saved_jobseekers.all()
     invite_notifications = Notification.objects.filter(
-        type = "invite", #substring
+        type__icontains = "invited you to apply", 
         recipient__jobseeker__isnull=False,
         job__created_by=employer.user
     )
@@ -104,9 +31,6 @@ def recommend_jobseekers(user, top_n=5):
 
     if not saved_jobseekers.exists() and not invited_jobseekers.exists():
         return []
- 
-    print("Saved jobseekers:", list(saved_jobseekers.values_list("id", flat=True)))
-    print("Invited jobseekers:", list(invited_jobseekers.values_list("id", flat=True)))
 
     # Learn Employer’s Preferences
     preferred_skills_experience_saved = []
@@ -137,12 +61,14 @@ def recommend_jobseekers(user, top_n=5):
         if js.location:
             preferred_locations_invited.append(str(js.location.code))
 
-    # Aggregate employer preferences with weights (40% saved, 60% invited)
+    # Aggregate textual preferences into one string 
     aggregated_skills_experience = (
-        (" ".join(preferred_skills_experience_saved) * 0.4) + 
-        (" ".join(preferred_skills_experience_invited) * 0.6)
-    )
+    " ".join(preferred_skills_experience_saved) + 
+    " " + 
+    " ".join(preferred_skills_experience_invited)
+)
 
+    # Compute most frequent values for sector, availability, location
     avg_sector = max(set(preferred_sectors_saved + preferred_sectors_invited),
                      key=(preferred_sectors_saved + preferred_sectors_invited).count) if preferred_sectors_saved or preferred_sectors_invited else "OT"
 
@@ -152,7 +78,9 @@ def recommend_jobseekers(user, top_n=5):
     avg_location = max(set(preferred_locations_saved + preferred_locations_invited),
                        key=(preferred_locations_saved + preferred_locations_invited).count) if preferred_locations_saved or preferred_locations_invited else "1"
 
-    # Fetch All Available Jobseekers (Exclude Already Contacted)
+    # Fetch All Available Jobseekers (Exclude Already saved/invited)
+    jobseekers = Jobseeker.objects.all()
+
     if saved_jobseekers.exists():
         jobseekers = jobseekers.exclude(id__in=saved_jobseekers.values_list("id", flat=True))
     if invited_jobseekers.exists():
