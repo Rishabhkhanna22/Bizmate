@@ -17,8 +17,8 @@
         {% for application in applications %}
           <tr>
             <td>
-              <a href="{% url 'job_detail' application.job_posting.id %}">
-                {{ application.job_posting.title }}
+              <a href="{% url 'job_detail' application.job_post.id %}">
+                {{ application.job_post.title }}
               </a>
             </td>
             <td>

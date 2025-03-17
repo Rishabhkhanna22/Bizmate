@@ -12,7 +12,7 @@ from hiring.forms import JobseekerSignUpForm, EmployerSignUpForm, SearchJobseeke
 
 
 class UserProfileTests(TestCase):
-    def test_post_jobseeker(self):
+    def test_postseeker(self):
         user = User.objects.create_user(username='jobseeker', password='password', first_name='John', last_name='Doe')
         jobseeker = Jobseeker.objects.create(user=user)
         self.assertEqual(user.username, 'jobseeker')
@@ -94,7 +94,7 @@ class EmployerSignUpViewTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertTrue(User.objects.filter(username='employer').exists())
         self.assertTrue(Employer.objects.filter(user__username='employer').exists())
-        self.assertRedirects(response, reverse('dashboard'))
+        self.assertRedirects(response, reverse('home'))
 
     def test_employer_signup_view_post_invalid(self):
         form_data = {
@@ -123,7 +123,7 @@ class JobseekerSignUpViewTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertTrue(User.objects.filter(username='jobseeker').exists())
         self.assertTrue(Jobseeker.objects.filter(user__username='jobseeker').exists())
-        self.assertRedirects(response, reverse('dashboard'))
+        self.assertRedirects(response, reverse('home'))
 
     def test_jobseeker_signup_view_post_invalid(self):
         form_data = {
@@ -136,13 +136,13 @@ class JobseekerSignUpViewTests(TestCase):
         self.assertFalse(User.objects.filter(username='').exists())
         self.assertFalse(Jobseeker.objects.filter(user__first_name='John').exists())
 
-class DashboardViewTests(TestCase):
-    def test_dashboard_view(self):
+class homeViewTests(TestCase):
+    def test_home_view(self):
         user = User.objects.create_user(username='testuser', password='password')
         self.client.login(username='testuser', password='password')
-        response = self.client.get(reverse('dashboard'))
+        response = self.client.get(reverse('home'))
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'dashboard.html')
+        self.assertTemplateUsed(response, 'home.html')
 
 class SendInviteViewTests(TestCase):
 
@@ -352,7 +352,7 @@ class ProfileEditTests(TestCase):
         self.client.login(username='no_profile_user', password='password123')
         response = self.client.get(reverse('profile'))
         self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, reverse('dashboard'))
+        self.assertRedirects(response, reverse('home'))
 
     def test_jobseeker_upload_cv(self):
         cv_file = SimpleUploadedFile("resume.pdf", b"dummy content", content_type="application/pdf")
@@ -394,24 +394,24 @@ class ApplicationTests(TestCase):
         self.user = User.objects.create_user(username="jobseeker1", password="pw")
         self.jobseeker = Jobseeker.objects.create(user=self.user, first_name="job", last_name="seeker")
         self.employer_user = User.objects.create_user(username="employer", password="pw")
-        self.job_posting1 = JobPosting.objects.create(title="Job", description="des", company_name="company", location="here", minimum_criteria="/", desirable_criteria="//", posted_by=self.employer_user)
-        self.job_posting2 = JobPosting.objects.create(title="Job", description="des", company_name="company", location="here", minimum_criteria="/", desirable_criteria="//", posted_by=self.employer_user)
-        self.job_posting3 = JobPosting.objects.create(title="Job", description="des", company_name="company", location="here", minimum_criteria="/", desirable_criteria="//", posted_by=self.employer_user)
+        self.job_post1 = JobPosting.objects.create(title="Job", description="des", company_name="company", location="here", minimum_criteria="/", desirable_criteria="//", posted_by=self.employer_user)
+        self.job_post2 = JobPosting.objects.create(title="Job", description="des", company_name="company", location="here", minimum_criteria="/", desirable_criteria="//", posted_by=self.employer_user)
+        self.job_post3 = JobPosting.objects.create(title="Job", description="des", company_name="company", location="here", minimum_criteria="/", desirable_criteria="//", posted_by=self.employer_user)
 
-        self.application1 = Application.objects.create(jobseeker=self.jobseeker, job_posting=self.job_posting1, status=Application.Status.APPLIED)
-        self.application2 = Application.objects.create(jobseeker=self.jobseeker, job_posting=self.job_posting2, status=Application.Status.UNDER_REVIEW)
-        self.application3 = Application.objects.create(jobseeker=self.jobseeker, job_posting=self.job_posting3, status=Application.Status.INTERVIEW)
+        self.application1 = Application.objects.create(jobseeker=self.jobseeker, job_post=self.job_post1, status=Application.Status.APPLIED)
+        self.application2 = Application.objects.create(jobseeker=self.jobseeker, job_post=self.job_post2, status=Application.Status.UNDER_REVIEW)
+        self.application3 = Application.objects.create(jobseeker=self.jobseeker, job_post=self.job_post3, status=Application.Status.INTERVIEW)
 
     def test_application_retrieval_for_jobseeker(self):
         self.client.login(username="jobseeker1", password="pw")
-        response = self.client.get("/dashboard/")
+        response = self.client.get("/home/")
         self.assertIn(self.application1, response.context["applications"])
         self.assertIn(self.application2, response.context["applications"])
         self.assertIn(self.application3, response.context["applications"])
 
     def test_application_filter_by_status(self):
         self.client.login(username="jobseeker1", password="pw")
-        response = self.client.get("/dashboard/?status=AP")
+        response = self.client.get("/home/?status=AP")
         self.assertEqual(len(response.context["applications"]), 1)
         self.assertIn(self.application1, response.context["applications"])
         self.assertNotIn(self.application2, response.context["applications"])
@@ -419,14 +419,14 @@ class ApplicationTests(TestCase):
 
     def test_application_sort_oldest_first(self):
         self.client.login(username="jobseeker1", password="pw")
-        response = self.client.get("/dashboard/?sort=oldest")
+        response = self.client.get("/home/?sort=oldest")
         self.assertEqual(response.context["applications"][0], self.application1)
 
     def test_application_sort_newest_first(self):
         self.client.login(username="jobseeker1", password="pw")
-        response = self.client.get("/dashboard/")
+        response = self.client.get("/home/")
         self.assertEqual(response.context["applications"][0], self.application3)
-        response = self.client.get("/dashboard/?sort=newest")
+        response = self.client.get("/home/?sort=newest")
         self.assertEqual(response.context["applications"][0], self.application3)
 
 class FavouriteTests(TestCase):
@@ -436,7 +436,7 @@ class FavouriteTests(TestCase):
         self.job_seeker = Jobseeker.objects.create(user=self.user, education="Test Education", work_experience="Test Experience", skills="Test Skills")
 
         # Create a test job posting
-        self.job_posting = JobPosting.objects.create(
+        self.job_post = JobPosting.objects.create(
             title="Test JobListing",
             description="Test Description",
             company_name="Test Company",
@@ -455,43 +455,43 @@ class FavouriteTests(TestCase):
         self.client.login(username='testuser', password='testpass123')
 
         # Add the job to favourites
-        response = self.client.post(reverse('add_to_favourites', args=[self.job_posting.id]))
+        response = self.client.post(reverse('add_to_favourites', args=[self.job_post.id]))
 
         # Check if the job was added to favourites
         self.assertEqual(response.status_code, 302)  # Redirect status code
-        self.assertTrue(Favourite.objects.filter(job_seeker=self.job_seeker, job_posting=self.job_posting).exists())
+        self.assertTrue(Favourite.objects.filter(job_seeker=self.job_seeker, job_post=self.job_post).exists())
 
     def test_remove_from_favourites(self):
         # Log in the user
         self.client.login(username='testuser', password='testpass123')
 
         # Add the job to favourites first
-        Favourite.objects.create(job_seeker=self.job_seeker, job_posting=self.job_posting)
+        Favourite.objects.create(job_seeker=self.job_seeker, job_post=self.job_post)
 
         # Remove the job from favourites
-        response = self.client.post(reverse('remove_from_favourites', args=[self.job_posting.id]))
+        response = self.client.post(reverse('remove_from_favourites', args=[self.job_post.id]))
 
         # Check if the job was removed from favourites
         self.assertEqual(response.status_code, 302)  # Redirect status code
-        self.assertFalse(Favourite.objects.filter(job_seeker=self.job_seeker, job_posting=self.job_posting).exists())
+        self.assertFalse(Favourite.objects.filter(job_seeker=self.job_seeker, job_post=self.job_post).exists())
 
     def test_view_favourites(self):
         # Log in the user
         self.client.login(username='testuser', password='testpass123')
 
         # Add a job to favourites
-        Favourite.objects.create(job_seeker=self.job_seeker, job_posting=self.job_posting)
+        Favourite.objects.create(job_seeker=self.job_seeker, job_post=self.job_post)
 
         # Access the favourites page
         response = self.client.get(reverse('view_favourites'))
 
         # Check if the favourites page loads correctly
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, self.job_posting.title)
+        self.assertContains(response, self.job_post.title)
 
     def test_job_detail_view(self):
         # Access the job detail page
-        response = self.client.get(reverse('job_detail', args=[self.job_posting.id]))
+        response = self.client.get(reverse('job_detail', args=[self.job_post.id]))
 
         # Check if the response is successful
         self.assertEqual(response.status_code, 200)
@@ -500,7 +500,7 @@ class FavouriteTests(TestCase):
         self.assertTemplateUsed(response, 'job_detail.html')
 
         # Check if the job details are passed to the template
-        self.assertEqual(response.context['job'], self.job_posting)
+        self.assertEqual(response.context['job'], self.job_post)
 
     def test_job_detail_view_invalid_job_id(self):
         # Try to access a job that doesn't exist
@@ -512,7 +512,7 @@ class FavouriteTests(TestCase):
         self.client.logout()
 
         # Try to add a job to favourites without being logged in
-        response = self.client.post(reverse('add_to_favourites', args=[self.job_posting.id]))
+        response = self.client.post(reverse('add_to_favourites', args=[self.job_post.id]))
         self.assertEqual(response.status_code, 302)  # Should redirect to login page
 
     def test_apply_for_job_unauthenticated(self):
@@ -520,48 +520,48 @@ class FavouriteTests(TestCase):
         self.client.logout()
 
         # Try to apply for a job without being logged in
-        response = self.client.post(reverse('apply_for_job', args=[self.job_posting.id]))
+        response = self.client.post(reverse('apply_for_job', args=[self.job_post.id]))
         self.assertEqual(response.status_code, 302)  # Should redirect to login page
 
     def test_job_seeker_favourite_jobs(self):
         # Add a job to favourites
-        Favourite.objects.create(job_seeker=self.job_seeker, job_posting=self.job_posting)
+        Favourite.objects.create(job_seeker=self.job_seeker, job_post=self.job_post)
 
         # Check if the job is in the job seeker's favourite jobs
-        self.assertIn(self.job_posting, self.job_seeker.favourite_jobs)
+        self.assertIn(self.job_post, self.job_seeker.favourite_jobs)
 
     def test_job_seeker_applied_jobs(self):
         # Apply for a job
-        Application.objects.create(job_seeker=self.job_seeker, job_posting=self.job_posting)
+        Application.objects.create(job_seeker=self.job_seeker, job_post=self.job_post)
 
         # Check if the job is in the job seeker's applied jobs
-        self.assertIn(self.job_posting, self.job_seeker.applied_jobs)
+        self.assertIn(self.job_post, self.job_seeker.applied_jobs)
 
     def test_job_detail_template_content(self):
         # Log in the user
         self.client.login(username='testuser', password='testpass123')
 
         # Access the job detail page
-        response = self.client.get(reverse('job_detail', args=[self.job_posting.id]))
+        response = self.client.get(reverse('job_detail', args=[self.job_post.id]))
 
         # Check if the job title is in the rendered template
-        self.assertContains(response, self.job_posting.title)
+        self.assertContains(response, self.job_post.title)
 
         # Check if the company name is in the rendered template
-        self.assertContains(response, self.job_posting.company_name)
+        self.assertContains(response, self.job_post.company_name)
 
     def test_favourites_template_content(self):
         # Log in the user
         self.client.login(username='testuser', password='testpass123')
 
         # Add a job to favourites
-        Favourite.objects.create(job_seeker=self.job_seeker, job_posting=self.job_posting)
+        Favourite.objects.create(job_seeker=self.job_seeker, job_post=self.job_post)
 
         # Access the favourites page
         response = self.client.get(reverse('view_favourites'))
 
         # Check if the job title is in the rendered template
-        self.assertContains(response, self.job_posting.title)
+        self.assertContains(response, self.job_post.title)
 
 class JobseekerModelTest(TestCase):
     def setUp(self):

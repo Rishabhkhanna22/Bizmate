@@ -27,14 +27,14 @@ class JobPosting(models.Model):
 
 class Favourite(models.Model):
     job_seeker = models.ForeignKey("Jobseeker", on_delete=models.CASCADE)
-    job_posting = models.ForeignKey(JobPosting, on_delete=models.CASCADE)
+    job_post = models.ForeignKey(JobPosting, on_delete=models.CASCADE)
     saved_on = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        unique_together = ('job_seeker', 'job_posting')  # Prevent duplicate favourites
+        unique_together = ('job_seeker', 'job_post')  # Prevent duplicate favourites
 
     def __str__(self):
-        return f"{self.job_seeker.user.username} - {self.job_posting.title}"
+        return f"{self.job_seeker.user.username} - {self.job_post.title}"
 
 
 class Application(models.Model):
@@ -46,13 +46,13 @@ class Application(models.Model):
         REJECTED = "RJ", "Rejected"
 
     jobseeker = models.ForeignKey("Jobseeker", on_delete=models.CASCADE)
-    job_posting = models.ForeignKey(JobPosting, on_delete=models.CASCADE)
+    job_post = models.ForeignKey(JobPosting, on_delete=models.CASCADE)
     status = models.CharField(max_length=2, choices=Status.choices, default=Status.APPLIED)
     applied_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        unique_together = ('jobseeker', 'job_posting')  # Prevent duplicate applications
+        unique_together = ('jobseeker', 'job_post')  # Prevent duplicate applications
 
     def __str__(self):
-        return f"{self.jobseeker.user.username} - {self.job_posting.title}"
+        return f"{self.jobseeker.user.username} - {self.job_post.title}"

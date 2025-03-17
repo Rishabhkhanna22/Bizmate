@@ -7,7 +7,7 @@ class JobseekerViewsTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/posts.json',
         'hiring/tests/fixtures/preferences.json'
     ]
 
@@ -42,7 +42,7 @@ class JobseekerViewsTestCase(TestCase):
     def test_get_urls_as_not_employer(self):
         self.client.logout()
         self.client.login(username='@bobsmith', password='Password123')
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
 
         save_response = self.client.post(self.save_url, follow=True)
         self.assertRedirects(save_response, expected_redirect_url, status_code=302, target_status_code=200)

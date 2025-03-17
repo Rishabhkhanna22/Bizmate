@@ -9,7 +9,7 @@ class JobseekerTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/posts.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
@@ -34,12 +34,12 @@ class JobseekerTestCase(TestCase):
 
     def test_jobseeker_favourite_jobs(self):
         posting = JobPosting.objects.get(company="Facebook") if self.user.username == "@johndoe" else JobPosting.objects.get(company="Doe Company")
-        favourite = Favourite.objects.create(job_seeker=self.jobseeker, job_posting=posting)
+        favourite = Favourite.objects.create(job_seeker=self.jobseeker, job_post=posting)
         self.assertEqual(list(self.jobseeker.favourite_jobs), [posting])
 
     def test_jobseeker_applied_jobs(self):
         posting = JobPosting.objects.get(company="Facebook") if self.user.username == "@johndoe" else JobPosting.objects.get(company="Doe Company")
-        application = Application.objects.create(jobseeker=self.jobseeker, job_posting=posting)
+        application = Application.objects.create(jobseeker=self.jobseeker, job_post=posting)
         self.assertEqual(list(self.jobseeker.applied_jobs), [posting])
 
     """Sector field"""

@@ -9,7 +9,7 @@ class EditJobTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/posts.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
@@ -45,7 +45,7 @@ class EditJobTestCase(TestCase):
         self.client.login(username="@bobsmith", password='Password123')
 
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_post_with_valid_data(self):
@@ -77,7 +77,7 @@ class EditJobTestCase(TestCase):
 
     def test_get_with_invalid_job_id(self):
         response = self.client.get(reverse('edit_job', args=[10]))
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
     
     def test_user_not_job_creator(self):
@@ -86,5 +86,5 @@ class EditJobTestCase(TestCase):
         self.job.save()
 
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)

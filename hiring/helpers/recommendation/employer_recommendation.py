@@ -21,10 +21,10 @@ def recommend_employers(jobseeker, top_n=5):
 
     employer_data = []
     for employer in employers:
-        job_postings = JobPosting.objects.filter(created_by=employer.user)
+        posts = JobPosting.objects.filter(created_by=employer.user)
 
-        if job_postings.exists():
-            job_descriptions = " ".join(job.description for job in job_postings)
+        if posts.exists():
+            job_descriptions = " ".join(job.description for job in posts)
         else:
             job_descriptions = ""
 
@@ -32,7 +32,7 @@ def recommend_employers(jobseeker, top_n=5):
             "id": employer.id,
             "company_name": employer.company_name,
             "description": job_descriptions,
-            "sector": job_postings.first().sector.name if job_postings.exists() and job_postings.first().sector else "OT",
+            "sector": posts.first().sector.name if posts.exists() and posts.first().sector else "OT",
             "location": employer.location.code if hasattr(employer, "location") and employer.location else 1,
         })
 

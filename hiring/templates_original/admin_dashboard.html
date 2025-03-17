@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="container">
-    <h1 class="mt-5">Admin_Dashboard</h1>
+    <h1 class="mt-5">Admin_home</h1>
     <div class="row mt-5">
         <div class="col-md-6 col-sm-12 mb-3">
             <div class="card h-100">
@@ -24,8 +24,8 @@
                                 <td>{{ employers.count }}</td>
                             </tr>
                             <tr class="table-active">
-                                <th scope="row">Job_Postings</th>
-                                <td>{{ job_postings.count }}</td>
+                                <th scope="row">posts</th>
+                                <td>{{ posts.count }}</td>
                             </tr>
                             <tr class="table-active">
                                 <th scope="row">Applications</th>
@@ -41,11 +41,11 @@
             </div>
         </div>
         <div class="col-md-6 col-sm-12 mb-3">
-            <a href="/job_postings" class="text-decoration-none mb-2">
+            <a href="/posts" class="text-decoration-none mb-2">
                 <div class="card h-100">
                     <h5 class="card-title mt-3 ms-3">Job Postings</h5>
                     <div class="card-body">     
-                        {% for sector in job_posting_sector_counts %}
+                        {% for sector in job_post_sector_counts %}
                             <div class="mb-2">
                                 {% if sector.sector_id is not None %}
                                     <strong>{{ sector.sector_id }}</strong>

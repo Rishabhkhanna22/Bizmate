@@ -19,7 +19,7 @@ def recommend_jobs(jobseeker, top_n=5):
     jobseeker_education = jobseeker.education.level if jobseeker.education else 0
 
     # Get jobs the jobseeker has already applied for 
-    applied_jobs = Application.objects.filter(jobseeker = jobseeker).values_list("job_posting_id", flat=True)
+    applied_jobs = Application.objects.filter(jobseeker = jobseeker).values_list("job_post_id", flat=True)
 
     # Fetch available jobs excluding applied jobs
     jobs = JobPosting.objects.exclude(id__in=applied_jobs)

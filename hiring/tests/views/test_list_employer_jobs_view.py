@@ -9,7 +9,7 @@ class ListEmployerJobsTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/posts.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
@@ -25,18 +25,18 @@ class ListEmployerJobsTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'list_employer_jobs.html')
         
-        self.assertIn('job_postings', response.context)
-        job_postings = response.context['job_postings']
-        self.assertTrue(job_postings.exists())
-        self.assertTrue(isinstance(job_postings[0], JobPosting))
-        self.assertEqual(job_postings[0].title, "Worker")
+        self.assertIn('posts', response.context)
+        posts = response.context['posts']
+        self.assertTrue(posts.exists())
+        self.assertTrue(isinstance(posts[0], JobPosting))
+        self.assertEqual(posts[0].title, "Worker")
 
     def test_get_list_employer_job_as_not_employer(self):
         self.client.logout()
         self.client.login(username="@bobsmith", password='Password123')
         response = self.client.get(self.url, follow=True)
         
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_employer_no_created_jobs(self):
@@ -54,8 +54,8 @@ class ListEmployerJobsTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'list_employer_jobs.html')
         
-        self.assertIn('job_postings', response.context)
-        job_postings = response.context['job_postings']
-        self.assertFalse(job_postings.exists())
+        self.assertIn('posts', response.context)
+        posts = response.context['posts']
+        self.assertFalse(posts.exists())
         
         

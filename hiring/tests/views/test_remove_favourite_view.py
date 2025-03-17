@@ -7,7 +7,7 @@ class RemoveFromFavouritesTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/posts.json',
         'hiring/tests/fixtures/preferences.json'
         ]
 
@@ -15,7 +15,7 @@ class RemoveFromFavouritesTestCase(TestCase):
         self.jobseeker = Jobseeker.objects.first()
         self.job = JobPosting.objects.first()
         self.client.login(username="@bobsmith", password="Password123")
-        Favourite.objects.create(job_seeker=self.jobseeker, job_posting=self.job)
+        Favourite.objects.create(job_seeker=self.jobseeker, job_post=self.job)
 
         self.url = reverse('remove_from_favourites', args=[1])
 
@@ -38,7 +38,7 @@ class RemoveFromFavouritesTestCase(TestCase):
         self.client.login(username="@johndoe", password='Password123')
         
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_get_remove_favourite_logged_in(self):
@@ -55,7 +55,7 @@ class RemoveFromFavouritesTestCase(TestCase):
         self.assertEqual(response.status_code, 404)
 
     def test_remove_favourite_that_does_not_exist(self):
-        Favourite.objects.get(job_seeker=self.jobseeker, job_posting=self.job).delete()
+        Favourite.objects.get(job_seeker=self.jobseeker, job_post=self.job).delete()
         before_count = Favourite.objects.count()
         response = self.client.get(self.url, follow=True)
         expected_redirect_url = reverse('job_detail', args=[1])

@@ -121,7 +121,7 @@ def create_favourites(jobseekers, jobs):
     for jobseeker in jobseekers:
         fav_jobs = random.sample(jobs, 3)
         for job in fav_jobs:
-            Favourite.objects.get_or_create(job_seeker=jobseeker, job_posting=job)
+            Favourite.objects.get_or_create(job_seeker=jobseeker, job_post=job)
 
 
 def create_applications(jobseekers, jobs):
@@ -129,7 +129,7 @@ def create_applications(jobseekers, jobs):
     for jobseeker in jobseekers:
         applied_jobs = random.sample(jobs, 2)
         for job in applied_jobs:
-            Application.objects.get_or_create(jobseeker=jobseeker, job_posting=job)
+            Application.objects.get_or_create(jobseeker=jobseeker, job_post=job)
 
 
 def create_notifications():

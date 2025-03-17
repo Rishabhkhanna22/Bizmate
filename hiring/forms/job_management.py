@@ -52,8 +52,8 @@ class CreateJobForm(forms.ModelForm):
 class ApplicationForm(forms.ModelForm):
     class Meta:
         model = Application
-        fields = ['jobseeker', 'job_posting']
+        fields = ['jobseeker', 'job_post']
         widgets = {
             'jobseeker': forms.HiddenInput(),
-            'job_posting': forms.HiddenInput(),
+            'job_post': forms.HiddenInput(),
         }

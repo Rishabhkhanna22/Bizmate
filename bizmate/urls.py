@@ -7,7 +7,7 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('admin_dashboard', views.admin_dashboard, name='admin_dashboard'),
+    path('admin_home', views.admin_home, name='admin_home'),
 
     path('', views.landing, name='landing'),
     path('hire/', views.hire, name='hire'),
@@ -35,10 +35,10 @@ urlpatterns = [
     path('notifications/', views.notifications, name='notifications'),
     path('notifications/mark_read/<int:notification_id>/', views.change_notification_to_read, name='change_notification_to_read'),
 
-    path('post_job/',views.post_job, name='post_job'),
+    path('post/',views.post, name='post'),
     path('edit_job/<int:job_id>/',views.edit_job, name='edit_job'),
-    path('jobs/<int:pk>/', views.JobPostingDetailView.as_view(), name='job_detail'),
-    path('job_postings/', views.JobPostingsView.as_view(), name='job_postings'),
+    path('jobs/<int:pk>/', views.JobPostView.as_view(), name='job_detail'),
+    path('employer/jobs', views.JobPostsView.as_view(), name='posts'),
 
     path('jobs/<int:job_id>/add_to_favourites/', views.add_to_favourites, name='add_to_favourites'),
     path('jobs/<int:job_id>/remove_from_favourites/', views.remove_from_favourites, name='remove_from_favourites'),

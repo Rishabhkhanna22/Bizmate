@@ -22,7 +22,7 @@
                                     {{ job.type }}
                                 </p>
                             </div>
-                            <p class="card-text">{{ job.description }}</p>
+                            <p class="card-text">{{ job.description|truncatechars:"200" }}</p>
                         </div>
                     </div>
                 {% endif %}

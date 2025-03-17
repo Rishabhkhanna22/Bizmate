@@ -37,7 +37,7 @@ class EditProfileViewTestCase(TestCase):
             'experience': 'Worked as an orange farmer'
         }
         response = self.client.post(self.url, data, follow=True)
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
         self.assertEqual(Jobseeker.objects.first().skills, 'Collecting Oranges')
@@ -82,7 +82,7 @@ class EditProfileViewTestCase(TestCase):
             'about': 'Being a company'
         }
         response = self.client.post(self.url, data, follow=True)
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
         self.assertEqual(Employer.objects.first().company_name, 'John Company')
@@ -112,7 +112,7 @@ class EditProfileViewTestCase(TestCase):
         Employer.objects.first().delete()
         self.client.login(username="@johndoe", password="Password123")
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_jobseeker_upload_cv(self):
@@ -124,7 +124,7 @@ class EditProfileViewTestCase(TestCase):
         }
         
         response = self.client.post(reverse('edit_profile'), data, format='multipart', follow=True)
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
         self.assertIsNotNone(Jobseeker.objects.first().cv_file)

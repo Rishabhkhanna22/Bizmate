@@ -136,11 +136,11 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('saved_on', models.DateTimeField(auto_now_add=True)),
-                ('job_posting', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='hiring.jobposting')),
+                ('job_post', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='hiring.jobposting')),
                 ('job_seeker', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='hiring.jobseeker')),
             ],
             options={
-                'unique_together': {('job_seeker', 'job_posting')},
+                'unique_together': {('job_seeker', 'job_post')},
             },
         ),
         migrations.CreateModel(
@@ -150,11 +150,11 @@ class Migration(migrations.Migration):
                 ('status', models.CharField(choices=[('AP', 'Applied'), ('UR', 'Under Review'), ('IN', 'Interview Scheduled'), ('OF', 'Offered'), ('RJ', 'Rejected')], default='AP', max_length=2)),
                 ('applied_at', models.DateTimeField(auto_now_add=True)),
                 ('updated_at', models.DateTimeField(auto_now=True)),
-                ('job_posting', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='hiring.jobposting')),
+                ('job_post', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='hiring.jobposting')),
                 ('jobseeker', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='hiring.jobseeker')),
             ],
             options={
-                'unique_together': {('jobseeker', 'job_posting')},
+                'unique_together': {('jobseeker', 'job_post')},
             },
         ),
     ]

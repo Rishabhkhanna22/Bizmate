@@ -12,7 +12,7 @@ class FavouriteTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/posts.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
@@ -20,24 +20,24 @@ class FavouriteTestCase(TestCase):
         self.user = User.objects.get(username="@thedon")
         self.jobseeker = Jobseeker.objects.get(user=self.user)
         self.posting = JobPosting.objects.get(company="Doe Company")
-        self.favourite = Favourite.objects.create(job_seeker=self.jobseeker, job_posting=self.posting)
+        self.favourite = Favourite.objects.create(job_seeker=self.jobseeker, job_post=self.posting)
 
     def test_favourite_is_valid(self):
         self._assert_favourite_is_valid()
 
     def test_favourite_creation(self):
         self.assertEqual(self.favourite.job_seeker, self.jobseeker)
-        self.assertEqual(self.favourite.job_posting, self.posting)
+        self.assertEqual(self.favourite.job_post, self.posting)
         self.assertTrue(self.favourite.saved_on)
 
     def test_favourite_to_str(self):
-        self.assertEqual(str(self.favourite), f"{self.favourite.job_seeker.user.username} - {self.favourite.job_posting.title}")
-        self.favourite.job_posting.title = "abcde"
+        self.assertEqual(str(self.favourite), f"{self.favourite.job_seeker.user.username} - {self.favourite.job_post.title}")
+        self.favourite.job_post.title = "abcde"
         self.assertEqual(str(self.favourite), f"{self.favourite.job_seeker.user.username} - abcde")
 
     def test_favourite_unique_together(self):
         with self.assertRaises(IntegrityError):
-            Favourite.objects.create(job_seeker=self.jobseeker, job_posting=self.posting)
+            Favourite.objects.create(job_seeker=self.jobseeker, job_post=self.posting)
 
     """Job seeker field"""
 
@@ -63,22 +63,22 @@ class FavouriteTestCase(TestCase):
         self.assertEqual(old_count - Favourite.objects.count(), 1)
 
     """Job posting field"""
-    def test_favourite_job_posting_is_jobposting(self):
-        self.assertIsInstance(self.favourite.job_posting, JobPosting)
+    def test_favourite_job_post_is_jobposting(self):
+        self.assertIsInstance(self.favourite.job_post, JobPosting)
 
-    def test_favourite_null_job_posting_invalid(self):
-        self.favourite.job_posting = None
+    def test_favourite_null_job_post_invalid(self):
+        self.favourite.job_post = None
         self._assert_favourite_is_invalid()
 
-    def test_favourite_bool_job_posting_invalid(self):
+    def test_favourite_bool_job_post_invalid(self):
         with self.assertRaises(ValueError):
-            self.favourite.job_posting = True
+            self.favourite.job_post = True
 
-    def test_favourite_other_job_posting_valid(self):
-        self.favourite.job_posting = JobPosting.objects.get(company="Facebook") if self.favourite.job_posting.company != "Facebook" else JobPosting.objects.get(company="Doe Company")
+    def test_favourite_other_job_post_valid(self):
+        self.favourite.job_post = JobPosting.objects.get(company="Facebook") if self.favourite.job_post.company != "Facebook" else JobPosting.objects.get(company="Doe Company")
         self._assert_favourite_is_valid()
 
-    def test_favourite_delete_job_posting_jobposting_deletes_favourite(self):
+    def test_favourite_delete_job_postposting_deletes_favourite(self):
         old_count = Favourite.objects.count()
         self.posting.delete()
         self.assertEqual(old_count - Favourite.objects.count(), 1)
@@ -97,7 +97,7 @@ class FavouriteTestCase(TestCase):
     '''
     def test_favourite_saved_on_auto_now_add(self):
         user = User.objects.get(username="@zuck")
-        favourite = Favourite.objects.create(job_seeker=Jobseeker.objects.create(user=user), job_posting=JobPosting.objects.get(company="Facebook"))
+        favourite = Favourite.objects.create(job_seeker=Jobseeker.objects.create(user=user), job_post=JobPosting.objects.get(company="Facebook"))
         self.assertIsNotNone(favourite.saved_on)
         original_saved_on = favourite.saved_on
         new_datetime = datetime.now()

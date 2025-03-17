@@ -7,7 +7,7 @@ class ViewFavouritesTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/posts.json',
         'hiring/tests/fixtures/preferences.json'
         ]
 
@@ -16,7 +16,7 @@ class ViewFavouritesTestCase(TestCase):
         self.job = JobPosting.objects.first()
         self.job2 = JobPosting.objects.get(pk=2)
         self.client.login(username="@bobsmith", password="Password123")
-        Favourite.objects.create(job_seeker=self.jobseeker, job_posting=self.job)
+        Favourite.objects.create(job_seeker=self.jobseeker, job_post=self.job)
         
         self.url = reverse('view_favourites')
 
@@ -34,7 +34,7 @@ class ViewFavouritesTestCase(TestCase):
         self.client.login(username="@johndoe", password='Password123')
         
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_get_view_favourite_logged_in(self):
@@ -48,7 +48,7 @@ class ViewFavouritesTestCase(TestCase):
         self.assertTrue(isinstance(favourites[0], Favourite))
 
     def test_get_view_favourite_multiple_favourites(self):
-        Favourite.objects.create(job_seeker=self.jobseeker, job_posting=self.job2)
+        Favourite.objects.create(job_seeker=self.jobseeker, job_post=self.job2)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed('favourites.html')
@@ -70,7 +70,7 @@ class ViewFavouritesTestCase(TestCase):
         self.assertContains(response, "You haven't favourited any job postings yet...")
 
     def test_view_favourite_does_not_show_other_jobseeker_favourites(self):
-        Favourite.objects.create(job_seeker=Jobseeker.objects.get(pk=2), job_posting=self.job2)
+        Favourite.objects.create(job_seeker=Jobseeker.objects.get(pk=2), job_post=self.job2)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed('favourites.html')
@@ -79,4 +79,4 @@ class ViewFavouritesTestCase(TestCase):
         favourites = response.context['favourites']
         self.assertEqual(len(favourites), 1)
         self.assertTrue(isinstance(favourites[0], Favourite))
-        self.assertEqual(favourites[0].job_posting, self.job)
+        self.assertEqual(favourites[0].job_post, self.job)
