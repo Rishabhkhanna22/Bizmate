@@ -79,7 +79,7 @@ def recommend_jobs(jobseeker, top_n=5):
 
     # One-hot encode categorical features (sector, availability, location)
     encoder = OneHotEncoder(handle_unknown="ignore")
-    job_features = encoder.fit_transform(job_df[["sector", "availability", "location", "company"]].astype(str)).toarray()
+    job_features = encoder.fit_transform(job_df[["sector", "availability", "location", "company"]].values.astype(str)).toarray()
     jobseeker_features = encoder.transform([[jobseeker_sector, jobseeker_availability, jobseeker_location, ""]]).toarray()
 
     # Euclidean distance on categorical features
