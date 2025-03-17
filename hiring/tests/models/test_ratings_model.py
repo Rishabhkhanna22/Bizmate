@@ -2,6 +2,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.contrib.auth.models import User
 from django.db.utils import IntegrityError
+from django.urls import reverse
 
 from datetime import datetime
 
@@ -107,6 +108,11 @@ class RatingTestCase(TestCase):
         self.rating.refresh_from_db()
         new_time = self.rating.updated_at
         self.assertNotEqual(initial_time, new_time)
+
+    def test_get_absolute_url(self):
+        url = self.rating.get_absolute_url()
+        expected_url = reverse('rating_view', args=[self.rating.pk])
+        self.assertEqual(url, expected_url)
 
     def test_duplicate_rating_invalid(self):
         other_rating = Rating(jobseeker=self.jobseeker, company=self.company, value=1)
