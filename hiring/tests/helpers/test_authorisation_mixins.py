@@ -112,3 +112,30 @@ class UserIsNotEmployerMixinTestCase(TestCase):
         response = self.client.get(self.url, follow=True)
         expected_redirect_url = f'/login/?next={self.url}'
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
+
+
+class UserIsAdminMixinTestCase(TestCase):
+    """Test UserIsAdminMixin used in CBVs for checking if user is an admin."""
+
+    fixtures = [
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/preferences.json',
+    ]
+
+    def setUp(self):
+        self.url = reverse("activity_log")  # View that uses UserIsAdminMixin
+
+    def test_admin_can_access_view(self):
+        self.client.login(username="@admin", password="Password123")
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+
+    def test_non_admin_cannot_access_view(self):
+        self.client.login(username="@johndoe", password="Password123")
+        response = self.client.get(self.url, follow=True)
+        self.assertRedirects(response, reverse("dashboard"), status_code=302, target_status_code=200)
+
+    def test_unauthenticated_user_cannot_access_view(self):
+        response = self.client.get(self.url, follow=True)
+        self.assertRedirects(response, f"{settings.LOGIN_URL}?next={self.url}", status_code=302, target_status_code=200)
