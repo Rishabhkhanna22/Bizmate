@@ -25,13 +25,16 @@
                         <a class="nav-link" href="{% url 'home' %}">Home</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="">Search</a>
+                        <a class="nav-link" href="{% url 'search_jobseeker' %}">Search</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="">Jobs</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="">Saved</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-primary" href="">Post</a>
                     </li>
                 {% endif %}
             {% endif %}

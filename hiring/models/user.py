@@ -46,10 +46,10 @@ class Jobseeker(BaseUser):
     def applied_jobs(self):
         return JobPosting.objects.filter(application__jobseeker=self)
 
-    def get_skills_list(self):
+    def get_skills(self):
         return [skill.strip() for skill in self.skills.split(",")] if self.skills else None
 
-    def get_experience_list(self):
+    def get_experience(self):
         return [experience.strip() for experience in self.experience.split(",")] if self.experience else None
     
     def parse_cv(self):

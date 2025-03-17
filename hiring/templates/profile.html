@@ -31,16 +31,16 @@
                         </div>
                     </div>
                     <div class="form-group text-start mb-3">
-                        <label for="{{ form.skills.id_for_label }}" class="d-block text-start mb-1">Bio</label>
-                        {{ form.skills|add_class:"form-control" }}
-                    </div>
-                    <div class="form-group text-start mb-3">
                         <label for="{{ form.education.id_for_label }}" class="d-block text-start mb-1">Education</label>
                         {{ form.education|add_class:"form-control" }}
                     </div>
                     <div class="form-group text-start mb-3">
                         <label for="{{ form.experience.id_for_label }}" class="d-block text-start mb-1">Experience</label>
                         {{ form.experience|add_class:"form-control" }}
+                    </div>
+                    <div class="form-group text-start mb-3">
+                        <label for="{{ form.skills.id_for_label }}" class="d-block text-start mb-1">Skills</label>
+                        {{ form.skills|add_class:"form-control" }}
                     </div>
                 {% elif user.employer %}
                     <div class="form-group text-start mb-3">

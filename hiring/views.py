@@ -139,21 +139,20 @@ def profiles(request):
 
 @login_required
 @redirect_if_user_not_employer
-def invite_job_for_jobseeker(request, jobseeker_id):
+def invite_job(request, jobseeker_id):
     jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
     employer = Employer.objects.get(user=request.user)
     job_postings = JobPosting.objects.filter(created_by=request.user)
-    return render(request, 'select_job_for_invite.html', {
+    return render(request, 'invite_job.html', {
         'job_postings': job_postings,
         'jobseeker': jobseeker,
     })
-
 
 @login_required
 @redirect_if_user_not_employer
 def send_job_invite(request, jobseeker_id, job_id):
     if request.method != "POST":
-        return redirect('invite_job_for_jobseeker', jobseeker_id=jobseeker_id)
+        return redirect('invite_job', jobseeker_id=jobseeker_id)
 
     employer = Employer.objects.get(user=request.user)
     jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)

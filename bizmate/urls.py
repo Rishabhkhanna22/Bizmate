@@ -18,21 +18,22 @@ urlpatterns = [
     path('sign_in/', auth_views.LoginView.as_view(template_name='sign_in.html'), name='sign_in'),
     path('sign_out/', auth_views.LogoutView.as_view(next_page='landing'), name='sign_out'),
 
-    path('profile/', views.profile, name='profile'),
-
     path('home/', views.home, name='home'),
+    path('profile/', views.profile, name='profile'),
     
     path("jobrecommendations/", views.job_recommendations, name="job_recommendations"),
     path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
+
+    path('search/jobseekers/', views.SearchJobseekerView.as_view(), name='search_jobseeker'),
+    path('jobseeker/<int:pk>/', views.JobseekerDetailView.as_view(), name='jobseeker_details'),
+
+    path('invite/<int:jobseeker_id>/', views.invite_job, name='invite_job'),
+    path('send_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
 
     path('applications/', views.applications, name='applications'),
 
     path('notifications/', views.notifications, name='notifications'),
     path('notifications/mark_read/<int:notification_id>/', views.change_notification_to_read, name='change_notification_to_read'),
-
-    path('invite_job_for_jobseeker/<int:jobseeker_id>/', views.invite_job_for_jobseeker, name='invite_job_for_jobseeker'),
-    path('send_job_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
-
 
     path('post_job/',views.post_job, name='post_job'),
     path('edit_job/<int:job_id>/',views.edit_job, name='edit_job'),
@@ -46,8 +47,6 @@ urlpatterns = [
     path('job/<int:job_id>/', views.job_applicants, name='applicants'),
     path('jobs/<int:job_id>/apply/', views.apply_for_job, name='apply_for_job'),
 
-    path('search_jobseeker/', views.SearchJobseekerView.as_view(), name='search_jobseeker'),
-    path('jobseeker/<int:pk>/', views.JobseekerDetailView.as_view(), name='jobseeker_details'),
     path('delete/<str:model>/<int:id>', views.delete, name='delete'),
     path('deactivate/<int:user_id>/', views.deactivate_user, name='deactivate'),
 
