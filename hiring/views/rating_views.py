@@ -18,7 +18,8 @@ class RatingFormView(UserIsJobseekerMixin, FormView):
 
     def setup(self, request, *args, **kwargs):
         super().setup(request, *args, **kwargs)
-        self.jobseeker = Jobseeker.objects.get(user=self.request.user)
+        if self.test_func():
+            self.jobseeker = self.request.user.jobseeker
         self.company = get_object_or_404(Company, pk=self.kwargs['company_id'])
 
     def form_valid(self, form):
