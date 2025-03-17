@@ -77,30 +77,30 @@ class RecommendJobseekersTests(TestCase):
         """Test that recommend_jobseekers returns an empty list if employer has no jobs"""
         company = Company.objects.create(name="NoJobsCorp")  # Create a dummy company
         employer_without_jobs = Employer.objects.create(user=User.objects.create(username="nojobs"), company_name=company)
-        result = recommend_jobseekers(employer_without_jobs)
+        result = recommend_jobseekers(employer_without_jobs.user)
         self.assertEqual(result, [])
 
     def test_no_jobseekers_available(self):
         """Test when there are no jobseekers in the database"""
         Jobseeker.objects.all().delete()
-        result = recommend_jobseekers(self.employer)
+        result = recommend_jobseekers(self.employer.user)
         self.assertEqual(result, [])
 
     def test_recommend_jobseekers_correctly(self):
         """Test if jobseekers are recommended correctly based on skills and location"""
-        recommended = recommend_jobseekers(self.employer, top_n=2)
+        recommended = recommend_jobseekers(self.employer.user, top_n=2)
         self.assertEqual(len(recommended), 2)
         self.assertIn(self.jobseeker1, recommended)
         self.assertIn(self.jobseeker2, recommended)
 
     def test_recommendation_ranking(self):
         """Test that jobseekers are ranked correctly based on similarity"""
-        recommended = list(recommend_jobseekers(self.employer, top_n=2))
+        recommended = list(recommend_jobseekers(self.employer.user, top_n=2))
         self.assertGreaterEqual(recommended[0].similarity_score, recommended[1].similarity_score)  # Compare scores instead
 
     def test_different_sectors_and_locations(self):
         """Test that jobseekers from different sectors and locations get different scores"""
-        recommended = recommend_jobseekers(self.employer, top_n=2)
+        recommended = recommend_jobseekers(self.employer.user, top_n=2)
         self.assertEqual(len(recommended), 2)
 
     def test_invalid_input(self):
@@ -117,7 +117,7 @@ class RecommendJobseekersTests(TestCase):
         mock_transform.return_value = np.array([[0.85, 0.75]])  # Simulate transformed employer vector
         mock_cosine_similarity.return_value = np.array([[0.85, 0.75]])  # Simulate similarity score
 
-        recommended = recommend_jobseekers(self.employer, top_n=2)
+        recommended = recommend_jobseekers(self.employer.user, top_n=2)
         self.assertEqual(len(recommended), 2)
 
 
@@ -128,7 +128,7 @@ class RecommendJobseekersTests(TestCase):
         mock_one_hot.return_value = np.array([[1, 0, 0], [0, 1, 1]])
         mock_norm.return_value = np.array([0.5, 1.2])
 
-        recommended = recommend_jobseekers(self.employer, top_n=2)
+        recommended = recommend_jobseekers(self.employer.user, top_n=2)
         self.assertEqual(len(recommended), 2)
 
 
