@@ -43,3 +43,8 @@ class UserIsNotJobseekerMixin(UserRoleMixin):
     """Class for restricting CBVs to only non job seekers (not including unauthenticated users)."""
     def test_func(self):
         return super().test_func() and not hasattr(self.request.user, "jobseeker")
+
+class UserIsAdminMixin(UserRoleMixin):
+    """Class for restricting CBVs to only admin users."""
+    def test_func(self):
+        return super().test_func() and self.request.user.is_staff
