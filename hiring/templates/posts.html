@@ -5,6 +5,9 @@
     <div class="w-100">
         <h5 class="m-3">Your Jobs</h5>
         <hr class="m-3">
+        <div class="w-75 mx-auto">
+            {% include "partials/searchbar.html" with filters=True %}
+        </div>
         <ul class="d-flex flex-column justify-content-center align-items-center list-unstyled">
             {% for job in object_list %}
             <div class="card mb-3 w-75">
