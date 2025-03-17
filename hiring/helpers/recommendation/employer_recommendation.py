@@ -70,7 +70,7 @@ def recommend_employers(jobseeker, top_n=5):
 
     #One-hot encode sector and location
     encoder = OneHotEncoder(handle_unknown="ignore")
-    employer_features = encoder.fit_transform(employer_df[["sector", "location"]].astype(str)).toarray()
+    employer_features = encoder.fit_transform(employer_df[["sector", "location"]].values.astype(str)).toarray()
     jobseeker_features = encoder.transform([[jobseeker_sector, jobseeker_location]]).toarray()
     euclidean_distances = np.linalg.norm(employer_features - jobseeker_features, axis=1)
     euclidean_similarities = 1 / (1 + euclidean_distances)  
