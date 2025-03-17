@@ -6,7 +6,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse, reverse_lazy
 from django.views.generic.detail import DetailView
 from django.views.generic.list import ListView
-from django.views.generic.edit import CreateView
+from django.views.generic.edit import CreateView, UpdateView
 from hiring.forms import SearchJobseekerForm, JobseekerProfileForm, CreateJobForm, FilterJobPostingsForm, ApplicationForm
 from hiring.models import Jobseeker, Employer, JobPosting, Application, Favourite, Company
 from hiring.helpers import redirect_if_user_not_employer, redirect_if_user_not_jobseeker, redirect_if_user_is_jobseeker, UserIsJobseekerMixin, UserIsNotJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin
@@ -81,29 +81,18 @@ class JobCreateView(UserIsEmployerMixin, CreateView):
         self.object.save()
         return redirect(self.get_success_url())
 
+class JobUpdateView(UserIsNotJobseekerMixin, UpdateView):
+    model = JobPosting
+    form_class = CreateJobForm
+    success_url = reverse_lazy('list_employer_jobs')
+    template_name_suffix = '_update_form'
 
-
-@login_required
-@redirect_if_user_is_jobseeker
-def edit_job(request, job_id):
-    if not JobPosting.objects.filter(id=job_id).exists():
-        messages.error(request, "Job Listing does not exist")
-        return redirect('dashboard')
-    job = JobPosting.objects.get(id=job_id)
-    if request.user.is_staff:
-        messages.info(request, "You are admin. Edit Responsibily")
-    elif not job.created_by == request.user:
-        messages.error(request, "You are not the creator of this job listing.")
-        return redirect('dashboard')
-    if request.method == 'POST':
-        form = CreateJobForm(request.POST, instance=job)
-        if form.is_valid():
-            form.save()
-            return redirect('list_employer_jobs')
-    else:
-        form = CreateJobForm(instance=job)
-    context = {'form': form, 'job_id': job_id}
-    return render(request, 'edit_job.html', context)
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if self.request.user.is_staff:
+            return queryset
+        else:
+            return queryset.filter(created_by=self.request.user)
 
 class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
     model = Jobseeker

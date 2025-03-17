@@ -33,7 +33,7 @@ class EditJobTestCase(TestCase):
     def test_get_edit_job(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'edit_job.html')
+        self.assertTemplateUsed(response, 'hiring/jobposting_update_form.html')
         
         self.assertIn('form', response.context)
         form = response.context['form']
@@ -54,7 +54,7 @@ class EditJobTestCase(TestCase):
 
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'edit_job.html')
+        self.assertTemplateUsed(response, 'hiring/jobposting_update_form.html')
         
         self.assertIn('form', response.context)
         form = response.context['form']
@@ -81,7 +81,7 @@ class EditJobTestCase(TestCase):
         self.assertEqual(after_count, before_count)
 
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'edit_job.html')
+        self.assertTemplateUsed(response, 'hiring/jobposting_update_form.html')
 
         self.assertIn('form', response.context)
         form = response.context['form']
@@ -90,8 +90,7 @@ class EditJobTestCase(TestCase):
 
     def test_get_with_invalid_job_id(self):
         response = self.client.get(reverse('edit_job', args=[10]))
-        expected_redirect_url = reverse('dashboard')
-        self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
+        self.assertEqual(response.status_code, 404)
     
     def test_user_not_job_creator(self):
         other_user = User.objects.get(username='@zuck')
@@ -99,5 +98,4 @@ class EditJobTestCase(TestCase):
         self.job.save()
 
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = reverse('dashboard')
-        self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
+        self.assertEqual(response.status_code, 404)

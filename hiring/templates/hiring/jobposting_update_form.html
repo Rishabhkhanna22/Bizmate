@@ -5,7 +5,7 @@
     <div class="container mt-5">
         <div class="row">
             <h3>Edit Job Listing</h3>
-            <form method="post" action="{% url 'edit_job' job_id%}">
+            <form method="post" action="{ request.path }">
                 {% csrf_token %}
                 {% include "partials/form_fields.html" %}
                 <button class="btn btn-primary" type="submit">Submit</button>
