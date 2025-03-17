@@ -85,8 +85,9 @@ class Command(BaseCommand):
         self.seed_jobseekers()
         self.seed_companies()
         self.seed_employers()
-        self.seed_saved_jobseekers()
+        self.seed_employer_saved_jobseekers()
         self.seed_job_postings()
+        self.seed_job_posting_availabilities()
         self.seed_favourites()
         self.seed_invitations()
         self.seed_applications()
@@ -188,7 +189,7 @@ class Command(BaseCommand):
         Employer.objects.bulk_create(employers_to_create, ignore_conflicts=True)
         clear_line()
 
-    def seed_saved_jobseekers(self):
+    def seed_employer_saved_jobseekers(self):
         """Seed saved jobseekers."""
         self.print_success("Seeding saved job seekers...")
         # Get employers to update
@@ -200,9 +201,9 @@ class Command(BaseCommand):
         relationships_to_create = []
         # For each employer...
         for i, employer in enumerate(all_employers, start=1):
-            print(f"Seeding saved job seekers for employer {i}/{len(all_employers)}", end="\r")
+            print(f"Generating saved job seekers for employer {i}/{len(all_employers)}", end="\r")
             # Get IDs of random job seekers to save
-            jobseeker_ids_to_add = random.sample(jobseeker_ids, random.randint(1, min(50, len(jobseeker_ids))))
+            jobseeker_ids_to_add = random.sample(jobseeker_ids, random.randint(5, min(50, len(jobseeker_ids))))
             # Add saved job seekers
             for j_id in jobseeker_ids_to_add:
                 r = Relationship(employer_id=employer.id, jobseeker_id=j_id)
@@ -242,7 +243,6 @@ class Command(BaseCommand):
         print(f"Inserting job postings into database...", end="\r")
         JobPosting.objects.bulk_create(job_postings_to_create, ignore_conflicts=True)
         clear_line()
-        self.seed_job_posting_availabilities()
 
     def seed_job_posting_availabilities(self):
         """Add availabilities to job postings. Update all many-to-many fields at same time."""
@@ -432,6 +432,8 @@ class Command(BaseCommand):
         self.stdout.write("\n\033[1m\033[35mDatabase Counts")
         for model in self.models:
             self.print_info(f"{model.objects.count():,} \033[32m{model.__name__}s")
+        self.print_info(f"{Employer.saved_jobseekers.through.objects.count():,} \033[35mM2M \033[32mEmployer <-> Jobseeker")
+        self.print_info(f"{JobPosting.availabilities.through.objects.count():,} \033[35mM2M \033[32mJobPosting <-> Availability")
 
 
 def clear_line():
