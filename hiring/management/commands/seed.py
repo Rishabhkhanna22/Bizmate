@@ -447,9 +447,9 @@ class Command(BaseCommand):
             self.total += (count := model.objects.count())
             self.print_info(f"{count:,} \033[32m{model.__name__}s")
         self.total += (count := Employer.saved_jobseekers.through.objects.count())
-        self.print_info(f"{count:,} \033[35mM2M \033[32mEmployer \033[35m<-> \033[32mJobseeker")
+        self.print_info(f"{count:,} \033[35mM2M \033[32mEmployer \033[35m<-> \033[32mSaved Jobseekers")
         self.total += (count := JobPosting.availabilities.through.objects.count())
-        self.print_info(f"{count:,} \033[35mM2M \033[32mJobPosting \033[35m<-> \033[32mAvailability")
+        self.print_info(f"{count:,} \033[35mM2M \033[32mJobPosting \033[35m<-> \033[32mAvailabilities")
 
 
 def clear_line():
