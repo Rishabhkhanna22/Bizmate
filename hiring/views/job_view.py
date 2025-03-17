@@ -3,8 +3,10 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Q, Value as V
 from django.db.models.functions import Concat
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse, reverse_lazy
 from django.views.generic.detail import DetailView
 from django.views.generic.list import ListView
+from django.views.generic.edit import CreateView
 from hiring.forms import SearchJobseekerForm, JobseekerProfileForm, CreateJobForm, FilterJobPostingsForm, ApplicationForm
 from hiring.models import Jobseeker, Employer, JobPosting, Application, Favourite, Company
 from hiring.helpers import redirect_if_user_not_employer, redirect_if_user_not_jobseeker, redirect_if_user_is_jobseeker, UserIsJobseekerMixin, UserIsNotJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin
@@ -68,20 +70,17 @@ def apply_for_job(request, job_id):
         'job': job,
     })
 
-@login_required
-@redirect_if_user_not_employer
-def create_job(request):
-    if request.method == 'POST':
-        form = CreateJobForm(request.POST)
-        if form.is_valid():
-            job = form.save(commit=False)
-            job.created_by = request.user
-            job.save()
-            form.save_m2m()
-            return redirect('list_employer_jobs')
-    else:
-        form = CreateJobForm()
-    return render(request, 'create_job.html', {'form': form})
+class JobCreateView(UserIsEmployerMixin, CreateView):
+    model = JobPosting
+    form_class = CreateJobForm
+    success_url = reverse_lazy('list_employer_jobs')
+
+    def form_valid(self, form):
+        self.object = form.save(commit=False)
+        self.object.created_by = self.request.user
+        self.object.save()
+        return redirect(self.get_success_url())
+
 
 
 @login_required

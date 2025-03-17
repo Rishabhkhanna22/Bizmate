@@ -32,7 +32,7 @@ class CreateJobTestCase(TestCase):
     def test_get_create_job(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'create_job.html')
+        self.assertTemplateUsed(response, 'hiring/jobposting_form.html')
         
         self.assertIn('form', response.context)
         form = response.context['form']
@@ -64,7 +64,7 @@ class CreateJobTestCase(TestCase):
         self.assertEqual(after_count, before_count)
 
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'create_job.html')
+        self.assertTemplateUsed(response, 'hiring/jobposting_form.html')
 
         self.assertIn('form', response.context)
         form = response.context['form']
