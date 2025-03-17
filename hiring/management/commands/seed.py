@@ -24,19 +24,29 @@ from hiring.models import (
 
 
 class Command(BaseCommand):
-    """Command to (unseed and) seed database."""
+    """
+    Command to (unseed and) seed database.
+
+    Optimisations made to speed up seeding:
+    1. Hash password once and use create instead of create_user
+    2. Use bulk_create to create objects and m2m relationships
+    """
 
     ADMIN_USER_COUNT = 10
     JOBSEEKER_COUNT = 200
     COMPANY_COUNT = 40
     EMPLOYERS_PER_COMPANY = 10
     JOB_POSTINGS_PER_COMPANY = 30
+    LOGS_PER_ADMIN = 50
 
+    # Use // 2 to calculate some constants since it would be unusual if
+    #     e.g. a job seeker favourited all job postings
+    MAX_SAVED_JOBSEEKERS_PER_EMPLOYER = min(50, JOBSEEKER_COUNT // 2)
+    MAX_AVAILABILITIES_PER_JOB_POSTING = min(3, Availability.objects.count())
     TOTAL_JOB_POSTINGS = COMPANY_COUNT * JOB_POSTINGS_PER_COMPANY
-
-    MAX_FAVOURITES_PER_JOBSEEKER = min(240, TOTAL_JOB_POSTINGS // 1.5)
-    MAX_INVITATIONS_PER_JOBSEEKER = min(100, TOTAL_JOB_POSTINGS // 1.5)
-    MAX_APPLICATIONS_PER_JOBSEEKER = min(120, TOTAL_JOB_POSTINGS // 1.5)
+    MAX_FAVOURITES_PER_JOBSEEKER = min(250, TOTAL_JOB_POSTINGS // 2)
+    MAX_INVITATIONS_PER_JOBSEEKER = min(100, TOTAL_JOB_POSTINGS // 2)
+    MAX_APPLICATIONS_PER_JOBSEEKER = min(150, TOTAL_JOB_POSTINGS // 2)
 
     DEFAULT_PASSWORD = "Password123"
     DEFAULT_PASSWORD_HASH = make_password(DEFAULT_PASSWORD)
@@ -207,7 +217,7 @@ class Command(BaseCommand):
         for i, employer in enumerate(all_employers, start=1):
             print(f"Generating saved job seekers for employer {i}/{len(all_employers)}", end="\r")
             # Get IDs of random job seekers to save
-            jobseeker_ids_to_add = random.sample(jobseeker_ids, random.randint(5, min(50, len(jobseeker_ids))))
+            jobseeker_ids_to_add = random.sample(jobseeker_ids, random.randint(1, self.MAX_SAVED_JOBSEEKERS_PER_EMPLOYER))
             # Add saved job seekers
             for j_id in jobseeker_ids_to_add:
                 r = Relationship(employer_id=employer.id, jobseeker_id=j_id)
@@ -260,7 +270,7 @@ class Command(BaseCommand):
         for i, job_posting in enumerate(job_postings, start=1):
             print(f"Generating availabilities for job posting {i}/{len(job_postings)}", end="\r")
             # Set random availabilities for job posting
-            availability_ids_to_add = random.sample(availability_ids, random.randint(1, len(availability_ids) - 2))
+            availability_ids_to_add = random.sample(availability_ids, random.randint(1, self.MAX_AVAILABILITIES_PER_JOB_POSTING))
             # Add availabilities
             for a_id in availability_ids_to_add:
                 r = Relationship(jobposting_id=job_posting.id, availability_id=a_id)
@@ -368,9 +378,8 @@ class Command(BaseCommand):
         # For each admin user...
         for i, user in enumerate(all_admin_users, start=1):
             # Create some random activity logs
-            num_logs = random.randint(10, 100)
-            for j in range(1, num_logs + 1):
-                print(f"Generating admin activity log {j}/{num_logs} for user {i}/{len(all_admin_users)}", end="\r")
+            for j in range(1, self.LOGS_PER_ADMIN + 1):
+                print(f"Generating admin activity log {j}/{self.LOGS_PER_ADMIN} for user {i}/{len(all_admin_users)}", end="\r")
                 # Add log
                 log = AdminActivityLog(
                     admin_user=user,
@@ -438,9 +447,9 @@ class Command(BaseCommand):
             self.total += (count := model.objects.count())
             self.print_info(f"{count:,} \033[32m{model.__name__}s")
         self.total += (count := Employer.saved_jobseekers.through.objects.count())
-        self.print_info(f"{count:,} \033[35mM2M \033[32mEmployer \033[35m<-> \033[32mJobseeker")
+        self.print_info(f"{count:,} \033[35mM2M \033[32mEmployer \033[35m<-> \033[32mSaved Jobseekers")
         self.total += (count := JobPosting.availabilities.through.objects.count())
-        self.print_info(f"{count:,} \033[35mM2M \033[32mJobPosting \033[35m<-> \033[32mAvailability")
+        self.print_info(f"{count:,} \033[35mM2M \033[32mJobPosting \033[35m<-> \033[32mAvailabilities")
 
 
 def clear_line():
