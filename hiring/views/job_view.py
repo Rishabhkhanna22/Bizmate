@@ -45,6 +45,7 @@ class FavouriteJobPostingListView(UserIsJobseekerMixin, ListView):
 
 
 @login_required
+@redirect_if_user_not_jobseeker
 def apply_for_job(request, job_id):
     job = get_object_or_404(JobPosting, id=job_id)
     jobseeker = get_object_or_404(Jobseeker, user=request.user)
@@ -53,22 +54,17 @@ def apply_for_job(request, job_id):
         messages.info(request, "You have already applied for this job.")
         return redirect('job_detail', pk=job_id)
 
-    application = Application(jobseeker=jobseeker, job_posting=job)
-
     if request.method == "POST":
-        application_form = ApplicationForm(request.POST, instance=application)
         profile_form = JobseekerProfileForm(request.POST, request.FILES, instance=jobseeker)
-        if application_form.is_valid() and profile_form.is_valid():
+        if profile_form.is_valid():
             profile_form.save()
-            application_form.save()
+            Application.objects.create(jobseeker=jobseeker, job_posting=job)
             messages.success(request, "Your application has been submitted.")
             return redirect('job_detail', pk=job_id)
     else:
-        application_form = ApplicationForm(instance=application)
         profile_form = JobseekerProfileForm(instance=jobseeker)
 
     return render(request, 'apply_for_job.html', {
-        'application_form': application_form,
         'profile_form': profile_form,
         'job': job,
     })
