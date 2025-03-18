@@ -591,37 +591,35 @@ def generate_feedback(resume_text, job_title):
     - (List key strengths)
 
     Weaknesses:
-    - (List areas to improve)
+    - (List key weaknesses)
 
-    Actionable Improvements:
+    Improvements:
     - (Give direct suggestions)
 
     Resume:
     {resume_text}
     """
 
-    try:
-        response = openai.Completion.create(
-            engine="text-davinci-003",
-            prompt=prompt,
-            max_tokens=600
-        )
-        return response['choices'][0]['text']
 
-    except openai.error.OpenAIError as e:
-        print(f"Error with OpenAI API: {e}")
-        return "Error generating feedback. Please try again later."
+    response = openai.Completion.create(
+        engine="text-davinci-003",
+        prompt=prompt,
+        max_tokens=600
+    )
+
+    return response['choices'][0]['text']
+
 
 
 def resume_feedback(request):
-    feedback = None
+    feedback_parts = {} 
 
     if request.method == "POST":
         jobseeker_id = request.POST.get('jobseeker_id')
         job_title = request.POST.get('job_title', 'Any Job Title')
 
         try:
-            jobseeker = JobSeeker.objects.get(id=jobseeker_id)
+            jobseeker = Jobseeker.objects.get(id=jobseeker_id)
             resume_text = jobseeker.parsed_cv_data
 
             if not resume_text:
@@ -629,7 +627,16 @@ def resume_feedback(request):
 
             feedback = generate_feedback(resume_text, job_title)
 
-        except JobSeeker.DoesNotExist:
+            feedback_parts = {
+                'strengths': feedback.split("Weaknesses:")[0],
+                'weaknesses': feedback.split("Weaknesses:")[1].split("Improvements:")[0],
+                'improvements': feedback.split("Improvements:")[1]
+            }
+
+        except Jobseeker.DoesNotExist:
             return HttpResponse("Jobseeker not found", status=404)
 
-    return render(request, 'resume_feedback.html', {"feedback": feedback})
+        except Exception as e:
+            return HttpResponse("Error generating feedback. Please try again later.", status=500)
+
+    return render(request, 'resume_feedback.html', {"feedback_parts": feedback_parts})
