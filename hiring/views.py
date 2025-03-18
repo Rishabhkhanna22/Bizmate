@@ -19,6 +19,8 @@ from datetime import datetime
 
 import uuid
 import fitz
+import openai
+import os
 
 from hiring.forms import (
     EmployerSignUpForm, JobseekerSignUpForm,
@@ -576,3 +578,58 @@ def interview_confirmation(request, interview_id):
     interview = get_object_or_404(Interview, id=interview_id)
 
     return render(request, 'interview_confirmation.html', {'interview': interview})
+
+
+openai.api_key = os.getenv("OPENAI_API_KEY")
+
+def generate_feedback(resume_text, job_title):
+    prompt = f"""
+    Analyze this resume for the job title '{job_title}' and provide structured feedback.
+    Respond in this format:
+
+    Strengths:
+    - (List key strengths)
+
+    Weaknesses:
+    - (List areas to improve)
+
+    Actionable Improvements:
+    - (Give direct suggestions)
+
+    Resume:
+    {resume_text}
+    """
+
+    try:
+        response = openai.Completion.create(
+            engine="text-davinci-003",
+            prompt=prompt,
+            max_tokens=600
+        )
+        return response['choices'][0]['text']
+
+    except openai.error.OpenAIError as e:
+        print(f"Error with OpenAI API: {e}")
+        return "Error generating feedback. Please try again later."
+
+
+def resume_feedback(request):
+    feedback = None
+
+    if request.method == "POST":
+        jobseeker_id = request.POST.get('jobseeker_id')
+        job_title = request.POST.get('job_title', 'Any Job Title')
+
+        try:
+            jobseeker = JobSeeker.objects.get(id=jobseeker_id)
+            resume_text = jobseeker.parsed_cv_data
+
+            if not resume_text:
+                return HttpResponse("No parsed resume data found", status=400)
+
+            feedback = generate_feedback(resume_text, job_title)
+
+        except JobSeeker.DoesNotExist:
+            return HttpResponse("Jobseeker not found", status=404)
+
+    return render(request, 'resume_feedback.html', {"feedback": feedback})

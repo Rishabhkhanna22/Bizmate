@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
 from pathlib import Path
+from dotenv import load_dotenv
 import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -27,6 +28,9 @@ SECRET_KEY = 'django-insecure-89s10o5=irpk==l&gq4!c$afygy+z1y5=v94sbfr6@=yy=0#ev
 DEBUG = True
 
 ALLOWED_HOSTS = []
+
+load_dotenv()
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
 
 # Application definition

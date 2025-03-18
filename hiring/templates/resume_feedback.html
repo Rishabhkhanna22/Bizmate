@@ -1,0 +1,39 @@
+<html>
+<head>
+    <title>Resume Feedback</title>
+</head>
+<body>
+
+    <h2>AI-Powered Resume Feedback</h2>
+
+    {% if feedback is None %}
+        <p>Processing your resume feedback... please wait.</p>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label for="jobseeker_id"><b>Jobseeker ID:</b></label><br>
+        <input type="text" name="jobseeker_id" placeholder="Enter your ID" required><br><br>
+
+        <label for="job_title"><b>Job Title:</b></label><br>
+        <input type="text" name="job_title" placeholder="Enter any job title (e.g., Data Scientist, Software Engineer)" required><br><br>
+
+        <button type="submit">Get Resume Feedback</button>
+    </form>
+
+    {% if feedback %}
+        <h3> Resume Feedback</h3>
+
+        <h4>Strengths</h4>
+        <p>{{ feedback.split("Weaknesses:")[0] }}</p>
+
+        <h4> Weaknesses</h4>
+        <p>{{ feedback.split("Weaknesses:")[1].split("Actionable Improvements:")[0] }}</p>
+
+        <h4> Actionable Improvements</h4>
+        <p>{{ feedback.split("Actionable Improvements:")[1] }}</p>
+    {% endif %}
+
+</body>
+</html>
