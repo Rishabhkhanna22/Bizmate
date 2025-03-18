@@ -27,9 +27,16 @@
                             <input type="email" name="email" id="email" class="form-control" value="{{ user.email }}" {% if user.baseuser.is_verified %} style="border-color: blue;" {% endif %} disabled>
                             <small class="form-text text-muted">
                               {% if user.baseuser.is_verified %}
-                              <span style="color: blue;">Your email is verified!</span>
+                              <span style="color: blue;">
+                                ✔ Your email is verified!
+                              </span>
                               {% else %}
                               <span style="color: red;">Your email is not verified.</span>
+                              <br>
+                              <form action="{% url 'send_verification_email' %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary mt-2">Send Verification Email</button>
+                              </form>
                               {% endif %}
                             </small>
                           </div>

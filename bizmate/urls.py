@@ -4,6 +4,7 @@ from django.contrib.auth import views as auth_views
 from hiring import views
 from django.conf import settings
 from django.conf.urls.static import static
+from hiring.views import verify_email
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -55,6 +56,7 @@ urlpatterns = [
     path('employer/save/<int:jobseeker_id>/', views.save_jobseeker, name='save_jobseeker'),
     path('employer/unsave/<int:jobseeker_id>/', views.unsave_jobseeker, name='unsave_jobseeker'),
     path('list_employer_jobs/', views.list_employer_jobs, name='list_employer_jobs'),
+    path('send_verification_email/', views.send_verification_email, name='send_verification_email'),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
