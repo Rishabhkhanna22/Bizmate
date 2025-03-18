@@ -69,6 +69,7 @@ def apply_for_job(request, job_id):
         'job': job,
     })
 
+
 class JobCreateView(UserIsEmployerMixin, CreateView):
     model = JobPosting
     form_class = CreateJobForm
@@ -79,6 +80,7 @@ class JobCreateView(UserIsEmployerMixin, CreateView):
         self.object.created_by = self.request.user
         self.object.save()
         return redirect(self.get_success_url())
+
 
 class JobUpdateView(UserIsNotJobseekerMixin, UpdateView):
     model = JobPosting
@@ -92,6 +94,7 @@ class JobUpdateView(UserIsNotJobseekerMixin, UpdateView):
             return queryset
         else:
             return queryset.filter(created_by=self.request.user)
+
 
 class JobDeleteView(UserIsNotJobseekerMixin, DeleteView):
     model = JobPosting
@@ -225,6 +228,7 @@ class EmployerListView(ListView):
 
         return context
 
+
 @login_required
 @redirect_if_user_not_employer
 def remove_employer(request, employer_id):
@@ -267,22 +271,18 @@ def job_applicants(request, job_id):
     return render(request, 'applicants.html', {'job': job, 'applications': applications})
 
 
-@login_required
-@redirect_if_user_not_employer
-def save_jobseeker(request, jobseeker_id):
-    employer = get_object_or_404(Employer, user=request.user)
-    jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
-    employer.saved_jobseekers.add(jobseeker)
-    return redirect("saved_jobseekers")
+class SaveJobseekerView(UserIsEmployerMixin, View):
+    def post(self, request, jobseeker_id):
+        jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
+        request.user.employer.saved_jobseekers.add(jobseeker)
+        return redirect(reverse("saved_jobseekers"))
 
 
-@login_required
-@redirect_if_user_not_employer
-def unsave_jobseeker(request, jobseeker_id):
-    employer = get_object_or_404(Employer, user=request.user)
-    jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
-    employer.saved_jobseekers.remove(jobseeker)
-    return redirect("saved_jobseekers")
+class UnsaveJobseekerView(UserIsEmployerMixin, View):
+    def post(self, request, jobseeker_id):
+        jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
+        request.user.employer.saved_jobseekers.remove(jobseeker)
+        return redirect(reverse("saved_jobseekers"))
 
 
 @login_required
