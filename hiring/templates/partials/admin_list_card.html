@@ -1,0 +1,25 @@
+<div class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title">{{ admin.get_full_name }}</h5>
+        <p class="card-text text-muted">{{ admin.date_joined }}</p>
+        <p class="card-text text-muted">{{ admin.email }}</p>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Admin actions">
+            <form method="post" action="{% url 'delete' 'admin' admin.id %}">
+                {% csrf_token %}
+                <button type="submit" onclick="return confirm('Are you sure you want to delete this admin? \nThis action cannot be reversed!!!')" class="btn btn-danger">Delete</button>
+            </form>
+            {% if admin.is_active %}
+                <form method="post" action="{% url 'toggle_active' admin.id 'deactivate' %}">
+                    {% csrf_token %}
+                    <button type="submit" onclick="return confirm('Are you sure you want to deactivate this admin?')" class="btn btn-warning">Deactivate</button>
+                </form>
+            {% else %}
+                <form method="post" action="{% url 'toggle_active' admin.id 'activate' %}">
+                    {% csrf_token %}
+                    <button type="submit" onclick="return confirm('Are you sure you want to activate this admin?')" class="btn btn-success">Activate</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
