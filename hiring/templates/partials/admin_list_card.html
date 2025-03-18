@@ -2,6 +2,7 @@
     <div class="card-body">
         <h5 class="card-title">{{ admin.get_full_name }}</h5>
         <p class="card-text text-muted">{{ admin.date_joined }}</p>
+        <p class="card-text text-muted">{{ admin.username }}</p>
         <p class="card-text text-muted">{{ admin.email }}</p>
         <div class="btn-group btn-group-sm" role="group" aria-label="Admin actions">
             <form method="post" action="{% url 'delete' 'admin' admin.id %}">
