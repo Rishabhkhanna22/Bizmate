@@ -195,18 +195,58 @@ class JobPostingDetailView(UserIsNotEmployerMixin, DetailView):
     model = JobPosting
 
 
-class EmployerListView(UserIsNotEmployerMixin, ListView):
+class EmployerListView(ListView):
     model = Employer
     paginate_by = 25
     ordering = ["company_name__name"]
 
     def get_queryset(self):
-        if query := self.request.GET.get("query"):
-            return super().get_queryset().filter(company_name__name__icontains=query)
-        return super().get_queryset()
+        queryset = super().get_queryset()
 
-    def get_context_data(self):
-        return {**super().get_context_data(), "form": True}
+        if self.request.user.is_authenticated and Employer.objects.filter(user=self.request.user).exists():
+            user_company = self.request.user.employer.company_name
+            queryset = queryset.filter(company_name=user_company)
+
+        if query := self.request.GET.get("query"):
+            queryset = queryset.filter(company_name__name__icontains=query)
+
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["form"] = True
+
+        if self.request.user.is_authenticated and Employer.objects.filter(user=self.request.user).exists():
+            context["is_manager"] = self.request.user.employer.is_manager
+        else:
+            context["is_manager"] = False
+
+        return context
+
+@login_required
+@redirect_if_user_not_employer
+def remove_employer(request, employer_id):
+    if not request.user.employer.is_manager:
+        messages.error(request, "You are not authorized to remove employers.")
+        return redirect("employer_list")
+
+    if request.method == 'POST':
+        employer_to_remove = get_object_or_404(Employer, id=employer_id)
+    
+        if employer_to_remove.company_name != request.user.employer.company_name:
+            messages.error(request, "You can only remove employers from your own company.")
+            return redirect("employer_list")
+
+        if employer_to_remove.is_manager:
+            messages.error(request, "You cannot remove a manager.")
+            return redirect("employer_list")
+
+        employer_to_remove.user.delete()
+        messages.success(request, f"Employer {employer_to_remove.user.first_name} {employer_to_remove.user.last_name} has been removed.")
+        return redirect('employer_list')
+
+    messages.error(request, "Invalid request.")
+    return redirect("employer_list")
 
 
 class EmployerDetailView(UserIsNotEmployerMixin, DetailView):

@@ -28,6 +28,11 @@
                         <input type="hidden" name="user_id" value="{{ employer.user.id }}">
                         <button type="submit" class="btn btn-info">Edit</button>
                     </form>
+                {% elif is_manager and employer.user != request.user %}
+                    <form method="post" action="{% url 'remove_employer' employer.id %}">
+                        {% csrf_token %}
+                        <button type="submit" onclick="return confirm('Are you sure you want to remove this employer?')" class="btn btn-danger">Remove</button>
+                    </form>
                 {% endif %}
             </div>
         </div>
