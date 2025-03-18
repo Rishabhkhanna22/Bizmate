@@ -24,22 +24,27 @@ class UserRoleMixin(UserPassesTestMixin):
 class UserIsEmployerMixin(UserRoleMixin):
     """Class for restricting CBVs to only employers."""
     def test_func(self):
-        return super().test_func() and Employer.objects.filter(user=self.request.user).exists()
+        return super().test_func() and hasattr(self.request.user, "employer")
 
 
-class UserIsNotEmployerMixin(UserIsEmployerMixin):
-    """Class for restricting CBVs to only non employers (including unauthenticated users)."""
+class UserIsNotEmployerMixin(UserRoleMixin):
+    """Class for restricting CBVs to only non employers (not including unauthenticated users)."""
     def test_func(self):
-        return not super().test_func()
+        return super().test_func() and not hasattr(self.request.user, "employer")
 
 
 class UserIsJobseekerMixin(UserRoleMixin):
     """Class for restricting CBVs to only job seekers."""
     def test_func(self):
-        return super().test_func() and Jobseeker.objects.filter(user=self.request.user).exists()
+        return super().test_func() and hasattr(self.request.user, "jobseeker")
 
 
-class UserIsNotJobseekerMixin(UserIsJobseekerMixin):
-    """Class for restricting CBVs to only non job seekers (including unauthenticated users)."""
+class UserIsNotJobseekerMixin(UserRoleMixin):
+    """Class for restricting CBVs to only non job seekers (not including unauthenticated users)."""
     def test_func(self):
-        return not super().test_func()
+        return super().test_func() and not hasattr(self.request.user, "jobseeker")
+
+class UserIsAdminMixin(UserRoleMixin):
+    """Class for restricting CBVs to only admin users."""
+    def test_func(self):
+        return super().test_func() and self.request.user.is_staff

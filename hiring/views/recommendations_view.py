@@ -39,6 +39,6 @@ def jobseeker_recommendations(request):
     except Employer.DoesNotExist:
         return render(request, "jobseeker_recommendations.html", {"jobseekers": [], "error": "Employer profile not found!"})
 
-    jobseekers = recommend_jobseekers(employer)
+    jobseekers = recommend_jobseekers(request.user)
     
     return render(request, "jobseeker_recommendations.html", {"jobseekers": jobseekers})

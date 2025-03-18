@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.humanize',
     'widget_tweaks',
     'hiring',
     'pwa',
@@ -147,9 +148,6 @@ LOGIN_URL = '/login/'
 MESSAGE_TAGS = {
     messages.ERROR: "danger",
 }
-
-# Comma separator for numbers
-USE_THOUSAND_SEPARATOR = True
 
 
 # Progressive Web App

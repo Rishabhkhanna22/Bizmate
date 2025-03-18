@@ -1,3 +1,4 @@
+{% load humanize %}
 <a
     href="{% if is_employer %}{% url 'edit_job' job.id %}{% else %}{% url 'job_detail' job.id %}{% endif %}"
     class="text-decoration-none mb-3"
@@ -7,7 +8,7 @@
             <h5 class="card-title">{{ job.company.name }} - {{ job.title }}</h5>
             <h6 class="card-subtitle mt-1 mb-3 text-body-secondary"><i class="bi bi-geo-alt"></i> {{ job.location }}</h6>
             <h6 class="card-subtitle mb-3 text-body-secondary">
-                <span class="badge text-bg-info">£{{ job.salary }}</span>
+                <span class="badge text-bg-info">£{{ job.salary|intcomma }}</span>
                 <span class="badge text-bg-info">{{ job.sector }}</span>
                 {% for a in job.availabilities.all %}
                     <span class="badge text-bg-info">{{ a.get_name_display }}</span>

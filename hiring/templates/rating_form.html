@@ -5,11 +5,25 @@
     <div class="container mt-5">
         <div class="row">
             <h3>Rate {{ company.name }}</h3>
-            <form method="post" action="{% url 'rate_company' company.id%}">
-                {% csrf_token %}
-                {% include "partials/form_fields.html" %}
-                <button class="btn btn-primary" type="submit">Submit</button>
-            </form>
+            <table>
+                <tbody>
+                    <tr>
+                        {% for i in rating_values %}
+                            <td>
+                                <form method="post" action="{% url 'rate_company' company.id %}">
+                                    {% csrf_token %}
+                                    <input name="value" value="{{ i }}" hidden>
+                                    <button class="btn" type="submit" title="Rate {{ i }} star{{ i|pluralize }}">
+                                        <i class="bi bi-star{% if form.instance.value >= i %}-fill{% endif %} text-warning"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        {% endfor %}
+                        <td class="w-100"></td>
+                    </tr>
+                </tbody>
+            </table>
+            idk maybe something like this
         </div>
     </div>
 {% else %}

@@ -3,18 +3,24 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Q, Value as V
 from django.db.models.functions import Concat
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse, reverse_lazy
 from django.views.generic.detail import DetailView
 from django.views.generic.list import ListView
+from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from hiring.forms import SearchJobseekerForm, JobseekerProfileForm, CreateJobForm, FilterJobPostingsForm, ApplicationForm
 from hiring.models import Jobseeker, Employer, JobPosting, Application, Favourite, Company
-from hiring.helpers import redirect_if_user_not_employer, redirect_if_user_not_jobseeker, redirect_if_user_is_jobseeker, UserIsJobseekerMixin, UserIsNotJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin
+from hiring.helpers import (
+    redirect_if_user_not_employer, redirect_if_user_not_jobseeker, redirect_if_user_is_jobseeker,
+    UserIsJobseekerMixin, UserIsNotJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin, UserRoleMixin
+)
+
 
 @login_required
 @redirect_if_user_not_jobseeker
 def add_to_favourites(request, job_id):
     job = get_object_or_404(JobPosting, id=job_id)
-    job_seeker = Jobseeker.objects.get(user=request.user)
-    Favourite.objects.get_or_create(job_seeker=job_seeker, job_posting=job)
+    Favourite.objects.get_or_create(job_seeker=request.user.jobseeker, job_posting=job)
+    messages.success(request, f"{job} added to favourites!")
     return redirect('job_detail', pk=job_id)
 
 
@@ -22,8 +28,8 @@ def add_to_favourites(request, job_id):
 @redirect_if_user_not_jobseeker
 def remove_from_favourites(request, job_id):
     job = get_object_or_404(JobPosting, id=job_id)
-    job_seeker = Jobseeker.objects.get(user=request.user)
-    Favourite.objects.filter(job_seeker=job_seeker, job_posting=job).delete()
+    Favourite.objects.filter(job_seeker=request.user.jobseeker, job_posting=job).delete()
+    messages.error(request, f"{job} removed from favourites.")
     return redirect('job_detail', pk=job_id)
 
 
@@ -40,6 +46,7 @@ class FavouriteJobPostingListView(UserIsJobseekerMixin, ListView):
 
 
 @login_required
+@redirect_if_user_not_jobseeker
 def apply_for_job(request, job_id):
     job = get_object_or_404(JobPosting, id=job_id)
     jobseeker = get_object_or_404(Jobseeker, user=request.user)
@@ -48,63 +55,59 @@ def apply_for_job(request, job_id):
         messages.info(request, "You have already applied for this job.")
         return redirect('job_detail', pk=job_id)
 
-    application = Application(jobseeker=jobseeker, job_posting=job)
-
     if request.method == "POST":
-        application_form = ApplicationForm(request.POST, instance=application)
         profile_form = JobseekerProfileForm(request.POST, request.FILES, instance=jobseeker)
-        if application_form.is_valid() and profile_form.is_valid():
+        if profile_form.is_valid():
             profile_form.save()
-            application_form.save()
+            Application.objects.create(jobseeker=jobseeker, job_posting=job)
             messages.success(request, "Your application has been submitted.")
             return redirect('job_detail', pk=job_id)
     else:
-        application_form = ApplicationForm(instance=application)
         profile_form = JobseekerProfileForm(instance=jobseeker)
 
     return render(request, 'apply_for_job.html', {
-        'application_form': application_form,
         'profile_form': profile_form,
         'job': job,
     })
 
-@login_required
-@redirect_if_user_not_employer
-def create_job(request):
-    if request.method == 'POST':
-        form = CreateJobForm(request.POST)
-        if form.is_valid():
-            job = form.save(commit=False)
-            job.created_by = request.user
-            job.save()
-            form.save_m2m()
-            return redirect('list_employer_jobs')
-    else:
-        form = CreateJobForm()
-    return render(request, 'create_job.html', {'form': form})
+class JobCreateView(UserIsEmployerMixin, CreateView):
+    model = JobPosting
+    form_class = CreateJobForm
+    success_url = reverse_lazy('list_employer_jobs')
 
+    def form_valid(self, form):
+        self.object = form.save(commit=False)
+        self.object.created_by = self.request.user
+        self.object.save()
+        return redirect(self.get_success_url())
 
-@login_required
-@redirect_if_user_is_jobseeker
-def edit_job(request, job_id):
-    if not JobPosting.objects.filter(id=job_id).exists():
-        messages.error(request, "Job Listing does not exist")
-        return redirect('dashboard')
-    job = JobPosting.objects.get(id=job_id)
-    if request.user.is_staff:
-        messages.info(request, "You are admin. Edit Responsibily")
-    elif not job.created_by == request.user:
-        messages.error(request, "You are not the creator of this job listing.")
-        return redirect('dashboard')
-    if request.method == 'POST':
-        form = CreateJobForm(request.POST, instance=job)
-        if form.is_valid():
-            form.save()
-            return redirect('list_employer_jobs')
-    else:
-        form = CreateJobForm(instance=job)
-    context = {'form': form, 'job_id': job_id}
-    return render(request, 'edit_job.html', context)
+class JobUpdateView(UserIsNotJobseekerMixin, UpdateView):
+    model = JobPosting
+    form_class = CreateJobForm
+    success_url = reverse_lazy('list_employer_jobs')
+    template_name_suffix = '_update_form'
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if self.request.user.is_staff:
+            return queryset
+        else:
+            return queryset.filter(created_by=self.request.user)
+
+class JobDeleteView(UserIsNotJobseekerMixin, DeleteView):
+    model = JobPosting
+    success_url = reverse_lazy('list_employer_jobs')
+    context_object_name = 'job'
+    #May need to add separate redirect urls for admin and employer as employer_list_jobs only
+    #works for employers, not admin
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if self.request.user.is_staff:
+            return queryset
+        else:
+            return queryset.filter(created_by=self.request.user)
+
 
 class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
     model = Jobseeker

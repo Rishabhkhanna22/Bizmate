@@ -102,6 +102,10 @@ class NotificationTestCase(TestCase):
         self.notification.is_read = not self.notification.is_read
         self._assert_notification_is_valid()
 
+    def test_notification__str__method(self):
+        expected_string = f"{self.user.username} - test"
+        self.assertEqual(self.notification.__str__(), expected_string)
+        
     """Helpers"""
 
     def _assert_notification_is_valid(self):

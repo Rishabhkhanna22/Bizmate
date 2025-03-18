@@ -18,7 +18,7 @@ class ActivityLogViewTestCase(TestCase):
     
     def test_activity_log_context(self):
         response = self.client.get(self.url)
-        self.assertIn('logs', response.context)
+        self.assertIn('object_list', response.context)
 
     def test_redirect_if_not_admin(self):
         self.client.logout()

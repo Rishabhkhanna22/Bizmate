@@ -27,11 +27,11 @@ urlpatterns = [
     path('invite_job_for_jobseeker/<int:jobseeker_id>/', views.invite_job_for_jobseeker, name='invite_job_for_jobseeker'),
     path('send_job_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
 
-    path('create_job/',views.create_job, name='create_job'),
-    path('edit_job/<int:job_id>/',views.edit_job, name='edit_job'),
+    path('create_job/',views.JobCreateView.as_view(), name='create_job'),
+    path('job/<int:pk>/update/',views.JobUpdateView.as_view(), name='edit_job'),
     path('jobs/<int:pk>/', views.JobPostingDetailView.as_view(), name='job_detail'),
     path('job_postings/', views.JobPostingListView.as_view(), name='job_postings'),
-    path('remove_employer/<int:employer_id>/', views.remove_employer, name='remove_employer'),
+    path('job/<int:pk>/delete/', views.JobDeleteView.as_view(), name='delete_job'),
 
     path('jobs/<int:job_id>/add_to_favourites/', views.add_to_favourites, name='add_to_favourites'),
     path('jobs/<int:job_id>/remove_from_favourites/', views.remove_from_favourites, name='remove_from_favourites'),
@@ -52,6 +52,7 @@ urlpatterns = [
     path('toggle_active/<int:user_id>/<str:choice>', views.toggle_active, name='toggle_active'),
 
     path('employers/', views.EmployerListView.as_view(), name='employer_list'),
+    path('remove_employer/<int:employer_id>/', views.remove_employer, name='remove_employer'),
     path('employer/<int:pk>/', views.EmployerDetailView.as_view(), name='employer_detail'),
 
     path('employer/saved/', views.saved_jobseekers, name='saved_jobseekers'),
@@ -71,8 +72,12 @@ urlpatterns = [
     #path('messages/<int:user_id>/', views.conversation_detail, name='message_detail'),  
     #path('messages/send/<int:user_id>/', views.send_message, name='send_message'),
     #path('messages/start/', views.start_conversation, name='start_conversation'),
-    path('activity_log/', views.activity_log_view, name='activity_log'),
+    path('activity_log/', views.ActivityLogView.as_view(), name='activity_log'),
+    path('admins/', views.AdminListView.as_view(), name='admin_list'),
+    path('admins/create_admin/', views.AdminCreateView.as_view(), name='create_admin'),
 
+    path('chatbot/', views.chatbot, name='chatbot'),
+    
     path('', include('pwa.urls')),
 ]
 

@@ -45,6 +45,7 @@ class Application(models.Model):
         OFFERED = "OF", "Offered"
         REJECTED = "RJ", "Rejected"
 
+
     jobseeker = models.ForeignKey("Jobseeker", on_delete=models.CASCADE)
     job_posting = models.ForeignKey(JobPosting, on_delete=models.CASCADE)
     status = models.CharField(max_length=2, choices=Status.choices, default=Status.APPLIED)

@@ -5,7 +5,7 @@
     <h2 class="mt-5">Admin Activity Log</h2>
 
     <div class="mt-4">
-        {% for log in logs %}
+        {% for log in object_list %}
             <div class="col-12 mt-3">
                 <div class="card h-100">
                     <div class="card-body">
@@ -21,6 +21,7 @@
             </div>
         </div>
         {% endfor %}
+        {% include "partials/paginator.html" %}
     </div>
 </div>
 {% endblock %}

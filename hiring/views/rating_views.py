@@ -18,7 +18,8 @@ class RatingFormView(UserIsJobseekerMixin, FormView):
 
     def setup(self, request, *args, **kwargs):
         super().setup(request, *args, **kwargs)
-        self.jobseeker = Jobseeker.objects.get(user=self.request.user)
+        if self.test_func():
+            self.jobseeker = self.request.user.jobseeker
         self.company = get_object_or_404(Company, pk=self.kwargs['company_id'])
 
     def form_valid(self, form):
@@ -28,9 +29,8 @@ class RatingFormView(UserIsJobseekerMixin, FormView):
         rating.save()
         return redirect(rating.get_absolute_url())
 
-    
     def get_context_data(self, **kwargs):
-        return {**super().get_context_data(**kwargs), 'company': self.company}
+        return {**super().get_context_data(**kwargs), 'company': self.company, 'rating_values': [1, 2, 3, 4, 5]}
 
     def get_form_kwargs(self):
         form_kwargs = super().get_form_kwargs()

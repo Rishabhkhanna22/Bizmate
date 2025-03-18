@@ -1,10 +1,16 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.db.models import Count, Max
+from django.db.models import Q, Value as V
+from django.db.models.functions import Concat
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse_lazy
 from hiring.models import Jobseeker, Employer, JobPosting, Application,Sector, Company, AdminActivityLog
-from hiring.helpers import redirect_if_user_not_admin, get_company_counts, get_sector_counts, log_admin_action
+from hiring.helpers import redirect_if_user_not_admin, get_company_counts, get_sector_counts, log_admin_action, UserIsAdminMixin
+from hiring.forms import AdminCreationForm
+from django.views.generic.list import ListView
+from django.views.generic.edit import CreateView
+
 
 @redirect_if_user_not_admin
 def admin_dashboard(request):
@@ -29,6 +35,7 @@ def delete(request, model, id):
         'jobseeker': Jobseeker,
         'employer': Employer,
         'job_posting': JobPosting,
+        'admin': User
     }
 
     if model not in model_mapping:
@@ -38,7 +45,7 @@ def delete(request, model, id):
 
     log_admin_action(request.user, 'DELETE', object)
     
-    if model != 'job_posting':
+    if model == 'employer' or model == 'jobseeker':
         # Delete user it inherits
         User.objects.get(id=object.user.id).delete()
     else:
@@ -65,7 +72,38 @@ def toggle_active(request, user_id, choice):
     messages.success(request, message)
     return redirect('admin_dashboard')
 
-@redirect_if_user_not_admin
-def activity_log_view(request):
-    logs = AdminActivityLog.objects.all().order_by('-timestamp')
-    return render(request, 'activity_log.html', {'logs': logs})
+class ActivityLogView(UserIsAdminMixin, ListView):
+    model = AdminActivityLog
+    paginate_by = 25
+    template_name = "activity_log.html"
+    ordering = ["-timestamp"]
+
+class AdminListView(UserIsAdminMixin, ListView):
+    model = User
+    paginate_by = 25
+    template_name = 'admin_list.html'
+    ordering = ["-date_joined"]
+    queryset = User.objects.filter(is_staff=True)
+
+    def get_queryset(self):
+        queryset = super().get_queryset().filter(is_staff=True)
+
+        if query := self.request.GET.get("query", "").strip():
+            queryset = queryset.annotate(full_name=Concat('first_name', V(' '), 'last_name')).filter(
+                Q(full_name__icontains=query) |
+                Q(username__icontains=query)
+            )
+        return queryset
+
+    def get_context_data(self):
+        return {**super().get_context_data(), "form": True}
+
+class AdminCreateView(UserIsAdminMixin, CreateView):
+    model = User
+    form_class = AdminCreationForm
+    template_name = 'admin_form.html'
+    success_url = reverse_lazy('admin_list')
+
+    def form_valid(self, form):
+        form.instance.is_staff = True
+        return super().form_valid(form)
