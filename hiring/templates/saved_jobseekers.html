@@ -16,7 +16,7 @@
                     <div class="d-flex gap-1 mt-3">
                         <form method="post" action="{% url 'invite_job' jobseeker.id %}">
                             {% csrf_token %}
-                            <button type="submit" class="btn btn-primary"> Invite </button>
+                            <button type="submit" class="btn btn-primary">Invite</button>
                         </form>
                         <form method="post" action="{% url 'unsave_jobseeker' jobseeker.id %}">
                             {% csrf_token %}

@@ -13,21 +13,7 @@
             <div class="card mb-3 w-75">
                 <a href="{% url 'job_detail' job.id %}" class="text-decoration-none mb-2">
                     <div class="card-body">
-                        <h5 class="card-title">{{ job.title }}</h5>
-                        <div class="d-flex text-muted gap-1">
-                            <p class="card-text badge border border-secondary text-secondary">
-                                <i class="bi bi-geo-alt-fill"></i>
-                                {{ job.location }}
-                            </p>
-                            <p class="card-text badge border border-secondary text-secondary">
-                                <i class="bi bi-currency-pound"></i>
-                                {{ jobseeker.salary }}
-                            </p>
-                            <p class="card-text badge border border-secondary text-secondary">
-                                <i class="bi bi-calendar"></i>
-                                {{ job.type }}
-                            </p>
-                        </div>
+                        {% include "partials/job.html" %}
                         <p class="card-text">{{ job.description|truncatechars:"200" }}</p>
                         <p class="card-text text-muted">Created {{ job.created_at|date:"d/m/y" }}</p>
                     </div>

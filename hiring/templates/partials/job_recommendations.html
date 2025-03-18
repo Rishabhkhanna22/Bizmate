@@ -7,21 +7,7 @@
                 {% if forloop.counter <= 10 %}
                     <div class="card mb-3 w-75">
                         <div class="card-body">
-                            <h5 class="card-title">{{ job.title }}</h5>
-                            <div class="d-flex text-muted">
-                                <p class="card-text badge border border-secondary text-secondary">
-                                    <i class="bi bi-geo-alt-fill"></i>
-                                    {{ job.location }}
-                                </p>
-                                <p class="card-text badge border border-secondary text-secondary">
-                                    <i class="bi bi-currency-pound"></i>
-                                    {{ jobseeker.salary }}
-                                </p>
-                                <p class="card-text">
-                                    <i class="bi bi-calendar"></i>
-                                    {{ job.type }}
-                                </p>
-                            </div>
+                            {% include "partials/job.html" %}
                             <p class="card-text">{{ job.description|truncatechars:"200" }}</p>
                         </div>
                     </div>
