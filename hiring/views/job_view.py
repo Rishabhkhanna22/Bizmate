@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
 from django.db.models import Q, Value as V
 from django.db.models.functions import Concat
 from django.shortcuts import render, redirect, get_object_or_404
@@ -171,6 +172,9 @@ class JobPostingListView(ListView):
             queryset = queryset.filter(**form.cleaned_data)
         else:
             return self.model.objects.none()
+        # Company (only available from company detail page)
+        if company_id := self.request.GET.get("company_id"):
+            queryset = queryset.filter(company_id=company_id)
         # Employer (only available from employer detail page)
         if created_by_id := self.request.GET.get("created_by_id"):
             queryset = queryset.filter(created_by_id=created_by_id)
@@ -180,9 +184,15 @@ class JobPostingListView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data()
         context["form"] = FilterJobPostingsForm(self.request.GET)
-        if created_by_id := self.request.GET.get("created_by_id"):
-            company_name = get_object_or_404(Company, employer__user_id=created_by_id).name
+
+        # Get page titles for company or employer's job postings
+        if company_id := self.request.GET.get("company_id"):
+            company_name = get_object_or_404(Company, id=company_id).name
             context["title"] = f"{company_name}'s Job Postings"
+        if created_by_id := self.request.GET.get("created_by_id"):
+            employer_user = get_object_or_404(User, id=created_by_id)
+            context["title"] = f"{employer_user.first_name} {employer_user.last_name}'s Job Postings"
+
         return context
 
 

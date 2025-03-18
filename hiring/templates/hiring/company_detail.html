@@ -6,6 +6,13 @@
         <div class="card-body">
             <h2 class="card-title">{{ object.name }}</h2>
             <p class="card-text my-4">{{ object.description|linebreaksbr }}</p>
+            <a
+                href="{% url 'job_postings' %}?company_id={{ company.id }}"
+                class="btn btn-primary"
+                title="View {{ company.name }}'s job postings."
+            >
+                View postings
+            </a>
         </div>
     </div>
 </div>
