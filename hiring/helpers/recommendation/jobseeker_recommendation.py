@@ -88,7 +88,7 @@ def recommend_jobseekers(user, top_n=5):
             model_knn = NearestNeighbors(metric="cosine",algorithm="brute")
             model_knn.fit(sparse_matrix)
             
-            employer_jobseeker_ids = list(saved_jobseekers.values.list("id",flat=True))+list(invited_jobseekers.values.list("id",flat=True))
+            employer_jobseeker_ids = list(saved_jobseekers.values_list("id",flat=True))+list(invited_jobseekers.values_list("id",flat=True))
             similar_jobseeker_scores = {}
             
             for jobseeker_id in employer_jobseeker_ids:
