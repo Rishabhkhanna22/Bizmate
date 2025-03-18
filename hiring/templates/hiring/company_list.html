@@ -8,12 +8,14 @@
             {% include "partials/search_filter_form.html" with filters=False %}
         {% endif %}
         {% for company in object_list %}
-            <div class="card mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">{{ company.name }}</h5>
-                    <p class="card-text">{{ company.description|truncatechars:"300" }}</p>
+            <a href="{% url 'company_detail' company.id %}" class="text-decoration-none mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ company.name }}</h5>
+                        <p class="card-text">{{ company.description|truncatechars:"300" }}</p>
+                    </div>
                 </div>
-            </div>
+            </a>
         {% empty %}
             <div>
                 <div class="border rounded text-center p-3">

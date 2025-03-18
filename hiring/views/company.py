@@ -1,3 +1,4 @@
+from django.views.generic.detail import DetailView
 from django.views.generic.list import ListView
 from django.shortcuts import reverse, redirect, get_object_or_404
 
@@ -12,3 +13,7 @@ class CompanyListView(UserIsJobseekerMixin, ListView):
 
     def get_queryset(self):
         return super().get_queryset()
+
+
+class CompanyDetailView(UserIsJobseekerMixin, DetailView):
+    model = Company
