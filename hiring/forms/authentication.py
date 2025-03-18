@@ -14,6 +14,7 @@ class UserSignUpForm(forms.Form):
 
 
 class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
+    email = forms.EmailField(required=True)
     str_company = forms.CharField(max_length=100)
     access_token = forms.CharField(max_length=100, required=False)
 
@@ -58,6 +59,7 @@ class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
 
 
 class JobseekerSignUpForm(UserSignUpForm, forms.ModelForm):
+    email = forms.EmailField(required=True)
     class Meta:
         model = Jobseeker
         fields = []

@@ -9,6 +9,10 @@ from django.urls import reverse, reverse_lazy
 from django.views.generic.detail import DetailView
 from django.views.generic.list import ListView
 from django.views.generic.edit import FormView, DeleteView
+from django.utils.http import urlsafe_base64_decode
+from django.shortcuts import render, redirect
+from django.utils.encoding import force_str
+from django.contrib.auth.tokens import default_token_generator
 
 from hiring.forms import (
     EmployerSignUpForm, JobseekerSignUpForm, SearchJobseekerForm, JobseekerProfileForm,
@@ -17,7 +21,7 @@ from hiring.forms import (
 from hiring.models import (
     Jobseeker, Employer, JobPosting, Application, Favourite,
     Sector, Availability, Location, Education,
-    Notification, Company, Rating
+    Notification, Company, Rating, Profile
 )
 from hiring.helpers import (
     _signup,
@@ -601,3 +605,19 @@ class DeleteRatingView(UserIsNotEmployerMixin, DeleteView):
             return queryset.filter(jobseeker=jobseeker)
         else:
             return queryset
+        
+def verify_email(request, uidb64, token):
+    try:
+        uid = force_str(urlsafe_base64_decode(uidb64))
+        user = User.objects.get(pk=uid)
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        user = None
+
+    if user and default_token_generator.check_token(user, token):
+        user.is_active = True
+        user.save()
+        Profile.objects.filter(user=user).update(email_verified=True)
+        
+        return render(request, 'email_verified.html')
+    else:
+        return render(request, 'email_invalid.html')

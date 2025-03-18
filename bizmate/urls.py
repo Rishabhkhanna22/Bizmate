@@ -4,6 +4,7 @@ from django.contrib.auth import views as auth_views
 from hiring import views
 from django.conf import settings
 from django.conf.urls.static import static
+from hiring.views.authentication import verify_email
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -74,6 +75,8 @@ urlpatterns = [
     path('activity_log/', views.activity_log_view, name='activity_log'),
 
     path('', include('pwa.urls')),
+
+    path('verify-email/<uidb64>/<token>/', verify_email, name='verify_email'),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
