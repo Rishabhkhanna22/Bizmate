@@ -12,13 +12,13 @@ class CreateJobForm(forms.ModelForm):
             'description',
             'salary',
             'sector',
-            'availabilities',
+            'availability',
             'location',
             'minimum_criteria',
             'desired_criteria',
         ]
         widgets = {
-            'availabilities': forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
+            'availability': forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
         }
 
     def clean_str_company(self):
@@ -53,8 +53,8 @@ class CreateJobForm(forms.ModelForm):
 class ApplicationForm(forms.ModelForm):
     class Meta:
         model = Application
-        fields = ['jobseeker', 'job_posting']
+        fields = ['jobseeker', 'job_post']
         widgets = {
             'jobseeker': forms.HiddenInput(),
-            'job_posting': forms.HiddenInput(),
+            'job_post': forms.HiddenInput(),
         }

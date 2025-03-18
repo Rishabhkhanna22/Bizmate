@@ -6,7 +6,7 @@ class AdminDashboardViewTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/posts.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
@@ -17,13 +17,13 @@ class AdminDashboardViewTestCase(TestCase):
     def test_admin_dashboard(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'admin_dashboard.html')
+        self.assertTemplateUsed(response, 'admin_home.html')
 
-    def test_admin_dashboard_context(self):
+    def test_admin_home_context(self):
         response = self.client.get(self.url)
         self.assertIn('jobseekers', response.context)
         self.assertIn('employers', response.context)
-        self.assertIn('job_postings', response.context)
+        self.assertIn('posts', response.context)
         self.assertIn('applications', response.context)
         self.assertIn('jobseeker_sector_counts', response.context)
         self.assertIn('job_posting_sector_counts', response.context)
@@ -35,5 +35,5 @@ class AdminDashboardViewTestCase(TestCase):
         self.client.logout()
         self.client.login(username='@johndoe', password='Password123')
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302)

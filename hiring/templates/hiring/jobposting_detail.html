@@ -35,7 +35,7 @@
                 {% if object.desired_criteria %}
                     <p class="card-text"><strong>Preferred Qualification:</strong> {{ object.desired_criteria }}</p>
                 {% endif %}
-
+                {% if user.jobseeker %}
                 <div class="mt-4">
                     {% if is_auth and object in user.jobseeker.favourite_jobs %}
                         <a href="{% url 'remove_from_favourites' object.id %}" class="btn btn-danger">
@@ -47,7 +47,7 @@
                         </a>
                     {% endif %}
                 </div>
-                <div class="my-4">
+                <div class="mt-4">
                     {% if is_auth and object in user.jobseeker.applied_jobs %}
                         <p class="text-success">
                             <i class="bi bi-check-circle-fill"></i> You have already applied for this job.

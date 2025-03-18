@@ -7,19 +7,30 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('admin_dashboard', views.admin_dashboard, name='admin_dashboard'),
+    path('admin_home', views.admin_home, name='admin_home'),
 
     path('', views.landing, name='landing'),
-    path('dashboard/', views.dashboard, name='dashboard'),
+    path('hire/', views.hire, name='hire'),
 
-    path('account_type/', views.account_type, name='account_type'),
-    path('employer_signup/', views.employer_signup, name='employer_signup'),
-    path('jobseeker_signup/', views.jobseeker_signup, name='jobseeker_signup'),
-    path('login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
-    path('logout/', auth_views.LogoutView.as_view(next_page='landing'), name='logout'),
+    path('employer/register', views.register_employer, name='register_employer'),
+    path('jobseeker/register', views.register_jobseeker, name='register_jobseeker'),
+    
+    path('sign_in/', auth_views.LoginView.as_view(template_name='sign_in.html'), name='sign_in'),
+    path('sign_out/', auth_views.LogoutView.as_view(next_page='landing'), name='sign_out'),
 
-    path('edit_profile/', views.edit_profile, name='edit_profile'),
-    path('download_cv/', views.download_cv, name='download_cv'),
+    path('home/', views.home, name='home'),
+    path('profile/', views.profile, name='profile'),
+    
+    path("jobrecommendations/", views.job_recommendations, name="job_recommendations"),
+    path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
+
+    path('search/jobseekers/', views.SearchJobseekerView.as_view(), name='search_jobseeker'),
+    path('jobseeker/<int:pk>/', views.JobseekerDetailView.as_view(), name='jobseeker_details'),
+
+    path('invite/<int:jobseeker_id>/', views.invite_job, name='invite_job'),
+    path('send_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
+
+    path('applications/', views.applications, name='applications'),
 
     path('notifications/', views.notifications, name='notifications'),
     path('notifications/mark_read/<int:notification_id>/', views.change_notification_to_read, name='change_notification_to_read'),

@@ -49,7 +49,7 @@ class FilterJobPostingsForm(forms.Form):
     """Form for filtering and sorting job postings in JobPostingListView."""
 
     sector = forms.ModelChoiceField(queryset=Sector.objects.all(), empty_label="Any", required=False)
-    availabilities__in = forms.ModelMultipleChoiceField(
+    availability__in = forms.ModelMultipleChoiceField(
         queryset=Availability.objects.all(),
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
         label="Availability",
@@ -79,9 +79,9 @@ class FilterJobPostingsForm(forms.Form):
         super().clean()
         # Remove sort
         self.cleaned_data.pop("sort")
-        # Remove availabilities if empty
-        if (av := self.cleaned_data.get("availabilities__in")) is not None and not av.exists():
-            self.cleaned_data.pop("availabilities__in")
+        # Remove availability if empty
+        if (av := self.cleaned_data.get("availability__in")) is not None and not av.exists():
+            self.cleaned_data.pop("availability__in")
         # Remove filters with empty values (recheck this if adding CharField to this form)
         self.cleaned_data = {k: v for k, v in self.cleaned_data.items() if v is not None}
         # Show form error if min salary > max salary

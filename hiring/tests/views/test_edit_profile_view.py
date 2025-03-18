@@ -112,7 +112,7 @@ class EditProfileViewTestCase(TestCase):
         data = {'cv_file': open("hello.pdf", 'rb')}
         
         response = self.client.post(reverse('edit_profile'), data, format='multipart', follow=True)
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
         
         jobseeker = Jobseeker.objects.first()
