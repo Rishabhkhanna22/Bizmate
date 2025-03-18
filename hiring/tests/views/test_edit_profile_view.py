@@ -6,6 +6,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.conf import settings
 from django.contrib.auth.models import User
 import os
+from reportlab.pdfgen.canvas import Canvas
 
 class EditProfileViewTestCase(TestCase):
 
@@ -102,19 +103,26 @@ class EditProfileViewTestCase(TestCase):
     def test_jobseeker_upload_cv(self):
         self.client.login(username="@bobsmith", password="Password123")
         test_cv_path = os.path.join(settings.MEDIA_ROOT, 'cv_files')
-        os.makedirs(test_cv_path, exist_ok=True)  
-        cv_file = SimpleUploadedFile("resume.pdf", b"dummy content", content_type="application/pdf")
-        data = {'cv_file': cv_file}
+        os.makedirs(test_cv_path, exist_ok=True)
+        
+        cv_file = Canvas("hello.pdf")
+        cv_file.setFont("Times-Roman", 18)
+        cv_file.drawString(72, 72, "Hello, World!")
+        cv_file.save()
+        data = {'cv_file': open("hello.pdf", 'rb')}
+        
         response = self.client.post(reverse('edit_profile'), data, format='multipart', follow=True)
         expected_redirect_url = reverse('dashboard')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
+        
         jobseeker = Jobseeker.objects.first()
         self.assertIsNotNone(jobseeker.cv_file)
         self.assertTrue(jobseeker.cv_file.name.endswith('.pdf'))
         file_path = jobseeker.cv_file.path
         self.assertTrue(os.path.exists(file_path), f"File {file_path} does not exist!")
+        os.remove("hello.pdf")
         jobseeker.cv_file.delete()
-
+        
     def test_get_edit_jobseeker_profile_view_as_admin_user(self):
         self.client.login(username="@admin", password="Password123")
         response = self.client.get(f"{self.url}?user_id={Jobseeker.objects.first().user.id}")
