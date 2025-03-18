@@ -1,0 +1,61 @@
+<div class="container mt-4">
+    <h2 class="mb-3">My Job Applications</h2>
+
+    <!-- Filtering & Sorting Form -->
+    <form method="GET" class="mb-3">
+        <div class="row">
+            <div class="col-md-4">
+                <select name="status" class="form-select">
+                    <option value="">Filter by Status</option>
+                    <option value="AP">Applied</option>
+                    <option value="UR">Under Review</option>
+                    <option value="IN">Interview Scheduled</option>
+                    <option value="OF">Offered</option>
+                    <option value="RJ">Rejected</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <select name="sort" class="form-select">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary">Apply</button>
+                <a href="{% url 'dashboard' %}" class="btn btn-secondary">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    <!-- Application List -->
+    {% if applications %}
+        <ul class="list-group">
+            {% for app in applications %}
+                <li class="list-group-item">
+                    <h5>{{ app.job_posting.title }}</h5>
+                    <p><strong>Status:</strong> {{ app.get_status_display }}</p>
+                    
+                    <!-- Progress Bar -->
+                    <div class="progress" style="height: 20px;">
+                        {% if app.status == "AP" %}
+                            <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" style="width: 25%;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100" aria-label="Applied">Applied</div>
+                        {% elif app.status == "UR" %}
+                            <div class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" style="width: 50%;" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" aria-label="Under Review">Under Review</div>
+                        {% elif app.status == "IN" %}
+                            <div class="progress-bar progress-bar-striped progress-bar-animated bg-warning" role="progressbar" style="width: 75%;" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100" aria-label="Interview Scheduled">Interview Scheduled</div>
+                        {% elif app.status == "OF" %}
+                            <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="Offered">Offered</div>
+                        {% elif app.status == "RJ" %}
+                            <div class="progress-bar progress-bar-striped progress-bar-animated bg-danger" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="Rejected">Rejected</div>
+                        {% endif %}
+                    </div>
+
+                    <p class="text-muted">Applied At: {{ app.applied_at }}</p>
+                    <p class="text-muted">Last Updated: {{ app.updated_at }}</p>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No applications found.</p>
+    {% endif %}
+</div>

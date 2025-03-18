@@ -1,0 +1,87 @@
+import fitz
+
+from django.db import models
+from django.contrib.auth.models import User
+from django.core.validators import FileExtensionValidator
+
+from hiring.models.job import JobPosting
+
+
+class BaseUser(models.Model):
+    """Abstract base model for users."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    profile_picture = models.ImageField(upload_to='profile_pics/', null=True, blank=True, verbose_name="Profile Picture")
+
+    class Meta:
+        abstract = True
+
+
+class Jobseeker(BaseUser):
+    """Jobseeker model inheriting from BaseUser."""
+
+    sector = models.ForeignKey("Sector", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Preferred Sector")
+    availability = models.ForeignKey("Availability", on_delete=models.SET_NULL, null=True, blank=True)
+    location = models.ForeignKey("Location", on_delete=models.SET_NULL, null=True, blank=True)
+    education = models.ForeignKey("Education", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Education Level")
+    experience = models.TextField(blank=True)
+    skills = models.TextField(blank=True)
+    cv_file = models.FileField(upload_to='cv_files/', null=True, blank=True, verbose_name="CV File", validators=[FileExtensionValidator(allowed_extensions=["pdf"])])
+    parsed_cv_data = models.TextField(blank=True, null=True)
+
+    class Meta:
+        verbose_name = 'Jobseeker'
+        verbose_name_plural = 'Jobseekers'
+
+    def __str__(self):
+        return f"Jobseeker: {self._get_fullname}"
+
+    @property
+    def _get_fullname(self):
+        return f"{self.user.first_name} {self.user.last_name}"
+
+    @property
+    def favourite_jobs(self):
+        return JobPosting.objects.filter(favourite__job_seeker=self)
+
+    @property
+    def applied_jobs(self):
+        return JobPosting.objects.filter(application__jobseeker=self)
+
+    def get_skills_list(self):
+        return [skill.strip() for skill in self.skills.split(",")] if self.skills else None
+
+    def get_experience_list(self):
+        return [experience.strip() for experience in self.experience.split(",")] if self.experience else None
+    
+    def parse_cv(self):
+        # Extracts data from the uploaded CV file
+        if self.cv_file:
+            try:
+                doc = fitz.open(self.cv_file.path)  
+                text = "\n".join([page.get_text() for page in doc]) 
+                self.parsed_cv_data = text
+                self.save() 
+            except Exception as e:
+                print(f"Error parsing CV: {e}")
+
+
+
+class Employer(BaseUser):
+    """Employer model inheriting from BaseUser."""
+
+    company_name = models.ForeignKey("Company", on_delete=models.CASCADE)
+    about = models.TextField(max_length=500)
+    is_manager = models.BooleanField(default=False)
+    saved_jobseekers = models.ManyToManyField(Jobseeker, related_name="saved_by_employers")
+
+    class Meta:
+        verbose_name = 'Employer'
+        verbose_name_plural = 'Employers'
+
+    def __str__(self):
+        return f"Employer: {self.company_name.name} - {self.full_name}"
+
+    @property
+    def full_name(self):
+        return f"{self.user.first_name} {self.user.last_name}"
