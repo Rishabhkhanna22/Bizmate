@@ -34,6 +34,8 @@ def get_chatbot_response(user_input):
         },
     }
 
+    user_input = user_input.strip().lower()
+
     # Collect all matching responses
     matching_responses = []
     for keyword_data in keyword_responses.values():
@@ -50,7 +52,7 @@ def chatbot(request):
     messages = []  # List to store the conversation
 
     if request.method == 'POST':
-        user_input = request.POST.get('user_input', '').strip().lower()
+        user_input = request.POST.get('user_input', '')
         messages.append({'sender': 'user', 'text': user_input})
 
         # Get the chatbot's response
