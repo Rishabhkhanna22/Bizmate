@@ -172,12 +172,6 @@ class JobPostingListView(ListView):
             queryset = queryset.filter(**form.cleaned_data)
         else:
             return self.model.objects.none()
-        # Company (only available from company detail page)
-        if company_id := self.request.GET.get("company_id"):
-            queryset = queryset.filter(company_id=company_id)
-        # Employer (only available from employer detail page)
-        if created_by_id := self.request.GET.get("created_by_id"):
-            queryset = queryset.filter(created_by_id=created_by_id)
 
         return queryset.distinct()
 
@@ -185,7 +179,7 @@ class JobPostingListView(ListView):
         context = super().get_context_data()
         context["form"] = FilterJobPostingsForm(self.request.GET)
 
-        # Get page titles for company or employer's job postings
+        # Show more verbose page titles for company or employer's job postings
         if company_id := self.request.GET.get("company_id"):
             company_name = get_object_or_404(Company, id=company_id).name
             context["title"] = f"{company_name}'s Job Postings"

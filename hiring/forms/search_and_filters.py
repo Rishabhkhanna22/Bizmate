@@ -74,6 +74,8 @@ class FilterJobPostingsForm(forms.Form):
         ),
         required=False,
     )
+    company_id = forms.IntegerField(widget=forms.HiddenInput, required=False)
+    created_by_id = forms.IntegerField(widget=forms.HiddenInput, required=False)
 
     def clean(self):
         super().clean()
@@ -91,6 +93,7 @@ class FilterJobPostingsForm(forms.Form):
         # Convert from Education object to level (integer)
         if education := self.cleaned_data.get("minimum_criteria__level__gte"):
             self.cleaned_data["minimum_criteria__level__gte"] = education.level
+
 
 class FilterRatingForm(forms.Form):
 
