@@ -1,7 +1,7 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic.base import View
 from django.views.generic.list import ListView
-from django.shortcuts import redirect, get_object_or_404
+from django.shortcuts import reverse, redirect, get_object_or_404
 
 from hiring.models import Notification
 
