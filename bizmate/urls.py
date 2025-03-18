@@ -33,8 +33,8 @@ urlpatterns = [
     path('job_postings/', views.JobPostingListView.as_view(), name='job_postings'),
     path('job/<int:pk>/delete/', views.JobDeleteView.as_view(), name='delete_job'),
 
-    path('jobs/<int:job_id>/add_to_favourites/', views.add_to_favourites, name='add_to_favourites'),
-    path('jobs/<int:job_id>/remove_from_favourites/', views.remove_from_favourites, name='remove_from_favourites'),
+    path('jobs/<int:job_id>/add_to_favourites/', views.AddToFavouriteView.as_view(), name='add_to_favourites'),
+    path('jobs/<int:job_id>/remove_from_favourites/', views.RemoveFromFavouriteView.as_view(), name='remove_from_favourites'),
     path('favourites/', views.FavouriteJobPostingListView.as_view(), name='view_favourites'),
 
     path('job/<int:job_id>/', views.job_applicants, name='applicants'),
@@ -55,9 +55,9 @@ urlpatterns = [
     path('remove_employer/<int:employer_id>/', views.remove_employer, name='remove_employer'),
     path('employer/<int:pk>/', views.EmployerDetailView.as_view(), name='employer_detail'),
 
-    path('employer/saved/', views.saved_jobseekers, name='saved_jobseekers'),
-    path('employer/save/<int:jobseeker_id>/', views.save_jobseeker, name='save_jobseeker'),
-    path('employer/unsave/<int:jobseeker_id>/', views.unsave_jobseeker, name='unsave_jobseeker'),
+    path('employer/saved/', views.SavedJobseekerListView.as_view(), name='saved_jobseekers'),
+    path('employer/save/<int:jobseeker_id>/', views.SaveJobseekerView.as_view(), name='save_jobseeker'),
+    path('employer/unsave/<int:jobseeker_id>/', views.UnsaveJobseekerView.as_view(), name='unsave_jobseeker'),
     path('list_employer_jobs/', views.EmployerJobPostingListView.as_view(), name='list_employer_jobs'),
 
     path('rate/<int:company_id>/', views.RatingFormView.as_view(), name='rate_company'),

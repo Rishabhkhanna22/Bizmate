@@ -25,7 +25,7 @@ class AddToFavouritesTestCase(TestCase):
         self.client.logout()
         before_count = Favourite.objects.count()
 
-        response = self.client.get(self.url, follow=True)
+        response = self.client.post(self.url, follow=True)
         expected_redirect_url = f'{reverse('login')}?next=/jobs/1/add_to_favourites/'
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
@@ -36,13 +36,13 @@ class AddToFavouritesTestCase(TestCase):
         self.client.logout()
         self.client.login(username="@johndoe", password='Password123')
         
-        response = self.client.get(self.url, follow=True)
+        response = self.client.post(self.url, follow=True)
         expected_redirect_url = reverse('dashboard')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_get_add_favourite_logged_in(self):
         before_count = Favourite.objects.count()
-        response = self.client.get(self.url, follow=True)
+        response = self.client.post(self.url, follow=True)
         expected_redirect_url = reverse('job_detail', args=[1])
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
@@ -58,7 +58,7 @@ class AddToFavouritesTestCase(TestCase):
     def test_add_duplicate_favourite(self):
         Favourite.objects.create(job_seeker=self.jobseeker, job_posting=self.job)
         before_count = Favourite.objects.count()
-        response = self.client.get(self.url, follow=True)
+        response = self.client.post(self.url, follow=True)
         expected_redirect_url = reverse('job_detail', args=[1])
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
@@ -66,5 +66,3 @@ class AddToFavouritesTestCase(TestCase):
         self.assertEqual(before_count, after_count)
         self.assertEqual(Favourite.objects.first().job_posting, self.job)
         self.assertEqual(Favourite.objects.first().job_seeker, self.jobseeker)   
-
-    

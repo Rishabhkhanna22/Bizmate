@@ -4,6 +4,7 @@ from django.db.models import Q, Value as V
 from django.db.models.functions import Concat
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse, reverse_lazy
+from django.views.generic.base import View
 from django.views.generic.detail import DetailView
 from django.views.generic.list import ListView
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
@@ -15,22 +16,20 @@ from hiring.helpers import (
 )
 
 
-@login_required
-@redirect_if_user_not_jobseeker
-def add_to_favourites(request, job_id):
-    job = get_object_or_404(JobPosting, id=job_id)
-    Favourite.objects.get_or_create(job_seeker=request.user.jobseeker, job_posting=job)
-    messages.success(request, f"{job} added to favourites!")
-    return redirect('job_detail', pk=job_id)
+class AddToFavouriteView(UserIsJobseekerMixin, View):
+    def post(self, request, job_id):
+        job = get_object_or_404(JobPosting, id=job_id)
+        Favourite.objects.get_or_create(job_seeker=request.user.jobseeker, job_posting=job)
+        messages.success(request, f"{job} added to favourites!")
+        return redirect('job_detail', pk=job_id)
 
 
-@login_required
-@redirect_if_user_not_jobseeker
-def remove_from_favourites(request, job_id):
-    job = get_object_or_404(JobPosting, id=job_id)
-    Favourite.objects.filter(job_seeker=request.user.jobseeker, job_posting=job).delete()
-    messages.error(request, f"{job} removed from favourites.")
-    return redirect('job_detail', pk=job_id)
+class RemoveFromFavouriteView(UserIsJobseekerMixin, View):
+    def post(self, request, job_id):
+        job = get_object_or_404(JobPosting, id=job_id)
+        Favourite.objects.filter(job_seeker=request.user.jobseeker, job_posting=job).delete()
+        messages.error(request, f"{job} removed from favourites.")
+        return redirect('job_detail', pk=job_id)
 
 
 class FavouriteJobPostingListView(UserIsJobseekerMixin, ListView):
@@ -70,6 +69,7 @@ def apply_for_job(request, job_id):
         'job': job,
     })
 
+
 class JobCreateView(UserIsEmployerMixin, CreateView):
     model = JobPosting
     form_class = CreateJobForm
@@ -80,6 +80,7 @@ class JobCreateView(UserIsEmployerMixin, CreateView):
         self.object.created_by = self.request.user
         self.object.save()
         return redirect(self.get_success_url())
+
 
 class JobUpdateView(UserIsNotJobseekerMixin, UpdateView):
     model = JobPosting
@@ -93,6 +94,7 @@ class JobUpdateView(UserIsNotJobseekerMixin, UpdateView):
             return queryset
         else:
             return queryset.filter(created_by=self.request.user)
+
 
 class JobDeleteView(UserIsNotJobseekerMixin, DeleteView):
     model = JobPosting
@@ -226,6 +228,7 @@ class EmployerListView(ListView):
 
         return context
 
+
 @login_required
 @redirect_if_user_not_employer
 def remove_employer(request, employer_id):
@@ -268,30 +271,24 @@ def job_applicants(request, job_id):
     return render(request, 'applicants.html', {'job': job, 'applications': applications})
 
 
-@login_required
-@redirect_if_user_not_employer
-def save_jobseeker(request, jobseeker_id):
-    employer = get_object_or_404(Employer, user=request.user)
-    jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
-    employer.saved_jobseekers.add(jobseeker)
-    return redirect("saved_jobseekers")
+class SaveJobseekerView(UserIsEmployerMixin, View):
+    def post(self, request, jobseeker_id):
+        jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
+        request.user.employer.saved_jobseekers.add(jobseeker)
+        return redirect(reverse("saved_jobseekers"))
 
 
-@login_required
-@redirect_if_user_not_employer
-def unsave_jobseeker(request, jobseeker_id):
-    employer = get_object_or_404(Employer, user=request.user)
-    jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
-    employer.saved_jobseekers.remove(jobseeker)
-    return redirect("saved_jobseekers")
+class UnsaveJobseekerView(UserIsEmployerMixin, View):
+    def post(self, request, jobseeker_id):
+        jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
+        request.user.employer.saved_jobseekers.remove(jobseeker)
+        return redirect(reverse("saved_jobseekers"))
 
 
-@login_required
-@redirect_if_user_not_employer
-def saved_jobseekers(request):
-    employer = get_object_or_404(Employer, user=request.user)
-    saved = employer.saved_jobseekers.all()
-    return render(request, "saved_jobseekers.html", {"saved_jobseekers": saved})
+class SavedJobseekerListView(SearchJobseekerView):
+    def get_queryset(self):
+        return super().get_queryset().filter(saved_by_employers=self.request.user.employer)
+
 
 @login_required
 def view_applicants(request):
