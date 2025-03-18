@@ -8,6 +8,7 @@ from django.views.generic.base import View
 from django.views.generic.detail import DetailView
 from django.views.generic.list import ListView
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
+
 from hiring.forms import SearchJobseekerForm, JobseekerProfileForm, CreateJobForm, FilterJobPostingsForm, ApplicationForm
 from hiring.models import Jobseeker, Employer, JobPosting, Application, Favourite, Company
 from hiring.helpers import (
