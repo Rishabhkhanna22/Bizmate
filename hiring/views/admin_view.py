@@ -1,6 +1,8 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.db.models import Q, Value as V
+from django.db.models.functions import Concat
 from django.shortcuts import render, redirect, get_object_or_404
 from hiring.models import Jobseeker, Employer, JobPosting, Application,Sector, Company, AdminActivityLog
 from hiring.helpers import redirect_if_user_not_admin, get_company_counts, get_sector_counts, log_admin_action, UserIsAdminMixin
@@ -29,6 +31,7 @@ def delete(request, model, id):
         'jobseeker': Jobseeker,
         'employer': Employer,
         'job_posting': JobPosting,
+        'admin': User
     }
 
     if model not in model_mapping:
@@ -38,7 +41,7 @@ def delete(request, model, id):
 
     log_admin_action(request.user, 'DELETE', object)
     
-    if model != 'job_posting':
+    if model == 'employer' or model == 'jobseeker':
         # Delete user it inherits
         User.objects.get(id=object.user.id).delete()
     else:
@@ -69,6 +72,24 @@ class ActivityLogView(UserIsAdminMixin, ListView):
     model = AdminActivityLog
     paginate_by = 25
     template_name = "activity_log.html"
+    ordering = ["-timestamp"]
 
-    def get_ordering(self):
-        return self.request.GET.get("sort", "-timestamp")
+class AdminListView(UserIsAdminMixin, ListView):
+    model = User
+    paginate_by = 25
+    template_name = 'admin_list.html'
+    ordering = ["-date_joined"]
+    queryset = User.objects.filter(is_staff=True)
+
+    def get_queryset(self):
+        queryset = super().get_queryset().filter(is_staff=True)
+
+        if query := self.request.GET.get("query", "").strip():
+            queryset = queryset.annotate(full_name=Concat('first_name', V(' '), 'last_name')).filter(
+                Q(full_name__icontains=query) |
+                Q(username__icontains=query)
+            )
+        return queryset
+
+    def get_context_data(self):
+        return {**super().get_context_data(), "form": True}

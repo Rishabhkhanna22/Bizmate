@@ -72,6 +72,7 @@ urlpatterns = [
     #path('messages/send/<int:user_id>/', views.send_message, name='send_message'),
     #path('messages/start/', views.start_conversation, name='start_conversation'),
     path('activity_log/', views.ActivityLogView.as_view(), name='activity_log'),
+    path('admins/', views.AdminListView.as_view(), name='admin_list'),
 
     path('', include('pwa.urls')),
 ]
