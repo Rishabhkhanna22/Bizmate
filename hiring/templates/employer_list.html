@@ -20,6 +20,7 @@
                         {% endif %}
                         <h5 class="card-title">{{ employer.company_name }}</h5>
                         <p class="card-text">{{ employer.about|truncatechars:"200" }}</p>
+                        <a href="{% url 'available_slots' employer_id=employer.id %}" class="btn btn-success btn-sm">View Available Slots</a>
                         <div class="btn-group" role="group" aria-label="Employer actions">
                             <form method="post" action="{% url 'delete' 'employer' employer.id %}">
                                 {% csrf_token %}

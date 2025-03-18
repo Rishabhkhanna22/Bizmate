@@ -14,6 +14,8 @@ from django.utils.decorators import method_decorator
 from django.db.models.functions import Concat
 from django.core.mail import send_mail
 from django.conf import settings
+from django.utils import timezone
+from datetime import datetime
 
 import uuid
 import fitz
@@ -28,7 +30,7 @@ from hiring.models import (
     Jobseeker, Employer,
     JobPosting, Application, Favourite,
     Sector, Availability, Location, Education,
-    Notification,
+    Notification, Interview, InterviewSlot
 )
 
 from .recommendation import job_recommendation
@@ -534,3 +536,43 @@ def deactivate_user(request, user_id):
     user.is_active = False
     user.save()
     return redirect('admin_dashboard')
+
+@login_required
+def available_slots(request, employer_id):
+    employer = get_object_or_404(Employer, id=employer_id)
+    slots = InterviewSlot.objects.filter(recruiter=employer, available=True)
+
+    return render(request, 'available_slots.html', {'employer': employer,'slots': slots})
+
+def schedule_interview(request, jobseeker_id, slot_id):
+    jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
+    employer = get_object_or_404(Employer, id=request.POST.get('employer_id'))
+    slot = get_object_or_404(InterviewSlot, id=slot_id)
+
+    # Check if the slot is available
+    if not slot.available:
+        return HttpResponse("Error: Slot is not available", status=400)
+
+    # Create interview
+    interview_time = timezone.make_aware(
+        datetime.combine(slot.date, slot.time),
+         timezone.get_current_timezone()
+        )
+
+    interview = Interview.objects.create(
+        jobseeker=jobseeker,
+        employer=employer,
+        slot=slot,
+        scheduled_time=interview_time,
+        status="Scheduled"
+    )
+
+    slot.available = False
+    slot.save()
+
+    return redirect('interview_confirmation', interview_id=interview.id)
+
+def interview_confirmation(request, interview_id):
+    interview = get_object_or_404(Interview, id=interview_id)
+
+    return render(request, 'interview_confirmation.html', {'interview': interview})

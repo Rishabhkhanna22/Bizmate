@@ -141,13 +141,8 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = "teamcypher2025@outlook.com"
 EMAIL_HOST_PASSWORD = "crkscljqmbxmevyc"  # Use App Password if 2FA enabled
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER 
-"""
-from django.core.mail import send_mail
-from django.conf import settings
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
-  send_mail("Test Email","This is a test email from Django.",settings.EMAIL_HOST_USER,["shreyanshagarwal290103@gmail.com"],)
-    """
 
 
 # Comma separator for numbers

@@ -57,6 +57,9 @@ urlpatterns = [
     path('employer/unsave/<int:jobseeker_id>/', views.unsave_jobseeker, name='unsave_jobseeker'),
     path('list_employer_jobs/', views.list_employer_jobs, name='list_employer_jobs'),
     path('send_verification_email/', views.send_verification_email, name='send_verification_email'),
+    path('employer/<int:employer_id>/available_slots/', views.available_slots, name='available_slots'),
+    path('schedule_interview/<int:jobseeker_id>/<int:slot_id>/', views.schedule_interview, name='schedule_interview'),
+    path('interview_confirmation/<int:interview_id>/', views.interview_confirmation, name='interview_confirmation'),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
