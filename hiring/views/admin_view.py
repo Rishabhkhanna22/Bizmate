@@ -4,9 +4,13 @@ from django.contrib.auth.models import User
 from django.db.models import Q, Value as V
 from django.db.models.functions import Concat
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse_lazy
 from hiring.models import Jobseeker, Employer, JobPosting, Application,Sector, Company, AdminActivityLog
 from hiring.helpers import redirect_if_user_not_admin, get_company_counts, get_sector_counts, log_admin_action, UserIsAdminMixin
+from hiring.forms import AdminCreationForm
 from django.views.generic.list import ListView
+from django.views.generic.edit import CreateView
+
 
 @redirect_if_user_not_admin
 def admin_dashboard(request):
@@ -93,3 +97,13 @@ class AdminListView(UserIsAdminMixin, ListView):
 
     def get_context_data(self):
         return {**super().get_context_data(), "form": True}
+
+class AdminCreateView(UserIsAdminMixin, CreateView):
+    model = User
+    form_class = AdminCreationForm
+    template_name = 'admin_form.html'
+    success_url = reverse_lazy('admin_list')
+
+    def form_valid(self, form):
+        form.instance.is_staff = True
+        return super().form_valid(form)
