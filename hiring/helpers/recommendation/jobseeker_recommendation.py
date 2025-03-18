@@ -1,9 +1,10 @@
-import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from hiring.models.user import Jobseeker, Employer
 from hiring.models.notification import Notification
+from scipy.sparse import csr_matrix
+from sklearn.neighbors import NearestNeighbors
 
 
 def recommend_jobseekers(user, top_n=5):
@@ -62,7 +63,45 @@ def recommend_jobseekers(user, top_n=5):
 
         employer_vector = vectorizer.transform([aggregated_skills_experience])
         cosine_similarities = cosine_similarity(employer_vector, tfidf_matrix).flatten()
-
+        
+        # Collaborative Filtering - Item-Based (Jobseeker Similarity)
+        interaction_data = []
+        all_employers = Employer.objects.all()
+        
+        for emp in all_employers:
+            saved_ids = emp.saved_jobseekers.values_list("id",flat=True)
+            invited_ids = Notification.objects.filter(
+                type__icontains="invited you to apply",
+                recipient__jobseeker__isnull=False,
+                job__created_by=emp.user
+            ).values_list("recipient",flat=True)
+            
+            interacted_ids = set(saved_ids) | set(invited_ids)
+            for js_id in interacted_ids:
+                interaction_data.append({"employer_id":emp.id,"jobseeker_id":js_id,"interaction":1})
+        
+        if interaction_data:
+            interaction_df = pd.DataFrame(interaction_data)
+            interaction_matrix = interaction_df.pivot(index="jobseeker_id",columns="employer_id",values="interaction").fillna(0)
+            sparse_matrix = csr_matrix(interaction_matrix)
+            
+            model_knn = NearestNeighbors(metric="cosine",algorithm="brute")
+            model_knn.fit(sparse_matrix)
+            
+            employer_jobseeker_ids = list(saved_jobseekers.values.list("id",flat=True))+list(invited_jobseekers.values.list("id",flat=True))
+            similar_jobseeker_scores = {}
+            
+            for jobseeker_id in employer_jobseeker_ids:
+                if jobseeker_id in interaction_matrix.index:
+                    distances, indices = model_knn.kneighbors(interaction_matrix.loc[jobseeker_id].values.reshape(1,-1),n_neighbors=5)
+                    for i,idx in enumerate(indices[0]):
+                        similar_js_id = interaction_matrix.index[idx]
+                        similar_jobseeker_scores[similar_js_id] = 1-distances[0][i]
+            
+            jobseeker_df["collab_score"] = jobseeker_df["id"].map(similar_jobseeker_scores).fillna(0)
+        else:
+            jobseeker_df["collab_score"] = 0
+        
         # Collect saved & invited preferences
         saved_prefs = {
             "sectors": [js.sector.name for js in saved_jobseekers if js.sector],
@@ -106,9 +145,12 @@ def recommend_jobseekers(user, top_n=5):
     else:
         # Fallback to TF-IDF only
         # Only contextual
-        employer_vector = vectorizer.transform([""])
-        cosine_similarities = cosine_similarity(employer_vector, tfidf_matrix).flatten()
+        cosine_similarities = cosine_similarity(tfidf_matrix).flatten()
         jobseeker_df["final_score"] = cosine_similarities  
+    
+    jobseeker_df["tfidf_score"] = cosine_similarities
+    
+    jobseeker_df["final_score"] = (jobseeker_df["tfidf_score"]*0.4) + (jobseeker_df["collab_score"]*0.6)
 
     recommended_jobseekers = jobseeker_df.sort_values("final_score", ascending=False).head(top_n)
 
