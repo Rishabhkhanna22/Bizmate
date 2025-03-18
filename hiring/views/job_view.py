@@ -285,12 +285,10 @@ class UnsaveJobseekerView(UserIsEmployerMixin, View):
         return redirect(reverse("saved_jobseekers"))
 
 
-@login_required
-@redirect_if_user_not_employer
-def saved_jobseekers(request):
-    employer = get_object_or_404(Employer, user=request.user)
-    saved = employer.saved_jobseekers.all()
-    return render(request, "saved_jobseekers.html", {"saved_jobseekers": saved})
+class SavedJobseekerListView(SearchJobseekerView):
+    def get_queryset(self):
+        return super().get_queryset().filter(saved_by_employers=self.request.user.employer)
+
 
 @login_required
 def view_applicants(request):
