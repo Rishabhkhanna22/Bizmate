@@ -73,7 +73,7 @@ class JobseekerViewsTestCase(TestCase):
 
     def test_saved_jobseekers(self):
         response = self.client.get(self.saved_url)
-        self.assertContains(response, "You haven't saved any jobseekers yet.")
+        self.assertContains(response, "No jobseekers found.")
         
         self.employer.saved_jobseekers.add(self.jobseeker)
         response = self.client.get(self.saved_url)

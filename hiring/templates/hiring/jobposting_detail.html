@@ -38,13 +38,19 @@
                 {% if user.jobseeker %}
                 <div class="mt-4">
                     {% if is_auth and object in user.jobseeker.favourite_jobs %}
-                        <a href="{% url 'remove_from_favourites' object.id %}" class="btn btn-danger">
-                            <i class="bi bi-heart-fill"></i> Remove from Favourites
-                        </a>
+                        <form method="post" action="{% url 'remove_from_favourites' object.id %}">
+                            {% csrf_token %}
+                            <button class="btn btn-danger">
+                                <i class="bi bi-heart-fill"></i> Remove from Favourites
+                            </button>
+                        </form>
                     {% else %}
-                        <a href="{% url 'add_to_favourites' object.id %}" class="btn btn-outline-danger">
-                            <i class="bi bi-heart"></i> Add to Favourites
-                        </a>
+                        <form method="post" action="{% url 'add_to_favourites' object.id %}">
+                            {% csrf_token %}
+                            <button class="btn btn-outline-danger">
+                                <i class="bi bi-heart"></i> Add to Favourites
+                            </button>
+                        </form>
                     {% endif %}
                 </div>
                 <div class="mt-4">
