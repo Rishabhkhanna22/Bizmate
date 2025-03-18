@@ -33,8 +33,8 @@ urlpatterns = [
     path('job_postings/', views.JobPostingListView.as_view(), name='job_postings'),
     path('job/<int:pk>/delete/', views.JobDeleteView.as_view(), name='delete_job'),
 
-    path('jobs/<int:job_id>/add_to_favourites/', views.add_to_favourites, name='add_to_favourites'),
-    path('jobs/<int:job_id>/remove_from_favourites/', views.remove_from_favourites, name='remove_from_favourites'),
+    path('jobs/<int:job_id>/add_to_favourites/', views.AddToFavouriteView.as_view(), name='add_to_favourites'),
+    path('jobs/<int:job_id>/remove_from_favourites/', views.RemoveFromFavouriteView.as_view(), name='remove_from_favourites'),
     path('favourites/', views.FavouriteJobPostingListView.as_view(), name='view_favourites'),
 
     path('job/<int:job_id>/', views.job_applicants, name='applicants'),

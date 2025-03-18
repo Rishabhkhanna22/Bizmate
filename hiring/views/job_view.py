@@ -4,6 +4,7 @@ from django.db.models import Q, Value as V
 from django.db.models.functions import Concat
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse, reverse_lazy
+from django.views.generic.base import View
 from django.views.generic.detail import DetailView
 from django.views.generic.list import ListView
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
@@ -15,22 +16,20 @@ from hiring.helpers import (
 )
 
 
-@login_required
-@redirect_if_user_not_jobseeker
-def add_to_favourites(request, job_id):
-    job = get_object_or_404(JobPosting, id=job_id)
-    Favourite.objects.get_or_create(job_seeker=request.user.jobseeker, job_posting=job)
-    messages.success(request, f"{job} added to favourites!")
-    return redirect('job_detail', pk=job_id)
+class AddToFavouriteView(UserIsJobseekerMixin, View):
+    def post(self, request, job_id):
+        job = get_object_or_404(JobPosting, id=job_id)
+        Favourite.objects.get_or_create(job_seeker=request.user.jobseeker, job_posting=job)
+        messages.success(request, f"{job} added to favourites!")
+        return redirect('job_detail', pk=job_id)
 
 
-@login_required
-@redirect_if_user_not_jobseeker
-def remove_from_favourites(request, job_id):
-    job = get_object_or_404(JobPosting, id=job_id)
-    Favourite.objects.filter(job_seeker=request.user.jobseeker, job_posting=job).delete()
-    messages.error(request, f"{job} removed from favourites.")
-    return redirect('job_detail', pk=job_id)
+class RemoveFromFavouriteView(UserIsJobseekerMixin, View):
+    def post(self, request, job_id):
+        job = get_object_or_404(JobPosting, id=job_id)
+        Favourite.objects.filter(job_seeker=request.user.jobseeker, job_posting=job).delete()
+        messages.error(request, f"{job} removed from favourites.")
+        return redirect('job_detail', pk=job_id)
 
 
 class FavouriteJobPostingListView(UserIsJobseekerMixin, ListView):
