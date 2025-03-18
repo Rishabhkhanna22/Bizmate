@@ -9,9 +9,11 @@ from hiring.helpers import UserIsJobseekerMixin
 class CompanyListView(UserIsJobseekerMixin, ListView):
     model = Company
     paginate_by = 25
-    ordering = ["name"]
+    ordering = "name"
 
     def get_queryset(self):
+        if query := self.request.GET.get("query"):
+            return super().get_queryset().filter(name__icontains=query)
         return super().get_queryset()
 
 
