@@ -42,7 +42,7 @@ class Command(BaseCommand):
     # Use // 2 to calculate some constants since it would be unusual if
     #     e.g. a job seeker favourited all job postings
     MAX_SAVED_JOBSEEKERS_PER_EMPLOYER = min(50, JOBSEEKER_COUNT // 2)
-    MAX_AVAILABILITIES_PER_JOB_POSTING = 3
+    MAX_AVAILABILITIES_PER_JOB_POSTING = min(3, len(Availability.AvailabilityChoices.choices))
     TOTAL_JOB_POSTINGS = COMPANY_COUNT * JOB_POSTINGS_PER_COMPANY
     MAX_FAVOURITES_PER_JOBSEEKER = min(250, TOTAL_JOB_POSTINGS // 2)
     MAX_INVITATIONS_PER_JOBSEEKER = min(100, TOTAL_JOB_POSTINGS // 2)
