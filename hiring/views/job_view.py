@@ -14,6 +14,7 @@ from hiring.helpers import (
     UserIsJobseekerMixin, UserIsNotJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin, UserRoleMixin
 )
 
+
 @login_required
 @redirect_if_user_not_jobseeker
 def add_to_favourites(request, job_id):
