@@ -75,6 +75,8 @@ urlpatterns = [
     path('admins/', views.AdminListView.as_view(), name='admin_list'),
     path('admins/create_admin/', views.AdminCreateView.as_view(), name='create_admin'),
 
+    path('chatbot/', views.chatbot, name='chatbot'),
+    
     path('', include('pwa.urls')),
 ]
 
