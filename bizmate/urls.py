@@ -55,6 +55,9 @@ urlpatterns = [
     path('remove_employer/<int:employer_id>/', views.remove_employer, name='remove_employer'),
     path('employer/<int:pk>/', views.EmployerDetailView.as_view(), name='employer_detail'),
 
+    path('companies/', views.CompanyListView.as_view(), name='company_list'),
+    path('company/<int:pk>/', views.CompanyDetailView.as_view(), name='company_detail'),
+
     path('employer/saved/', views.SavedJobseekerListView.as_view(), name='saved_jobseekers'),
     path('employer/save/<int:jobseeker_id>/', views.SaveJobseekerView.as_view(), name='save_jobseeker'),
     path('employer/unsave/<int:jobseeker_id>/', views.UnsaveJobseekerView.as_view(), name='unsave_jobseeker'),

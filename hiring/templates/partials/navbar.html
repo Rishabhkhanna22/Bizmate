@@ -56,6 +56,11 @@
                                     <i class="bi bi-person-circle d-lg-none"></i>&ensp;Employers
                                 </a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'company_list' %}">
+                                    <i class="bi bi-building-fill d-lg-none"></i>&ensp;Companies
+                                </a>
+                            </li>
                         {% elif user.employer %}
                             <li class="nav-item">
                                 <a class="nav-link" href="{% url 'create_job' %}">

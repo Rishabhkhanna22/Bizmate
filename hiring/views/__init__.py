@@ -8,3 +8,4 @@ from hiring.views.profile import *
 from hiring.views.recommendations_view import *
 from hiring.views.rating_views import *
 from hiring.views.chatbot_view import *
+from hiring.views.company_views import *
