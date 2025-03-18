@@ -21,7 +21,7 @@ urlpatterns = [
     path('edit_profile/', views.edit_profile, name='edit_profile'),
     path('download_cv/', views.download_cv, name='download_cv'),
 
-    path('notifications/', views.notifications, name='notifications'),
+    path('notifications/', views.NotificationListView.as_view(), name='notifications'),
     path('notifications/mark_read/<int:notification_id>/', views.change_notification_to_read, name='change_notification_to_read'),
 
     path('invite_job_for_jobseeker/<int:jobseeker_id>/', views.invite_job_for_jobseeker, name='invite_job_for_jobseeker'),
