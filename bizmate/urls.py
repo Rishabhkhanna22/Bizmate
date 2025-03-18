@@ -52,6 +52,7 @@ urlpatterns = [
     path('toggle_active/<int:user_id>/<str:choice>', views.toggle_active, name='toggle_active'),
 
     path('employers/', views.EmployerListView.as_view(), name='employer_list'),
+    path('remove_employer/<int:employer_id>/', views.remove_employer, name='remove_employer'),
     path('employer/<int:pk>/', views.EmployerDetailView.as_view(), name='employer_detail'),
 
     path('employer/saved/', views.saved_jobseekers, name='saved_jobseekers'),
