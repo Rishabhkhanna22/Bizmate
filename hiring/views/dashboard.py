@@ -2,8 +2,6 @@ from django.shortcuts import redirect, reverse
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic.detail import DetailView
 
-from hiring.helpers import UserIsJobseekerMixin
-
 
 class DashboardView(LoginRequiredMixin, DetailView):
     def get_object(self):
