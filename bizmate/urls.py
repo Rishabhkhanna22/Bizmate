@@ -19,7 +19,7 @@ urlpatterns = [
     path('sign_in/', auth_views.LoginView.as_view(template_name='sign_in.html'), name='sign_in'),
     path('sign_out/', auth_views.LogoutView.as_view(next_page='landing'), name='sign_out'),
 
-    path('home/', views.HomeView.as_view(), name='home'),
+    path('home/', views.home, name='home'),
     path('profile/', views.profile, name='profile'),
     
     path("jobrecommendations/", views.job_recommendations, name="job_recommendations"),

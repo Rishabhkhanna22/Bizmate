@@ -1,8 +1,11 @@
 {% extends 'base.html' %}
-{% block title %}Employer Home{% endblock %}
+{% block title %}Home{% endblock %}
 {% block content %}
     {% if user.is_authenticated %}
         {% if user.employer %}
+            <div class="d-flex mt-3 justify-content-center w-75 mx-auto">
+                {% include "partials/jobseeker_recommendations.html" %}
+            </div>
         {% elif user.jobseeker %}
             <div class="d-flex mt-3 justify-content-center w-75 mx-auto">
                 {% include "partials/job_recommendations.html" %}

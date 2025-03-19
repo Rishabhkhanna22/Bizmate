@@ -1,0 +1,19 @@
+<section class="d-flex vh-100 w-50">
+    <div class="w-100">
+        <h5 class="m-3">Jobseeker Recommendations</h5>
+        <hr class="m-3">
+        <ul class="d-flex flex-column justify-content-center align-items-center">
+            {% for jobseeker in jobseekers %}
+                {% if forloop.counter <= 10 %}
+                    <div class="card mb-3 w-75">
+                        <div class="card-body">
+                            {% include "partials/jobseeker.html" %}
+                        </div>
+                    </div>
+                {% endif %}
+            {% empty %}
+                <p>No recommendations are available at the moment.</p>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
