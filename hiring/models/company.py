@@ -20,6 +20,15 @@ class Company(models.Model):
     def get_avg_rating(self):
         return self.company_ratings.aggregate(Avg("value", default=0))["value__avg"]
 
+    def get_stars_display(self):
+        """Get bootstrap star icon classes to display."""
+        rating = self.get_avg_rating
+        full_stars = int(rating)
+        half_stars = 1 if rating % 1 >= 0.5 else 0
+        empty_stars = 5 - (full_stars + half_stars)
+        return ["bi-star-fill"] * full_stars + ["bi-star-half"] * half_stars + ["bi-star"] * empty_stars
+
+
 class Rating(models.Model):
     jobseeker = models.ForeignKey("Jobseeker", on_delete=models.CASCADE, related_name="jobseeker_ratings", editable=False)
     company = models.ForeignKey("Company", on_delete=models.CASCADE, related_name="company_ratings", editable=False)
