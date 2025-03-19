@@ -17,7 +17,7 @@
                 <ul class="navbar-nav mb-2 mb-lg-0 justify-content-center flex-grow-1">
                     {% if user.is_authenticated %}
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'dashboard' %}">
+                            <a class="nav-link" href="{% if user.is_staff %}{% url 'admin_dashboard' %}{% else %}{% url 'dashboard' %}{% endif %}">
                                 <i class="bi bi-house-door-fill d-lg-none"></i>&ensp;Home
                             </a>
                         </li>
@@ -84,34 +84,44 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" href="{% url 'search_jobseeker' %}">
-                                    <i class="bi bi-person-lines-fill d-lg-none"></i>&ensp;Job Seekers
+                                    <i class="bi bi-person-lines-fill d-lg-none"></i>&ensp;Jobseekers
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" href="#">
-                                    <i class="bi bi-star d-lg-none"></i>&ensp;Job Seeker Recommendations
+                                    <i class="bi bi-star d-lg-none"></i>&ensp;Jobseeker Recommendations
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" href="{% url 'saved_jobseekers' %}">
-                                    <i class="bi bi-bookmark d-lg-none"></i>&ensp;Saved Job Seekers
+                                    <i class="bi bi-bookmark d-lg-none"></i>&ensp;Saved Jobseekers
                                 </a>
                             </li>
                         {% elif user.is_staff %}
                             <li class="nav-item">
-                                <a class="nav-link" href="{% url 'search_jobseeker' %}">Jobseekers</a>
+                                <a class="nav-link" href="{% url 'search_jobseeker' %}">
+                                    <i class="bi bi-person-lines-fill d-lg-none"></i>&ensp;Jobseekers
+                                </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" href="{% url 'job_postings' %}">Job Postings</a>
+                                <a class="nav-link" href="{% url 'job_postings' %}">
+                                    <i class="bi bi-list-ul d-lg-none"></i>&ensp;Job Postings
+                                </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" href="{% url 'employer_list' %}">Employers</a>
+                                <a class="nav-link" href="{% url 'employer_list' %}">
+                                    <i class="bi bi-person-circle d-lg-none"></i>&ensp;Employers
+                                </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" href="{% url 'admin_list' %}">Admins</a>
+                                <a class="nav-link" href="{% url 'admin_list' %}">
+                                    <i class="bi bi-person-badge-fill d-lg-none"></i>&ensp;Admins
+                                </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" href="{% url 'activity_log' %}">History</a>
+                                <a class="nav-link" href="{% url 'activity_log' %}">
+                                    <i class="bi bi-clock-history"></i>&ensp;History
+                                </a>
                             </li>
                         {% endif %}
                         <li class="nav-item d-lg-none">
