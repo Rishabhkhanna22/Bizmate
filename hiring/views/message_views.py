@@ -1,32 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Q, Value as V, Count, Sum, Max
-from django.db.models.functions import Concat
-from django.http import FileResponse, HttpResponse, HttpResponseForbidden
+from django.http import HttpResponseForbidden
 from django.shortcuts import render, redirect, get_object_or_404
-from django.urls import reverse, reverse_lazy
-from django.views.generic.detail import DetailView
-from django.views.generic.list import ListView
-from django.views.generic.edit import FormView, DeleteView
-from django.utils.timezone import now
+from hiring.models import Message, Conversation
 
-from hiring.forms import (
-    EmployerSignUpForm, JobseekerSignUpForm, SearchJobseekerForm, JobseekerProfileForm, MessageForm,
-    EmployerProfileForm, CreateJobForm, FilterJobPostingsForm, ApplicationForm, RatingForm, FilterRatingForm
-)
-from hiring.models import (
-    Jobseeker, Employer, JobPosting, Application, Favourite,
-    Sector, Availability, Location, Education,
-    Notification, Company, Rating, Message, Conversation
-)
-from hiring.helpers import (
-    _signup,
-    redirect_if_user_logged_in, redirect_if_user_not_employer, redirect_if_user_not_jobseeker, redirect_if_user_not_admin, redirect_if_user_is_jobseeker,
-    UserIsJobseekerMixin, UserIsNotJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin, UserRoleMixin,
-    recommend_employers, recommend_jobs, recommend_jobseekers
-)
 
 @login_required
 def message_list(request):
