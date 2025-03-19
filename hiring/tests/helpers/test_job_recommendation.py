@@ -157,9 +157,8 @@ class JobRecommendationTests(TestCase):
         mock_app.filter.return_value.values_list.return_value = []
         mock_fav.filter.return_value.values_list.return_value = []
 
-        # 🧨 Force .filter(id__in=...).values_list(..., flat=True) = []
         mock_combined_qs = MagicMock()
-        mock_combined_qs.values_list.return_value = []  # flat=True call returns empty
+        mock_combined_qs.values_list.return_value = [] 
         mock_combined_filter.return_value = mock_combined_qs
 
         job = MagicMock(spec=JobPosting)
