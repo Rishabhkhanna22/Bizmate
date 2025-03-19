@@ -27,6 +27,8 @@ urlpatterns = [
     path('invite_job_for_jobseeker/<int:jobseeker_id>/', views.invite_job_for_jobseeker, name='invite_job_for_jobseeker'),
     path('send_job_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
 
+    path('applications/', views.ApplicationListView.as_view(), name='application_list'),
+
     path('create_job/',views.JobCreateView.as_view(), name='create_job'),
     path('job/<int:pk>/update/',views.JobUpdateView.as_view(), name='edit_job'),
     path('jobs/<int:pk>/', views.JobPostingDetailView.as_view(), name='job_detail'),

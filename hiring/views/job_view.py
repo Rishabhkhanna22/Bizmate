@@ -297,3 +297,15 @@ def view_applicants(request):
         job_posting__created_by=request.user
     ).select_related('job_posting', 'jobseeker', 'jobseeker__user')
     return render(request, 'view_applicants.html', {'applications': applications})
+
+
+class ApplicationListView(UserIsJobseekerMixin, ListView):
+    def get_ordering(self):
+        sort_order = self.request.GET.get("sort", "newest")
+        return "-applied_at" if sort_order == "newest" else "applied_at"
+
+    def get_queryset(self):
+        applications = Application.objects.filter(jobseeker=self.request.user.jobseeker).select_related("job_posting")
+        status_filter = self.request.GET.get("status", None)
+        applications = applications.filter(status=status_filter) if status_filter else applications
+        return applications
