@@ -4,3 +4,4 @@ from hiring.forms.profile_management import EmployerProfileForm, JobseekerProfil
 from hiring.forms.search_and_filters import SearchJobseekerForm,  FilterJobPostingsForm, FilterRatingForm
 from hiring.forms.ratings import RatingForm
 from hiring.forms.admin import AdminCreationForm
+from hiring.forms.conversation import MessageForm
