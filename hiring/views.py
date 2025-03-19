@@ -13,7 +13,7 @@ from django.views.generic.edit import FormView, DeleteView
 from django.utils.timezone import now
 
 from hiring.forms import (
-    EmployerSignUpForm, JobseekerSignUpForm, SearchJobseekerForm, JobseekerProfileForm, MessageForm
+    EmployerSignUpForm, JobseekerSignUpForm, SearchJobseekerForm, JobseekerProfileForm, MessageForm,
     EmployerProfileForm, CreateJobForm, FilterJobPostingsForm, ApplicationForm, RatingForm, FilterRatingForm
 )
 from hiring.models import (
@@ -603,6 +603,7 @@ class DeleteRatingView(UserIsNotEmployerMixin, DeleteView):
             return queryset.filter(jobseeker=jobseeker)
         else:
             return queryset
+
 @login_required
 def message_list(request):
     conversations = Conversation.objects.filter(participants=request.user)
