@@ -1,6 +1,6 @@
 {% load humanize %}
 <a
-    href="{% if is_employer %}{% url 'edit_job' job.id %}{% else %}{% url 'job_detail' job.id %}{% endif %}"
+    href="{% url 'job_detail' job.id %}"
     class="text-decoration-none mb-3"
 >
     <div class="card">
