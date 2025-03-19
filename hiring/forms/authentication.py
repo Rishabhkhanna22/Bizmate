@@ -18,7 +18,7 @@ class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
 
     class Meta:
         model = Employer
-        fields = ['is_manager']
+        fields = ['is_manager', 'company_name']
 
     def clean_str_company(self):
         company_name = self.cleaned_data.get('str_company', '').strip()

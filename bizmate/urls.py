@@ -35,7 +35,6 @@ urlpatterns = [
     path('notifications/', views.notifications, name='notifications'),
     path('notifications/mark_read/<int:notification_id>/', views.change_notification_to_read, name='change_notification_to_read'),
 
-    path('invite_job_for_jobseeker/<int:jobseeker_id>/', views.invite_job_for_jobseeker, name='invite_job_for_jobseeker'),
     path('send_job_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
 
     path('create_job/',views.JobCreateView.as_view(), name='create_job'),

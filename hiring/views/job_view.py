@@ -297,3 +297,14 @@ def view_applicants(request):
         job_posting__created_by=request.user
     ).select_related('job_posting', 'jobseeker', 'jobseeker__user')
     return render(request, 'view_applicants.html', {'applications': applications})
+
+@login_required
+def applications(request):
+    jobseeker = getattr(request.user, 'jobseeker', None) if request.user.is_authenticated else None
+    applications = Application.objects.filter(jobseeker=jobseeker).select_related('job_post') if jobseeker else Application.objects.none()
+
+    status_filter = request.GET.get('status', None)
+    sort_order = request.GET.get('sort', 'newest')
+    applications = applications.filter(status=status_filter) if status_filter else applications
+    applications = applications.order_by('-applied_at') if sort_order == 'newest' else applications.order_by('applied_at')
+    return render(request, 'applications.html', {'applications': applications})
