@@ -50,7 +50,7 @@ class RatingFormViewTestCase(TestCase):
         expected_redirect_url = reverse('dashboard')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
     
-    def test_get_edit_job_as_admin_user(self):
+    def test_get_rating_form_as_admin_user(self):
         self.client.logout()
         self.client.login(username="@admin", password='Password123')
 
