@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.contrib.auth.models import User
 from django.contrib.messages import get_messages
 
-from hiring.models import Employer, Jobseeker, JobPosting
+from hiring.models import Employer, Jobseeker, JobPosting, Rating
 
 class DeleteViewTestCase(TestCase):
     """Delete instance of model view"""
@@ -56,6 +56,25 @@ class DeleteViewTestCase(TestCase):
         messages = list(get_messages(response.wsgi_request))
         self.assertEqual(len(messages), 1)
         self.assertEqual(str(messages[0]), 'employer successfully deleted')
+    
+    def test_delete_rating_instance(self):
+        Rating.objects.create(jobseeker=Jobseeker.objects.first(), company=Employer.objects.first().company_name, value=5)
+        Rating.objects.create(jobseeker=Jobseeker.objects.first(), company=Employer.objects.last().company_name, value=3)
+        self.url = reverse('delete', args=['rating', Rating.objects.first().id])
+
+        ratings_before_count = Rating.objects.count()
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, '/admin_dashboard')
+
+        ratings_after_count = Rating.objects.count()
+
+        self.assertEqual(ratings_before_count, ratings_after_count+1)
+
+        messages = list(get_messages(response.wsgi_request))
+        self.assertEqual(len(messages), 1)
+        self.assertEqual(str(messages[0]), 'rating successfully deleted')
 
     def test_delete_job_posting_instance(self):
         self.url = reverse('delete', args=['job_posting', JobPosting.objects.first().id])
@@ -109,6 +128,18 @@ class DeleteViewTestCase(TestCase):
 
         self.assertEqual(users_before_count, users_after_count)
         self.assertEqual(employers_before_count, employers_after_count)
+    
+    def test_delete_non_existent_rating_instance_invalid(self):
+        self.url = reverse('delete', args=['rating', 9999])
+
+        ratings_before_count = Rating.objects.count()
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 404)
+
+        ratings_after_count = Rating.objects.count()
+
+        self.assertEqual(ratings_before_count, ratings_after_count)
     
     def test_delete_non_existent_job_posting_instance_invalid(self):
         self.url = reverse('delete', args=['job_posting', 9999])

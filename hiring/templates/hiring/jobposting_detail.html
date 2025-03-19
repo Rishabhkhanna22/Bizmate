@@ -6,7 +6,7 @@
     <div class="card">
         <div class="card-body">
             <h2 class="card-title mb-4">{{ object.title }}</h2>
-            <p class="card-text"><strong>Company:</strong> {{ object.company.name }}</p>
+            <p class="card-text"><strong>Company:</strong> <a href="{% url 'company_detail' object.company.id %}">{{ object.company.name }}</a></p>
             <p class="card-text"><strong>Posted by:</strong> <a href="{% url 'employer_detail' object.created_by.employer.id %}">{{ object.created_by.employer.full_name }}</a></p>
             <p class="card-text"><strong>Sector:</strong> {{ object.sector.get_name_display }}</p>
             <p class="card-text"><i class="bi bi-geo-alt"></i> {{ object.location }}</p>

@@ -41,7 +41,7 @@ urlpatterns = [
     path('jobs/<int:job_id>/apply/', views.apply_for_job, name='apply_for_job'),
     path('view_applicants/', views.view_applicants, name='view_applicants'),
 
-    path("jobrecommendations/", views.job_recommendations, name="job_recommendations"),
+    path("job_recommendations/", views.job_recommendations, name="job_recommendations"),
     path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
     path('jobseeker_recommendations/', views.jobseeker_recommendations, name='jobseeker_recommendations'),
 
@@ -54,6 +54,9 @@ urlpatterns = [
     path('employers/', views.EmployerListView.as_view(), name='employer_list'),
     path('remove_employer/<int:employer_id>/', views.remove_employer, name='remove_employer'),
     path('employer/<int:pk>/', views.EmployerDetailView.as_view(), name='employer_detail'),
+
+    path('companies/', views.CompanyListView.as_view(), name='company_list'),
+    path('company/<int:pk>/', views.CompanyDetailView.as_view(), name='company_detail'),
 
     path('employer/saved/', views.SavedJobseekerListView.as_view(), name='saved_jobseekers'),
     path('employer/save/<int:jobseeker_id>/', views.SaveJobseekerView.as_view(), name='save_jobseeker'),
