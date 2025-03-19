@@ -14,7 +14,7 @@ from hiring.forms import SearchJobseekerForm, JobseekerProfileForm, CreateJobFor
 from hiring.models import Jobseeker, Employer, JobPosting, Application, Favourite, Company
 from hiring.helpers import (
     redirect_if_user_not_employer, redirect_if_user_not_jobseeker, redirect_if_user_is_jobseeker,
-    UserIsJobseekerMixin, UserIsNotJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin, UserRoleMixin
+    UserIsAuthenticatedMixin, UserIsJobseekerMixin, UserIsNotJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin,
 )
 
 
@@ -201,7 +201,7 @@ class EmployerJobPostingListView(UserIsEmployerMixin, JobPostingListView):
         return context
 
 
-class JobPostingDetailView(UserIsNotEmployerMixin, DetailView):
+class JobPostingDetailView(DetailView):
     model = JobPosting
 
 

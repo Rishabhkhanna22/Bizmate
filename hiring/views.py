@@ -1,7 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q, Value as V, Count, Sum, Max
 from django.db.models.functions import Concat
 from django.http import FileResponse, HttpResponse, HttpResponseForbidden
@@ -24,7 +23,7 @@ from hiring.models import (
 from hiring.helpers import (
     _signup,
     redirect_if_user_logged_in, redirect_if_user_not_employer, redirect_if_user_not_jobseeker, redirect_if_user_not_admin, redirect_if_user_is_jobseeker,
-    UserIsJobseekerMixin, UserIsNotJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin, UserRoleMixin,
+    UserIsJobseekerMixin, UserIsNotJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin, UserIsAuthenticatedMixin,
     parse_cv,
     recommend_employers, recommend_jobs, recommend_jobseekers
 )
@@ -550,10 +549,10 @@ class RatingFormView(UserIsJobseekerMixin, FormView):
         
         return form_kwargs
 
-class RatingDetailView(UserRoleMixin, DetailView):
+class RatingDetailView(UserIsAuthenticatedMixin, DetailView):
     queryset = Rating.objects.all()
 
-class RatingListView(UserRoleMixin, ListView):
+class RatingListView(UserIsAuthenticatedMixin, ListView):
     model = Rating
     paginate_by = 25
     #template_name = ''

@@ -7,7 +7,7 @@ from django.contrib.auth.mixins import UserPassesTestMixin
 from hiring.models import Employer, Jobseeker
 
 
-class UserRoleMixin(UserPassesTestMixin):
+class UserIsAuthenticatedMixin(UserPassesTestMixin):
     """Class for handling users accessing pages they don't have permissions for."""
     def test_func(self):
         return self.request.user.is_authenticated
@@ -21,30 +21,30 @@ class UserRoleMixin(UserPassesTestMixin):
         return redirect_to_login(self.request.get_full_path())
 
 
-class UserIsEmployerMixin(UserRoleMixin):
+class UserIsEmployerMixin(UserIsAuthenticatedMixin):
     """Class for restricting CBVs to only employers."""
     def test_func(self):
         return super().test_func() and hasattr(self.request.user, "employer")
 
 
-class UserIsNotEmployerMixin(UserRoleMixin):
+class UserIsNotEmployerMixin(UserIsAuthenticatedMixin):
     """Class for restricting CBVs to only non employers (not including unauthenticated users)."""
     def test_func(self):
         return super().test_func() and not hasattr(self.request.user, "employer")
 
 
-class UserIsJobseekerMixin(UserRoleMixin):
+class UserIsJobseekerMixin(UserIsAuthenticatedMixin):
     """Class for restricting CBVs to only job seekers."""
     def test_func(self):
         return super().test_func() and hasattr(self.request.user, "jobseeker")
 
 
-class UserIsNotJobseekerMixin(UserRoleMixin):
+class UserIsNotJobseekerMixin(UserIsAuthenticatedMixin):
     """Class for restricting CBVs to only non job seekers (not including unauthenticated users)."""
     def test_func(self):
         return super().test_func() and not hasattr(self.request.user, "jobseeker")
 
-class UserIsAdminMixin(UserRoleMixin):
+class UserIsAdminMixin(UserIsAuthenticatedMixin):
     """Class for restricting CBVs to only admin users."""
     def test_func(self):
         return super().test_func() and self.request.user.is_staff
