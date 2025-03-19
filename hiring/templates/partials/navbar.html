@@ -28,105 +28,32 @@
                         <a class="nav-link" href="{% url 'search_jobseeker' %}">Search</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'posts' %}">Jobs</a>
+                        <a class="nav-link" href="{% url 'job_postings' %}">Jobs</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'saved_jobseekers' %}">Saved</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-primary" href="{% url 'post' %}">Post</a>
+                        <a class="nav-link text-primary" href="">Post</a>
                     </li>
                 {% endif %}
             {% endif %}
         </ul>
-        <ul class="navbar-nav mb-2 mb-lg-0">
-            {% if user.is_authenticated %}
-                <li>
-                    <a class="nav-link" href="">
-                        <i class="bi bi-bell"></i>
-                    </a>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
-                        {% if user.jobseeker %}
-                            {{ user.first_name }}
-                        {% elif user.employer %}
-                            {{ user.employer.company_name }}
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'create_job' %}">
-                                    <i class="bi bi-plus-square d-lg-none"></i>&ensp;Post a Job
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'list_employer_jobs' %}">
-                                    <i class="bi bi-list-ul d-lg-none"></i>&ensp;My Jobs
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'view_applicants' %}">
-                                    <i class="bi bi-person-plus-fill d-lg-none"></i>&ensp;My Applicants
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'search_jobseeker' %}">
-                                    <i class="bi bi-person-lines-fill d-lg-none"></i>&ensp;Jobseekers
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="#">
-                                    <i class="bi bi-star d-lg-none"></i>&ensp;Jobseeker Recommendations
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'saved_jobseekers' %}">
-                                    <i class="bi bi-bookmark d-lg-none"></i>&ensp;Saved Jobseekers
-                                </a>
-                            </li>
-                        {% elif user.is_staff %}
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'search_jobseeker' %}">
-                                    <i class="bi bi-person-lines-fill d-lg-none"></i>&ensp;Jobseekers
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'job_postings' %}">
-                                    <i class="bi bi-list-ul d-lg-none"></i>&ensp;Job Postings
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'employer_list' %}">
-                                    <i class="bi bi-person-circle d-lg-none"></i>&ensp;Employers
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'admin_list' %}">
-                                    <i class="bi bi-person-badge-fill d-lg-none"></i>&ensp;Admins
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'activity_log' %}">
-                                    <i class="bi bi-clock-history d-lg-none"></i>&ensp;History
-                                </a>
-                            </li>
-                        {% endif %}
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li>
-                            <a class="dropdown-item" href="{% url 'profile' %}">Profile</a>
-                        </li>
-                        <li>
-                            <form method="post" action="{% url 'sign_out' %}">
-                                {% csrf_token %}
-                                <button type="submit" class="dropdown-item">Sign out</button>
-                            </form>
-                        </li>
-                    </ul>
-                </li>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li>
+                <a class="dropdown-item" href="{% url 'profile' %}">Profile</a>
+            </li>
+            <li>
+                <form method="post" action="{% url 'sign_out' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-item">Sign out</button>
+                </form>
+            </li>
+        </ul>
             {% else %}
                 <li class="nav-item">
                     <a class="nav-link" href="{% url 'sign_in' %}">Sign in</a>
                 </li>
             {% endif %}
-        </ul>
     </div>
 </nav>

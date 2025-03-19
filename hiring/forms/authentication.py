@@ -11,46 +11,63 @@ class UserSignUpForm(forms.Form):
         user = User.objects.create_user(username=self.cleaned_data['username'], password=self.cleaned_data['password'])
         return user
 
+# Company sign-up form
+class CompanySignUpForm(UserSignUpForm, forms.ModelForm):
+    str_company = forms.CharField(max_length=100, label="Company Name")
+    
+    class Meta:
+        model = Employer
+        fields = []
+        
+    def clean_str_company(self):
+        company_name = self.cleaned_data.get('str_company', '').strip()
+        if not company_name:
+            raise forms.ValidationError("Company name cannot be empty.")
+        if Company.objects.filter(name=company_name).exists():
+            raise forms.ValidationError("Company already exists.")
+        return company_name
+        
+    def save(self, commit=True):
+        user = super().save()
+        company_name = self.cleaned_data['str_company'].strip()
+        company = Company.objects.create(name=company_name, description='/')
+        employer = Employer(user=user, company_name=company, about='/', is_manager=True)
+        if commit: 
+            employer.save()
+        return employer
+
 # Employer sign-up form
 class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
-    str_company = forms.CharField(max_length=100)
-    access_token = forms.CharField(max_length=100, required=False)
+    str_company = forms.CharField(max_length=100, label="Company Name")
+    access_token = forms.CharField(max_length=100, label="Company Access Token")
 
     class Meta:
         model = Employer
-        fields = ['is_manager', 'company_name']
-
+        fields = []
+        
     def clean_str_company(self):
         company_name = self.cleaned_data.get('str_company', '').strip()
-        is_manager = self.cleaned_data.get('is_manager', False)
         if not company_name:
             raise forms.ValidationError("Company name cannot be empty.")
-        elif not is_manager and not Company.objects.filter(name=company_name).exists():
+        if not Company.objects.filter(name=company_name).exists():
             raise forms.ValidationError("Company does not exist.")
-        elif is_manager and Company.objects.filter(name=company_name).exists():
-            raise forms.ValidationError("Company already exists.")
         return company_name
-
+        
     def clean_access_token(self):
         token = self.cleaned_data.get('access_token', '')
-        is_manager = self.cleaned_data.get('is_manager', False)
-        if not is_manager and not token:
+        if not token:
             raise forms.ValidationError("Access token cannot be empty.")
-        elif not is_manager:
-            company_name = self.cleaned_data.get('str_company', '').strip()
-            if not Company.objects.filter(name=company_name, access_token=token).exists():
-                raise forms.ValidationError("Invalid access token.")
+        
+        company_name = self.cleaned_data.get('str_company', '').strip()
+        if company_name and not Company.objects.filter(name=company_name, access_token=token).exists():
+            raise forms.ValidationError("Invalid access token for this company.")
         return token
-
+        
     def save(self, commit=True):
         user = super().save()
-        fullname = self.cleaned_data['fullname'].strip()
-        user.first_name, user.last_name = fullname.split(' ', 1)
         company_name = self.cleaned_data['str_company'].strip()
-        company, created = Company.objects.get_or_create(name=company_name, defaults={'description': '/'})
-        employer = Employer(user=user, company_name=company, about='/')
-        if self.cleaned_data['is_manager']:
-            employer.is_manager = True
+        company = Company.objects.get(name=company_name)
+        employer = Employer(user=user, company_name=company, about='/', is_manager=False)
         if commit:
             employer.save()
         return employer

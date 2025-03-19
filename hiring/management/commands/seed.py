@@ -15,7 +15,7 @@ from django.contrib.auth.models import User
 
 from hiring.models import (
     Jobseeker, Employer, Company, Rating, JobPosting, Application, Favourite,
-    Sector, Availability, Location, Education, Notification, AdminActivityLog,
+    Sector, Availabilities, Location, Education, Notification, AdminActivityLog,
 )
 
 
@@ -42,7 +42,7 @@ class Command(BaseCommand):
     # Use // 2 to calculate some constants since it would be unusual if
     #     e.g. a job seeker favourited all job postings
     MAX_SAVED_JOBSEEKERS_PER_EMPLOYER = min(50, JOBSEEKER_COUNT // 2)
-    MAX_AVAILABILITIES_PER_JOB_POSTING = min(3, len(Availability.AvailabilityChoices.choices))
+    MAX_AVAILABILITIES_PER_JOB_POSTING = min(3, len(Availabilities.AvailabilitiesChoices.choices))
     TOTAL_JOB_POSTINGS = COMPANY_COUNT * JOB_POSTINGS_PER_COMPANY
     MAX_FAVOURITES_PER_JOBSEEKER = min(250, TOTAL_JOB_POSTINGS // 2)
     MAX_INVITATIONS_PER_JOBSEEKER = min(100, TOTAL_JOB_POSTINGS // 2)
@@ -119,9 +119,9 @@ class Command(BaseCommand):
         management.call_command(loaddata.Command(), os.path.join("data", "fixtures.json"))
 
     def get_preferences(self):
-        """Get Sector, Availability, Location, Education objects."""
+        """Get Sector, Availabilities, Location, Education objects."""
         self.sectors = Sector.objects.all()
-        self.availabilities = Availability.objects.all()
+        self.availabilities = Availabilities.objects.all()
         self.locations = Location.objects.all()
         self.educations = Education.objects.all()
         self.education_levels = {ed.level: ed for ed in self.educations}
@@ -146,7 +146,7 @@ class Command(BaseCommand):
                 j = Jobseeker(
                     user=user,
                     sector=random.choice(self.sectors),
-                    availability=random.choice(self.availabilities),
+                    availabilities=random.choice(self.availabilities),
                     location=random.choice(self.locations),
                     education=random.choice(self.educations),
                     experience="Teamwork, Communication",
@@ -263,18 +263,18 @@ class Command(BaseCommand):
         """Add availabilities to job postings. Update all many-to-many fields at same time."""
         # Get job postings to update (all except fixtures)
         job_postings = JobPosting.objects.exclude(company_id=1)
-        availability_ids = [a.id for a in self.availabilities]
-        # Get through model (intermediary table between JobPosting and Availability)
+        availabilities_ids = [a.id for a in self.availabilities]
+        # Get through model (intermediary table between JobPosting and Availabilities)
         Relationship = JobPosting.availabilities.through
         relationships_to_create = []
         # Set job availabilities
         for i, job_posting in enumerate(job_postings, start=1):
             print(f"Generating availabilities for job posting {i}/{len(job_postings)}", end="\r")
             # Set random availabilities for job posting
-            availability_ids_to_add = random.sample(availability_ids, random.randint(1, self.MAX_AVAILABILITIES_PER_JOB_POSTING))
+            availabilities_ids_to_add = random.sample(availabilities_ids, random.randint(1, self.MAX_AVAILABILITIES_PER_JOB_POSTING))
             # Add availabilities
-            for a_id in availability_ids_to_add:
-                r = Relationship(jobposting_id=job_posting.id, availability_id=a_id)
+            for a_id in availabilities_ids_to_add:
+                r = Relationship(jobposting_id=job_posting.id, availabilities_id=a_id)
                 relationships_to_create.append(r)
             clear_line()
         print(f"Inserting job posting availabilities into database...", end="\r")

@@ -40,7 +40,7 @@ def recommend_jobseekers(user, top_n=5):
             "skills": js.skills if js.skills else "",
             "experience": js.experience if js.experience else "",
             "sector": js.sector.name if js.sector else "OT",
-            "availability": js.availability.name if js.availability else "FT",
+            "availabilities": js.availabilities.name if js.availabilities else "FT",
             "location": str(js.location.code) if js.location else "1"
         })
     jobseeker_df = pd.DataFrame(jobseeker_data)
@@ -106,12 +106,12 @@ def recommend_jobseekers(user, top_n=5):
         # Collect saved & invited preferences
         saved_prefs = {
             "sectors": [js.sector.name for js in saved_jobseekers if js.sector],
-            "availabilities": [js.availability.name for js in saved_jobseekers if js.availability],
+            "availabilities": [js.availabilities.name for js in saved_jobseekers if js.availabilities],
             "locations": [str(js.location.code) for js in saved_jobseekers if js.location],
         }
         invited_prefs = {
             "sectors": [js.sector.name for js in invited_jobseekers if js.sector],
-            "availabilities": [js.availability.name for js in invited_jobseekers if js.availability],
+            "availabilities": [js.availabilities.name for js in invited_jobseekers if js.availabilities],
             "locations": [str(js.location.code) for js in invited_jobseekers if js.location],
         }
 
@@ -121,14 +121,14 @@ def recommend_jobseekers(user, top_n=5):
             # Saved
             if row["sector"] in saved_prefs["sectors"]:
                 score_saved += 1
-            if row["availability"] in saved_prefs["availabilities"]:
+            if row["availabilities"] in saved_prefs["availabilities"]:
                 score_saved += 1
             if row["location"] in saved_prefs["locations"]:
                 score_saved += 1
             # Invited
             if row["sector"] in invited_prefs["sectors"]:
                 score_invited += 1
-            if row["availability"] in invited_prefs["availabilities"]:
+            if row["availabilities"] in invited_prefs["availabilities"]:
                 score_invited += 1
             if row["location"] in invited_prefs["locations"]:
                 score_invited += 1

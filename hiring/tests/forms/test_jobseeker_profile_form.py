@@ -2,7 +2,7 @@ from django.test import TestCase
 from django import forms
 
 from hiring.forms import JobseekerProfileForm
-from hiring.models import Education, Availability, Sector, Location
+from hiring.models import Education, Availabilities, Sector, Location
 
 class JobseekerProfileFormTestCase(TestCase):
 
@@ -13,14 +13,14 @@ class JobseekerProfileFormTestCase(TestCase):
     def setUp(self):
         self.education = Education.objects.get_or_create(level=6)[0]
         self.sector = Sector.objects.get_or_create(name="FI")[0]
-        self.availability = Availability.objects.get_or_create(name="FT")[0]
+        self.availabilities = Availabilities.objects.get_or_create(name="FT")[0]
         self.location = Location.objects.get_or_create(code=8)[0]
 
         self.form_data = {
             "profile_picture": None,
             "education": self.education,
             "sector": self.sector,
-            "availability": self.availability,
+            "availabilities": self.availabilities,
             "location": self.location,
             "experience": "NotApple Software Developer",
             "skills": "Python, Django",
@@ -49,8 +49,8 @@ class JobseekerProfileFormTestCase(TestCase):
         self.assertTrue(isinstance(form.fields['education'], forms.ModelChoiceField))
         self.assertIn("sector", form.fields)
         self.assertTrue(isinstance(form.fields['sector'], forms.ModelChoiceField))
-        self.assertIn("availability", form.fields)
-        self.assertTrue(isinstance(form.fields['availability'], forms.ModelChoiceField))
+        self.assertIn("availabilities", form.fields)
+        self.assertTrue(isinstance(form.fields['availabilities'], forms.ModelChoiceField))
         self.assertIn("location", form.fields)
         self.assertTrue(isinstance(form.fields['location'], forms.ModelChoiceField))
         self.assertIn("skills", form.fields)
@@ -70,8 +70,8 @@ class JobseekerProfileFormTestCase(TestCase):
     def test_invalid_sector_is_invalid(self):
         self.assertFieldInvalid(field='sector', value=9999)
 
-    def test_invalid_availability_is_invalid(self):
-        self.assertFieldInvalid(field='availability', value=9999)
+    def test_invalid_availabilities_is_invalid(self):
+        self.assertFieldInvalid(field='availabilities', value=9999)
 
     def test_invalid_location_is_invalid(self):
         self.assertFieldInvalid(field='location', value=9999)
@@ -82,8 +82,8 @@ class JobseekerProfileFormTestCase(TestCase):
     def test_null_sector_is_valid(self):
         self.assertFieldValid(field='sector', value=None)
 
-    def test_null_availability_is_valid(self):
-        self.assertFieldValid(field='availability', value=None)
+    def test_null_availabilities_is_valid(self):
+        self.assertFieldValid(field='availabilities', value=None)
 
     def test_null_location_is_valid(self):
         self.assertFieldValid(field='location', value=None)
@@ -100,8 +100,8 @@ class JobseekerProfileFormTestCase(TestCase):
     def test_blank_sector_is_valid(self):
         self.assertFieldValid(field='sector', value='')
 
-    def test_blank_availability_is_valid(self):
-        self.assertFieldValid(field='availability', value='')
+    def test_blank_availabilities_is_valid(self):
+        self.assertFieldValid(field='availabilities', value='')
 
     def test_blank_location_is_valid(self):
         self.assertFieldValid(field='location', value='')

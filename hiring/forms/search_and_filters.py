@@ -1,7 +1,7 @@
 from django import forms
 from django.db.models import Q
 
-from hiring.models import Jobseeker, Sector, Availability, Location, Education, Application
+from hiring.models import Jobseeker, Sector, Availabilities, Location, Education, Application
 
 
 class SearchJobseekerForm(forms.Form):
@@ -23,9 +23,9 @@ class SearchJobseekerForm(forms.Form):
         empty_label="Any",
         required=False
     )
-    availability = forms.ModelChoiceField(
-        queryset=Availability.objects.all(),
-        label="Availability",
+    availabilities = forms.ModelChoiceField(
+        queryset=Availabilities.objects.all(),
+        label="Availabilities",
         empty_label="Any",
         required=False
     )
@@ -39,7 +39,7 @@ class SearchJobseekerForm(forms.Form):
         label="Sort By",
         choices=[
             ("name", "Name (A-Z)"),
-            ("availability", "Availability"),
+            ("availabilities", "Availabilities"),
         ],
         required=False,
     )
@@ -49,10 +49,10 @@ class FilterJobPostingsForm(forms.Form):
     """Form for filtering and sorting job postings in JobPostingListView."""
 
     sector = forms.ModelChoiceField(queryset=Sector.objects.all(), empty_label="Any", required=False)
-    availability__in = forms.ModelMultipleChoiceField(
-        queryset=Availability.objects.all(),
+    availabilities__in = forms.ModelMultipleChoiceField(
+        queryset=Availabilities.objects.all(),
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
-        label="Availability",
+        label="Availabilities",
         required=False,
     )
     location = forms.ModelChoiceField(queryset=Location.objects.all(), empty_label="Any", required=False)
@@ -81,9 +81,9 @@ class FilterJobPostingsForm(forms.Form):
         super().clean()
         # Remove sort
         self.cleaned_data.pop("sort")
-        # Remove availability if empty
-        if (av := self.cleaned_data.get("availability__in")) is not None and not av.exists():
-            self.cleaned_data.pop("availability__in")
+        # Remove availabilities if empty
+        if (av := self.cleaned_data.get("availabilities__in")) is not None and not av.exists():
+            self.cleaned_data.pop("availabilities__in")
         # Remove filters with empty values (recheck this if adding CharField to this form)
         self.cleaned_data = {k: v for k, v in self.cleaned_data.items() if v is not None}
         # Show form error if min salary > max salary

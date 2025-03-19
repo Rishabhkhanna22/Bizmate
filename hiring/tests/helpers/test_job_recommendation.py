@@ -17,8 +17,8 @@ class JobRecommendationTests(TestCase):
         jobseeker.experience = "Backend Developer"
         jobseeker.sector = MagicMock(name="sector")
         jobseeker.sector.name = "TE"
-        jobseeker.availability = MagicMock(name="availability")
-        jobseeker.availability.name = "FT"
+        jobseeker.availabilities = MagicMock(name="availabilities")
+        jobseeker.availabilities.name = "FT"
         jobseeker.location = MagicMock()
         jobseeker.location.code = 8
         jobseeker.education = MagicMock()
@@ -32,7 +32,7 @@ class JobRecommendationTests(TestCase):
         job.title = "Software Engineer"
         job.description = "Develop backend services using Python"
         job.sector = jobseeker.sector
-        job.availabilities.all.return_value = [jobseeker.availability]
+        job.availabilities.all.return_value = [jobseeker.availabilities]
         job.availabilities.exists.return_value = True
         job.location = jobseeker.location
         job.company = MagicMock()
@@ -73,7 +73,7 @@ class JobRecommendationTests(TestCase):
         jobseeker.skills = None
         jobseeker.experience = None
         jobseeker.sector = None
-        jobseeker.availability = None
+        jobseeker.availabilities = None
         jobseeker.location = None
         jobseeker.education = None
 

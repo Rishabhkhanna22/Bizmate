@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.contrib.auth.models import User
 
 
-from hiring.models import Jobseeker, Employer, Availability, Location
+from hiring.models import Jobseeker, Employer, Availabilities, Location
 
 class SearchJobseekerViewTestCase(TestCase):
     fixtures = [
@@ -15,8 +15,8 @@ class SearchJobseekerViewTestCase(TestCase):
         self.employer_user = User.objects.create_user(username="employer", password="password")
         self.employer = Employer.objects.first()
 
-        self.full_time = Availability.objects.get(name="FT")
-        self.part_time = Availability.objects.get(name="PT")
+        self.full_time = Availabilities.objects.get(name="FT")
+        self.part_time = Availabilities.objects.get(name="PT")
         self.london = Location.objects.get(code=8)
         self.remote = Location.objects.get(code=1)
 
@@ -24,7 +24,7 @@ class SearchJobseekerViewTestCase(TestCase):
         self.jobseeker1 = Jobseeker.objects.first()
         Jobseeker.objects.filter(pk=1).update(
             location=self.london,
-            availability=self.full_time,
+            availabilities=self.full_time,
             skills="Python, Java",
             experience="NotApple"
         )
@@ -32,7 +32,7 @@ class SearchJobseekerViewTestCase(TestCase):
         self.jobseeker2 = Jobseeker.objects.get(pk=2)
         Jobseeker.objects.filter(pk=2).update(
             location=self.remote,
-            availability=self.part_time
+            availabilities=self.part_time
         )
 
         self.url = reverse("search_jobseeker")
@@ -109,8 +109,8 @@ class SearchJobseekerViewTestCase(TestCase):
         self.assertNotContains(response, "The Don")
         self.assertTemplateUsed(response, "hiring/jobseeker_list.html")
 
-    def test_search_jobseeker_filters_by_availability(self):
-        response = self.client.get(self.url, {"availability": self.full_time.id})
+    def test_search_jobseeker_filters_by_availabilities(self):
+        response = self.client.get(self.url, {"availabilities": self.full_time.id})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Bob Smith")
         self.assertNotContains(response, "The Don")
@@ -130,8 +130,8 @@ class SearchJobseekerViewTestCase(TestCase):
         self.assertEqual(jobseeker_names, ["Bob", "The"])
         self.assertTemplateUsed(response, "hiring/jobseeker_list.html")
     
-    def test_search_jobseeker_sort_by_availability(self):
-        response = self.client.get(self.url, {"sort_by": "availability"})
+    def test_search_jobseeker_sort_by_availabilities(self):
+        response = self.client.get(self.url, {"sort_by": "availabilities"})
         self.assertEqual(response.status_code, 200)
         jobseeker_names = [jobseeker.user.first_name for jobseeker in response.context["jobseekers"]]
         self.assertEqual(jobseeker_names, ["The", "Bob"])
@@ -150,8 +150,8 @@ class SearchJobseekerViewTestCase(TestCase):
         self.assertContains(response, "Bob Smith")
         self.assertTemplateUsed(response, "hiring/jobseeker_list.html")
     
-    def test_search_jobseeker_filters_by_empty_availability(self):
-        response = self.client.get(self.url, {"availability": ""})
+    def test_search_jobseeker_filters_by_empty_availabilities(self):
+        response = self.client.get(self.url, {"availabilities": ""})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Bob Smith")
         self.assertContains(response, "The Don")

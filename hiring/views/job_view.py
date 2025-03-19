@@ -122,7 +122,7 @@ class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
         if self.request.GET.get("sort_by") == "name":
             return ("user__first_name", "user__last_name")
         else:
-            return ("-availability",)
+            return ("-availabilities",)
 
     def get_queryset(self):
         queryset = super().get_queryset()

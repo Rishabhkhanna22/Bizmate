@@ -21,7 +21,7 @@ class Jobseeker(BaseUser):
     """Jobseeker model inheriting from BaseUser."""
 
     sector = models.ForeignKey("Sector", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Preferred Sector")
-    availability = models.ForeignKey("Availability", on_delete=models.SET_NULL, null=True, blank=True)
+    availabilities = models.ForeignKey("Availabilities", on_delete=models.SET_NULL, null=True, blank=True)
     location = models.ForeignKey("Location", on_delete=models.SET_NULL, null=True, blank=True)
     education = models.ForeignKey("Education", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Education Level")
     experience = models.TextField(blank=True)

@@ -19,7 +19,7 @@ class ApplyForJobTestCase(TestCase):
         self.form_input = {
             'education': 1,
             'sector': 1,
-            'availability': 1,
+            'availabilities': 1,
             'location': 1,
             'skills': "",
             'experience': ""

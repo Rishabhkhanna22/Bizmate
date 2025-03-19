@@ -22,7 +22,7 @@ class CreateJobTestCase(TestCase):
             "description": "Work in our company to earn money and do a job.",
             "salary": "30000",
             "sector": 1,
-            "availability": [1, 2],
+            "availabilities": [1, 2],
             "location": 8,
         }
 

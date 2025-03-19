@@ -148,7 +148,7 @@ class SearchJobseekerViewTestCase(TestCase):
         self.employer = Employer.objects.create(user=self.employer_user, company_name="Tech Corp")
 
         self.jobseeker1 = User.objects.create_user(username="john_doe", password="password")
-        self.jobseeker_profile1 = Jobseeker.objects.create(user=self.jobseeker1, first_name="John", last_name="Doe", skills="Python", experience_level="senior", location="London", availability="full-time")
+        self.jobseeker_profile1 = Jobseeker.objects.create(user=self.jobseeker1, first_name="John", last_name="Doe", skills="Python", experience_level="senior", location="London", availabilities="full-time")
 
         self.jobseeker2 = User.objects.create_user(username="jane_smith", password="password")
         self.jobseeker_profile2 = Jobseeker.objects.create(user=self.jobseeker2, first_name="Jane", last_name="Smith")
@@ -221,9 +221,9 @@ class SearchJobseekerViewTestCase(TestCase):
         self.assertContains(response, "John Doe")
         self.assertNotContains(response, "Jane Smith")
 
-    def test_search_jobseeker_filters_by_availability(self):
+    def test_search_jobseeker_filters_by_availabilities(self):
         self.client.login(username="employer", password="password")
-        response = self.client.get(self.url, {"availability": "full-time"})
+        response = self.client.get(self.url, {"availabilities": "full-time"})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "John Doe")
         self.assertNotContains(response, "Jane Smith")
@@ -263,7 +263,7 @@ class SearchJobseekerFormTest(TestCase):
             "q": "John Doe",
             "skills": "Python, Django",
             "experience_level": "mid",
-            "availability": "full-time",
+            "availabilities": "full-time",
             "location": "London",
             "sort_by": "name",
         }
@@ -289,8 +289,8 @@ class SearchJobseekerFormTest(TestCase):
         form = SearchJobseekerForm(data=form_data)
         self.assertTrue(form.is_valid())
 
-    def test_form_valid_with_only_availability(self):
-        form_data = {"availability": "part-time"}
+    def test_form_valid_with_only_availabilities(self):
+        form_data = {"availabilities": "part-time"}
         form = SearchJobseekerForm(data=form_data)
         self.assertTrue(form.is_valid())
 
@@ -309,8 +309,8 @@ class SearchJobseekerFormTest(TestCase):
         form = SearchJobseekerForm(data=form_data)
         self.assertFalse(form.is_valid())
 
-    def test_form_invalid_with_invalid_availability(self):
-        form_data = {"availability": "contract"}
+    def test_form_invalid_with_invalid_availabilities(self):
+        form_data = {"availabilities": "contract"}
         form = SearchJobseekerForm(data=form_data)
         self.assertFalse(form.is_valid())
 
@@ -337,7 +337,7 @@ class SendInviteViewTests(TestCase):
             skills="Java",
             experience_level="senior",
             location="London",
-            availability="full-time"
+            availabilities="full-time"
         )
 
         self.url = reverse('send_invite', args=[self.jobseeker.id])

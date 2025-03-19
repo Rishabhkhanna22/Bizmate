@@ -53,7 +53,7 @@ class JobPostingListViewTestCase(TestCase):
         self.assertContains(response, "Meta - Software Engineer")
         self.assertNotContains(response, "Doe Company - Worker")
 
-    def test_job_postings_availability_filter(self):
+    def test_job_postings_availabilities_filter(self):
         response = self.client.get(f"{self.url}?availabilities__in=1")
         self.assertContains(response, "Meta - Software Engineer")
         self.assertNotContains(response, "Doe Company - Worker")

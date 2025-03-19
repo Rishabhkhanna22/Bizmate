@@ -12,6 +12,7 @@ urlpatterns = [
     path('', views.landing, name='landing'),
     path('hire/', views.hire, name='hire'),
 
+    path('company/register', views.register_company, name='register_company'),
     path('employer/register', views.register_employer, name='register_employer'),
     path('jobseeker/register', views.register_jobseeker, name='register_jobseeker'),
     

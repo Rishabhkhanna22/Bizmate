@@ -14,7 +14,7 @@
                     <th>Skills</th>
                     <th>Experience</th>
                     <th>Sector</th>
-                    <th>Availability</th>
+                    <th>Availabilities</th>
                     <th>Location</th>
                 </tr>
             </thead>
@@ -25,7 +25,7 @@
                         <td>{{ jobseeker.skills|default:"N/A" }}</td>
                         <td>{{ jobseeker.experience|default:"N/A" }}</td>
                         <td>{{ jobseeker.sector.name|default:"N/A" }}</td>
-                        <td>{{ jobseeker.availability.name|default:"N/A" }}</td>
+                        <td>{{ jobseeker.availabilities.name|default:"N/A" }}</td>
                         <td>{{ jobseeker.location.code|default:"N/A" }}</td>
                     </tr>
                 {% endfor %}

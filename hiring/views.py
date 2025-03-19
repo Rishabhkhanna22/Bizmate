@@ -17,7 +17,7 @@ from hiring.forms import (
 )
 from hiring.models import (
     Jobseeker, Employer, JobPosting, Application, Favourite,
-    Sector, Availability, Location, Education,
+    Sector, Availabilities, Location, Education,
     Notification, Company, Rating, Message, Conversation
 )
 from hiring.helpers import (
@@ -342,7 +342,7 @@ class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
         if self.request.GET.get("sort_by") == "name":
             return ("user__first_name", "user__last_name")
         else:
-            return ("-availability",)
+            return ("-availabilities",)
 
     def get_queryset(self):
         queryset = super().get_queryset()

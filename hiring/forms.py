@@ -3,7 +3,7 @@ from django import forms
 from django.contrib.auth.models import User
 from django.db.models import Q
 
-from hiring.models import Employer, Jobseeker, JobPosting, Sector, Availability, Location, Education
+from hiring.models import Employer, Jobseeker, JobPosting, Sector, Availabilities, Location, Education
 
 
 # Abstract user sign-up form
@@ -63,7 +63,7 @@ class JobseekerProfileForm(forms.ModelForm):
 
     class Meta:
         model = Jobseeker
-        fields = ['education', 'sector', 'availability', 'location', 'skills', 'experience', 'profile_picture', 'cv_file']
+        fields = ['education', 'sector', 'availabilities', 'location', 'skills', 'experience', 'profile_picture', 'cv_file']
 
 
 class SearchJobseekerForm(forms.Form):
@@ -85,9 +85,9 @@ class SearchJobseekerForm(forms.Form):
         widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "E.g. NotApple"})
     )
 
-    availability = forms.ModelChoiceField(
-        queryset=Availability.objects.all(),
-        label="Availability",
+    availabilities = forms.ModelChoiceField(
+        queryset=Availabilities.objects.all(),
+        label="Availabilities",
         required=False
     )
 
@@ -101,7 +101,7 @@ class SearchJobseekerForm(forms.Form):
         label="Sort By",
         choices=[
             ("name", "Name (A-Z)"),
-            ("availability", "Availability"),
+            ("availabilities", "Availabilities"),
         ],
         required=False,
         widget=forms.Select(attrs={"class": "form-control"})
@@ -116,7 +116,7 @@ class SearchJobseekerForm(forms.Form):
         query = self.cleaned_data.get("q", "").strip()
         skills = self.cleaned_data.get("skills", "").strip()
         experience = self.cleaned_data.get("experience")
-        availability = self.cleaned_data.get("availability")
+        availabilities = self.cleaned_data.get("availabilities")
         location = self.cleaned_data.get("location")
         sort_by = self.cleaned_data.get("sort_by")
 
@@ -141,14 +141,14 @@ class SearchJobseekerForm(forms.Form):
             for experience in experience_list:
                 jobseekers = jobseekers.filter(experience__icontains=experience)
 
-        if availability:
-            jobseekers = jobseekers.filter(availability=availability)
+        if availabilities:
+            jobseekers = jobseekers.filter(availabilities=availabilities)
 
         if location:
             jobseekers = jobseekers.filter(location=location)
 
-        if sort_by == "availability":
-            jobseekers = jobseekers.order_by("-availability")  
+        if sort_by == "availabilities":
+            jobseekers = jobseekers.order_by("-availabilities")  
         elif sort_by == "name":
             jobseekers = jobseekers.order_by("user__first_name", "user__last_name")
 
@@ -165,13 +165,13 @@ class CreateJobForm(forms.ModelForm):
             'description',
             'salary',
             'sector',
-            'availability',
+            'availabilities',
             'location',
             'minimum_criteria',
             'desired_criteria',
         ]
         widgets = {
-            'availability': forms.Select,
+            'availabilities': forms.Select,
         }
 
         #TODO: May need to add validation for correct model instances in many to many relations
@@ -183,8 +183,8 @@ class FilterJobPostingsForm(forms.Form):
     """Form for filtering and sorting job postings in JobPostingsView."""
 
     sector = forms.ModelChoiceField(queryset=Sector.objects.all(), required=False)
-    availability = forms.ModelMultipleChoiceField(
-        queryset=Availability.objects.all(),
+    availabilities = forms.ModelMultipleChoiceField(
+        queryset=Availabilities.objects.all(),
         widget=forms.CheckboxSelectMultiple,
         required=False,
     )

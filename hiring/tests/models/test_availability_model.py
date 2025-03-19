@@ -2,37 +2,37 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.db.utils import IntegrityError
 
-from hiring.models import Availability
+from hiring.models import Availabilities
 
-class AvailabilityTestCase(TestCase):
-    """Tests for Availability model."""
+class AvailabilitiesTestCase(TestCase):
+    """Tests for Availabilities model."""
 
     fixtures = ['hiring/tests/fixtures/preferences.json']
 
     def setUp(self):
-        self.availability = Availability.objects.all()
+        self.availabilities = Availabilities.objects.all()
 
-    def test_valid_availability(self):
-        for availability in self.availability:
+    def test_valid_availabilities(self):
+        for availabilities in self.availabilities:
             try:
-                availability.full_clean()
+                availabilities.full_clean()
             except (ValidationError):
-                self.fail('Test availability should be valid')
+                self.fail('Test availabilities should be valid')
 
-    def test_invalid_availability(self):
-        a = Availability.objects.create(name="AA")
+    def test_invalid_availabilities(self):
+        a = Availabilities.objects.create(name="AA")
         with self.assertRaises(ValidationError):
             a.full_clean()
 
-    def test_availability_default_FT(self):
-        self.availability.delete()
-        a = Availability.objects.create()
+    def test_availabilities_default_FT(self):
+        self.availabilities.delete()
+        a = Availabilities.objects.create()
         self.assertEqual(a.name, "FT")
 
-    def test_availability_to_str(self):
-        a = self.availability.get(name="FT")
-        self.assertEqual(str(a), Availability.AvailabilityChoices("FT").label)
+    def test_availabilities_to_str(self):
+        a = self.availabilities.get(name="FT")
+        self.assertEqual(str(a), Availabilities.AvailabilitiesChoices("FT").label)
 
-    def test_availability_unique(self):
+    def test_availabilities_unique(self):
         with self.assertRaises(IntegrityError):
-            Availability.objects.create(name="FT")
+            Availabilities.objects.create(name="FT")

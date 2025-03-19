@@ -162,7 +162,7 @@ class SendInviteViewTests(TestCase):
             skills="Java",
             experience_level="senior",
             location="London",
-            availability="full-time"
+            availabilities="full-time"
         )
 
         self.url = reverse('send_invite', args=[self.jobseeker.id])

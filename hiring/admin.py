@@ -1,5 +1,5 @@
 from django.contrib import admin
-from hiring.models import JobPosting, Jobseeker, Favourite, Application, Notification, Employer, Sector, Availability, Location, Education, Company, AdminActivityLog
+from hiring.models import JobPosting, Jobseeker, Favourite, Application, Notification, Employer, Sector, Availabilities, Location, Education, Company, AdminActivityLog
 
 
 admin.site.register(Favourite)
@@ -24,7 +24,7 @@ class JobseekerAdmin(admin.ModelAdmin):
 admin.site.register(Company)
 admin.site.register(Employer)
 admin.site.register(Sector)
-admin.site.register(Availability)
+admin.site.register(Availabilities)
 admin.site.register(Location)
 admin.site.register(Education)
 admin.site.register(AdminActivityLog)
@@ -34,6 +34,6 @@ admin.site.register(AdminActivityLog)
 class JobAdmin(admin.ModelAdmin):
     list_display = ("title", "company", "location", "salary", "application_is_open", "created_at")
     search_fields = ("title", "company", "location")
-    list_filter = ("application_is_open", "availability")
+    list_filter = ("application_is_open", "availabilities")
     ordering = ("-created_at",)  # Order by newest jobs first
-    filter_horizontal = ("availability",)  # For ManyToMany fields
+    filter_horizontal = ("availabilities",)  # For ManyToMany fields
