@@ -301,6 +301,7 @@ def view_applicants(request):
 
 class ApplicationListView(UserIsJobseekerMixin, ListView):
     model = Application
+    paginate_by = 25
 
     def get_ordering(self):
         return self.request.GET.get("sort", "-applied_at")
