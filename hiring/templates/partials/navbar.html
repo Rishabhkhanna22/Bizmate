@@ -28,7 +28,7 @@
                         <a class="nav-link" href="{% url 'search_jobseeker' %}">Search</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'job_postings' %}">Jobs</a>
+                        <a class="nav-link" href="">Jobs</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'saved_jobseekers' %}">Saved</a>
@@ -39,21 +39,38 @@
                 {% endif %}
             {% endif %}
         </ul>
-        <ul class="dropdown-menu dropdown-menu-end">
-            <li>
-                <a class="dropdown-item" href="{% url 'profile' %}">Profile</a>
-            </li>
-            <li>
-                <form method="post" action="{% url 'sign_out' %}">
-                    {% csrf_token %}
-                    <button type="submit" class="dropdown-item">Sign out</button>
-                </form>
-            </li>
-        </ul>
+        <ul class="navbar-nav mb-2 mb-lg-0">
+            {% if user.is_authenticated %}
+                <li>
+                    <a class="nav-link" href="">
+                        <i class="bi bi-bell"></i>
+                    </a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                        {% if user.jobseeker %}
+                            {{ user.first_name }}
+                        {% elif user.employer %}
+                            {{ user.employer.company_name }}
+                        {% endif %}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item" href="{% url 'profile' %}">Profile</a>
+                        </li>
+                        <li>
+                            <form method="post" action="{% url 'sign_out' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item">Sign out</button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
             {% else %}
                 <li class="nav-item">
                     <a class="nav-link" href="{% url 'sign_in' %}">Sign in</a>
                 </li>
             {% endif %}
+        </ul>
     </div>
 </nav>
