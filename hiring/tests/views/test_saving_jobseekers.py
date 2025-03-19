@@ -32,10 +32,8 @@ class SaveUnsaveJobseekerViewsTestCase(TestCase):
         self.assertNotIn(self.jobseeker, self.employer.saved_jobseekers.all())
 
     def test_saved_jobseekers_queryset(self):
-        # Initially no jobseekers saved
         response = self.client.get(self.saved_url)
         self.assertNotContains(response, self.jobseeker.user.first_name)
-        # Save jobseeker and check again
         self.employer.saved_jobseekers.add(self.jobseeker)
         response = self.client.get(self.saved_url)
         self.assertContains(response, self.jobseeker.user.first_name)
@@ -52,18 +50,18 @@ class SaveUnsaveJobseekerViewsTestCase(TestCase):
 
     def test_save_requires_employer(self):
         self.client.logout()
-        self.client.login(username='@bobsmith', password='Password123')  # a jobseeker user
+        self.client.login(username='@bobsmith', password='Password123')  
         response = self.client.post(self.save_url)
         self.assertRedirects(response, reverse('dashboard'))
 
     def test_unsave_requires_employer(self):
         self.client.logout()
-        self.client.login(username='@bobsmith', password='Password123')  # a jobseeker user
+        self.client.login(username='@bobsmith', password='Password123') 
         response = self.client.post(self.unsave_url)
         self.assertRedirects(response, reverse('dashboard'))
 
     def test_saved_jobseekers_requires_employer(self):
         self.client.logout()
-        self.client.login(username='@bobsmith', password='Password123')  # a jobseeker user
+        self.client.login(username='@bobsmith', password='Password123') 
         response = self.client.get(self.saved_url)
         self.assertRedirects(response, reverse('dashboard'))
