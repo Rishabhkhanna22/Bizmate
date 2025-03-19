@@ -1,3 +1,4 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic.detail import DetailView
 from django.views.generic.list import ListView
 from django.shortcuts import reverse, redirect, get_object_or_404
@@ -17,5 +18,5 @@ class CompanyListView(UserIsJobseekerMixin, ListView):
         return super().get_queryset()
 
 
-class CompanyDetailView(UserIsJobseekerMixin, DetailView):
+class CompanyDetailView(LoginRequiredMixin, DetailView):
     model = Company
