@@ -7,7 +7,7 @@ class JobApplicantsViewTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/posts.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
@@ -16,7 +16,7 @@ class JobApplicantsViewTestCase(TestCase):
         self.client.login(username='@johndoe', password='Password123')
         Application.objects.create(
             jobseeker=Jobseeker.objects.first(),
-            job_posting=JobPosting.objects.first()
+            job_post=JobPosting.objects.first()
             )
 
     def test_list_employer_job_url(self):
@@ -33,7 +33,7 @@ class JobApplicantsViewTestCase(TestCase):
         self.client.login(username="@bobsmith", password='Password123')
         
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_get_job_applicants_job(self):

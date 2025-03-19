@@ -140,7 +140,7 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-LOGIN_REDIRECT_URL = '/dashboard/'  # Replace '/dashboard/' with your desired URL
+LOGIN_REDIRECT_URL = '/home/'  # Replace '/home/' with your desired URL
 
 LOGIN_URL = '/login/'
 
@@ -165,8 +165,8 @@ PWA_APP_SPLASH_SCREEN = [
 ]
 PWA_APP_SHORTCUTS = [
     {
-        "name": "Dashboard",
-        "url": "/dashboard",
+        "name": "home",
+        "url": "/home",
         "icons": [{"src": "/static/icons/home.png", "sizes": "96x96"}],
     },
     {

@@ -13,7 +13,7 @@ class CreateJobFormTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/posts.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
@@ -26,7 +26,7 @@ class CreateJobFormTestCase(TestCase):
             "title": "Worker",
             "str_company": self.company.name,
             "description": "Work in our company to earn money and do a job.",
-            "availabilities": [self.availability_ft],
+            "availability": [self.availability_ft],
             "sector": self.sector_ot,
             "location": self.location_8,
             "salary": 30000,
@@ -54,7 +54,7 @@ class CreateJobFormTestCase(TestCase):
             "description": forms.CharField,
             "salary": forms.IntegerField,
             "sector": forms.ModelChoiceField,
-            "availabilities": forms.ModelMultipleChoiceField,
+            "availability": forms.ModelMultipleChoiceField,
             "location": forms.ModelChoiceField,
             "minimum_criteria": forms.ModelChoiceField,
             "desired_criteria": forms.ModelChoiceField,
@@ -126,17 +126,17 @@ class CreateJobFormTestCase(TestCase):
     def test_string_sector_invalid(self):
         self.assertFieldInvalid(field="sector", value="x")
 
-    def test_no_availabilities_invalid(self):
-        self.assertFieldInvalid(field="availabilities", value=[])
+    def test_no_availability_invalid(self):
+        self.assertFieldInvalid(field="availability", value=[])
 
-    def test_multiple_availabilities_valid(self):
+    def test_multiple_availability_valid(self):
         self.assertFieldValid(field="availability", value= [
             Availability.objects.get_or_create(name='FT')[0],
             Availability.objects.get_or_create(name='PT')[0],
         ])
 
-    def test_string_availabilities_invalid(self):
-        self.assertFieldInvalid(field="availabilities", value="Full-Time")
+    def test_string_availability_invalid(self):
+        self.assertFieldInvalid(field="availability", value="Full-Time")
 
     def test_blank_location_invalid(self):
         self.assertFieldInvalid(field="location", value="")

@@ -1,10 +1,10 @@
 from django.shortcuts import redirect, reverse
 from django.views.generic.detail import DetailView
-
+from hiring.helpers import UserIsAuthenticatedMixin
 from hiring.helpers import UserIsAuthenticatedMixin
 
 
-class DashboardView(UserIsAuthenticatedMixin, DetailView):
+class HomeView(UserIsAuthenticatedMixin, DetailView):
     def get_object(self):
         if hasattr(self.request.user, "jobseeker"):
             return self.request.user.jobseeker

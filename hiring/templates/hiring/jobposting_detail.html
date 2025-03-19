@@ -35,11 +35,43 @@
                 {% if object.desired_criteria %}
                     <p class="card-text"><strong>Preferred Qualification:</strong> {{ object.desired_criteria }}</p>
                 {% endif %}
-
-                {% if not request.user.employer %}
-                    <div class="mt-4">
-                        {% if is_auth and object in user.jobseeker.favourite_jobs %}
-                            <form method="post" action="{% url 'remove_from_favourites' object.id %}">
+                {% if user.jobseeker %}
+                <div class="mt-4">
+                    {% if is_auth and object in user.jobseeker.favourite_jobs %}
+                        <form method="post" action="{% url 'remove_from_favourites' object.id %}">
+                            {% csrf_token %}
+                            <button class="btn btn-danger">
+                                <i class="bi bi-heart-fill"></i> Remove from Favourites
+                            </button>
+                        </form>
+                    {% else %}
+                        <form method="post" action="{% url 'add_to_favourites' object.id %}">
+                            {% csrf_token %}
+                            <button class="btn btn-outline-danger">
+                                <i class="bi bi-heart"></i> Add to Favourites
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+                <div class="mt-4">
+                    {% if is_auth and object in user.jobseeker.applied_jobs %}
+                        <p class="text-success">
+                            <i class="bi bi-check-circle-fill"></i> You have already applied for this job.
+                        </p>
+                    {% elif is_auth and min_criteria.level and user.jobseeker.education.level < min_criteria.level %}
+                        <button class="btn btn-primary" disabled>
+                            <i class="bi bi-send-fill"></i> Apply Now
+                        </button>
+                        <small class="text-muted">You do not meet the required qualification level.</small>
+                    {% else %}
+                        {# Allow users whose education is blank to apply #}
+                        <a href="{% url 'apply_for_job' object.id %}" class="btn btn-primary">
+                            <i class="bi bi-send-fill"></i> Apply Now
+                        </a>
+                    {% endif %}
+                    <div class="btn-group btn-group btn-sm" role="group" aria-label="Job Posting actions">
+                        {% if request.user.is_staff %}
+                            <form method="post" action="{% url 'delete' 'job_posting' object.id %}">
                                 {% csrf_token %}
                                 <button class="btn btn-danger">
                                     <i class="bi bi-heart-fill"></i> Remove from Favourites

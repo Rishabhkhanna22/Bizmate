@@ -13,7 +13,7 @@ class UserIsAuthenticatedMixin(UserPassesTestMixin):
         return self.request.user.is_authenticated
 
     def handle_no_permission(self):
-        """Redirect users without permissions to dashboard."""
+        """Redirect users without permissions to home."""
         if self.request.user.is_authenticated:
             messages.error(self.request, "You do not have permission to view that page.")
             return redirect(reverse("dashboard"))

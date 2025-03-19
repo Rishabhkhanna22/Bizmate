@@ -298,8 +298,7 @@ def view_applicants(request):
     ).select_related('job_posting', 'jobseeker', 'jobseeker__user')
     return render(request, 'view_applicants.html', {'applications': applications})
 
-
-class ApplicationListView(UserIsJobseekerMixin, ListView):
+class ApplicationsView(UserIsJobseekerMixin, ListView):
     model = Application
     paginate_by = 25
 

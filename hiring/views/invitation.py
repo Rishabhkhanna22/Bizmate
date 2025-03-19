@@ -6,7 +6,7 @@ from django.contrib import messages
 
 @login_required
 @redirect_if_user_not_employer
-def invite_job_for_jobseeker(request, jobseeker_id):
+def invite_job(request, jobseeker_id):
     jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
     employer = Employer.objects.get(user=request.user)
     job_postings = JobPosting.objects.filter(created_by=request.user)
@@ -14,7 +14,6 @@ def invite_job_for_jobseeker(request, jobseeker_id):
         'job_postings': job_postings,
         'jobseeker': jobseeker,
     })
-
 
 @login_required
 @redirect_if_user_not_employer

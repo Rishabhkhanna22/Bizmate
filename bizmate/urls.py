@@ -10,24 +10,32 @@ urlpatterns = [
     path('admin_dashboard', views.admin_dashboard, name='admin_dashboard'),
 
     path('', views.landing, name='landing'),
-    path('dashboard/', views.DashboardView.as_view(), name='dashboard'),
+    path('hire/', views.hire, name='hire'),
 
-    path('account_type/', views.account_type, name='account_type'),
-    path('employer_signup/', views.employer_signup, name='employer_signup'),
-    path('jobseeker_signup/', views.jobseeker_signup, name='jobseeker_signup'),
-    path('login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
-    path('logout/', auth_views.LogoutView.as_view(next_page='landing'), name='logout'),
+    path('employer/register', views.register_employer, name='register_employer'),
+    path('jobseeker/register', views.register_jobseeker, name='register_jobseeker'),
+    
+    path('sign_in/', auth_views.LoginView.as_view(template_name='sign_in.html'), name='sign_in'),
+    path('sign_out/', auth_views.LogoutView.as_view(next_page='landing'), name='sign_out'),
 
-    path('edit_profile/', views.edit_profile, name='edit_profile'),
-    path('download_cv/', views.download_cv, name='download_cv'),
+    path('home/', views.HomeView.as_view(), name='home'),
+    path('profile/', views.profile, name='profile'),
+    
+    path("jobrecommendations/", views.job_recommendations, name="job_recommendations"),
+    path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
+
+    path('search/jobseekers/', views.SearchJobseekerView.as_view(), name='search_jobseeker'),
+    path('jobseeker/<int:pk>/', views.JobseekerDetailView.as_view(), name='jobseeker_details'),
+
+    path('invite/<int:jobseeker_id>/', views.invite_job, name='invite_job'),
+    path('send_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
+
+    path('applications/', views.ApplicationsView.as_view(), name='applications'),
 
     path('notifications/', views.NotificationListView.as_view(), name='notifications'),
     path('notifications/mark_read/<int:notification_id>/', views.ReadNotificationView.as_view(), name='change_notification_to_read'),
 
-    path('invite_job_for_jobseeker/<int:jobseeker_id>/', views.invite_job_for_jobseeker, name='invite_job_for_jobseeker'),
     path('send_job_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
-
-    path('applications/', views.ApplicationListView.as_view(), name='application_list'),
 
     path('create_job/',views.JobCreateView.as_view(), name='create_job'),
     path('job/<int:pk>/update/',views.JobUpdateView.as_view(), name='edit_job'),

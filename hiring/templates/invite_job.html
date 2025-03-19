@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Invite To Job{% endblock %}
+{% block content %}
+<section class="d-flex vh-100 w-50 mx-auto mb-3">
+    <div class="w-100">
+        <h5 class="m-3">Select a job to invite this jobseeker to:</h5>
+        <hr class="m-3">
+        <ul class="d-flex flex-column justify-content-center align-items-center list-unstyled">
+            {% for jobseeker in jobseekers %}
+            <div class="card mb-3 w-75">
+                <div class="card-body">
+                    <h5 class="card-title">{{ job.title }}</h5>
+                    <div class="d-flex text-muted">
+                        <p class="card-text badge border border-secondary text-secondary">
+                            <i class="bi bi-geo-alt-fill"></i>
+                            {{ job.location }}
+                        </p>
+                        <p class="card-text badge border border-secondary text-secondary">
+                            <i class="bi bi-currency-pound"></i>
+                            {{ jobseeker.salary }}
+                        </p>
+                        <p class="card-text">
+                            <i class="bi bi-calendar"></i>
+                            {{ job.type }}
+                        </p>
+                    </div>
+                    <p class="card-text">{{ job.description }}</p>
+                    <form method="post" action="{% url 'send_job_invite' jobseeker.id job.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary"> Invite </button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+                <p>You have no jobs posted.</p>
+            {% endfor %}
+        </ul>
+        {% include "partials/paginator.html" %}
+    </div>
+</section>
+{% endblock %}
