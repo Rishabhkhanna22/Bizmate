@@ -18,7 +18,7 @@ urlpatterns = [
     path('sign_in/', auth_views.LoginView.as_view(template_name='sign_in.html'), name='sign_in'),
     path('sign_out/', auth_views.LogoutView.as_view(next_page='landing'), name='sign_out'),
 
-    path('home/', views.home, name='home'),
+    path('home/', views.HomeView.as_view(), name='home'),
     path('profile/', views.profile, name='profile'),
     
     path("jobrecommendations/", views.job_recommendations, name="job_recommendations"),
@@ -30,14 +30,12 @@ urlpatterns = [
     path('invite/<int:jobseeker_id>/', views.invite_job, name='invite_job'),
     path('send_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
 
-    path('applications/', views.applications, name='applications'),
+    path('applications/', views.ApplicationsView.as_view(), name='applications'),
 
     path('notifications/', views.NotificationListView.as_view(), name='notifications'),
     path('notifications/mark_read/<int:notification_id>/', views.ReadNotificationView.as_view(), name='change_notification_to_read'),
 
     path('send_job_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
-
-    path('applications/', views.ApplicationListView.as_view(), name='application_list'),
 
     path('create_job/',views.JobCreateView.as_view(), name='create_job'),
     path('job/<int:pk>/update/',views.JobUpdateView.as_view(), name='edit_job'),
