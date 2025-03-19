@@ -301,8 +301,7 @@ def view_applicants(request):
 
 class ApplicationListView(UserIsJobseekerMixin, ListView):
     def get_ordering(self):
-        sort_order = self.request.GET.get("sort", "newest")
-        return "-applied_at" if sort_order == "newest" else "applied_at"
+        return self.request.GET.get("sort", "-applied_at")
 
     def get_queryset(self):
         applications = Application.objects.filter(jobseeker=self.request.user.jobseeker).select_related("job_posting")
