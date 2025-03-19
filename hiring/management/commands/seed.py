@@ -29,7 +29,7 @@ class Command(BaseCommand):
 
     Optimisations made to speed up seeding:
     1. Hash password once and use create instead of create_user
-    2. Use bulk_create to create objects and m2m relationships
+    2. Use bulk_create to create objects and m2m relationships (except saved jobseekers)
     """
 
     ADMIN_USER_COUNT = 10
@@ -42,7 +42,7 @@ class Command(BaseCommand):
     # Use // 2 to calculate some constants since it would be unusual if
     #     e.g. a job seeker favourited all job postings
     MAX_SAVED_JOBSEEKERS_PER_EMPLOYER = min(50, JOBSEEKER_COUNT // 2)
-    MAX_AVAILABILITIES_PER_JOB_POSTING = 3
+    MAX_AVAILABILITIES_PER_JOB_POSTING = min(3, len(Availability.AvailabilityChoices.choices))
     TOTAL_JOB_POSTINGS = COMPANY_COUNT * JOB_POSTINGS_PER_COMPANY
     MAX_FAVOURITES_PER_JOBSEEKER = min(250, TOTAL_JOB_POSTINGS // 2)
     MAX_INVITATIONS_PER_JOBSEEKER = min(100, TOTAL_JOB_POSTINGS // 2)
@@ -213,7 +213,7 @@ class Command(BaseCommand):
 
         # For each employer...
         for i, employer in enumerate(all_employers, start=1):
-            print(f"Generating saved job seekers for employer {i}/{len(all_employers)}", end="\r")
+            print(f"Adding saved job seekers for employer {i}/{len(all_employers)}", end="\r")
             # Skip if no Jobseekers
             if not all_jobseekers:
                 continue
@@ -225,10 +225,6 @@ class Command(BaseCommand):
             )
             
             employer.saved_jobseekers.add(*jobseekers_to_add)
-
-            clear_line()
-
-        print(f"Inserting saved job seekers into database...", end="\r")
 
         clear_line()
 

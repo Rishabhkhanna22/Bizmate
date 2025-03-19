@@ -8,7 +8,7 @@ from django.views.generic.edit import FormView, DeleteView
 from hiring.forms import RatingForm, FilterRatingForm
 from hiring.models import Jobseeker, Employer, Company, Rating
 from hiring.helpers import (
-    UserIsJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin, UserRoleMixin  
+    UserIsJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin, UserIsAuthenticatedMixin,
 )
 
 class RatingFormView(UserIsJobseekerMixin, FormView):
@@ -40,10 +40,10 @@ class RatingFormView(UserIsJobseekerMixin, FormView):
         
         return form_kwargs
 
-class RatingDetailView(UserRoleMixin, DetailView):
+class RatingDetailView(UserIsAuthenticatedMixin, DetailView):
     queryset = Rating.objects.all()
 
-class RatingListView(UserRoleMixin, ListView):
+class RatingListView(UserIsAuthenticatedMixin, ListView):
     model = Rating
     paginate_by = 25
     #template_name = ''

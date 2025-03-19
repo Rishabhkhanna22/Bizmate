@@ -1,6 +1,7 @@
 from django.db import models
 from django.core.validators import MaxValueValidator
 from django.urls import reverse
+from django.db.models import Avg
 
 from secrets import token_urlsafe
 
@@ -15,9 +16,22 @@ class Company(models.Model):
     def __str__(self):
         return self.name
 
+    @property
+    def get_avg_rating(self):
+        return self.company_ratings.aggregate(Avg("value", default=0))["value__avg"]
+
+    def get_stars_display(self):
+        """Get bootstrap star icon classes to display."""
+        rating = self.get_avg_rating
+        full_stars = int(rating)
+        half_stars = 1 if rating % 1 >= 0.5 else 0
+        empty_stars = 5 - (full_stars + half_stars)
+        return ["bi-star-fill"] * full_stars + ["bi-star-half"] * half_stars + ["bi-star"] * empty_stars
+
+
 class Rating(models.Model):
     jobseeker = models.ForeignKey("Jobseeker", on_delete=models.CASCADE, related_name="jobseeker_ratings", editable=False)
-    company = models.ForeignKey("Company", on_delete=models.CASCADE, related_name="employer_ratings", editable=False)
+    company = models.ForeignKey("Company", on_delete=models.CASCADE, related_name="company_ratings", editable=False)
     value = models.PositiveSmallIntegerField(validators=[MaxValueValidator(5)])
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

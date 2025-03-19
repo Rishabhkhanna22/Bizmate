@@ -76,7 +76,7 @@ class DeleteJobTestCase(TestCase):
         after_count = JobPosting.objects.count()
         
         self.assertEqual(after_count + 1, before_count)
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('admin_dashboard')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_get_with_invalid_job_id(self):

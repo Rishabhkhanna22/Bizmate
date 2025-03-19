@@ -1,6 +1,6 @@
 from django.contrib.auth.models import User
 from django.test import TestCase
-from hiring.models import Jobseeker, Employer, Company, JobPosting, Location, Sector, Education, Rating
+from hiring.models import Jobseeker, Employer, Company, JobPosting, Location, Sector, Education, Rating, Favourite
 from hiring.helpers.recommendation.employer_recommendation import recommend_employers
 
 class EmployerRecommendationTest(TestCase):
@@ -10,9 +10,11 @@ class EmployerRecommendationTest(TestCase):
         Company.objects.all().delete()
         JobPosting.objects.all().delete()
         Rating.objects.all().delete()
+        Favourite.objects.all().delete()
         User.objects.all().delete()
+
         self.test_user = User.objects.create_user(username="test_jobseeker")
-        self.sector = Sector.objects.create(name="Tech")
+        self.sector = Sector.objects.create(name="TE")
         self.location = Location.objects.create(code=Location.LocationChoices.LONDON)
         self.education = Education.objects.create(level=3)
         self.jobseeker = Jobseeker.objects.create(
@@ -52,17 +54,114 @@ class EmployerRecommendationTest(TestCase):
             Rating.objects.create(jobseeker=self.jobseeker, company=self.companies[i], value=5 - i)
             for i in range(3)
         ]
+        Favourite.objects.create(job_seeker=self.jobseeker, job_posting=self.jobs[0])
 
     def test_recommend_employers(self):
         recommended_employers = recommend_employers(self.jobseeker, top_n=3)
         self.assertTrue(recommended_employers.exists())
         self.assertEqual(recommended_employers.first().company_name.name, self.companies[0].name)
 
-
     def test_recommend_no_employers(self):
         Employer.objects.all().delete()
         Company.objects.all().delete()
-        self.assertEqual(Employer.objects.count(), 0) 
         recommended_employers = recommend_employers(self.jobseeker, top_n=3)
         self.assertEqual(list(recommended_employers), [])
 
+    def test_invalid_jobseeker(self):
+        recommended_employers = recommend_employers("not_a_jobseeker", top_n=3)
+        self.assertEqual(recommended_employers, [])
+
+    def test_no_job_postings(self):
+        JobPosting.objects.all().delete()
+        JobPosting.objects.create(
+            title="Dummy",
+            description="Temporary valid job",
+            created_by=self.employer_users[0],
+            sector=self.sector,
+            location=self.location,
+            minimum_criteria=self.education,
+            company=self.companies[0],
+            salary=50000
+        )
+        recommended_employers = recommend_employers(self.jobseeker, top_n=3)
+        self.assertTrue(recommended_employers.exists())
+
+    def test_jobseeker_empty_skills_experience(self):
+        self.jobseeker.skills = ""
+        self.jobseeker.experience = ""
+        self.jobseeker.save()
+        recommended_employers = recommend_employers(self.jobseeker, top_n=3)
+        self.assertTrue(recommended_employers.exists())
+
+    def test_empty_job_descriptions(self):
+        JobPosting.objects.all().delete()
+        JobPosting.objects.create(
+            title="Valid Job",
+            description="Python AI Developer",
+            created_by=self.employer_users[0],
+            sector=self.sector,
+            location=self.location,
+            minimum_criteria=self.education,
+            company=self.companies[0],
+            salary=50000
+        )
+        for employer in self.employers[1:]:
+            JobPosting.objects.create(
+                title="Placeholder",
+                description="",
+                created_by=employer.user,
+                sector=self.sector,
+                location=self.location,
+                minimum_criteria=self.education,
+                company=employer.company_name,
+                salary=50000
+            )
+        recommended_employers = recommend_employers(self.jobseeker, top_n=3)
+        self.assertTrue(recommended_employers.exists())
+
+    def test_no_ratings(self):
+        Rating.objects.all().delete()
+        recommended_employers = recommend_employers(self.jobseeker, top_n=3)
+        self.assertTrue(recommended_employers.exists())
+
+    def test_no_favourites(self):
+        Favourite.objects.all().delete()
+        recommended_employers = recommend_employers(self.jobseeker, top_n=3)
+        self.assertTrue(recommended_employers.exists())
+
+    def test_force_empty_vocab_and_zero_rating(self):
+        JobPosting.objects.all().delete()
+        Rating.objects.all().delete()
+        Favourite.objects.all().delete()
+        for employer in self.employers:
+            JobPosting.objects.create(
+                title="Empty Job",
+                description="   ", 
+                created_by=employer.user,
+                sector=self.sector,
+                location=self.location,
+                minimum_criteria=self.education,
+                company=employer.company_name,
+                salary=50000
+            )
+        recommended_employers = recommend_employers(self.jobseeker, top_n=3)
+        self.assertEqual(recommended_employers, [])
+
+    def test_force_zero_rating_branch(self):
+        for company in self.companies:
+            Rating.objects.filter(company=company).delete()
+
+        JobPosting.objects.all().delete()
+        for employer in self.employers:
+            JobPosting.objects.create(
+                title="Valid Job",
+                description="Python Developer Role",
+                created_by=employer.user,
+                sector=self.sector,
+                location=self.location,
+                minimum_criteria=self.education,
+                company=employer.company_name,
+                salary=50000
+            )
+        recommended_employers = recommend_employers(self.jobseeker, top_n=3)
+        self.assertTrue(recommended_employers.exists())

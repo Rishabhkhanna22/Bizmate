@@ -93,7 +93,8 @@ def recommend_jobseekers(user, top_n=5):
             
             for jobseeker_id in employer_jobseeker_ids:
                 if jobseeker_id in interaction_matrix.index:
-                    distances, indices = model_knn.kneighbors(interaction_matrix.loc[jobseeker_id].values.reshape(1,-1),n_neighbors=5)
+                    n_neighbors = min(5, sparse_matrix.shape[0])
+                    distances, indices = model_knn.kneighbors(interaction_matrix.loc[jobseeker_id].values.reshape(1,-1),n_neighbors=n_neighbors)
                     for i,idx in enumerate(indices[0]):
                         similar_js_id = interaction_matrix.index[idx]
                         similar_jobseeker_scores[similar_js_id] = 1-distances[0][i]
@@ -145,12 +146,10 @@ def recommend_jobseekers(user, top_n=5):
     else:
         # Fallback to TF-IDF only
         # Only contextual
-        cosine_similarities = cosine_similarity(tfidf_matrix).flatten()
-        jobseeker_df["final_score"] = cosine_similarities  
-    
-    jobseeker_df["tfidf_score"] = cosine_similarities
-    
-    jobseeker_df["final_score"] = (jobseeker_df["tfidf_score"]*0.4) + (jobseeker_df["collab_score"]*0.6)
+        centroid_vector = tfidf_matrix.mean(axis=0).A1.reshape(1, -1)
+        cosine_similarities = cosine_similarity(tfidf_matrix, centroid_vector).flatten()
+        jobseeker_df["final_score"] = cosine_similarities
+        jobseeker_df["collab_score"] = 0
 
     recommended_jobseekers = jobseeker_df.sort_values("final_score", ascending=False).head(top_n)
 

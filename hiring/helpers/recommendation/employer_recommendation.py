@@ -57,6 +57,11 @@ def recommend_employers(jobseeker, top_n=5):
     if employer_df.empty:
         return []
     
+    employer_descriptions = employer_df["description"].fillna("")
+
+    if not any(desc.strip() for desc in employer_descriptions):
+        return []
+    
     # TF-IDF similarity
     vectorizer = TfidfVectorizer(stop_words="english")
     employer_descriptions = employer_df["description"].fillna("")

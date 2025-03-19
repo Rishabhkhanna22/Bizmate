@@ -1,7 +1,9 @@
 from django.test import TestCase
 from django.urls import reverse
 from django.contrib.auth.models import User
+
 from hiring.models import Notification
+
 
 class NotificationsViewTestCase(TestCase):
 
@@ -46,16 +48,12 @@ class NotificationsViewTestCase(TestCase):
     def test_notifications_view_logged_in(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'notifications.html')
+        self.assertTemplateUsed(response, 'hiring/notification_list.html')
 
-        read_notifications = list(response.context['read_notifications'])
-        unread_notifications = list(response.context['unread_notifications'])
+        notifications = list(response.context['object_list'])
 
-        self.assertEqual(len(read_notifications), 2)
-        self.assertEqual(len(unread_notifications), 2)
-        self.assertIn(self.read_notification1, read_notifications)
-        self.assertIn(self.read_notification2, read_notifications)
-        self.assertIn(self.unread_notification1, unread_notifications)
-        self.assertIn(self.unread_notification2, unread_notifications)
-
-    
+        self.assertEqual(len(notifications), 4)
+        self.assertIn(self.read_notification1, notifications)
+        self.assertIn(self.read_notification2, notifications)
+        self.assertIn(self.unread_notification1, notifications)
+        self.assertIn(self.unread_notification2, notifications)

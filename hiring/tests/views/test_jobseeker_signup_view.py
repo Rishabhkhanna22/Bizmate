@@ -28,9 +28,8 @@ class JobseekerSignUpViewTestCase(TestCase):
         self.assertTrue(User.objects.filter(username='jobseeker').exists())
         self.assertTrue(Jobseeker.objects.filter(user__username='jobseeker').exists())
         
-        expected_redirect_url = reverse('home')
+        expected_redirect_url = reverse('dashboard')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
-        self.assertTemplateUsed(response, 'home.html')
 
     def test_jobseeker_signup_view_post_invalid(self):
         self.form_data['username'] = ''
@@ -43,6 +42,5 @@ class JobseekerSignUpViewTestCase(TestCase):
         self.client.login(username='@johndoe', password='Password123')
         response = self.client.get(self.url, follow=True)
 
-        expected_redirect_url = reverse('home')
+        expected_redirect_url = reverse('dashboard')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
-        self.assertTemplateUsed(response, 'home.html')

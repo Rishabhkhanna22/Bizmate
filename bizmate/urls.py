@@ -32,10 +32,12 @@ urlpatterns = [
 
     path('applications/', views.applications, name='applications'),
 
-    path('notifications/', views.notifications, name='notifications'),
-    path('notifications/mark_read/<int:notification_id>/', views.change_notification_to_read, name='change_notification_to_read'),
+    path('notifications/', views.NotificationListView.as_view(), name='notifications'),
+    path('notifications/mark_read/<int:notification_id>/', views.ReadNotificationView.as_view(), name='change_notification_to_read'),
 
     path('send_job_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
+
+    path('applications/', views.ApplicationListView.as_view(), name='application_list'),
 
     path('create_job/',views.JobCreateView.as_view(), name='create_job'),
     path('job/<int:pk>/update/',views.JobUpdateView.as_view(), name='edit_job'),
@@ -51,7 +53,7 @@ urlpatterns = [
     path('jobs/<int:job_id>/apply/', views.apply_for_job, name='apply_for_job'),
     path('view_applicants/', views.view_applicants, name='view_applicants'),
 
-    path("jobrecommendations/", views.job_recommendations, name="job_recommendations"),
+    path("job_recommendations/", views.job_recommendations, name="job_recommendations"),
     path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
     path('jobseeker_recommendations/', views.jobseeker_recommendations, name='jobseeker_recommendations'),
 
@@ -64,6 +66,9 @@ urlpatterns = [
     path('employers/', views.EmployerListView.as_view(), name='employer_list'),
     path('remove_employer/<int:employer_id>/', views.remove_employer, name='remove_employer'),
     path('employer/<int:pk>/', views.EmployerDetailView.as_view(), name='employer_detail'),
+
+    path('companies/', views.CompanyListView.as_view(), name='company_list'),
+    path('company/<int:pk>/', views.CompanyDetailView.as_view(), name='company_detail'),
 
     path('employer/saved/', views.SavedJobseekerListView.as_view(), name='saved_jobseekers'),
     path('employer/save/<int:jobseeker_id>/', views.SaveJobseekerView.as_view(), name='save_jobseeker'),
@@ -78,10 +83,10 @@ urlpatterns = [
     path('rating/<int:pk>/delete/', views.DeleteRatingView.as_view(), name='delete_rating'),
     path('view_applicants/', views.view_applicants, name='view_applicants'),
 
-    #path('messages/', views.message_list, name='message_list'),  
-    #path('messages/<int:user_id>/', views.conversation_detail, name='message_detail'),  
-    #path('messages/send/<int:user_id>/', views.send_message, name='send_message'),
-    #path('messages/start/', views.start_conversation, name='start_conversation'),
+    path('messages/', views.message_list, name='message_list'),  
+    path('messages/<int:user_id>/', views.conversation_detail, name='message_detail'),  
+    path('messages/send/<int:user_id>/', views.send_message, name='send_message'),
+    path('messages/start/', views.start_conversation, name='start_conversation'),
     path('activity_log/', views.ActivityLogView.as_view(), name='activity_log'),
     path('admins/', views.AdminListView.as_view(), name='admin_list'),
     path('admins/create_admin/', views.AdminCreateView.as_view(), name='create_admin'),
