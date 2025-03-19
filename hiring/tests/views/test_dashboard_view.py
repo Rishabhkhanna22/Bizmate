@@ -1,5 +1,6 @@
 from django.test import TestCase
 from django.urls import reverse
+from django.conf import settings
 from django.contrib.auth.models import User
 
 from hiring.models import Jobseeker, Application, JobPosting
@@ -18,6 +19,10 @@ class DashboardViewTestCase(TestCase):
 
     def test_dashboard_url(self):
         self.assertEqual(self.url, '/dashboard/')
+
+    def test_dashboard_view_unauthenticated_redirects(self):
+        response = self.client.get(self.url, follow=True)
+        self.assertRedirects(response, f"{settings.LOGIN_URL}?next={self.url}", status_code=302, target_status_code=200)
 
     def test_dashboard_view_admin(self):
         self.client.login(username='@admin', password='Password123')

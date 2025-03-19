@@ -1,8 +1,9 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render, reverse
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic.detail import DetailView
 
-from hiring.models import Application, Jobseeker
+from hiring.models import Application
 from hiring.helpers import UserIsJobseekerMixin
 
 @login_required
@@ -17,7 +18,7 @@ def dashboard(request):
     return render(request, 'dashboard.html', {'applications': applications})
 
 
-class DashboardView(DetailView):
+class DashboardView(LoginRequiredMixin, DetailView):
     def get_object(self):
         if hasattr(self.request.user, "jobseeker"):
             return self.request.user.jobseeker
