@@ -54,7 +54,6 @@ class RecommendJobseekersTest(TestCase):
         )
 
     def extract_ids(self, queryset_or_list):
-        # Your recommend_jobseekers() might return QuerySet or list depending on fallback
         return [js.id for js in queryset_or_list]
 
     def test_no_saved_no_invited(self):
@@ -68,17 +67,15 @@ class RecommendJobseekersTest(TestCase):
             type="invited you to apply",
             job=self.job
         )
-        # jobseeker2 is still available
         result = recommend_jobseekers(self.employer.user)
         result_ids = self.extract_ids(result)
-        self.assertIn(self.jobseeker2.id, result_ids)  # jobseeker1 should be excluded
+        self.assertIn(self.jobseeker2.id, result_ids)  
 
     def test_saved_only(self):
         self.employer.saved_jobseekers.add(self.jobseeker2)
-        # jobseeker1 is still available
         result = recommend_jobseekers(self.employer.user)
         result_ids = self.extract_ids(result)
-        self.assertIn(self.jobseeker1.id, result_ids)  # jobseeker2 should be excluded
+        self.assertIn(self.jobseeker1.id, result_ids) 
 
     def test_saved_and_invited(self):
         Notification.objects.create(
@@ -87,7 +84,6 @@ class RecommendJobseekersTest(TestCase):
             job=self.job
         )
         self.employer.saved_jobseekers.add(self.jobseeker2)
-        # both should be excluded, leaving no results
         result = recommend_jobseekers(self.employer.user)
         result_ids = self.extract_ids(result)
         self.assertEqual(result_ids, [])

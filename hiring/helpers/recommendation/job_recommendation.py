@@ -107,4 +107,4 @@ def recommend_jobs(jobseeker, top_n=5):
     # Sort and return top recommendations
     recommended_jobs = job_df.sort_values("score", ascending=False).head(top_n)
 
-    return JobPosting.objects.filter(id__in=recommended_jobs["id"].tolist())
+    return list(jobs.filter(id__in=recommended_jobs["id"].tolist()))

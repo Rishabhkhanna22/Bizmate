@@ -41,7 +41,7 @@ urlpatterns = [
     path('jobs/<int:job_id>/apply/', views.apply_for_job, name='apply_for_job'),
     path('view_applicants/', views.view_applicants, name='view_applicants'),
 
-    path("jobrecommendations/", views.job_recommendations, name="job_recommendations"),
+    path("job_recommendations/", views.job_recommendations, name="job_recommendations"),
     path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
     path('jobseeker_recommendations/', views.jobseeker_recommendations, name='jobseeker_recommendations'),
 
