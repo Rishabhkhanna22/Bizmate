@@ -208,12 +208,12 @@ class JobPostingDetailView(UserIsNotEmployerMixin, DetailView):
 class EmployerListView(ListView):
     model = Employer
     paginate_by = 25
-    ordering = ["company_name__name"]
+    ordering = ["company_name__name", "user__first_name"]
 
     def get_queryset(self):
         queryset = super().get_queryset()
 
-        if self.request.user.is_authenticated and Employer.objects.filter(user=self.request.user).exists():
+        if hasattr(self.request.user, "employer"):
             user_company = self.request.user.employer.company_name
             queryset = queryset.filter(company_name=user_company)
 
@@ -225,12 +225,7 @@ class EmployerListView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["form"] = True
-
-        if self.request.user.is_authenticated and Employer.objects.filter(user=self.request.user).exists():
-            context["is_manager"] = self.request.user.employer.is_manager
-        else:
-            context["is_manager"] = False
-
+        context["is_manager"] = hasattr(self.request.user, "employer")
         return context
 
 
