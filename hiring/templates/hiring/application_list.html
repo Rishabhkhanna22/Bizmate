@@ -1,27 +1,19 @@
 {% extends 'base.html' %}
 {% block title %}Dashboard{% endblock %}
+{% load widget_tweaks %}
 {% block content %}
     <div class="container mt-5">
         <h3 class="mb-4">My Job Applications</h3>
 
         <!-- Filtering & Sorting Form -->
+        {# Use custom style so don't include "partials/form_fields.html" #}
         <form method="GET" class="mb-3">
             <div class="row">
                 <div class="col">
-                    <select name="status" class="form-select">
-                        <option value="">Filter by Status</option>
-                        <option value="AP">Applied</option>
-                        <option value="UR">Under Review</option>
-                        <option value="IN">Interview Scheduled</option>
-                        <option value="OF">Offered</option>
-                        <option value="RJ">Rejected</option>
-                    </select>
+                    {{ form.status|add_class:"form-select" }}
                 </div>
                 <div class="col">
-                    <select name="sort" class="form-select">
-                        <option value="-applied_at">Newest First</option>
-                        <option value="applied_at">Oldest First</option>
-                    </select>
+                    {{ form.sort|add_class:"form-select" }}
                 </div>
                 <div class="col-auto">
                     <button type="submit" class="btn btn-primary">Apply</button>
