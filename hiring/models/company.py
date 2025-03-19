@@ -1,6 +1,7 @@
 from django.db import models
 from django.core.validators import MaxValueValidator
 from django.urls import reverse
+from django.db.models import Avg
 
 from secrets import token_urlsafe
 
@@ -15,9 +16,13 @@ class Company(models.Model):
     def __str__(self):
         return self.name
 
+    @property
+    def get_avg_rating(self):
+        return self.company_ratings.aggregate(Avg("value", default=0))["value__avg"]
+
 class Rating(models.Model):
     jobseeker = models.ForeignKey("Jobseeker", on_delete=models.CASCADE, related_name="jobseeker_ratings", editable=False)
-    company = models.ForeignKey("Company", on_delete=models.CASCADE, related_name="employer_ratings", editable=False)
+    company = models.ForeignKey("Company", on_delete=models.CASCADE, related_name="company_ratings", editable=False)
     value = models.PositiveSmallIntegerField(validators=[MaxValueValidator(5)])
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

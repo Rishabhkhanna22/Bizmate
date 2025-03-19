@@ -1,7 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 
-from hiring.models import Company
+from hiring.models import Company, Rating, Jobseeker
 
 class CompanyTestCase(TestCase):
     """Tests for Company model."""
@@ -77,6 +77,14 @@ class CompanyTestCase(TestCase):
     def test_company_access_token_gt_100_invalid(self):
         self.company.access_token = "x" * 101
         self._assert_company_is_invalid()
+
+    def test_company_get_avg_rating_default_0(self):
+        self.assertEqual(0, self.company.get_avg_rating)
+
+    def test_company_get_avg_rating_accurate(self):
+        Rating.objects.create(jobseeker=Jobseeker.objects.first(), company=self.company, value=2)
+        Rating.objects.create(jobseeker=Jobseeker.objects.get(pk=2), company=self.company, value=3)
+        self.assertEqual(5/2, self.company.get_avg_rating)
 
     """Helpers"""
 
