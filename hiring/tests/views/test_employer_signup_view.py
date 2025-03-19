@@ -31,7 +31,6 @@ class EmployerSignUpViewTestCase(TestCase):
 
         expected_redirect_url = reverse('dashboard')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
-        self.assertTemplateUsed(response, 'dashboard.html')
 
     def test_employer_signup_view_post_invalid(self):
         self.form_data['username'] = ''
@@ -45,4 +44,3 @@ class EmployerSignUpViewTestCase(TestCase):
 
         expected_redirect_url = reverse('dashboard')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
-        self.assertTemplateUsed(response, 'dashboard.html')

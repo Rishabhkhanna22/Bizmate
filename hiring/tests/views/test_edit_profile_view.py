@@ -136,7 +136,7 @@ class EditProfileViewTestCase(TestCase):
         self.client.login(username="@admin", password="Password123")
         data = {'skills': 'Editing Skills', 'experience': 'Admin edited experience'}
         response = self.client.post(f"{self.url}?user_id={Jobseeker.objects.first().user.id}", data, follow=True)
-        self.assertRedirects(response, reverse('dashboard'), status_code=302, target_status_code=200)
+        self.assertRedirects(response, reverse('admin_dashboard'), status_code=302, target_status_code=200)
 
         jobseeker = Jobseeker.objects.first()
         self.assertEqual(jobseeker.skills, 'Editing Skills')
@@ -155,7 +155,7 @@ class EditProfileViewTestCase(TestCase):
         self.client.login(username="@admin", password="Password123")
         data = {'company_name':2, 'about':'Admin edited about'}
         response = self.client.post(f"{self.url}?user_id={Employer.objects.first().user.id}", data, follow=True)
-        self.assertRedirects(response, reverse('dashboard'), status_code=302, target_status_code=200)
+        self.assertRedirects(response, reverse('admin_dashboard'), status_code=302, target_status_code=200)
 
         employer = Employer.objects.first()
         self.assertEqual(employer.about, 'Admin edited about')

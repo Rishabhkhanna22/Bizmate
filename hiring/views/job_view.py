@@ -10,7 +10,7 @@ from django.views.generic.detail import DetailView
 from django.views.generic.list import ListView
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 
-from hiring.forms import SearchJobseekerForm, JobseekerProfileForm, CreateJobForm, FilterJobPostingsForm, ApplicationForm
+from hiring.forms import SearchJobseekerForm, JobseekerProfileForm, CreateJobForm, FilterJobPostingsForm, FilterApplicationsForm
 from hiring.models import Jobseeker, Employer, JobPosting, Application, Favourite, Company
 from hiring.helpers import (
     redirect_if_user_not_employer, redirect_if_user_not_jobseeker, redirect_if_user_is_jobseeker,
@@ -43,7 +43,7 @@ class FavouriteJobPostingListView(UserIsJobseekerMixin, ListView):
         return super().get_queryset().filter(favourite__job_seeker=self.request.user.jobseeker)
 
     def get_context_data(self, **kwargs):
-        return {**super().get_context_data(), "title": "Favourites"}
+        return {**super().get_context_data(**kwargs), "title": "Favourites"}
 
 
 @login_required
@@ -148,7 +148,7 @@ class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
         return queryset.distinct()
 
     def get_context_data(self, **kwargs):
-        context = super().get_context_data()
+        context = super().get_context_data(**kwargs)
         context["form"] = SearchJobseekerForm(self.request.GET)
         context["is_admin"] = self.request.user.is_staff
         return context
@@ -176,7 +176,7 @@ class JobPostingListView(ListView):
         return queryset.distinct()
 
     def get_context_data(self, **kwargs):
-        context = super().get_context_data()
+        context = super().get_context_data(**kwargs)
         context["form"] = FilterJobPostingsForm(self.request.GET)
 
         # Show more verbose page titles for company or employer's job postings
@@ -195,7 +195,7 @@ class EmployerJobPostingListView(UserIsEmployerMixin, JobPostingListView):
         return super().get_queryset().filter(created_by=self.request.user)
 
     def get_context_data(self, **kwargs):
-        context = super().get_context_data()
+        context = super().get_context_data(**kwargs)
         context["is_employer"] = True
         context["title"] = "My Job Postings"
         return context
@@ -297,3 +297,21 @@ def view_applicants(request):
         job_posting__created_by=request.user
     ).select_related('job_posting', 'jobseeker', 'jobseeker__user')
     return render(request, 'view_applicants.html', {'applications': applications})
+
+
+class ApplicationListView(UserIsJobseekerMixin, ListView):
+    model = Application
+    paginate_by = 25
+
+    def get_ordering(self):
+        return self.request.GET.get("sort", "-applied_at")
+
+    def get_queryset(self):
+        queryset = super().get_queryset().filter(jobseeker=self.request.user.jobseeker).select_related("job_posting")
+
+        if status_filter := self.request.GET.get("status"):
+            queryset = queryset.filter(status=status_filter)
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        return {**super().get_context_data(**kwargs), "form": FilterApplicationsForm(self.request.GET)}

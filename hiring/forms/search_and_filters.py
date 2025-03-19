@@ -1,7 +1,7 @@
 from django import forms
 from django.db.models import Q
 
-from hiring.models import Jobseeker, Sector, Availability, Location, Education
+from hiring.models import Jobseeker, Sector, Availability, Location, Education, Application
 
 
 class SearchJobseekerForm(forms.Form):
@@ -123,3 +123,15 @@ class FilterRatingForm(forms.Form):
             self.add_error("value__gte", "Must be less than or equal to Max Rating")
             self.add_error("value__lte", "Must be greater than or equal to Min Rating")
 
+
+class FilterApplicationsForm(forms.Form):
+    """Filter application list for job seekers."""
+    status = forms.ChoiceField(choices=[("", "Filter by Status"), *Application.Status.choices], required=False)
+    sort = forms.ChoiceField(
+        choices=(
+            ("-applied_at", "Newest First"),
+            ("applied_at", "Oldest First"),
+            ("-updated_at", "Last Updated"),
+        ),
+        required=False
+    )
