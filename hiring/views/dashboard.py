@@ -19,9 +19,12 @@ def dashboard(request):
 
 class DashboardView(DetailView):
     def get_object(self):
-        if self.request.user.is_staff:
-            self.template_name = "dashboard.html"
-        elif hasattr(self.request.user, "jobseeker"):
+        if hasattr(self.request.user, "jobseeker"):
             return self.request.user.jobseeker
         else:
             return self.request.user.employer
+
+    def get(self, request, *args, **kwargs):
+        if self.request.user.is_staff:
+            return redirect(reverse("admin_dashboard"))
+        return super().get(request, *args, **kwargs)
