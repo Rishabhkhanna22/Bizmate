@@ -5,19 +5,21 @@
     <div class="card">
         <div class="card-body">
             <h2 class="card-title">{{ object.name }}</h2>
-            <p class="card-text text-warning" title="{{ object.get_avg_rating|floatformat }} stars">
+            <p class="card-text text-warning" title="{{ object.get_avg_rating|floatformat:2 }} stars">
                 {% for star in object.get_stars_display %}
                     <i class="bi {{ star }}"></i>
                 {% endfor %}
             </p>
             <p class="card-text my-4">{{ object.description|linebreaksbr }}</p>
-            <a
-                href="{% url 'job_postings' %}?company_id={{ company.id }}"
-                class="btn btn-primary"
-                title="View {{ company.name }}'s job postings."
-            >
-                View postings
-            </a>
+            {% if not request.user.employer %}
+                <a
+                    href="{% url 'job_postings' %}?company_id={{ company.id }}"
+                    class="btn btn-primary"
+                    title="View {{ company.name }}'s job postings."
+                >
+                    View postings
+                </a>
+            {% endif %}
         </div>
     </div>
 </div>
