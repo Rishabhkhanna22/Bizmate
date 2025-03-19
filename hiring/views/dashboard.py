@@ -1,6 +1,9 @@
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render
-from hiring.models import Application
+from django.shortcuts import redirect, render, reverse
+from django.views.generic.detail import DetailView
+
+from hiring.models import Application, Jobseeker
+from hiring.helpers import UserIsJobseekerMixin
 
 @login_required
 def dashboard(request):
@@ -12,3 +15,13 @@ def dashboard(request):
     applications = applications.filter(status=status_filter) if status_filter else applications
     applications = applications.order_by('-applied_at') if sort_order == 'newest' else applications.order_by('applied_at')
     return render(request, 'dashboard.html', {'applications': applications})
+
+
+class DashboardView(DetailView):
+    def get_object(self):
+        if self.request.user.is_staff:
+            self.template_name = "dashboard.html"
+        elif hasattr(self.request.user, "jobseeker"):
+            return self.request.user.jobseeker
+        else:
+            return self.request.user.employer

@@ -10,7 +10,7 @@ urlpatterns = [
     path('admin_dashboard', views.admin_dashboard, name='admin_dashboard'),
 
     path('', views.landing, name='landing'),
-    path('dashboard/', views.dashboard, name='dashboard'),
+    path('dashboard/', views.DashboardView.as_view(), name='dashboard'),
 
     path('account_type/', views.account_type, name='account_type'),
     path('employer_signup/', views.employer_signup, name='employer_signup'),
