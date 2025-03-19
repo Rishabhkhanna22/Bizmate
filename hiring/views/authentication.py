@@ -7,17 +7,14 @@ from hiring.helpers import _signup, redirect_if_user_logged_in
 def landing(request):
     return render(request, 'landing.html')
 
+@redirect_if_user_logged_in
+def hire(request):
+    return render(request, 'hire.html')
 
 @redirect_if_user_logged_in
-def account_type(request):
-    return render(request, 'account_type.html')
-
-
-@redirect_if_user_logged_in
-def employer_signup(request):
-    return _signup(request, EmployerSignUpForm, 'employer_signup.html')
-
+def register_employer(request):
+    return _signup(request, EmployerSignUpForm, 'register_employer.html')
 
 @redirect_if_user_logged_in
-def jobseeker_signup(request):
-    return _signup(request, JobseekerSignUpForm, 'jobseeker_signup.html')
+def register_jobseeker(request):
+    return _signup(request, JobseekerSignUpForm, 'register_jobseeker.html')

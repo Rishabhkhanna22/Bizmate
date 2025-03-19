@@ -573,7 +573,7 @@ def admin_dashboard(request):
         'companies': companies,
     }
 
-    return render(request, "admin_home.html", context)
+    return render(request, "admin_dashboard.html", context)
 
 @login_required
 @redirect_if_user_not_admin
@@ -585,7 +585,7 @@ def delete(request, model, id):
     }
 
     if model not in model_mapping:
-        return redirect('admin_home')
+        return redirect('admin_dashboard')
 
     object = get_object_or_404(model_mapping[model], id=id)
     if model != 'job_post':
@@ -596,7 +596,7 @@ def delete(request, model, id):
 
     messages.success(request, f'{model} successfully deleted')
 
-    return redirect('admin_home')
+    return redirect('admin_dashboard')
 
 @login_required
 @redirect_if_user_not_admin

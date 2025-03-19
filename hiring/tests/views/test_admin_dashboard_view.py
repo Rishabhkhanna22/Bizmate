@@ -17,9 +17,9 @@ class AdminDashboardViewTestCase(TestCase):
     def test_admin_dashboard(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'admin_home.html')
+        self.assertTemplateUsed(response, 'admin_dashboard.html')
 
-    def test_admin_home_context(self):
+    def test_admin_dashboard_context(self):
         response = self.client.get(self.url)
         self.assertIn('jobseekers', response.context)
         self.assertIn('employers', response.context)
