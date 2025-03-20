@@ -275,7 +275,7 @@ class SaveJobseekerView(UserIsEmployerMixin, View):
     def post(self, request, jobseeker_id):
         jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
         request.user.employer.saved_jobseekers.add(jobseeker)
-        return redirect(reverse("saved_jobseekers"))
+        return redirect(reverse("search_jobseeker"))
 
 
 class UnsaveJobseekerView(UserIsEmployerMixin, View):
