@@ -6,6 +6,7 @@ from hiring.models import Employer, Jobseeker, Company
 class UserSignUpForm(forms.Form):
     username = forms.CharField(max_length=100)
     password = forms.CharField(max_length=100, widget=forms.PasswordInput)
+    password = forms.CharField(max_length=100, widget=forms.PasswordInput)
 
     def save(self):
         user = User.objects.create_user(username=self.cleaned_data['username'], password=self.cleaned_data['password'])
