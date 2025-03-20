@@ -8,6 +8,12 @@ class UserSignUpForm(forms.Form):
     password = forms.CharField(max_length=100, widget=forms.PasswordInput)
     password_confirmation = forms.CharField(max_length=100, widget=forms.PasswordInput)
 
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        if User.objects.filter(email=email).exists():
+            self.add_error('email', 'Email already exists.')
+        return email
+
     def clean(self):
         cleaned_data = super().clean()
         password = cleaned_data.get('password')
