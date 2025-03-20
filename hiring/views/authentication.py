@@ -1,4 +1,3 @@
-from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from hiring.forms import EmployerSignUpForm, JobseekerSignUpForm, CompanySignUpForm
 from hiring.helpers import _signup, redirect_if_user_logged_in
