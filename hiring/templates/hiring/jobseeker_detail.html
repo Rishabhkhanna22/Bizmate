@@ -56,7 +56,7 @@
                             <button type="submit" class="btn btn-primary">Edit</button>
                         </form>
                     {% else %}
-                        <form method="post" action="{% url 'invite_job_for_jobseeker' jobseeker.id %}">
+                        <form method="post" action="{% url 'invite_job' jobseeker.id %}">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-success">Invite</button>
                         </form>
