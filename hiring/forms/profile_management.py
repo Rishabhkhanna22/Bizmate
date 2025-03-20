@@ -14,6 +14,9 @@ class EmployerProfileForm(forms.ModelForm):
             self.fields['username'].initial = self.instance.user.username
 
 class JobseekerProfileForm(forms.ModelForm):
+    first_name = forms.CharField(max_length=30, required=False)
+    last_name = forms.CharField(max_length=30, required=False)
+    username = forms.CharField(max_length=30, required=False)
     profile_picture = forms.ImageField(required=False)
     cv_file = forms.FileField(required=False, label="CV File", widget=forms.FileInput(attrs={"accept": "application/pdf"}))
 
