@@ -32,6 +32,10 @@ urlpatterns = [
     path('invite/<int:jobseeker_id>/', views.invite_job, name='invite_job'),
     path('send_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
 
+    path('employer/save/<int:jobseeker_id>/', views.SaveJobseekerView.as_view(), name='save_jobseeker'),
+    path('employer/unsave/<int:jobseeker_id>/', views.UnsaveJobseekerView.as_view(), name='unsave_jobseeker'),
+    path('employer/saved/', views.SavedJobseekerListView.as_view(), name='saved_jobseekers'),
+
     path('applications/', views.ApplicationsView.as_view(), name='applications'),
 
     path('notifications/', views.NotificationListView.as_view(), name='notifications'),
@@ -65,9 +69,6 @@ urlpatterns = [
     path('companies/', views.CompanyListView.as_view(), name='company_list'),
     path('company/<int:pk>/', views.CompanyDetailView.as_view(), name='company_detail'),
 
-    path('employer/saved/', views.SavedJobseekerListView.as_view(), name='saved_jobseekers'),
-    path('employer/save/<int:jobseeker_id>/', views.SaveJobseekerView.as_view(), name='save_jobseeker'),
-    path('employer/unsave/<int:jobseeker_id>/', views.UnsaveJobseekerView.as_view(), name='unsave_jobseeker'),
     path('list_employer_jobs/', views.EmployerJobPostingListView.as_view(), name='list_employer_jobs'),
 
     path('rate/<int:company_id>/', views.RatingFormView.as_view(), name='rate_company'),
