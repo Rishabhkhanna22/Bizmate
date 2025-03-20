@@ -6,7 +6,15 @@ from hiring.models import Employer, Jobseeker, Company
 class UserSignUpForm(forms.Form):
     username = forms.CharField(max_length=100)
     password = forms.CharField(max_length=100, widget=forms.PasswordInput)
-    password = forms.CharField(max_length=100, widget=forms.PasswordInput)
+    password_confirmation = forms.CharField(max_length=100, widget=forms.PasswordInput)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        password = cleaned_data.get('password')
+        password_confirmation = cleaned_data.get('password_confirmation')
+        if password and password_confirmation and password != password_confirmation:
+            raise forms.ValidationError("Passwords do not match.")
+        return cleaned_data
 
     def save(self):
         user = User.objects.create_user(username=self.cleaned_data['username'], password=self.cleaned_data['password'])
