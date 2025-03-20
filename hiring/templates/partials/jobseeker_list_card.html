@@ -34,7 +34,7 @@
         <div class="col-lg-2 col-md-3 col-sm-4 mt-1 mb-3 ms-3">
             <div class="btn-group btn-group" role="group" aria-label="Jobseeker actions">
                 {% if not is_admin %}
-                        <form method="post" action="{% url 'invite_job_for_jobseeker' jobseeker.id %}">
+                        <form method="post" action="{% url 'invite_job' jobseeker.id %}">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-success">Invite</button>
                         </form>
