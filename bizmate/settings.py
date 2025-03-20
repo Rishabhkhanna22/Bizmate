@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 
 from pathlib import Path
 import os
+import logging 
 
 from django.contrib.messages import constants as messages
 
@@ -182,9 +183,9 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'  
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', 'rishabhkhanna0722@gmail.com')
-EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', 'wyns kvmt suay waym')
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+EMAIL_HOST_USER = 'bizmate966@gmail.com'
+EMAIL_HOST_PASSWORD = 'lzap nqon mabi xbwt'
+DEFAULT_FROM_EMAIL = "BizMate <bizmate966@gmail.com"
 
 # Authentication Settings
 AUTHENTICATION_BACKENDS = [
@@ -201,3 +202,25 @@ ACCOUNT_EMAIL_REQUIRED = True
 
 # Password Reset
 PASSWORD_RESET_TIMEOUT = 86400  # 1 day expiration
+logging.basicConfig(
+    level=logging.DEBUG,
+    format='%(asctime)s %(levelname)s %(message)s',
+)
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "file": {
+            "level": "DEBUG",
+            "class": "logging.FileHandler",
+            "filename": "debug.log",
+        },
+    },
+    "loggers": {
+        "django": {
+            "handlers": ["file"],
+            "level": "DEBUG",
+            "propagate": True,
+        },
+    },
+}

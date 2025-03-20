@@ -48,12 +48,14 @@ class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
         user = super().save()
         fullname = self.cleaned_data['fullname'].strip()
         user.first_name, user.last_name = fullname.split(' ', 1)
+        user.email = self.cleaned_data['email']
         company_name = self.cleaned_data['str_company'].strip()
         company, created = Company.objects.get_or_create(name=company_name, defaults={'description': '/'})
         employer = Employer(user=user, company_name=company, about='/')
         if self.cleaned_data['is_manager']:
             employer.is_manager = True
         if commit:
+            user.save()
             employer.save()
         return employer
 
@@ -69,6 +71,9 @@ class JobseekerSignUpForm(UserSignUpForm, forms.ModelForm):
         fullname = self.cleaned_data['fullname'].strip()
         user.first_name, user.last_name = fullname.split(' ', 1)
         jobseeker = Jobseeker(user=user)
+        user.email = self.cleaned_data['email']
         if commit:
+            user.save()  
+            jobseeker = Jobseeker(user=user)
             jobseeker.save()
         return jobseeker

@@ -12,16 +12,14 @@ from hiring.models import Profile
 from django.conf import settings
 
 def send_verification_email(request, user):
-    """Send email verification link to user."""
-    token = default_token_generator.make_token(user)
-    uid = urlsafe_base64_encode(force_bytes(user.pk))
-    domain = get_current_site(request).domain
-    verification_link = f"http://{domain}{reverse('verify_email', kwargs={'uidb64': uid, 'token': token})}"
-    
-    subject = "Verify Your Email - Bizmate."
-    message = render_to_string('verify_email.html', {'user': user, 'verification_link': verification_link})
-    
-    send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [user.email])
+        token = default_token_generator.make_token(user)
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        domain = get_current_site(request).domain
+        verification_link = f"http://{domain}{reverse('verify_email', kwargs={'uidb64': uid, 'token': token})}"
+
+        subject = "Verify Your Email - Bizmate."
+        message = render_to_string('verify_email.html', {'user': user, 'verification_link': verification_link}) 
+        send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [user.email])
 
 def _validate_form(request, form):
     if form.is_valid():
@@ -31,12 +29,12 @@ def _validate_form(request, form):
         send_verification_email(request, user_type.user)
         return render(request, 'email_sent.html', {'email': user_type.user.email})
 
-
 def _signup(request, form_class, template_name):
     if request.method == 'POST':
         form = form_class(request.POST)
-        response =  _validate_form(request, form)
+        response = _validate_form(request, form)
         if response:
             return response
+
     form = form_class()
     return render(request, template_name, {'form': form})
