@@ -13,6 +13,7 @@ from django.utils.http import urlsafe_base64_decode
 from django.shortcuts import render, redirect
 from django.utils.encoding import force_str
 from django.contrib.auth.tokens import default_token_generator
+from django.contrib.auth.views import PasswordResetConfirmView, update_session_auth_hash
 
 from hiring.forms import (
     EmployerSignUpForm, JobseekerSignUpForm, SearchJobseekerForm, JobseekerProfileForm,
@@ -621,3 +622,16 @@ def verify_email(request, uidb64, token):
         return render(request, 'email_verified.html')
     else:
         return render(request, 'email_invalid.html')
+    
+class CustomPasswordResetConfirmView(PasswordResetConfirmView):
+    success_url = reverse_lazy('login')  
+
+    def form_valid(self, form):
+        user = form.user  
+        new_password = form.cleaned_data["new_password1"]
+        user.set_password(new_password)  
+        user.save()
+        update_session_auth_hash(self.request, user)  
+
+        messages.success(self.request, "Your password has been reset successfully. Please log in with your new password.")
+        return redirect(self.get_success_url())

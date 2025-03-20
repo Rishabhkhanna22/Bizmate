@@ -18,7 +18,7 @@ def send_verification_email(request, user):
         verification_link = f"http://{domain}{reverse('verify_email', kwargs={'uidb64': uid, 'token': token})}"
 
         subject = "Verify Your Email - Bizmate."
-        message = render_to_string('verify_email.html', {'user': user, 'verification_link': verification_link}) 
+        message = render_to_string('verify_email.txt', {'user': user, 'verification_link': verification_link})
         send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [user.email])
 
 def _validate_form(request, form):
