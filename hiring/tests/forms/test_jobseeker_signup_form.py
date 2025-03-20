@@ -10,6 +10,7 @@ class JobseekerSignUpFormTests(TestCase):
         self.jobseeker_form_data = {
             'username': 'jobseeker',
             'password': 'password',
+            'password_confirmation': 'password',
             'fullname': 'John Doe'
         }
 
@@ -23,8 +24,22 @@ class JobseekerSignUpFormTests(TestCase):
         self.assertTrue(isinstance(form.fields['username'], forms.CharField))
         self.assertIn("password", form.fields)
         self.assertTrue(isinstance(form.fields['password'], forms.CharField))
+        self.assertIn("password_confirmation", form.fields)
+        self.assertTrue(isinstance(form.fields['password_confirmation'], forms.CharField))
         self.assertIn("fullname", form.fields)
         self.assertTrue(isinstance(form.fields['fullname'], forms.CharField))
+
+    def test_no_password_confirmation_is_invalid(self):
+        self.jobseeker_form_data['password_confirmation'] = ""
+        form = JobseekerSignUpForm(data=self.jobseeker_form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('password_confirmation', form.errors)
+
+    def test_password_mismatch_is_invalid(self):
+        self.jobseeker_form_data['password_confirmation'] = "password1"
+        form = JobseekerSignUpForm(data=self.jobseeker_form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('Passwords do not match.', form.errors['password_confirmation'])
 
     def test_no_username_is_invalid(self):
         self.jobseeker_form_data['username'] = ""
