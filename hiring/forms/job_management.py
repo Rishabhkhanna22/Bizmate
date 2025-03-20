@@ -25,7 +25,7 @@ class CreateJobForm(forms.ModelForm):
         employer = kwargs.pop('employer')
         super().__init__(*args, **kwargs)
         if employer:
-            self.fields['str_company'].initial = employer.company.name
+            self.fields['str_company'].initial = employer.company_name.name
 
     def clean_str_company(self):
         company_name = self.cleaned_data.get('str_company', '').strip()
