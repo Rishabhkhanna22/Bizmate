@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
 from hiring.models import Employer, Jobseeker, Company
 
 
@@ -13,6 +14,14 @@ class UserSignUpForm(forms.Form):
         if email and User.objects.filter(email=email).exists():
             self.add_error('email', 'Email already exists.')
         return email
+    
+    def clean_password(self):
+        password = self.cleaned_data.get('password')
+        try:
+            validate_password(password)
+        except forms.ValidationError as error:
+            self.add_error('password', error)
+        return password
 
     def clean(self):
         cleaned_data = super().clean()
