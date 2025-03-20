@@ -10,7 +10,7 @@ def invite_job(request, jobseeker_id):
     jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
     employer = Employer.objects.get(user=request.user)
     job_postings = JobPosting.objects.filter(created_by=request.user)
-    return render(request, 'select_job_for_invite.html', {
+    return render(request, 'invite_job.html', {
         'job_postings': job_postings,
         'jobseeker': jobseeker,
     })
