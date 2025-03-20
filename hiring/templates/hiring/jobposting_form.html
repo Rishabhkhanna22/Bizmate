@@ -1,17 +1,21 @@
 {% extends 'base.html' %}
-{% block title %}Create Job{% endblock %}
+{% load widget_tweaks %}
+{% block title %}Post Job{% endblock %}
 {% block content %}
 {% if user.is_authenticated %}
-    <div class="container mt-5">
-        <div class="row">
-            <h3>Create Job Listing</h3>
-            <form method="post" action="{% url 'create_job' %}">
-                {% csrf_token %}
-                {% include "partials/job_form.html" %}
-                <button class="btn btn-primary" type="submit">Submit</button>
-            </form>
+    <section class="d-flex vh-100 w-50 mx-auto mb-3">
+        <div class="w-100">
+            <h5 class="m-3">Post a job</h5>
+            <hr class="m-3">
+            <div class="mx-3 text-center">
+                <form method="post" action="{% url 'create_job' %}">
+                    {% csrf_token %}
+                    {% include "partials/job_form.html" %}
+                    <button type="submit" class="btn btn-primary mt-3">Post</button>
+                </form>
+            </div>
         </div>
-    </div>
+    </section>
 {% else %}
     <p>You are not logged in.</p>
 {% endif %}
