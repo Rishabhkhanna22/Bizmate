@@ -193,8 +193,8 @@ def download_cv(request):
 def send_verification_email(user):
     user = request.user
 
-    if not user.baseuser.is_verified:
-        verification_link = f"http://127.0.0.1:8000/verify/{user.baseuser.verification_token}/"
+    if not user.is_verified:
+        verification_link = f"http://127.0.0.1:8000/verify/{user.verification_token}/"
         send_mail(
             "Verify Your Email (Optional)",
             f"Click the link to verify your email: {verification_link}",
@@ -218,10 +218,10 @@ def _validate_form(request, form):
 
 def verify_email(request, token):
     """Verify the user's email """
-    user = get_object_or_404(User, baseuser__verification_token=token)
-    user.baseuser.is_verified = True
-    user.baseuser.verification_token = None  # Remove token after verification
-    user.baseuser.save()
+    user = get_object_or_404(User, verification_token=token)
+    user.is_verified = True
+    user.verification_token = None  # Remove token after verification
+    user.save()
     return HttpResponse(" You are now verified! :D ")
 
 # Helper function to handle user signup

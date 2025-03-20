@@ -29,6 +29,7 @@ class Jobseeker(BaseUser):
     skills = models.TextField(blank=True)
     cv_file = models.FileField(upload_to='cv_files/', null=True, blank=True)
     parsed_cv_data = models.TextField(blank=True, null=True)
+    profile_completed = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = 'Jobseeker'
@@ -69,6 +70,11 @@ class Jobseeker(BaseUser):
     def is_profile_complete(self):
         required_fields = [self.sector, self.availability, self.location, self.education, self.experience, self.skills, self.cv_file]
         return all(required_fields)
+
+    def complete_profile(self):
+        if not self.profile_completed and self.is_profile_complete():
+            self.profile_completed = True
+            self.save()
 
     def get_fullname(self):
         return f"{self.user.first_name} {self.user.last_name}"
