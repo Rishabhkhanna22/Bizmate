@@ -24,6 +24,7 @@
                 <label for="{{ form.password_confirmation.id_for_label }}" class="d-block text-start">Confirm Password</label>
                 {{ form.password_confirmation|add_class:"form-control" }}
             </div>
+            {% include "partials/form_error.html" %}
             <button type="submit" class="btn btn-primary btn-block w-100 mt-3">Join now</button>
             <a href="{% url 'register_employer' %}" class="d-block text-decoration-none mt-1">Employer? Post a job</a>
             <a href="{% url 'sign_in' %}" class="d-block text-decoration-none">Already have an account? Sign in</a>
