@@ -23,7 +23,8 @@ urlpatterns = [
     path('profile/', views.profile, name='profile'),
     path('profile/change_password/', auth_views.PasswordChangeView.as_view(template_name='change_password.html', success_url='/profile/'), name='change_password'),
     
-    path("jobrecommendations/", views.job_recommendations, name="job_recommendations"),
+    path('jobseeker_recommendations/', views.jobseeker_recommendations, name='jobseeker_recommendations'),
+    path("job_recommendations/", views.job_recommendations, name="job_recommendations"),
     path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
 
     path('search/jobseekers/', views.SearchJobseekerView.as_view(), name='search_jobseeker'),
@@ -52,11 +53,6 @@ urlpatterns = [
     path('job/<int:job_id>/', views.job_applicants, name='applicants'),
     path('jobs/<int:job_id>/apply/', views.apply_for_job, name='apply_for_job'),
     path('view_applicants/', views.view_applicants, name='view_applicants'),
-
-    path("job_recommendations/", views.job_recommendations, name="job_recommendations"),
-    path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
-    path('jobseeker_recommendations/', views.jobseeker_recommendations, name='jobseeker_recommendations'),
-
 
     path('search_jobseeker/', views.SearchJobseekerView.as_view(), name='search_jobseeker'),
     path('jobseeker/<int:pk>/', views.JobseekerDetailView.as_view(), name='jobseeker_details'),
