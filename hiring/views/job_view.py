@@ -75,7 +75,7 @@ def apply_for_job(request, job_id):
 class JobCreateView(UserIsEmployerMixin, CreateView):
     model = JobPosting
     form_class = CreateJobForm
-    success_url = reverse_lazy('list_employer_jobs')
+    success_url = reverse_lazy('job_postings')
 
     def form_valid(self, form):
         self.object = form.save(commit=False)
