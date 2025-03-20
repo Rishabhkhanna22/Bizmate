@@ -16,6 +16,7 @@
                 <label for="{{ form.password.id_for_label }}" class="d-block text-start">Password</label>
                 {{ form.password|add_class:"form-control" }}
             </div>
+            {% include "partials/form_error.html" %}
             <a href="#" class="d-block text-decoration-none text-end">Forgot password?</a>
             <button type="submit" class="btn btn-primary btn-block w-100 mt-3">Sign in</button>
             <a href="{% url 'register_jobseeker' %}" class="d-block text-decoration-none mt-1">Don't have an account? Sign up</a>
