@@ -7,7 +7,7 @@ from hiring.models import Employer, Company
 class EmployerSignUpFormTest(TestCase):
     def setUp(self):
         self.employer_form_data = {
-            'username': 'employer',
+            'email': 'employer@mail.com',
             'password': 'password',
             'fullname': 'John Doe',
             'is_manager': True,
@@ -21,8 +21,8 @@ class EmployerSignUpFormTest(TestCase):
     
     def test_form_has_necessary_fields(self):
         form = EmployerSignUpForm()
-        self.assertIn("username", form.fields)
-        self.assertTrue(isinstance(form.fields['username'], forms.CharField))
+        self.assertIn("email", form.fields)
+        self.assertTrue(isinstance(form.fields['email'], forms.CharField))
         self.assertIn("password", form.fields)
         self.assertTrue(isinstance(form.fields['password'], forms.CharField))
         self.assertIn("password_confirmation", form.fields)
@@ -48,11 +48,11 @@ class EmployerSignUpFormTest(TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn('Passwords do not match.', form.errors['password_confirmation'])
 
-    def test_no_username_is_invalid(self):
-        self.employer_form_data['username'] = ""
+    def test_no_email_is_invalid(self):
+        self.employer_form_data['email'] = ""
         form = EmployerSignUpForm(data=self.employer_form_data)
         self.assertFalse(form.is_valid())
-        self.assertIn('username', form.errors)
+        self.assertIn('email', form.errors)
 
     def test_no_password_is_invalid(self):
         self.employer_form_data['password'] = ""
@@ -76,11 +76,17 @@ class EmployerSignUpFormTest(TestCase):
         self.assertEqual(before_count + 1, after_count)
         self.assertTrue(Company.objects.filter(name='Tech Corp').exists())
       
-    def test_overlong_username_is_invalid(self):
-        self.employer_form_data['username'] = "T"*101
+    def test_overlong_email_is_invalid(self):
+        self.employer_form_data['email'] = "T" * 100 + "@mail.com"
         form = EmployerSignUpForm(data=self.employer_form_data)
         self.assertFalse(form.is_valid())
-        self.assertIn('username', form.errors)
+        self.assertIn('email', form.errors)
+
+    def test_invalid_email_format_is_invalid(self):
+        self.employer_form_data['email'] = "not-an-email"
+        form = EmployerSignUpForm(data=self.employer_form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('email', form.errors)
     
     def test_overlong_password_is_invalid(self):
         self.employer_form_data['password'] = "T"*101
