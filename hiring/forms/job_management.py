@@ -21,6 +21,12 @@ class CreateJobForm(forms.ModelForm):
             'availabilities': forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
         }
 
+    def __init__(self, *args, **kwargs):
+        employer = kwargs.pop('employer')
+        super().__init__(*args, **kwargs)
+        if employer:
+            self.fields['str_company'].initial = employer.company.name
+
     def clean_str_company(self):
         company_name = self.cleaned_data.get('str_company', '').strip()
         if not company_name:
