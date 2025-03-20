@@ -9,7 +9,7 @@
             {% include "partials/searchbar.html" with filters=True %}
         </div>
         <ul class="d-flex flex-column justify-content-center align-items-center list-unstyled">
-            {% for jobseeker in saved_jobseekers %}
+            {% for jobseeker in jobseekers %}
             <div class="card mb-3 w-75">
                 <div class="card-body">
                     {% include "partials/jobseeker.html" %}
