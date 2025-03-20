@@ -7,7 +7,7 @@
             <h3>Create Job Listing</h3>
             <form method="post" action="{% url 'create_job' %}">
                 {% csrf_token %}
-                {% include "partials/form_fields.html" %}
+                {% include "partials/job_form.html" %}
                 <button class="btn btn-primary" type="submit">Submit</button>
             </form>
         </div>

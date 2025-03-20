@@ -20,11 +20,15 @@
 
             {# Field #}
             {% if field|field_type == "modelmultiplechoicefield" %}
-                {% for choice in field %}
-                    <div class="form-check{% if form.is_bound and field.errors %} is-invalid{% endif %}">
-                        {{ choice }}
+                <div class="card">
+                    <div class="card-body p-2 overflow-auto vh-25">
+                        {% for choice in field %}
+                            <div class="form-check">
+                                {{ choice }}
+                            </div>
+                        {% endfor %}
                     </div>
-                {% endfor %}
+                </div>
             {% elif field|field_type == "modelchoicefield" or field|field_type == "choicefield" %}
                 {% if form.is_bound and field.errors %}
                     {{ field|add_class:"form-select is-invalid" }}
