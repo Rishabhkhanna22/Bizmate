@@ -1,15 +1,15 @@
-{% extends 'base.html' %}
-{% block title %}Apply for {{ job.title }}{% endblock %}
-{% block content %}
-<div class="container mt-5">
-  <h1>Apply for "{{ job.title }}"</h1>
-  <form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
+{% extends "base.html" %}
 
-    <h3>Your Profile Information</h3>
+{% block content %}
+<h2>Review Your Profile Before Applying</h2>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <h3>Profile Information</h3>
     {{ profile_form.as_p }}
 
-    <button type="submit" class="btn btn-primary">Confirm and Submit</button>
-  </form>
-</div>
+    <button type="submit" class="btn btn-primary">Confirm & Apply</button>
+</form>
+
+<a href="{% url 'job_detail' job.id %}" class="btn btn-secondary">Cancel</a>
 {% endblock %}

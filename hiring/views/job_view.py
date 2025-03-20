@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q, Value as V
+from django.db.models import Q, F, Value as V
 from django.db.models.functions import Concat
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse, reverse_lazy
@@ -59,16 +59,18 @@ def apply_for_job(request, job_id):
         profile_form = JobseekerProfileForm(request.POST, request.FILES, instance=jobseeker)
         if profile_form.is_valid():
             profile_form.save()
-            Application.objects.create(jobseeker=jobseeker, job_posting=job)
-            messages.success(request, "Your application has been submitted.")
+            Application.objects.create(
+                jobseeker=jobseeker,
+                job_posting=job,
+                applied_at=now(),
+                status="AP"
+            )
+            messages.success(request, "Your application has been submitted successfully.")
             return redirect('job_detail', pk=job_id)
     else:
         profile_form = JobseekerProfileForm(instance=jobseeker)
 
-    return render(request, 'apply_for_job.html', {
-        'profile_form': profile_form,
-        'job': job,
-    })
+    return render(request, 'apply_for_job.html', {'profile_form': profile_form, 'job': job,})
 
 class JobCreateView(UserIsEmployerMixin, CreateView):
     model = JobPosting
@@ -260,3 +262,108 @@ def view_applicants(request):
         job_posting__created_by=request.user
     ).select_related('job_posting', 'jobseeker', 'jobseeker__user')
     return render(request, 'view_applicants.html', {'applications': applications})
+
+@login_required
+def view_applicants(request):
+    """Display all applications for jobs created by the logged-in employer with search and sorting."""
+
+    employer = get_object_or_404(Employer, user=request.user)
+    job_postings = JobPosting.objects.filter(company=employer.company_name)
+    applications = Application.objects.filter(job_posting__in=job_postings).select_related('jobseeker', 'job_posting', 'jobseeker__user')
+
+    query = request.GET.get("query", "").strip()
+    if query:
+        applications = applications.filter(
+            Q(jobseeker__user__first_name__icontains=query) |
+            Q(jobseeker__user__last_name__icontains=query) |
+            Q(job_posting__title__icontains=query)
+        )
+
+    job_id = request.GET.get("job_id")
+    if job_id:
+        applications = applications.filter(job_posting_id=job_id)
+
+    status = request.GET.get("status")
+    if status:
+        applications = applications.filter(status=status)
+
+    sort_by = request.GET.get("sort", "date")
+    order = request.GET.get("order", "desc")
+
+    sort_mapping = {
+        "name": "jobseeker__user__first_name",
+        "job": "job_posting__title",
+        "status": "status",
+        "date": "applied_at"
+    }
+
+    if sort_by in sort_mapping:
+        field = sort_mapping[sort_by]
+        if order == "asc":
+            applications = applications.order_by(F(field).asc())
+        else:
+            applications = applications.order_by(F(field).desc())
+
+    return render(request, 'view_applicants.html', {
+        "applications": applications,
+        "job_postings": job_postings,
+        "query": query,
+        "selected_job": job_id,
+        "selected_status": status,
+        "filters": True,
+        "sort_by": sort_by,
+        "order": order,
+    })
+
+@login_required
+def view_application(request, application_id):
+    """View a job application, update status to 'Under Review', and provide options to reject or schedule an interview."""
+
+    application = get_object_or_404(Application, id=application_id)
+
+    if application.status == Application.Status.APPLIED:
+        application.status = Application.Status.UNDER_REVIEW
+        application.save()
+
+    return render(request, "view_application.html", {"application": application})
+
+@login_required
+def reject_application(request, application_id):
+    """Reject an application by updating its status to 'Rejected'."""
+    application = get_object_or_404(Application, id=application_id)
+
+    application.status = Application.Status.REJECTED
+    application.save()
+
+    messages.success(request, "Application has been rejected.")
+    return redirect("view_applicants")
+
+@login_required
+def schedule_interview(request, application_id):
+    """Schedule an interview by entering a video link or physical location."""
+    application = get_object_or_404(Application, id=application_id)
+
+    if request.method == "POST":
+        interview_link = request.POST.get("interview_link", "").strip()
+        interview_location = request.POST.get("interview_location", "").strip()
+
+        if not interview_link and not interview_location:
+            messages.error(request, "You must enter either a video link or a location.")
+        else:
+            application.status = Application.Status.INTERVIEW
+            application.save()
+            messages.success(request, "Interview scheduled successfully.")
+            return redirect("view_applicants")
+
+    return render(request, "schedule_interview.html", {"application": application})
+
+@login_required
+def accept_application(request, application_id):
+    """Accept an application by updating its status to 'Accepted'."""
+    application = get_object_or_404(Application, id=application_id)
+
+    application.status = Application.Status.OFFERED
+    application.save()
+
+    messages.success(request, "Application has been accepted.")
+    return redirect("view_applicants")

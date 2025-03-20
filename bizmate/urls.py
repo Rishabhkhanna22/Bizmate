@@ -40,6 +40,10 @@ urlpatterns = [
     path('job/<int:job_id>/', views.job_applicants, name='applicants'),
     path('jobs/<int:job_id>/apply/', views.apply_for_job, name='apply_for_job'),
     path('view_applicants/', views.view_applicants, name='view_applicants'),
+    path("application/<int:application_id>/", views.view_application, name="view_application"),
+    path("application/<int:application_id>/reject/", views.reject_application, name="reject_application"),
+    path("application/<int:application_id>/schedule_interview/", views.schedule_interview, name="schedule_interview"),
+    path("application/<int:application_id>/accept/", views.accept_application, name="accept_application"),
 
     path("jobrecommendations/", views.job_recommendations, name="job_recommendations"),
     path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
@@ -65,18 +69,17 @@ urlpatterns = [
     path('company_rating/', views.CompanyRatingListView.as_view(), name='list_company_rating'),
     path('jobseeker_rating/', views.JobseekerRatingListView.as_view(), name='list_jobseeker_rating'),
     path('rating/<int:pk>/delete/', views.DeleteRatingView.as_view(), name='delete_rating'),
-    path('view_applicants/', views.view_applicants, name='view_applicants'),
 
-    #path('messages/', views.message_list, name='message_list'),  
-    #path('messages/<int:user_id>/', views.conversation_detail, name='message_detail'),  
+    #path('messages/', views.message_list, name='message_list'),
+    #path('messages/<int:user_id>/', views.conversation_detail, name='message_detail'),
     #path('messages/send/<int:user_id>/', views.send_message, name='send_message'),
     #path('messages/start/', views.start_conversation, name='start_conversation'),
     path('activity_log/', views.ActivityLogView.as_view(), name='activity_log'),
     path('admins/', views.AdminListView.as_view(), name='admin_list'),
     path('admins/create_admin/', views.AdminCreateView.as_view(), name='create_admin'),
 
-    path('chatbot/', views.chatbot, name='chatbot'),
-    
+    #path('chatbot/', views.chatbot, name='chatbot'),
+
     path('', include('pwa.urls')),
 ]
 
