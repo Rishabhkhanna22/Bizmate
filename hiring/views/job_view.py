@@ -151,6 +151,9 @@ class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
         context = super().get_context_data(**kwargs)
         context["form"] = SearchJobseekerForm(self.request.GET)
         context["is_admin"] = self.request.user.is_staff
+        context["saved_jobseeker_ids"] = []
+        if hasattr(self.request.user, "employer"):
+            context["saved_jobseeker_ids"] = list(self.request.user.employer.saved_jobseekers.values_list("id", flat=True))
         return context
 
 
