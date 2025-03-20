@@ -10,9 +10,7 @@ class UserSignUpForm(forms.Form):
 
     def clean_email(self):
         email = self.cleaned_data.get('email')
-        if not "@" in email:
-            self.add_error('email', 'Enter a valid email address.')
-        if User.objects.filter(email=email).exists():
+        if email and User.objects.filter(email=email).exists():
             self.add_error('email', 'Email already exists.')
         return email
 
