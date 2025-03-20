@@ -289,6 +289,8 @@ class UnsaveJobseekerView(UserIsEmployerMixin, View):
 
 
 class SavedJobseekerListView(SearchJobseekerView):
+    template_name = "saved_jobseekers.html"
+
     def get_queryset(self):
         return super().get_queryset().filter(saved_by_employers=self.request.user.employer)
 
