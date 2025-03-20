@@ -13,7 +13,7 @@ class UserSignUpForm(forms.Form):
         password = cleaned_data.get('password')
         password_confirmation = cleaned_data.get('password_confirmation')
         if password and password_confirmation and password != password_confirmation:
-            raise forms.ValidationError("Passwords do not match.")
+            self.add_error('password_confirmation', 'Passwords do not match.')
         return cleaned_data
 
     def save(self):
