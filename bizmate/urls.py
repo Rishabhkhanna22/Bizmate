@@ -27,6 +27,12 @@ urlpatterns = [
     path("job_recommendations/", views.job_recommendations, name="job_recommendations"),
     path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
 
+    path('create_job/',views.JobCreateView.as_view(), name='create_job'),
+    path('job/<int:pk>/update/',views.JobUpdateView.as_view(), name='edit_job'),
+    path('jobs/<int:pk>/', views.JobPostingDetailView.as_view(), name='job_detail'),
+    path('job_postings/', views.JobPostingListView.as_view(), name='job_postings'),
+    path('job/<int:pk>/delete/', views.JobDeleteView.as_view(), name='delete_job'),
+
     path('search/jobseekers/', views.SearchJobseekerView.as_view(), name='search_jobseeker'),
 
     path('invite/<int:jobseeker_id>/', views.invite_job, name='invite_job'),
@@ -40,12 +46,6 @@ urlpatterns = [
 
     path('notifications/', views.NotificationListView.as_view(), name='notifications'),
     path('notifications/mark_read/<int:notification_id>/', views.ReadNotificationView.as_view(), name='change_notification_to_read'),
-
-    path('create_job/',views.JobCreateView.as_view(), name='create_job'),
-    path('job/<int:pk>/update/',views.JobUpdateView.as_view(), name='edit_job'),
-    path('jobs/<int:pk>/', views.JobPostingDetailView.as_view(), name='job_detail'),
-    path('job_postings/', views.JobPostingListView.as_view(), name='job_postings'),
-    path('job/<int:pk>/delete/', views.JobDeleteView.as_view(), name='delete_job'),
 
     path('jobs/<int:job_id>/add_to_favourites/', views.AddToFavouriteView.as_view(), name='add_to_favourites'),
     path('jobs/<int:job_id>/remove_from_favourites/', views.RemoveFromFavouriteView.as_view(), name='remove_from_favourites'),
