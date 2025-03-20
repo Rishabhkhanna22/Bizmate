@@ -23,7 +23,7 @@ class UserSignUpForm(forms.Form):
         return cleaned_data
 
     def save(self):
-        user = User.objects.create_user(username=self.cleaned_data['username'], password=self.cleaned_data['password'])
+        user = User.objects.create_user(username=self.cleaned_data['email'], email=self.cleaned_data['email'], password=self.cleaned_data['password'])
         return user
 
 # Company sign-up form
