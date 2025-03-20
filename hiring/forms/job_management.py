@@ -3,7 +3,7 @@ from hiring.models import JobPosting, Application, Company
 
 
 class CreateJobForm(forms.ModelForm):
-    str_company = forms.CharField(max_length=100)
+    str_company = forms.CharField(max_length=100, widget=forms.HiddenInput())
 
     class Meta:
         model = JobPosting
