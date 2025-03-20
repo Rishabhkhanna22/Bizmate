@@ -32,7 +32,7 @@ from hiring.models import (
     Jobseeker, Employer,
     JobPosting, Application, Favourite,
     Sector, Availability, Location, Education,
-    Notification, Interview, InterviewSlot
+    Notification, Interview, InterviewSlot, Leaderboard
 )
 
 from .recommendation import job_recommendation
@@ -612,7 +612,7 @@ def generate_feedback(resume_text, job_title):
 
 
 def resume_feedback(request):
-    feedback_parts = {} 
+    feedback_parts = {}
 
     if request.method == "POST":
         jobseeker_id = request.POST.get('jobseeker_id')
@@ -640,3 +640,7 @@ def resume_feedback(request):
             return HttpResponse("Error generating feedback. Please try again later.", status=500)
 
     return render(request, 'resume_feedback.html', {"feedback_parts": feedback_parts})
+
+def leaderboard_view(request):
+    leaderboard = Leaderboard.objects.all().order_by('-points')
+    return render(request, 'leaderboard.html', {'leaderboard': leaderboard})

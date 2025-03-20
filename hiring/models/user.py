@@ -66,6 +66,13 @@ class Jobseeker(BaseUser):
             except Exception as e:
                 print(f"Error parsing CV: {e}")
 
+    def is_profile_complete(self):
+        required_fields = [self.sector, self.availability, self.location, self.education, self.experience, self.skills, self.cv_file]
+        return all(required_fields)
+
+    def get_fullname(self):
+        return f"{self.user.first_name} {self.user.last_name}"
+
 
 
 class Employer(BaseUser):
