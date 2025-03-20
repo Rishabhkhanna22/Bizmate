@@ -21,7 +21,7 @@ urlpatterns = [
 
     path('home/', views.home, name='home'),
     path('profile/', views.profile, name='profile'),
-    path('profile/change_password/', auth_views.PasswordChangeView.as_view(template_name='change_password.html'), name='change_password'),
+    path('profile/change_password/', auth_views.PasswordChangeView.as_view(template_name='change_password.html', success_url='/profile/'), name='change_password'),
     
     path("jobrecommendations/", views.job_recommendations, name="job_recommendations"),
     path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
