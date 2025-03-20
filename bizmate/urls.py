@@ -28,7 +28,6 @@ urlpatterns = [
     path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
 
     path('search/jobseekers/', views.SearchJobseekerView.as_view(), name='search_jobseeker'),
-    path('jobseeker/<int:pk>/', views.JobseekerDetailView.as_view(), name='jobseeker_details'),
 
     path('invite/<int:jobseeker_id>/', views.invite_job, name='invite_job'),
     path('send_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
