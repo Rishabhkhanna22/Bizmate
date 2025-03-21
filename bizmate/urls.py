@@ -28,9 +28,9 @@ urlpatterns = [
     path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
 
     path('create_job/',views.JobCreateView.as_view(), name='create_job'),
-    path('job/<int:pk>/update/',views.JobUpdateView.as_view(), name='edit_job'),
-    path('jobs/<int:pk>/', views.JobPostingDetailView.as_view(), name='job_detail'),
     path('job_postings/', views.JobPostingListView.as_view(), name='job_postings'),
+    path('jobs/<int:pk>/', views.JobPostingDetailView.as_view(), name='job_detail'),
+    path('job/<int:pk>/update/',views.JobUpdateView.as_view(), name='edit_job'),
     path('job/<int:pk>/delete/', views.JobDeleteView.as_view(), name='delete_job'),
 
     path('search/jobseekers/', views.SearchJobseekerView.as_view(), name='search_jobseeker'),
