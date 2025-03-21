@@ -9,7 +9,7 @@ class JobseekerTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/posts.json',
+        'hiring/tests/fixtures/job_postings.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
@@ -34,12 +34,12 @@ class JobseekerTestCase(TestCase):
 
     def test_jobseeker_favourite_jobs(self):
         posting = JobPosting.objects.get(company=2) if self.user.username == "@johndoe" else JobPosting.objects.get(company=1)
-        favourite = Favourite.objects.create(job_seeker=self.jobseeker, job_posting=posting)
+        favourite = Favourite.objects.create(job_seeker=self.jobseeker, job_post=posting)
         self.assertEqual(list(self.jobseeker.favourite_jobs), [posting])
 
     def test_jobseeker_applied_jobs(self):
         posting = JobPosting.objects.get(company=2) if self.user.username == "@johndoe" else JobPosting.objects.get(company=1)
-        application = Application.objects.create(jobseeker=self.jobseeker, job_posting=posting)
+        application = Application.objects.create(jobseeker=self.jobseeker, job_post=posting)
         self.assertEqual(list(self.jobseeker.applied_jobs), [posting])
 
     """Sector field"""
@@ -163,7 +163,8 @@ class JobseekerTestCase(TestCase):
         self.jobseeker.experience = "a,b,c,d,e"
         self.assertEqual(self.jobseeker.get_experience_list(), ["a","b","c","d","e"])
         self.jobseeker.experience = None
-        self.assertIsNone(self.jobseeker.get_experience_list())
+        self.assertEqual(self.jobseeker.get_experience_list(), [])
+        self.assertFalse(self.jobseeker.get_experience_list())
 
     """Skills field"""
 
@@ -182,7 +183,8 @@ class JobseekerTestCase(TestCase):
         self.jobseeker.skills = "a,b,c,d,e"
         self.assertEqual(self.jobseeker.get_skills_list(), ["a","b","c","d","e"])
         self.jobseeker.skills = None
-        self.assertIsNone(self.jobseeker.get_skills_list())
+        self.assertEqual(self.jobseeker.get_skills_list(), [])
+        self.assertFalse(self.jobseeker.get_skills_list())
 
     """Helpers"""
 
