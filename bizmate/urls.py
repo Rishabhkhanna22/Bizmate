@@ -5,7 +5,7 @@ from hiring import views
 from django.conf import settings
 from django.conf.urls.static import static
 from hiring.views.authentication import verify_email
-from hiring.views import CustomPasswordResetConfirmView
+from hiring.views import PasswordResetConfirmViewWithMessage
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -97,7 +97,7 @@ urlpatterns = [
     path('password_reset_done/', auth_views.PasswordResetDoneView.as_view(
         template_name='registration/password_reset_done.html'), name='password_reset_done'),
 
-    path('reset/<uidb64>/<token>/', CustomPasswordResetConfirmView.as_view(
+    path('reset/<uidb64>/<token>/', PasswordResetConfirmViewWithMessage.as_view(
         template_name='registration/password_reset_confirm.html', success_url=reverse_lazy('sign_in')), 
         name='password_reset_confirm'),
 
