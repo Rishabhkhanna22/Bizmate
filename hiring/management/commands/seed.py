@@ -295,7 +295,7 @@ class Command(BaseCommand):
             for j, job_posting in enumerate(jobs, start=1):
                 print(f"Generating favourite {j}/{len(jobs)} for job seeker {i}/{len(all_jobseekers)}", end="\r")
                 # Add favourite
-                f = Favourite(job_seeker=jobseeker, job_posting=job_posting)
+                f = Favourite(job_seeker=jobseeker, job_post=job_posting)
                 favourites_to_create.append(f)
                 clear_line()
         print(f"Inserting favourites into database...", end="\r")
@@ -342,7 +342,7 @@ class Command(BaseCommand):
             for j, job_posting in enumerate(jobs, start=1):
                 print(f"Generating application {j}/{len(jobs)} for job seeker {i}/{len(all_jobseekers)}", end="\r")
                 # Add application
-                a = Application(jobseeker=jobseeker, job_posting=job_posting, status=random.choice(Application.Status.values))
+                a = Application(jobseeker=jobseeker, job_post=job_posting, status=random.choice(Application.Status.values))
                 applications_to_create.append(a)
                 clear_line()
         print(f"Inserting applications into database...", end="\r")
