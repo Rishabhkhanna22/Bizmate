@@ -169,6 +169,9 @@ class JobPostingListView(ListView):
     def get_queryset(self):
         queryset = super().get_queryset()
 
+        if self.request.user.is_authenticated and hasattr(self.request.user, 'employer'):
+            queryset = queryset.filter(company=self.request.user.employer.company_name)
+
         # Title and description
         if query := self.request.GET.get("query"):
             queryset = queryset.filter(Q(title__icontains=query) | Q(description__icontains=query))
