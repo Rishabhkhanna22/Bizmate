@@ -9,4 +9,4 @@ def home(request):
     context = {}
     jobseeker_recommendations = recommend_jobseekers(request.user)
     context['recommended_jobseekers'] = jobseeker_recommendations
-    return render(request, 'home.html')
+    return render(request, 'home.html', context)
