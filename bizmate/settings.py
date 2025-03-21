@@ -194,7 +194,7 @@ AUTHENTICATION_BACKENDS = [
 ]
 
 # Redirects
-LOGIN_REDIRECT_URL = 'dashboard'
+LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'login'
 
 # Email Verification
