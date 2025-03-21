@@ -40,7 +40,7 @@ class AdminCreateViewTestCase(TestCase):
         self.client.logout()
 
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = f'/login/?next={self.url}'
+        expected_redirect_url = f'/sign_in/?next={self.url}'
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_get_admin_create_as_non_admin(self):
@@ -48,7 +48,7 @@ class AdminCreateViewTestCase(TestCase):
         self.client.login(username="@bobsmith", password='Password123')
 
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_post_with_valid_data(self):

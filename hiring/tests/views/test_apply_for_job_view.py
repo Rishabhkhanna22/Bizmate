@@ -9,7 +9,7 @@ class ApplyForJobTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/posts.json',
+        'hiring/tests/fixtures/job_postings.json',
         'hiring/tests/fixtures/preferences.json'
     ]
 
@@ -50,7 +50,7 @@ class ApplyForJobTestCase(TestCase):
     def test_get_apply_for_job_not_logged_in(self):
         self.client.logout()
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = f"{reverse('login')}?next={self.url}"
+        expected_redirect_url = f"{reverse('sign_in')}?next={self.url}"
         self.assertRedirects(response, expected_redirect_url)
 
     def test_get_apply_for_job_as_non_jobseeker(self):
@@ -58,7 +58,7 @@ class ApplyForJobTestCase(TestCase):
         self.client.login(username="@johndoe", password="Password123")
 
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url)
 
     def test_get_apply_for_job_as_jobseeker(self):

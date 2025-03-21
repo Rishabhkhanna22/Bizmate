@@ -13,7 +13,7 @@ class ApplicationListViewTestCase(TestCase):
     ]
 
     def setUp(self):
-        self.url = reverse("application_list")
+        self.url = reverse("applications")
         self.client.login(username="@bobsmith", password="Password123")
 
     def test_application_list_url(self):
