@@ -30,4 +30,6 @@ class EmailVerificationViewTest(TestCase):
         response = self.client.get(reverse('verify_email', kwargs={'uidb64': uid, 'token': invalid_token}))
         self.user.refresh_from_db()
         self.assertFalse(self.user.is_active)
-        self.assertContains(response, "Sorry, this verification link is invalid or has expired. Please sign up again.")
+        expected_link = reverse("sign_in")
+        expected_text = f'Sorry, this verification link is invalid or has expired. Please <a href="{expected_link}">sign in</a> and request a new verification email.'
+        self.assertContains(response, expected_text, html=True)
