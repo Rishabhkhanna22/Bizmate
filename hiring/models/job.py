@@ -5,12 +5,12 @@ from django.core.validators import MinLengthValidator
 
 class JobPosting(models.Model):
     title = models.CharField(max_length=50, validators=[MinLengthValidator(4)])
-    company = models.CharField(max_length=100, blank=False)
+    company = models.ForeignKey("Company", on_delete=models.CASCADE)
     description = models.TextField(max_length=5000)
     salary = models.PositiveIntegerField()
 
     sector = models.ForeignKey("Sector", on_delete=models.SET_NULL, null=True, blank=True)
-    availabilities = models.ManyToManyField("Availability")
+    availabilities = models.ManyToManyField("Availabilities", blank=True)
     location = models.ForeignKey("Location", on_delete=models.SET_NULL, null=True, blank=False)
 
     minimum_criteria = models.ForeignKey("Education", on_delete=models.SET_NULL, null=True, blank=True, related_name="jobs_available")
@@ -27,14 +27,14 @@ class JobPosting(models.Model):
 
 class Favourite(models.Model):
     job_seeker = models.ForeignKey("Jobseeker", on_delete=models.CASCADE)
-    job_posting = models.ForeignKey(JobPosting, on_delete=models.CASCADE)
+    job_post = models.ForeignKey(JobPosting, on_delete=models.CASCADE)
     saved_on = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        unique_together = ('job_seeker', 'job_posting')  # Prevent duplicate favourites
+        unique_together = ('job_seeker', 'job_post')  # Prevent duplicate favourites
 
     def __str__(self):
-        return f"{self.job_seeker.user.username} - {self.job_posting.title}"
+        return f"{self.job_seeker.user.username} - {self.job_post.title}"
 
 
 class Application(models.Model):
@@ -45,14 +45,15 @@ class Application(models.Model):
         OFFERED = "OF", "Offered"
         REJECTED = "RJ", "Rejected"
 
+
     jobseeker = models.ForeignKey("Jobseeker", on_delete=models.CASCADE)
-    job_posting = models.ForeignKey(JobPosting, on_delete=models.CASCADE)
+    job_post = models.ForeignKey(JobPosting, on_delete=models.CASCADE)
     status = models.CharField(max_length=2, choices=Status.choices, default=Status.APPLIED)
     applied_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        unique_together = ('jobseeker', 'job_posting')  # Prevent duplicate applications
+        unique_together = ('jobseeker', 'job_post')  # Prevent duplicate applications
 
     def __str__(self):
-        return f"{self.jobseeker.user.username} - {self.job_posting.title}"
+        return f"{self.jobseeker.user.username} - {self.job_post.title}"

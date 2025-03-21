@@ -1,0 +1,65 @@
+{% load widget_tweaks %}
+<div class="row mb-3">
+    <div class="col-md-6">
+        <div class="form-group text-start mb-3">
+            <label for="{{ form.title.id_for_label }}" class="d-block text-start">Title</label>
+            {{ form.title|add_class:"form-control" }}
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="form-group text-start">
+            <label for="{{ form.salary.id_for_label }}" class="d-block text-start">Salary</label>
+            {{ form.salary|add_class:"form-control" }}
+        </div>
+    </div>
+</div>
+<div class="row mb-3">
+    <div class="col-md-9">
+        <div class="form-group text-start mb-3">
+            <label for="{{ form.description.id_for_label }}" class="d-block text-start">Description</label>
+            {{ form.description|add_class:"form-control" }}
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="form-group text-start">
+            <label for="{{ form.availabilities.id_for_label }}" class="d-block text-start">Availabilities</label>
+            <div class="card">
+                <div class="card-body p-2 overflow-auto vh-25">
+                    {% for choice in form.availabilities %}
+                        <div class="form-check">
+                            {{ choice }}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div> 
+    </div>
+</div>
+<div class="row mb-3">
+    <div class="col-md-6">
+        <div class="form-group text-start">
+            <label for="{{ form.sector.id_for_label }}" class="d-block text-start">Sector</label>
+            {{ form.sector|add_class:"form-select" }}
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="form-group text-start">
+            <label for="{{ form.location.id_for_label }}" class="d-block text-start">Location</label>
+            {{ form.location|add_class:"form-select" }}
+        </div>
+    </div>
+</div>
+<div class="row mb-3">
+    <div class="col-md-6">
+        <div class="form-group text-start">
+            <label for="{{ form.minimum_criteria.id_for_label }}" class="d-block text-start">Minimum Experience</label>
+            {{ form.minimum_criteria|add_class:"form-select" }}
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="form-group text-start">
+            <label for="{{ form.desired_criteria.id_for_label }}" class="d-block text-start">Desired Experience</label>
+            {{ form.desired_criteria|add_class:"form-select" }}
+        </div>
+    </div>
+</div>

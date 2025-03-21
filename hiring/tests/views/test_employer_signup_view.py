@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 from django.contrib.auth.models import User
-from hiring.models import Employer
+from hiring.models import Employer, Company #
 
 class EmployerSignUpViewTestCase(TestCase):
 
@@ -12,7 +12,8 @@ class EmployerSignUpViewTestCase(TestCase):
         self.form_data = {
             'username': 'employer',
             'password': 'password',
-            'company_name': 'Tech Corp'
+            'fullname': 'employer name',
+            'str_company': 'Tech Corp'
         }
 
     def test_employer_signup_url(self):
@@ -28,21 +29,20 @@ class EmployerSignUpViewTestCase(TestCase):
         self.assertTrue(User.objects.filter(username='employer').exists())
         self.assertTrue(Employer.objects.filter(user__username='employer').exists())
 
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
-        self.assertTemplateUsed(response, 'dashboard.html')
+        self.assertTemplateUsed(response, 'home.html')
 
     def test_employer_signup_view_post_invalid(self):
         self.form_data['username'] = ''
         response = self.client.post(self.url, data=self.form_data)
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(username='').exists())
-        self.assertFalse(Employer.objects.filter(company_name='Tech Corp').exists())
 
     def test_redirect_when_logged_in(self):
         self.client.login(username='@johndoe', password='Password123')
         response = self.client.get(self.url, follow=True)
 
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
-        self.assertTemplateUsed(response, 'dashboard.html')
+        self.assertTemplateUsed(response, 'home.html')

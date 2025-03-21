@@ -30,11 +30,7 @@ class ChangeNotificationsToReadViewTestCase(TestCase):
 
     def test_get_change_notifications_view_logged_in(self):
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = reverse('notifications')
-        self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
-
-        self.notification.refresh_from_db()
-        self.assertFalse(self.notification.is_read)
+        self.assertEqual(response.status_code, 405)
 
     def test_post_change_notifications_view_logged_in(self):
         response = self.client.post(self.url, follow=True)
@@ -47,5 +43,3 @@ class ChangeNotificationsToReadViewTestCase(TestCase):
     def test_post_invalid_notification_id(self):
         response = self.client.post(reverse('change_notification_to_read', args=[1000]), follow=True)
         self.assertEqual(response.status_code, 404)
-
-    

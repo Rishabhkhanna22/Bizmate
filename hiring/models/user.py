@@ -1,6 +1,9 @@
+import fitz
+
 from django.db import models
 from django.contrib.auth.models import User
 from django.db.models import Count
+from django.core.validators import FileExtensionValidator
 import fitz
 import uuid
 
@@ -11,9 +14,9 @@ class BaseUser(models.Model):
     """Abstract base model for users."""
 
     user = models.OneToOneField(User, on_delete=models.CASCADE)
-    profile_picture = models.ImageField(upload_to='profile_pics/', null=True, blank=True)
     is_verified = models.BooleanField(default=False)
     verification_token = models.UUIDField(default=uuid.uuid4, unique=True,  editable=False)  #generates unique token for verification
+    profile_picture = models.ImageField(upload_to='profile_pics/', null=True, blank=True, verbose_name="Profile Picture")
 
     class Meta:
         abstract = True
@@ -23,12 +26,12 @@ class Jobseeker(BaseUser):
     """Jobseeker model inheriting from BaseUser."""
 
     sector = models.ForeignKey("Sector", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Preferred Sector")
-    availability = models.ForeignKey("Availability", on_delete=models.SET_NULL, null=True, blank=True)
+    availabilities = models.ForeignKey("Availabilities", on_delete=models.SET_NULL, null=True, blank=True)
     location = models.ForeignKey("Location", on_delete=models.SET_NULL, null=True, blank=True)
     education = models.ForeignKey("Education", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Education Level")
     experience = models.TextField(blank=True)
     skills = models.TextField(blank=True)
-    cv_file = models.FileField(upload_to='cv_files/', null=True, blank=True)
+    cv_file = models.FileField(upload_to='cv_files/', null=True, blank=True, verbose_name="CV File", validators=[FileExtensionValidator(allowed_extensions=["pdf"])])
     parsed_cv_data = models.TextField(blank=True, null=True)
     profile_completed = models.BooleanField(default=False)
 
@@ -79,6 +82,12 @@ class Jobseeker(BaseUser):
     def get_experience_list(self):
         return [experience.strip() for experience in self.experience.split(",")] if self.experience else None
 
+    def get_skills(self):
+        return [skill.strip() for skill in self.skills.split(",")] if self.skills else []
+
+    def get_experience(self):
+        return [experience.strip() for experience in self.experience.split(",")] if self.experience else []
+
     def parse_cv(self):
         # Extracts data from the uploaded CV file
         if self.cv_file:
@@ -91,7 +100,7 @@ class Jobseeker(BaseUser):
                 print(f"Error parsing CV: {e}")
 
     def is_profile_complete(self):
-        required_fields = [self.sector, self.availability, self.location, self.education, self.experience, self.skills, self.cv_file]
+        required_fields = [self.sector, self.availabilities, self.location, self.education, self.experience, self.skills, self.cv_file]
         return all(required_fields)
 
     def complete_profile(self):
@@ -107,8 +116,9 @@ class Jobseeker(BaseUser):
 class Employer(BaseUser):
     """Employer model inheriting from BaseUser."""
 
-    company_name = models.CharField(max_length=50)
+    company_name = models.ForeignKey("Company", on_delete=models.CASCADE)
     about = models.TextField(max_length=500)
+    is_manager = models.BooleanField(default=False)
     saved_jobseekers = models.ManyToManyField(Jobseeker, related_name="saved_by_employers")
 
     class Meta:
@@ -116,4 +126,8 @@ class Employer(BaseUser):
         verbose_name_plural = 'Employers'
 
     def __str__(self):
-        return f"Employer: {self.company_name}"
+        return f"Employer: {self.company_name.name} - {self.full_name}"
+
+    @property
+    def full_name(self):
+        return f"{self.user.first_name} {self.user.last_name}"

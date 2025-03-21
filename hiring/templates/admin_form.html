@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Create Admin{% endblock %}
+{% block content %}
+    <div class="container mt-5">
+        <div class="row">
+            <h3>Create Admin</h3>
+            <form method="post">
+                {% csrf_token %}
+                {% include "partials/form_fields.html" %}
+                <button class="btn btn-primary" type="submit">Submit</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}

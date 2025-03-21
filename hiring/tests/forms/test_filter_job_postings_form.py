@@ -8,7 +8,7 @@ class FilterJobPostingsFormTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/posts.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
@@ -57,12 +57,12 @@ class FilterJobPostingsFormTestCase(TestCase):
         self.assertFieldInvalid(field='sector', value="Finance")
         self.assertFieldInvalid(field='sector', value="FI")
 
-    def test_id_list_availability_valid(self):
+    def test_id_list_availabilities_valid(self):
         self.assertFieldValid(field='availabilities__in', value=[])
         self.assertFieldValid(field='availabilities__in', value=[1])
         self.assertFieldValid(field='availabilities__in', value=[1, 2])
 
-    def test_non_id_list_availability_invalid(self):
+    def test_non_id_list_availabilities_invalid(self):
         self.assertFieldAbsent(field='availabilities__in', value="1")
         self.assertFieldAbsent(field='availabilities__in', value="Full-Time")
         self.assertFieldAbsent(field='availabilities__in', value=["F"])
@@ -78,12 +78,12 @@ class FilterJobPostingsFormTestCase(TestCase):
         self.assertFieldInvalid(field='location', value="L")
 
     def test_id_education_valid(self):
-        form_data = {"minimum_criteria__level__lte": 2}
+        form_data = {"minimum_criteria__level__gte": 2}
         form = FilterJobPostingsForm(data=form_data)
         self.assertTrue(form.is_valid())
 
     def test_non_id_education_invalid(self):
-        self.assertFieldInvalid(field='minimum_criteria__level__lte', value="A-level")
+        self.assertFieldInvalid(field='minimum_criteria__level__gte', value="A-level")
 
     def test_int_salary_valid(self):
         self.assertFieldValid(field='salary__gte', value=10000)

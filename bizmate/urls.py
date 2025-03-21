@@ -1,68 +1,110 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 from django.contrib.auth import views as auth_views
 from hiring import views
 from django.conf import settings
 from django.conf.urls.static import static
-from hiring.views import verify_email, leaderboard_view
+from hiring.views import (
+    available_slots,
+    schedule_interview,
+    interview_confirmation,
+    resume_feedback,
+    leaderboard_view,
+    jobseeker_stats_dashboard
+)
+
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+     path('admin/', admin.site.urls),
     path('admin_dashboard', views.admin_dashboard, name='admin_dashboard'),
 
     path('', views.landing, name='landing'),
-    path('dashboard/', views.dashboard, name='dashboard'),
+    path('hire/', views.hire, name='hire'),
 
-    path('account_type/', views.account_type, name='account_type'),
-    path('employer_signup/', views.employer_signup, name='employer_signup'),
-    path('jobseeker_signup/', views.jobseeker_signup, name='jobseeker_signup'),
-    path('login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
-    path('logout/', auth_views.LogoutView.as_view(next_page='landing'), name='logout'),
+    path('company/register', views.register_company, name='register_company'),
+    path('employer/register', views.register_employer, name='register_employer'),
+    path('jobseeker/register', views.register_jobseeker, name='register_jobseeker'),
 
-    path('edit_profile/', views.edit_profile, name='edit_profile'),
-    path('download_cv/', views.download_cv, name='download_cv'),
+    path('sign_in/', auth_views.LoginView.as_view(template_name='sign_in.html'), name='sign_in'),
+    path('sign_out/', auth_views.LogoutView.as_view(next_page='landing'), name='sign_out'),
 
-    path('notifications/', views.notifications, name='notifications'),
-    path('notifications/mark_read/<int:notification_id>/', views.change_notification_to_read, name='change_notification_to_read'),
+    path('home/', views.home, name='home'),
+    path('profile/', views.profile, name='profile'),
+    path('profile/change_password/', auth_views.PasswordChangeView.as_view(template_name='change_password.html', success_url='/profile/'), name='change_password'),
 
-    path('send_invite/<int:jobseeker_id>/', views.send_invite, name='send_invite'),
+    path('jobseeker_recommendations/', views.jobseeker_recommendations, name='jobseeker_recommendations'),
+    path("job_recommendations/", views.job_recommendations, name="job_recommendations"),
+    path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
 
-    path('create_job/',views.create_job, name='create_job'),
-    path('edit_job/<int:job_id>/',views.edit_job, name='edit_job'),
-    path('jobs/<int:job_id>/', views.job_detail, name='job_detail'),
-    path('job_postings/', views.JobPostingsView.as_view(), name='job_postings'),
+    path('create_job/',views.JobCreateView.as_view(), name='create_job'),
+    path('job/<int:pk>/update/',views.JobUpdateView.as_view(), name='edit_job'),
+    path('jobs/<int:pk>/', views.JobPostingDetailView.as_view(), name='job_detail'),
+    path('job_postings/', views.JobPostingListView.as_view(), name='job_postings'),
+    path('job/<int:pk>/delete/', views.JobDeleteView.as_view(), name='delete_job'),
 
-    path('jobs/<int:job_id>/add_to_favourites/', views.add_to_favourites, name='add_to_favourites'),
-    path('jobs/<int:job_id>/remove_from_favourites/', views.remove_from_favourites, name='remove_from_favourites'),
-    path('favourites/', views.view_favourites, name='view_favourites'),
+    path('search/jobseekers/', views.SearchJobseekerView.as_view(), name='search_jobseeker'),
+
+    path('invite/<int:jobseeker_id>/', views.invite_job, name='invite_job'),
+    path('send_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
+
+    path('employer/save/<int:jobseeker_id>/', views.SaveJobseekerView.as_view(), name='save_jobseeker'),
+    path('employer/unsave/<int:jobseeker_id>/', views.UnsaveJobseekerView.as_view(), name='unsave_jobseeker'),
+    path('employer/saved/', views.SavedJobseekerListView.as_view(), name='saved_jobseekers'),
+
+    path('applications/', views.ApplicationsView.as_view(), name='applications'),
+
+    path('notifications/', views.NotificationListView.as_view(), name='notifications'),
+    path('notifications/mark_read/<int:notification_id>/', views.ReadNotificationView.as_view(), name='change_notification_to_read'),
+
+    path('jobs/<int:job_id>/add_to_favourites/', views.AddToFavouriteView.as_view(), name='add_to_favourites'),
+    path('jobs/<int:job_id>/remove_from_favourites/', views.RemoveFromFavouriteView.as_view(), name='remove_from_favourites'),
+    path('favourites/', views.FavouriteJobPostingListView.as_view(), name='view_favourites'),
 
     path('job/<int:job_id>/', views.job_applicants, name='applicants'),
     path('jobs/<int:job_id>/apply/', views.apply_for_job, name='apply_for_job'),
-
-
-    path("jobrecommendations/", views.job_recommendations, name="job_recommendations"),
-    path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
-
+    path('view_applicants/', views.view_applicants, name='view_applicants'),
 
     path('search_jobseeker/', views.SearchJobseekerView.as_view(), name='search_jobseeker'),
     path('jobseeker/<int:pk>/', views.JobseekerDetailView.as_view(), name='jobseeker_details'),
-    path('delete/<str:model>/<int:jobseeker_id>', views.delete, name='delete'),
-    path('deactivate/<int:user_id>/', views.deactivate_user, name='deactivate'),
+    path('delete/<str:model>/<int:id>', views.delete, name='delete'),
+    path('toggle_active/<int:user_id>/<str:choice>', views.toggle_active, name='toggle_active'),
 
     path('employers/', views.EmployerListView.as_view(), name='employer_list'),
+    path('remove_employer/<int:employer_id>/', views.remove_employer, name='remove_employer'),
     path('employer/<int:pk>/', views.EmployerDetailView.as_view(), name='employer_detail'),
 
-    path('employer/saved/', views.saved_jobseekers, name='saved_jobseekers'),
-    path('employer/save/<int:jobseeker_id>/', views.save_jobseeker, name='save_jobseeker'),
-    path('employer/unsave/<int:jobseeker_id>/', views.unsave_jobseeker, name='unsave_jobseeker'),
-    path('list_employer_jobs/', views.list_employer_jobs, name='list_employer_jobs'),
-    path('send_verification_email/', views.send_verification_email, name='send_verification_email'),
-    path('employer/<int:employer_id>/available_slots/', views.available_slots, name='available_slots'),
-    path('schedule_interview/<int:jobseeker_id>/<int:slot_id>/', views.schedule_interview, name='schedule_interview'),
-    path('interview_confirmation/<int:interview_id>/', views.interview_confirmation, name='interview_confirmation'),
-    path('resume-feedback/', views.resume_feedback, name='resume_feedback'),
+    path('companies/', views.CompanyListView.as_view(), name='company_list'),
+    path('company/<int:pk>/', views.CompanyDetailView.as_view(), name='company_detail'),
+
+    path('list_employer_jobs/', views.EmployerJobPostingListView.as_view(), name='list_employer_jobs'),
+
+    path('rate/<int:company_id>/', views.RatingFormView.as_view(), name='rate_company'),
+    path('rating/<int:pk>/view/', views.RatingDetailView.as_view(), name='rating_view'),
+    path('rating/list/', views.RatingListView.as_view(), name='list_rating'),
+    path('company_rating/', views.CompanyRatingListView.as_view(), name='list_company_rating'),
+    path('jobseeker_rating/', views.JobseekerRatingListView.as_view(), name='list_jobseeker_rating'),
+    path('rating/<int:pk>/delete/', views.DeleteRatingView.as_view(), name='delete_rating'),
+    path('view_applicants/', views.view_applicants, name='view_applicants'),
+
+    path('messages/', views.message_list, name='message_list'),
+    path('messages/<int:user_id>/', views.conversation_detail, name='message_detail'),
+    path('messages/send/<int:user_id>/', views.send_message, name='send_message'),
+    path('messages/start/', views.start_conversation, name='start_conversation'),
+    path('activity_log/', views.ActivityLogView.as_view(), name='activity_log'),
+    path('admins/', views.AdminListView.as_view(), name='admin_list'),
+    path('admins/create_admin/', views.AdminCreateView.as_view(), name='create_admin'),
+
+    path('chatbot/', views.chatbot, name='chatbot'),
+
+    path('', include('pwa.urls')),
+
+    path('employer/<int:employer_id>/available_slots/', available_slots, name='available_slots'),
+    path('schedule_interview/<int:jobseeker_id>/<int:slot_id>/', schedule_interview, name='schedule_interview'),
+    path('interview_confirmation/<int:interview_id>/', interview_confirmation, name='interview_confirmation'),
+    path('resume-feedback/', resume_feedback, name='resume_feedback'),
     path('leaderboard/', leaderboard_view, name='leaderboard'),
-    path('statistics/', views.jobseeker_stats_dashboard, name='statistics'),
+    path('statistics/', jobseeker_stats_dashboard, name='statistics'),
+
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

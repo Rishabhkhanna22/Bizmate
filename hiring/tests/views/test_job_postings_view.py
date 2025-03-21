@@ -5,8 +5,9 @@ from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.urls import reverse
 from django.contrib.auth.models import User
 
-class JobPostingsViewTestCase(TestCase):
-    """Test job postings view."""
+
+class JobPostingListViewTestCase(TestCase):
+    """Test job posting list view."""
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
@@ -23,56 +24,64 @@ class JobPostingsViewTestCase(TestCase):
     def test_job_postings_view(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "job_postings.html")
+        self.assertTemplateUsed(response, "hiring/jobposting_list.html")
 
-        self.assertContains(response, "Facebook - Software Engineer")
+        self.assertContains(response, "Meta - Software Engineer")
         self.assertContains(response, "Doe Company - Worker")
 
     def test_job_postings_search(self):
         response = self.client.get(f"{self.url}?query=software+engineer")
-        self.assertContains(response, "Facebook - Software Engineer")
+        self.assertContains(response, "Meta - Software Engineer")
         self.assertNotContains(response, "Doe Company - Worker")
 
     def test_no_job_postings_found(self):
         response = self.client.get(f"{self.url}?query=asdkl;fjnlkasdjflkasdjf;lkasdjfkl;jdashlfkasdjkl")
-        self.assertContains(response, "No jobs found.")
+        self.assertContains(response, "No job postings found.")
+
+    def test_job_postings_company_filter(self):
+        response = self.client.get(f"{self.url}?company_id=1")
+        self.assertContains(response, "Doe Company - Worker")
+        self.assertNotContains(response, "Meta - Software Engineer")
 
     def test_job_postings_employer_filter(self):
         response = self.client.get(f"{self.url}?created_by_id=1")
         self.assertContains(response, "Doe Company - Worker")
-        self.assertNotContains(response, "Facebook - Software Engineer")
+        self.assertNotContains(response, "Meta - Software Engineer")
 
     def test_job_postings_sector_filter(self):
         response = self.client.get(f"{self.url}?sector=9")
-        self.assertContains(response, "Facebook - Software Engineer")
+        self.assertContains(response, "Meta - Software Engineer")
         self.assertNotContains(response, "Doe Company - Worker")
 
-    def test_job_postings_availability_filter(self):
+    def test_job_postings_availabilities_filter(self):
         response = self.client.get(f"{self.url}?availabilities__in=1")
-        self.assertContains(response, "Facebook - Software Engineer")
+        self.assertContains(response, "Meta - Software Engineer")
         self.assertNotContains(response, "Doe Company - Worker")
         response = self.client.get(f"{self.url}?availabilities__in=1&availabilities__in=2")
-        self.assertContains(response, "Facebook - Software Engineer")
+        self.assertContains(response, "Meta - Software Engineer")
         self.assertNotContains(response, "Doe Company - Worker")
 
     def test_job_postings_location_filter(self):
         response = self.client.get(f"{self.url}?location=8")
         self.assertContains(response, "Doe Company - Worker")
-        self.assertNotContains(response, "Facebook - Software Engineer")
+        self.assertNotContains(response, "Meta - Software Engineer")
 
     def test_job_postings_education_filter(self):
-        response = self.client.get(f"{self.url}?minimum_criteria__level__lte=2")
+        response = self.client.get(f"{self.url}?minimum_criteria__level__gte=2")
         self.assertContains(response, "Doe Company - Worker")
-        self.assertNotContains(response, "Facebook - Software Engineer")
+        self.assertContains(response, "Meta - Software Engineer")
+        response = self.client.get(f"{self.url}?minimum_criteria__level__gte=4")
+        self.assertNotContains(response, "Doe Company - Worker")
+        self.assertContains(response, "Meta - Software Engineer")
 
     def test_job_postings_salary_filter(self):
         response = self.client.get(f"{self.url}?salary__gte=50000&salary__lte=100000")
-        self.assertContains(response, "Facebook - Software Engineer")
+        self.assertContains(response, "Meta - Software Engineer")
         self.assertNotContains(response, "Doe Company - Worker")
 
     def test_job_postings_salary_filter_min_greater_than_max(self):
         response = self.client.get(f"{self.url}?salary__gte=100000&salary__lte=0")
-        self.assertContains(response, "No jobs found.")
+        self.assertContains(response, "No job postings found.")
 
     def test_job_postings_sort(self):
         response = self.client.get(f"{self.url}?sort=salary")
@@ -91,7 +100,6 @@ class JobPostingsViewTestCase(TestCase):
 
 
 # TODO: Uncomment these tests before submission or when changing tests above (they take way too long)
-# Maybe remove headless option too
 
 # from selenium.webdriver.common.by import By
 # from selenium.webdriver.support.select import Select
@@ -99,7 +107,8 @@ class JobPostingsViewTestCase(TestCase):
 # from selenium.webdriver.support import expected_conditions as EC
 # from hiring.tests.helpers.selenium import create_web_driver
 
-# class JobPostingsViewStaticLiveServerTestCase(StaticLiveServerTestCase):
+
+# class JobPostingListViewStaticLiveServerTestCase(StaticLiveServerTestCase):
 #     """Test job postings view using Selenium."""
 
 #     fixtures = [
@@ -125,7 +134,7 @@ class JobPostingsViewTestCase(TestCase):
 #     def test_get_job_postings(self):
 #         listings = self.driver.find_elements(By.CLASS_NAME, "card")
 #         self.assertEqual(len(listings), 2)
-#         self.assertIn("Facebook", listings[0].text)
+#         self.assertIn("Meta", listings[0].text)
 #         self.assertIn("Doe Company", listings[1].text)
 
 #     def test_job_postings_search(self):
@@ -134,7 +143,7 @@ class JobPostingsViewTestCase(TestCase):
 #         self.search_button.click()
 #         listings = self.driver.find_elements(By.CLASS_NAME, "card")
 #         self.assertEqual(len(listings), 1)
-#         self.assertIn("Facebook", listings[0].text)
+#         self.assertIn("Meta", listings[0].text)
 
 #     def test_no_job_postings_found(self):
 #         search_input = self.driver.find_element(By.NAME, "query")
@@ -142,7 +151,7 @@ class JobPostingsViewTestCase(TestCase):
 #         self.search_button.click()
 #         listings = self.driver.find_elements(By.CLASS_NAME, "card")
 #         self.assertEqual(len(listings), 0)
-#         self.assertIn("No jobs found.", self.driver.find_element(By.XPATH, "/html/body/main/div/div/div/div").text)
+#         self.assertIn("No job postings found.", self.driver.find_element(By.XPATH, "/html/body/main/div/div/div/div").text)
 
 #     def test_job_postings_sector_filter(self):
 #         self.show_filters()
@@ -151,7 +160,7 @@ class JobPostingsViewTestCase(TestCase):
 #         self.filter_button.click()
 #         listings = self.driver.find_elements(By.CLASS_NAME, "card")
 #         self.assertEqual(len(listings), 1)
-#         self.assertIn("Facebook", listings[0].text)
+#         self.assertIn("Meta", listings[0].text)
 
 #     def test_job_postings_availabilities_filter(self):
 #         self.show_filters()
@@ -159,7 +168,7 @@ class JobPostingsViewTestCase(TestCase):
 #         self.filter_button.click()
 #         listings = self.driver.find_elements(By.CLASS_NAME, "card")
 #         self.assertEqual(len(listings), 1)
-#         self.assertIn("Facebook", listings[0].text)
+#         self.assertIn("Meta", listings[0].text)
 
 #     def test_job_postings_location_filter(self):
 #         self.show_filters()
@@ -172,12 +181,12 @@ class JobPostingsViewTestCase(TestCase):
 
 #     def test_job_postings_education_filter(self):
 #         self.show_filters()
-#         select = Select(self.driver.find_element(By.NAME, "minimum_criteria__level__lte"))
-#         select.select_by_visible_text("A-level")
+#         select = Select(self.driver.find_element(By.NAME, "minimum_criteria__level__gte"))
+#         select.select_by_visible_text("Bachelor's Degree")
 #         self.filter_button.click()
 #         listings = self.driver.find_elements(By.CLASS_NAME, "card")
 #         self.assertEqual(len(listings), 1)
-#         self.assertIn("Doe Company", listings[0].text)
+#         self.assertIn("Meta", listings[0].text)
 
 #     def test_job_postings_salary_filter(self):
 #         self.show_filters()
@@ -186,7 +195,7 @@ class JobPostingsViewTestCase(TestCase):
 #         self.filter_button.click()
 #         listings = self.driver.find_elements(By.CLASS_NAME, "card")
 #         self.assertEqual(len(listings), 1)
-#         self.assertIn("Facebook", listings[0].text)
+#         self.assertIn("Meta", listings[0].text)
 
 #     def test_job_postings_salary_filter_min_greater_than_max(self):
 #         self.show_filters()
@@ -195,7 +204,7 @@ class JobPostingsViewTestCase(TestCase):
 #         self.filter_button.click()
 #         listings = self.driver.find_elements(By.CLASS_NAME, "card")
 #         self.assertEqual(len(listings), 0)
-#         self.assertIn("No jobs found.", self.driver.find_element(By.XPATH, "/html/body/main/div/div/div/div").text)
+#         self.assertIn("No job postings found.", self.driver.find_element(By.XPATH, "/html/body/main/div/div/div/div").text)
 
 #     def test_job_postings_sort(self):
 #         self.show_filters()

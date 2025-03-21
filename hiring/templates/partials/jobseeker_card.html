@@ -1,0 +1,42 @@
+<div class="d-flex gap-1">
+    <h5 class="card-title text-primary">{{ jobseeker.user.get_full_name }}</h5>
+    <span> - </span>
+    <h5 class="card-title">{{ jobseeker.sector }}</h5>
+</div>
+<div class="d-flex gap-3">
+    <p class="card-text">
+        <i class="bi bi-geo-alt-fill text-primary"></i>
+        {{ jobseeker.location }}
+    </p>
+    <p class="card-text">
+        <i class="bi bi-calendar text-primary"></i>
+        {{ jobseeker.availabilities }}
+    </p>
+</div>
+<p class="card-text">
+    <i class="bi bi-mortarboard text-primary"></i>
+    <strong>Education:</strong>
+    {{ jobseeker.education }}
+</p>
+<p class="card-text">
+    <i class="bi bi-briefcase text-primary"></i>
+    <strong>Experience:</strong>
+    {% for experience in jobseeker.get_experience %}
+        {% if forloop.counter <= 4 %}
+            <span class="badge border border-secondary text-secondary">{{ experience }}</span>
+        {% endif %}
+    {% empty %}
+        <span class="text-muted">None specified</span> 
+    {% endfor %}
+</p>
+<p class="card-text">
+    <i class="bi bi-tools text-primary"></i>
+    <strong>Skills:</strong>
+    {% for skill in jobseeker.get_skills %}
+        {% if forloop.counter <= 4 %}
+            <span class="badge border border-secondary text-secondary">{{ skill }}</span>
+        {% endif %}
+    {% empty %}
+        <span class="text-muted">None specified</span> 
+    {% endfor %}
+</p>

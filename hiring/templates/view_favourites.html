@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Saved Jobs{% endblock %}
+{% block content %}
+<h1>Your Favourite Jobs</h1>
+<ul>
+    {% for favourite in favourites %}
+        <li><a href="{% url 'job_detail' favourite.job_posting.id %}">{{ favourite.job_posting.title }}</a></li>
+    {% endfor %}
+</ul>
+{% endblock %}

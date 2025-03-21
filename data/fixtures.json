@@ -1,0 +1,389 @@
+[
+{
+    "model": "auth.user",
+    "pk": 1,
+    "fields": {
+        "password": "pbkdf2_sha256$870000$4dZxACzMJ6O5tu1V2yIspX$1JDkwy2bsm0onOgpHsjrCkUSVJ6V0WmAloDMbruENVw=",
+        "last_login": "2025-03-14T19:37:51.956Z",
+        "is_superuser": true,
+        "username": "john",
+        "first_name": "John",
+        "last_name": "Doe",
+        "email": "john@example.com",
+        "is_staff": true,
+        "is_active": true,
+        "date_joined": "2025-03-14T19:21:25.056Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "pk": 2,
+    "fields": {
+        "password": "pbkdf2_sha256$870000$wcrTbsDucV1RnsRfBVxidA$oQF9McYpnCqCXsqG9k0/p+LletnVwajHKUPjBDamHzw=",
+        "last_login": "2025-03-14T19:46:30.746Z",
+        "is_superuser": false,
+        "username": "zuck",
+        "first_name": "Mark",
+        "last_name": "Zuckerberg",
+        "email": "zuck@example.com",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-03-14T19:22:58.960Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "pk": 3,
+    "fields": {
+        "password": "pbkdf2_sha256$870000$gJ9af2PfGtMnydemEVLBpj$aVYfls86ShYnDzur1IApGVyilyHTu/WuWKwnSCkYegM=",
+        "last_login": "2025-03-14T19:40:44.043Z",
+        "is_superuser": false,
+        "username": "bob",
+        "first_name": "Bob",
+        "last_name": "Smith",
+        "email": "bob@example.com",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-03-14T19:23:24.112Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "hiring.jobseeker",
+    "pk": 1,
+    "fields": {
+        "user": 3,
+        "profile_picture": "",
+        "sector": 9,
+        "availabilities": 1,
+        "location": 8,
+        "education": 4,
+        "experience": "Teamwork, Communication",
+        "skills": "Python, Java, JavaScript, C++, Scala",
+        "cv_file": "",
+        "parsed_cv_data": null
+    }
+},
+{
+    "model": "hiring.employer",
+    "pk": 1,
+    "fields": {
+        "user": 2,
+        "profile_picture": "",
+        "company_name": 1,
+        "about": "At Meta, we’re building innovative new ways to help people connect to each other, and the makeup of our company reflects the broad range of perspectives of the people who use our technologies.",
+        "is_manager": true,
+        "saved_jobseekers": []
+    }
+},
+{
+    "model": "hiring.company",
+    "pk": 1,
+    "fields": {
+        "name": "Meta",
+        "description": "Build the future of human connection and the technology that makes it possible.\r\n\r\nOur products empower more than 3 billion people around the world to share ideas and offer support.\r\n\r\nWhen Facebook launched in 2004, it changed the way people connect. Apps like Messenger, Instagram and WhatsApp further empowered billions around the world. Now, Meta is moving beyond 2D screens toward immersive experiences like augmented, virtual and mixed reality to help build the next evolution in social technology.",
+        "access_token": "C510hXVTwBhDIWJTupCJmAzOhMWaxaVn_MDn347vpjA"
+    }
+},
+{
+    "model": "hiring.jobposting",
+    "pk": 1,
+    "fields": {
+        "title": "Software Engineer, Infrastructure",
+        "company": 1,
+        "description": "We are the teams who create all of Meta's products used by billions of people around the world. Want to build new features and improve existing products like Messenger, Video, Groups, News Feed, Search and more? Want to solve unique, large scale, highly complex technical problems? Meta is seeking experienced full-stack Software Engineers to join our product teams. You can help build products that help us connect the next billion people, create new features that have billions of interactions per day and be a part of a team that’s working to help people connect with each other around the globe. Join us!\r\n\r\nSoftware Engineer, Infrastructure Responsibilities\r\n- Design core, backend software components\r\n- Code using primarily C/C++, Java, PHP and Hack\r\n- Interface with other teams to incorporate their innovations and vice versa\r\n- Conduct design and code reviews\r\n- Analyze and improve efficiency, scalability, and stability of various system resources\r\n- Establish self as an owner of a particular component, feature or system with expert end-to-end understanding\r\n- Successfully completes projects at large scope while maintaining a consistent high level of productivity",
+        "salary": 160000,
+        "sector": 9,
+        "location": 8,
+        "minimum_criteria": 4,
+        "desired_criteria": null,
+        "application_is_open": true,
+        "created_by": 2,
+        "created_at": "2025-03-14T19:52:05.035Z",
+        "updated_at": "2025-03-14T19:55:36.678Z",
+        "availabilities": [
+            1
+        ]
+    }
+},
+{
+    "model": "hiring.jobposting",
+    "pk": 2,
+    "fields": {
+        "title": "Software Engineer, Machine Learning",
+        "company": 1,
+        "description": "Meta is embarking on the most transformative change to its business and technology in company history, and our Machine Learning Engineers are at the forefront of this evolution. By leading crucial projects and initiatives that have never been done before, you have an opportunity to help us advance the way people connect around the world.\r\n \r\nThe ideal candidate will have industry experience working on a range of recommendation, classification, and optimization problems. You will bring the ability to own the whole ML life cycle, define projects and drive excellence across teams. You will work alongside the world’s leading engineers and researchers to solve some of the most exciting and massive social data and prediction problems that exist on the web.\r\n\r\nSoftware Engineer, Machine Learning Responsibilities\r\n- Leading projects or small teams of people to help them unblock, advocating for ML excellence\r\n- Adapt standard machine learning methods to best exploit modern parallel environments (e.g. distributed clusters, multicore SMP, and GPU)\r\n- Develop highly scalable classifiers and tools leveraging machine learning, data regression, and rules based models\r\n- Suggest, collect and synthesize requirements and create effective feature roadmaps\r\n- Code deliverables in tandem with the engineering team",
+        "salary": 208000,
+        "sector": 9,
+        "location": 1,
+        "minimum_criteria": 4,
+        "desired_criteria": 6,
+        "application_is_open": true,
+        "created_by": 2,
+        "created_at": "2025-03-14T19:55:01.160Z",
+        "updated_at": "2025-03-14T19:55:01.160Z",
+        "availabilities": [
+            1,
+            2
+        ]
+    }
+},
+{
+    "model": "hiring.jobposting",
+    "pk": 3,
+    "fields": {
+        "title": "Research Scientist, Systems and Infrastructure",
+        "company": 1,
+        "description": "We build systems that allow billions of people all over the world to connect and communicate using whatever devices they have available. Our researchers and engineers are constant innovators as they design and build scalable, fast, reliable, and efficient systems. Moreover, fast evolving social apps and highly dynamic social workloads present many unique research opportunities. From distributed systems, to data centers, hardware, storage, mobile and beyond, the entire Meta platform is our lab for research, development, and innovation.\r\n\r\nAs a Research Scientist at Meta, you will help build the systems behind Meta’s products, create web applications that reach millions of people, build high volume servers and be a part of a team that’s working to help connect people around the globe. You will have a keen interest in relevant engineering fields, including (but not limited to) machine learning and artificial intelligence, distributed software systems, storage systems, data warehousing and analytics, database systems, operating systems, networking systems, programming languages, compilers & runtime systems, security & privacy, cryptography, and mobile systems.\r\n\r\nResearch Scientist, Systems and Infrastructure (PhD) Responsibilities\r\n- Build highly-scalable software systems using a wide variety of languages such as C++, Java, JavaScript, PHP, SQL, OCAML, and Python with a high degree of autonomy\r\n- Design flexible APIs for Meta product teams developing applications for web and mobile\r\n- Proactively identify and drive changes as needed for assigned codebase, product area and/or systems\r\n- Perform specific responsibilities which vary by team",
+        "salary": 134000,
+        "sector": 9,
+        "location": 8,
+        "minimum_criteria": 5,
+        "desired_criteria": 6,
+        "application_is_open": true,
+        "created_by": 2,
+        "created_at": "2025-03-14T19:57:11.842Z",
+        "updated_at": "2025-03-14T19:57:11.842Z",
+        "availabilities": [
+            1,
+            3
+        ]
+    }
+},
+{
+    "model": "hiring.sector",
+    "pk": 1,
+    "fields": {
+        "name": "ED"
+    }
+},
+{
+    "model": "hiring.sector",
+    "pk": 2,
+    "fields": {
+        "name": "FI"
+    }
+},
+{
+    "model": "hiring.sector",
+    "pk": 3,
+    "fields": {
+        "name": "GO"
+    }
+},
+{
+    "model": "hiring.sector",
+    "pk": 4,
+    "fields": {
+        "name": "HE"
+    }
+},
+{
+    "model": "hiring.sector",
+    "pk": 5,
+    "fields": {
+        "name": "HR"
+    }
+},
+{
+    "model": "hiring.sector",
+    "pk": 6,
+    "fields": {
+        "name": "LE"
+    }
+},
+{
+    "model": "hiring.sector",
+    "pk": 7,
+    "fields": {
+        "name": "MA"
+    }
+},
+{
+    "model": "hiring.sector",
+    "pk": 8,
+    "fields": {
+        "name": "RE"
+    }
+},
+{
+    "model": "hiring.sector",
+    "pk": 9,
+    "fields": {
+        "name": "TE"
+    }
+},
+{
+    "model": "hiring.sector",
+    "pk": 10,
+    "fields": {
+        "name": "OT"
+    }
+},
+{
+    "model": "hiring.availabilities",
+    "pk": 1,
+    "fields": {
+        "name": "FT"
+    }
+},
+{
+    "model": "hiring.availabilities",
+    "pk": 2,
+    "fields": {
+        "name": "PT"
+    }
+},
+{
+    "model": "hiring.availabilities",
+    "pk": 3,
+    "fields": {
+        "name": "IN"
+    }
+},
+{
+    "model": "hiring.availabilities",
+    "pk": 4,
+    "fields": {
+        "name": "PL"
+    }
+},
+{
+    "model": "hiring.availabilities",
+    "pk": 5,
+    "fields": {
+        "name": "GR"
+    }
+},
+{
+    "model": "hiring.location",
+    "pk": 1,
+    "fields": {
+        "code": 1
+    }
+},
+{
+    "model": "hiring.location",
+    "pk": 2,
+    "fields": {
+        "code": 2
+    }
+},
+{
+    "model": "hiring.location",
+    "pk": 3,
+    "fields": {
+        "code": 3
+    }
+},
+{
+    "model": "hiring.location",
+    "pk": 4,
+    "fields": {
+        "code": 4
+    }
+},
+{
+    "model": "hiring.location",
+    "pk": 5,
+    "fields": {
+        "code": 5
+    }
+},
+{
+    "model": "hiring.location",
+    "pk": 6,
+    "fields": {
+        "code": 6
+    }
+},
+{
+    "model": "hiring.location",
+    "pk": 7,
+    "fields": {
+        "code": 7
+    }
+},
+{
+    "model": "hiring.location",
+    "pk": 8,
+    "fields": {
+        "code": 8
+    }
+},
+{
+    "model": "hiring.location",
+    "pk": 9,
+    "fields": {
+        "code": 9
+    }
+},
+{
+    "model": "hiring.location",
+    "pk": 10,
+    "fields": {
+        "code": 10
+    }
+},
+{
+    "model": "hiring.location",
+    "pk": 11,
+    "fields": {
+        "code": 11
+    }
+},
+{
+    "model": "hiring.location",
+    "pk": 12,
+    "fields": {
+        "code": 12
+    }
+},
+{
+    "model": "hiring.education",
+    "pk": 1,
+    "fields": {
+        "level": 1
+    }
+},
+{
+    "model": "hiring.education",
+    "pk": 2,
+    "fields": {
+        "level": 2
+    }
+},
+{
+    "model": "hiring.education",
+    "pk": 3,
+    "fields": {
+        "level": 3
+    }
+},
+{
+    "model": "hiring.education",
+    "pk": 4,
+    "fields": {
+        "level": 4
+    }
+},
+{
+    "model": "hiring.education",
+    "pk": 5,
+    "fields": {
+        "level": 5
+    }
+},
+{
+    "model": "hiring.education",
+    "pk": 6,
+    "fields": {
+        "level": 6
+    }
+}
+]

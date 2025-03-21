@@ -6,14 +6,14 @@ from django.db.utils import IntegrityError
 from datetime import datetime
 from django.utils.timezone import is_aware
 
-from hiring.models import Jobseeker, JobPosting, Application
+from hiring.models import Jobseeker, JobPosting, Application, Company
 
 class ApplicationTestCase(TestCase):
     """Tests for Application model."""
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/posts.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
@@ -22,8 +22,8 @@ class ApplicationTestCase(TestCase):
         self.user2 = User.objects.get(username="@thedon")
         self.jobseeker = Jobseeker.objects.get(user=self.user)
         self.jobseeker2 = Jobseeker.objects.get(user=self.user2)
-        self.jobposting = JobPosting.objects.get(company="Facebook")
-        self.jobposting2 = JobPosting.objects.get(company="Doe Company")
+        self.jobposting = JobPosting.objects.get(company=2)
+        self.jobposting2 = JobPosting.objects.get(company=1)
         self.application = Application.objects.create(jobseeker=self.jobseeker, job_posting=self.jobposting)
 
     def test_application_is_valid(self):
@@ -31,19 +31,19 @@ class ApplicationTestCase(TestCase):
 
     def test_application_creation(self):
         self.assertEqual(self.application.jobseeker, self.jobseeker)
-        self.assertEqual(self.application.job_posting, self.jobposting)
+        self.assertEqual(self.application.job_post, self.jobposting)
         self.assertEqual(self.application.status, "AP")
         self.assertTrue(self.application.applied_at)
         self.assertTrue(self.application.updated_at)
         
     def test_application_to_str(self):
-        self.assertEqual(str(self.application), f"{self.application.jobseeker.user.username} - {self.application.job_posting.title}")
-        self.application.job_posting.title = "abcde"
+        self.assertEqual(str(self.application), f"{self.application.jobseeker.user.username} - {self.application.job_post.title}")
+        self.application.job_post.title = "abcde"
         self.assertEqual(str(self.application), f"{self.application.jobseeker.user.username} - abcde")
 
     def test_application_unique_together(self):
         with self.assertRaises(IntegrityError):
-            Application.objects.create(jobseeker=self.jobseeker, job_posting=self.jobposting)
+            Application.objects.create(jobseeker=self.jobseeker, job_post=self.jobposting)
 
     """Jobseeker field"""
 
@@ -69,22 +69,22 @@ class ApplicationTestCase(TestCase):
 
     """Job posting field"""
 
-    def test_application_job_posting_is_jobposting(self):
-        self.assertIsInstance(self.application.job_posting, JobPosting)
+    def test_application_job_post_is_jobposting(self):
+        self.assertIsInstance(self.application.job_post, JobPosting)
 
-    def test_application_null_job_posting_invalid(self):
-        self.application.job_posting = None
+    def test_application_null_job_post_invalid(self):
+        self.application.job_post = None
         self._assert_application_is_invalid()
 
-    def test_application_bool_job_posting_invalid(self):
+    def test_application_bool_job_post_invalid(self):
         with self.assertRaises(ValueError):
-            self.application.job_posting = True
+            self.application.job_post = True
 
-    def test_application_other_job_posting_valid(self):
-        self.application.job_posting = self.jobposting2 if self.application.job_posting != self.jobposting2 else self.jobposting
+    def test_application_other_job_post_valid(self):
+        self.application.job_post = self.jobposting2 if self.application.job_post != self.jobposting2 else self.jobposting
         self._assert_application_is_valid()
 
-    def test_application_delete_job_posting_jobposting_deletes_application(self):
+    def test_application_delete_job_postposting_deletes_application(self):
         old_count = Application.objects.count()
         self.jobposting.delete()
         self.assertEqual(old_count - Application.objects.count(), 1)
@@ -125,7 +125,7 @@ class ApplicationTestCase(TestCase):
     # Will only work after setting applied_at field to noneditable
     '''
     def test_application_applied_at_auto_now_add(self):
-        application = Application.objects.create(jobseeker=self.jobseeker2, job_posting=self.jobposting2)
+        application = Application.objects.create(jobseeker=self.jobseeker2, job_post=self.jobposting2)
         self.assertIsNotNone(application.applied_at)
         original_applied_at = application.applied_at
         new_datetime = datetime.now()
@@ -151,7 +151,7 @@ class ApplicationTestCase(TestCase):
         self._assert_application_is_valid()
 
     def test_application_updated_at_auto_now(self):
-        application = Application.objects.create(jobseeker=self.jobseeker2, job_posting=self.jobposting2)
+        application = Application.objects.create(jobseeker=self.jobseeker2, job_post=self.jobposting2)
         self.assertIsNotNone(application.updated_at)
         old_updated_at = application.updated_at
         application.status = "UR" if application.status != "UR" else "AP"

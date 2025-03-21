@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}FAQ Chatbot{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="card-title mb-0">FAQ Chatbot</h3>
+                </div>
+                <div class="card-body">
+                    <!-- Chatbot Messages Container -->
+                    <div id="chatbot-messages" class="mb-3" style="height: 400px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; border-radius: 5px;">
+                        <!-- Initial Bot Message -->
+                        <div class="message bot-message mb-2">
+                            <div class="alert alert-info" role="alert">
+                                Hello! How can I help you today?
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Messages -->
+                        {% for message in messages %}
+                            <div class="message {% if message.sender == 'bot' %}bot-message{% else %}user-message text-end{% endif %} mb-2">
+                                <div class="alert {% if message.sender == 'bot' %}alert-info{% else %}alert-success{% endif %}" role="alert">
+                                    {{ message.text }}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Chatbot Input Form -->
+                    <form id="chatbot-form" method="post" action="{% url 'chatbot' %}" class="d-flex">
+                        {% csrf_token %}
+                        <input type="text" id="chatbot-input" name="user_input" class="form-control me-2" placeholder="Type your question here..." required>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send"></i> Send
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

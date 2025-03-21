@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+    {% if user.is_authenticated %}
+        {% if user.employer %}
+            <div class="d-flex mt-3 justify-content-center w-75 mx-auto">
+                {% include "partials/jobseeker_recommendations.html" %}
+            </div>
+        {% elif user.jobseeker %}
+            <div class="d-flex mt-3 justify-content-center w-75 mx-auto">
+                {% include "partials/job_recommendations.html" %}
+                {% include "partials/employer_recommendations.html" %}
+            </div>
+        {% endif %}
+
+        <div class="d-flex mt-3 justify-content-center w-75 mx-auto">
+            <a href="{% url 'leaderboard' %}">
+                <button>View Leaderboard</button>
+            </a>
+        </div>
+
+        <div class="d-flex mt-3 justify-content-center w-75 mx-auto">
+            <a href="{% url 'statistics' %}">
+                <button>View Statistics</button>
+            </a>
+        </div>
+        
+    {% endif %}
+{% endblock %}

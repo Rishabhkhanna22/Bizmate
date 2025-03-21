@@ -3,13 +3,14 @@ from django.urls import reverse
 from django.contrib.auth.models import User
 
 from hiring.forms import CreateJobForm
-from hiring.models import JobPosting, Employer
+from hiring.models import JobPosting, Employer, Company
 
 class ListEmployerJobsTestCase(TestCase):
+    """Test job posting list view for employer."""
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/posts.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
@@ -23,10 +24,10 @@ class ListEmployerJobsTestCase(TestCase):
     def test_get_list_employer_job(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'list_employer_jobs.html')
-        
-        self.assertIn('job_postings', response.context)
-        job_postings = response.context['job_postings']
+        self.assertTemplateUsed(response, 'hiring/jobposting_list.html')
+
+        self.assertIn('object_list', response.context)
+        job_postings = response.context['object_list']
         self.assertTrue(job_postings.exists())
         self.assertTrue(isinstance(job_postings[0], JobPosting))
         self.assertEqual(job_postings[0].title, "Worker")
@@ -35,27 +36,26 @@ class ListEmployerJobsTestCase(TestCase):
         self.client.logout()
         self.client.login(username="@bobsmith", password='Password123')
         response = self.client.get(self.url, follow=True)
-        
+
         expected_redirect_url = reverse('dashboard')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_employer_no_created_jobs(self):
         other_user = User.objects.create_user(username='@janedoe', password='Password123')
+        company = Company.objects.get_or_create(name="The Jane Company")[0]
         Employer.objects.create(
             user=other_user,
-            company_name="The Jane Company",
+            company_name=company,
             about="Making the Janes famous"
         )
-        
+
         self.client.logout()
         self.client.login(username="@janedoe", password='Password123')
-        
+
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'list_employer_jobs.html')
-        
-        self.assertIn('job_postings', response.context)
-        job_postings = response.context['job_postings']
+        self.assertTemplateUsed(response, 'hiring/jobposting_list.html')
+
+        self.assertIn('object_list', response.context)
+        job_postings = response.context['object_list']
         self.assertFalse(job_postings.exists())
-        
-        

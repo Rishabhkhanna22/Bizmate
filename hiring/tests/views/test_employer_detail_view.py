@@ -8,7 +8,7 @@ class EmployerDetailViewTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/posts.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
@@ -21,7 +21,7 @@ class EmployerDetailViewTestCase(TestCase):
 
     def test_employer_detail_template(self):
         response = self.client.get(self.url)
-        self.assertTemplateUsed(response, "employer_detail.html")
+        self.assertTemplateUsed(response, "hiring/employer_detail.html")
 
     def test_employer_detail_view(self):
         response = self.client.get(self.url)

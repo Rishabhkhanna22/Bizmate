@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Invite To Job{% endblock %}
+{% block content %}
+<section class="d-flex vh-100 w-50 mx-auto mb-3">
+    <div class="w-100">
+        <h5 class="m-3">Your Jobs</h5>
+        <hr class="m-3">
+        <div class="w-75 mx-auto">
+            {% include "partials/searchbar.html" with filters=True %}
+        </div>
+        <ul class="d-flex flex-column justify-content-center align-items-center list-unstyled">
+            {% for job in object_list %}
+            <div class="card mb-3 w-75">
+                <a href="{% url 'job_detail' job.id %}" class="text-decoration-none mb-2">
+                    <div class="card-body">
+                        {% include "partials/job.html" %}
+                        <p class="card-text">{{ job.description|truncatechars:"200" }}</p>
+                        <p class="card-text text-muted">Created {{ job.created_at|date:"d/m/y" }}</p>
+                    </div>
+                </a>
+            </div>
+            {% empty %}
+                <p>You have no jobs posted.</p>
+            {% endfor %}
+        </ul>
+        {% include "partials/paginator.html" %}
+    </div>
+</section>
+{% endblock %}
