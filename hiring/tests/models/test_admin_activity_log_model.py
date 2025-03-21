@@ -12,6 +12,8 @@ class AdminActivityLogTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/preferences.json',
     ]
 
     def setUp(self):
@@ -38,21 +40,21 @@ class AdminActivityLogTestCase(TestCase):
     def test_admin_activity_log_with_null_admin_is_invalid(self):
         self.log_entry.admin_user = None
         self._assert_admin_activity_log_is_invalid()
-    
+
     def test_admin_activity_log_with_blank_admin_is_invalid(self):
         with self.assertRaises(ValueError):
             self.log_entry.admin_user = ""
-        
+
     def test_object_repr_is_str(self):
         self.assertIsInstance(self.log_entry.object_repr, str)
 
     def test_admin_activity_log_with_object_repr_blank_invalid(self):
         self.log_entry.object_repr = ""
         self._assert_admin_activity_log_is_invalid()
-    
+
     def test_admin_activity_log_timestamp_auto_now(self):
         self.assertAlmostEqual(self.log_entry.timestamp, now(), delta=timedelta(seconds=1))
-    
+
     """Helpers"""
 
     def _assert_admin_activity_log_is_valid(self):

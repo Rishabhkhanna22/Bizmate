@@ -4,7 +4,7 @@
         "pk": 1,
         "fields": {
             "password": "pbkdf2_sha256$870000$RGJ6MivPmKLqNEgHBOFhCF$3kFZSXYdjZAmqyTebZFlfg992pWrUEBO3jokoJ0IJ4Y=",
-            "last_login": "2025-01-29T21:19:33.018Z", 
+            "last_login": "2025-01-29T21:19:33.018Z",
             "is_superuser": false,
             "username": "@johndoe",
             "first_name": "John",
@@ -43,7 +43,7 @@
         "pk": 2,
         "fields": {
             "password": "pbkdf2_sha256$870000$RGJ6MivPmKLqNEgHBOFhCF$3kFZSXYdjZAmqyTebZFlfg992pWrUEBO3jokoJ0IJ4Y=",
-            "last_login": "2025-01-29T21:19:33.018Z", 
+            "last_login": "2025-01-29T21:19:33.018Z",
             "is_superuser": false,
             "username": "@zuck",
             "first_name": "",
@@ -77,12 +77,12 @@
             "saved_jobseekers": []
         }
     },
-    {       
+    {
         "model": "auth.user",
         "pk": 3,
         "fields": {
             "password": "pbkdf2_sha256$870000$RGJ6MivPmKLqNEgHBOFhCF$3kFZSXYdjZAmqyTebZFlfg992pWrUEBO3jokoJ0IJ4Y=",
-            "last_login": "2025-01-29T21:19:33.018Z", 
+            "last_login": "2025-01-29T21:19:33.018Z",
             "is_superuser": false,
             "username": "@bobsmith",
             "first_name": "Bob",
@@ -100,17 +100,31 @@
         "pk": 1,
         "fields": {
             "user": 3,
-            "profile_picture": "",
+            "sector": 1,
+            "availabilities": 3,
+            "location": 8,
+            "highest_education_achieved": 2,
+            "highschool_name": "Fake High",
+            "highschool_start_date": "2015-09-01",
+            "highschool_end_date": "2019-06-30",
+            "highschool_grades": "English - A, Maths - B, Physics - C",
+            "university_name": "KCL",
+            "university_degree": "Bsc Computing Science",
+            "university_start_date": "2019-06-30",
+            "university_end_date": "2025-01-01",
+            "university_grade": "1st",
             "experience": "Worked as a banana farmer",
-            "skills": "Collecting Bananas"
+            "skills": "Doing Fake Things",
+            "aditional_information": "Interested in coding",
+            "cv_file": null
         }
     },
-    {       
+    {
         "model": "auth.user",
         "pk": 4,
         "fields": {
             "password": "pbkdf2_sha256$870000$RGJ6MivPmKLqNEgHBOFhCF$3kFZSXYdjZAmqyTebZFlfg992pWrUEBO3jokoJ0IJ4Y=",
-            "last_login": "2025-01-29T21:19:33.018Z", 
+            "last_login": "2025-01-29T21:19:33.018Z",
             "is_superuser": false,
             "username": "@thedon",
             "first_name": "The",
@@ -128,17 +142,31 @@
         "pk": 2,
         "fields": {
             "user": 4,
-            "profile_picture": "",
-            "experience": "Everything",
-            "skills": "Splitting Heads"
+            "sector": 2,
+            "availabilities": 1,
+            "location": 1,
+            "highest_education_achieved": 5,
+            "highschool_name": "NotReal High",
+            "highschool_start_date": "2010-09-01",
+            "highschool_end_date": "2014-06-30",
+            "highschool_grades": "English - C, Maths - D",
+            "university_name": "NotReal University",
+            "university_degree": "MBA Business",
+            "university_start_date": "2014-09-01",
+            "university_end_date": "2018-06-30",
+            "university_grade": "2:1",
+            "experience": "Doing nothing",
+            "skills": "Leadership, Coding, Excel",
+            "aditional_information": "",
+            "cv_file": null
         }
     },
-    {       
+    {
         "model": "auth.user",
         "pk": 5,
         "fields": {
             "password": "pbkdf2_sha256$870000$RGJ6MivPmKLqNEgHBOFhCF$3kFZSXYdjZAmqyTebZFlfg992pWrUEBO3jokoJ0IJ4Y=",
-            "last_login": "2025-01-29T21:19:33.018Z", 
+            "last_login": "2025-01-29T21:19:33.018Z",
             "is_superuser": true,
             "username": "@admin",
             "first_name": "Admin",
@@ -151,12 +179,12 @@
             "user_permissions": []
         }
     },
-    {       
+    {
         "model": "auth.user",
         "pk": 6,
         "fields": {
             "password": "pbkdf2_sha256$870000$RGJ6MivPmKLqNEgHBOFhCF$3kFZSXYdjZAmqyTebZFlfg992pWrUEBO3jokoJ0IJ4Y=",
-            "last_login": "2025-01-29T21:19:33.018Z", 
+            "last_login": "2025-01-29T21:19:33.018Z",
             "is_superuser": false,
             "username": "@cole",
             "first_name": "Cole",
@@ -170,21 +198,35 @@
         }
     },
     {
-        "model": "hiring.jobseeker",
-        "pk": 3,
-        "fields": {
-            "user": 6,
-            "profile_picture": "",
-            "experience": "Everything",
-            "skills": "Splitting Heads"
-        }
-    },
-    {       
+    "model": "hiring.jobseeker",
+    "pk": 3,
+    "fields": {
+        "user": 6,
+        "sector": null,
+        "availabilities": null,
+        "location": null,
+        "highest_education_achieved": null,
+        "highschool_name": "",
+        "highschool_start_date": null,
+        "highschool_end_date": null,
+        "highschool_grades": "",
+        "university_name": "",
+        "university_degree": "",
+        "university_start_date": null,
+        "university_end_date": null,
+        "university_grade": "",
+        "experience": "",
+        "skills": "Splitting Heads",
+        "aditional_information": "",
+        "cv_file": null
+    }
+},
+    {
         "model": "auth.user",
         "pk": 7,
         "fields": {
             "password": "pbkdf2_sha256$870000$RGJ6MivPmKLqNEgHBOFhCF$3kFZSXYdjZAmqyTebZFlfg992pWrUEBO3jokoJ0IJ4Y=",
-            "last_login": "2025-01-29T21:19:33.018Z", 
+            "last_login": "2025-01-29T21:19:33.018Z",
             "is_superuser": false,
             "username": "@james",
             "first_name": "James",

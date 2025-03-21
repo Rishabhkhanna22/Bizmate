@@ -16,14 +16,14 @@ class EmployerRecommendationTest(TestCase):
         self.test_user = User.objects.create_user(username="test_jobseeker")
         self.sector = Sector.objects.create(name="TE")
         self.location = Location.objects.create(code=Location.LocationChoices.LONDON)
-        self.education = Education.objects.create(level=3)
+        self.highest_education_achieved = Education.objects.create(level=3)
         self.jobseeker = Jobseeker.objects.create(
-            user=self.test_user,  
+            user=self.test_user,
             skills="Python, Machine Learning",
             experience="Worked in AI research",
             sector=self.sector,
             location=self.location,
-            education=self.education
+            highest_education_achieved=self.highest_education_achieved
         )
         self.companies = [
             Company.objects.create(name=f"Company {i}", description=f"Company {i} specializes in AI research.")
@@ -41,12 +41,12 @@ class EmployerRecommendationTest(TestCase):
             JobPosting.objects.create(
                 title=f"AI Engineer {i}",
                 description="Looking for Python & ML experts",
-                created_by=self.employer_users[i], 
+                created_by=self.employer_users[i],
                 sector=self.sector,
                 location=self.location,
-                minimum_criteria=self.education,
+                minimum_criteria=self.highest_education_achieved,
                 company=self.companies[i],
-                salary=80000 
+                salary=80000
             )
             for i in range(3)
         ]
@@ -79,7 +79,7 @@ class EmployerRecommendationTest(TestCase):
             created_by=self.employer_users[0],
             sector=self.sector,
             location=self.location,
-            minimum_criteria=self.education,
+            minimum_criteria=self.highest_education_achieved,
             company=self.companies[0],
             salary=50000
         )
@@ -101,7 +101,7 @@ class EmployerRecommendationTest(TestCase):
             created_by=self.employer_users[0],
             sector=self.sector,
             location=self.location,
-            minimum_criteria=self.education,
+            minimum_criteria=self.highest_education_achieved,
             company=self.companies[0],
             salary=50000
         )
@@ -112,7 +112,7 @@ class EmployerRecommendationTest(TestCase):
                 created_by=employer.user,
                 sector=self.sector,
                 location=self.location,
-                minimum_criteria=self.education,
+                minimum_criteria=self.highest_education_achieved,
                 company=employer.company_name,
                 salary=50000
             )
@@ -136,11 +136,11 @@ class EmployerRecommendationTest(TestCase):
         for employer in self.employers:
             JobPosting.objects.create(
                 title="Empty Job",
-                description="   ", 
+                description="   ",
                 created_by=employer.user,
                 sector=self.sector,
                 location=self.location,
-                minimum_criteria=self.education,
+                minimum_criteria=self.highest_education_achieved,
                 company=employer.company_name,
                 salary=50000
             )
@@ -159,7 +159,7 @@ class EmployerRecommendationTest(TestCase):
                 created_by=employer.user,
                 sector=self.sector,
                 location=self.location,
-                minimum_criteria=self.education,
+                minimum_criteria=self.highest_education_achieved,
                 company=employer.company_name,
                 salary=50000
             )

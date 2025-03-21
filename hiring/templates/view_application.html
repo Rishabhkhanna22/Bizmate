@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}View Application{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h3 class="mb-4"><i class="bi bi-file-person"></i> Application Details</h3>
+
+    <div class="card shadow-sm p-4">
+        <h4>{{ application.jobseeker.user.first_name }} {{ application.jobseeker.user.last_name }}</h4>
+        <p><strong>Email:</strong> {{ application.jobseeker.user.email }}</p>
+        <p><strong>Phone:</strong> {{ application.jobseeker.user.phone|default:"N/A" }}</p>
+        <p><strong>Current Address:</strong> {{ application.jobseeker.current_address|default:"N/A" }}</p>
+
+        <hr>
+
+        <h5><i class="bi bi-mortarboard"></i> Education</h5>
+        <p><strong>High School:</strong> {{ application.jobseeker.highschool_name|default:"N/A" }} ({{ application.jobseeker.highschool_start_date|date:"Y" }} - {{ application.jobseeker.highschool_end_date|date:"Y" }})</p>
+        <p><strong>University:</strong> {{ application.jobseeker.university_name|default:"N/A" }} ({{ application.jobseeker.university_start_date|date:"Y" }} - {{ application.jobseeker.university_end_date|default:"Ongoing"|date:"Y" }})</p>
+        <p><strong>Grade:</strong> {{ application.jobseeker.university_grade|default:"N/A" }}</p>
+
+        <hr>
+
+        <h5><i class="bi bi-briefcase"></i> Experience</h5>
+        <p><strong>Company:</strong> {{ application.jobseeker.experience|default:"N/A" }}</p>
+
+        <hr>
+
+        {% if application.why_company %}
+            <h5><i class="bi bi-question-circle"></i> Default Questions</h5>
+            <p><strong>Why do you want to work at this company?</strong></p>
+            <p>{{ application.why_company }}</p>
+
+            <p><strong>Why did you apply for this position?</strong></p>
+            <p>{{ application.why_position }}</p>
+        {% endif %}
+
+        <hr>
+
+        <h5><i class="bi bi-ui-checks"></i> Application Status</h5>
+        <p><strong>Status:</strong> <span class="badge bg-info">{{ application.get_status_display }}</span></p>
+        <p><strong>Applied On:</strong> {{ application.applied_at|date:"M d, Y - H:i" }}</p>
+
+        <hr>
+
+        <div class="d-flex justify-content-between">
+            <form method="post" action="{% url 'reject_application' application.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-x-circle"></i> Reject Application
+                </button>
+            </form>
+
+            <form method="post" action="{% url 'accept_application' application.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-check-circle"></i> Accept Application
+                </button>
+            </form>
+
+            <a href="{% url 'schedule_interview' application.id %}" class="btn btn-primary">
+                <i class="bi bi-calendar-event"></i> Schedule Interview
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
