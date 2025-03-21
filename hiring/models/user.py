@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.db.models import Count
 import fitz
 import uuid
 
@@ -49,6 +50,28 @@ class Jobseeker(BaseUser):
     @property
     def applied_jobs(self):
         return JobPosting.objects.filter(application__jobseeker=self)
+
+    @property
+    def total_jobs_applied(self):
+        return self.applied_jobs.count()
+
+    @property
+    def total_jobs_saved(self):
+        return self.favourite_jobs.count()
+
+    @property
+    def average_response_rate(self):
+        applied_count = self.total_jobs_applied
+        interview_count = self.applied_jobs.filter(application__status='IN').count()
+        return (interview_count / applied_count) * 100 if applied_count > 0 else 0
+
+    @property
+    def top_industries(self):
+        return (
+        self.applied_jobs.exclude(sector__isnull=True)  # Exclude jobs without sectors
+        .values('sector__name')  # Fetch sector name instead of ID
+        .annotate(sector_count=Count('sector'))
+        )
 
     def get_skills_list(self):
         return [skill.strip() for skill in self.skills.split(",")] if self.skills else None
