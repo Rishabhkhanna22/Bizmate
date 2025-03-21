@@ -10,7 +10,7 @@ class CreateJobForm(forms.ModelForm):
             'description',
             'salary',
             'sector',
-    
+            'availabilities',
             'location',
             'minimum_criteria',
             'desired_criteria',
@@ -38,8 +38,8 @@ class CreateJobForm(forms.ModelForm):
 class ApplicationForm(forms.ModelForm):
     class Meta:
         model = Application
-        fields = ['jobseeker', 'job_post']
+        fields = ['jobseeker', 'job_posting']
         widgets = {
             'jobseeker': forms.HiddenInput(),
-            'job_post': forms.HiddenInput(),
+            'job_posting': forms.HiddenInput(),
         }

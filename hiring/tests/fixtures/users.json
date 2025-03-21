@@ -101,7 +101,7 @@
         "fields": {
             "user": 3,
             "sector": 1,
-            "availability": 3,
+            "availabilities": 3,
             "location": 8,
             "highest_education_achieved": 2,
             "highschool_name": "Fake High",
@@ -143,7 +143,7 @@
         "fields": {
             "user": 4,
             "sector": 2,
-            "availability": 1,
+            "availabilities": 1,
             "location": 1,
             "highest_education_achieved": 5,
             "highschool_name": "NotReal High",
@@ -203,7 +203,7 @@
     "fields": {
         "user": 6,
         "sector": null,
-        "availability": null,
+        "availabilities": null,
         "location": null,
         "highest_education_achieved": null,
         "highschool_name": "",
