@@ -1,7 +1,7 @@
 from django import forms
 from django.db.models import Q
 
-from hiring.models import Jobseeker, Sector, Availabilities, Location, Education, Application
+from hiring.models import Jobseeker, Sector, Availability, Location, Education, Application
 
 
 class SearchJobseekerForm(forms.Form):
@@ -23,9 +23,9 @@ class SearchJobseekerForm(forms.Form):
         empty_label="Any",
         required=False
     )
-    availabilities = forms.ModelChoiceField(
-        queryset=Availabilities.objects.all(),
-        label="Availabilities",
+    availability = forms.ModelChoiceField(
+        queryset=Availability.objects.all(),
+        label="availability",
         empty_label="Any",
         required=False
     )
@@ -39,7 +39,7 @@ class SearchJobseekerForm(forms.Form):
         label="Sort By",
         choices=[
             ("name", "Name (A-Z)"),
-            ("availabilities", "Availabilities"),
+            ("availability", "availability"),
         ],
         required=False,
     )
@@ -50,7 +50,7 @@ class FilterJobPostingsForm(forms.Form):
 
     sector = forms.ModelChoiceField(queryset=Sector.objects.all(), empty_label="Any", required=False)
     availabilities__in = forms.ModelMultipleChoiceField(
-        queryset=Availabilities.objects.all(),
+        queryset=Availability.objects.all(),
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
         label="Availabilities",
         required=False,

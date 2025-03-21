@@ -2,7 +2,7 @@ from django.test import TestCase
 from django import forms
 
 from hiring.forms import JobseekerProfileForm
-from hiring.models import Education, Availabilities, Sector, Location
+from hiring.models import Education, Availability, Sector, Location
 
 class JobseekerProfileFormTestCase(TestCase):
 
@@ -13,7 +13,7 @@ class JobseekerProfileFormTestCase(TestCase):
     def setUp(self):
         self.education = Education.objects.get_or_create(level=6)[0]
         self.sector = Sector.objects.get_or_create(name="FI")[0]
-        self.availabilities = Availabilities.objects.get_or_create(name="FT")[0]
+        self.availabilities = Availability.objects.get_or_create(name="FT")[0]
         self.location = Location.objects.get_or_create(code=8)[0]
 
         self.form_data = {

@@ -15,7 +15,7 @@ from django.contrib.auth.models import User
 
 from hiring.models import (
     Jobseeker, Employer, Company, Rating, JobPosting, Application, Favourite,
-    Sector, Availabilities, Location, Education, Notification, AdminActivityLog,
+    Sector, Availability, Location, Education, Notification, AdminActivityLog,
 )
 
 
@@ -42,7 +42,7 @@ class Command(BaseCommand):
     # Use // 2 to calculate some constants since it would be unusual if
     #     e.g. a job seeker favourited all job postings
     MAX_SAVED_JOBSEEKERS_PER_EMPLOYER = min(50, JOBSEEKER_COUNT // 2)
-    MAX_AVAILABILITIES_PER_JOB_POSTING = min(3, len(Availabilities.AvailabilitiesChoices.choices))
+    MAX_AVAILABILITIES_PER_JOB_POSTING = min(3, len(Availability.AvailabilityChoices.choices))
     TOTAL_JOB_POSTINGS = COMPANY_COUNT * JOB_POSTINGS_PER_COMPANY
     MAX_FAVOURITES_PER_JOBSEEKER = min(250, TOTAL_JOB_POSTINGS // 2)
     MAX_INVITATIONS_PER_JOBSEEKER = min(100, TOTAL_JOB_POSTINGS // 2)
@@ -121,7 +121,7 @@ class Command(BaseCommand):
     def get_preferences(self):
         """Get Sector, Availabilities, Location, Education objects."""
         self.sectors = Sector.objects.all()
-        self.availabilities = Availabilities.objects.all()
+        self.availabilities = Availability.objects.all()
         self.locations = Location.objects.all()
         self.educations = Education.objects.all()
         self.education_levels = {ed.level: ed for ed in self.educations}
@@ -146,7 +146,7 @@ class Command(BaseCommand):
                 j = Jobseeker(
                     user=user,
                     sector=random.choice(self.sectors),
-                    availabilities=random.choice(self.availabilities),
+                    availability=random.choice(self.availabilities),
                     location=random.choice(self.locations),
                     education=random.choice(self.educations),
                     experience="Teamwork, Communication",

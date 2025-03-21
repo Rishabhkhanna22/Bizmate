@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 
 from datetime import datetime
 
-from hiring.models import JobPosting, Sector, Availabilities, Location, Education, Company
+from hiring.models import JobPosting, Sector, Availability, Location, Education, Company
 
 class JobPostingTestCase(TestCase):
     """Tests for JobPosting model."""
@@ -109,17 +109,17 @@ class JobPostingTestCase(TestCase):
     """availabilities field"""
 
     def test_posting_with_valid_availabilities_valid(self):
-        self.posting.availabilities.add(Availabilities.objects.get_or_create(name='FT')[0])
+        self.posting.availabilities.add(Availability.objects.get_or_create(name='FT')[0])
         self._assert_job_posting_is_valid()
 
     def test_posting_with_invalid_availabilities_invalid(self):
-        availabilities = Availabilities.objects.create(name='AA')
+        availabilities = Availability.objects.create(name='AA')
         with self.assertRaises(ValidationError):
             availabilities.full_clean()
 
     def test_posting_with_many_availabilities_valid(self):
-        self.posting.availabilities.add(Availabilities.objects.get_or_create(name='FT')[0])
-        self.posting.availabilities.add(Availabilities.objects.get_or_create(name='PT')[0])
+        self.posting.availabilities.add(Availability.objects.get_or_create(name='FT')[0])
+        self.posting.availabilities.add(Availability.objects.get_or_create(name='PT')[0])
         self._assert_job_posting_is_valid()
         self.assertEqual(self.posting.availabilities.count(), 5)
 
@@ -208,7 +208,7 @@ class JobPostingTestCase(TestCase):
 
     def test_posting_availabilities_are_availabilities(self):
         for availabilities in self.posting.availabilities.all():
-            self.assertIsInstance(availabilities, Availabilities)
+            self.assertIsInstance(availabilities, Availability)
 
     def test_posting_null_availabilities_valid(self):
         self.posting.availabilities.set([])
@@ -220,13 +220,13 @@ class JobPostingTestCase(TestCase):
 
     def test_posting_invalid_availabilities_invalid(self):
         with self.assertRaises(ValidationError):
-            self.posting.availabilities.add(Availabilities.objects.create(name="AA"))
+            self.posting.availabilities.add(Availability.objects.create(name="AA"))
             self.availabilities = self.posting.availabilities.all()[len(self.posting.availabilities.all()) - 1]
             self.availabilities.full_clean()
 
     def test_posting_many_availabilities_valid(self):
         old_count = self.posting.availabilities.count()
-        availabilities = (set(Availabilities.objects.all()) - set(self.posting.availabilities.all())).pop()
+        availabilities = (set(Availability.objects.all()) - set(self.posting.availabilities.all())).pop()
         self.posting.availabilities.add(availabilities)
         self._assert_job_posting_is_valid()
         self.assertEqual(self.posting.availabilities.count() - old_count, 1)

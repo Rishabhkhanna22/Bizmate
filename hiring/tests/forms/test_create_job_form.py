@@ -5,7 +5,7 @@ from django import forms
 
 import datetime
 
-from hiring.models import JobPosting, Sector, Availabilities, Location, Education, Company
+from hiring.models import JobPosting, Sector, Availability, Location, Education, Company
 from hiring.forms import CreateJobForm
 
 class CreateJobFormTestCase(TestCase):
@@ -18,7 +18,7 @@ class CreateJobFormTestCase(TestCase):
     ]
 
     def setUp(self):
-        self.availabilities_ft = Availabilities.objects.get_or_create(name="FT")[0]
+        self.availabilities_ft = Availability.objects.get_or_create(name="FT")[0]
         self.sector_ot = Sector.objects.get_or_create(name="OT")[0]
         self.location_8 = Location.objects.get_or_create(code=8)[0]
         self.company = Company.objects.get_or_create(name="Doe Company")[0]
@@ -131,8 +131,8 @@ class CreateJobFormTestCase(TestCase):
 
     def test_multiple_availabilities_valid(self):
         self.assertFieldValid(field="availabilities", value= [
-            Availabilities.objects.get_or_create(name='FT')[0],
-            Availabilities.objects.get_or_create(name='PT')[0],
+            Availability.objects.get_or_create(name='FT')[0],
+            Availability.objects.get_or_create(name='PT')[0],
         ])
 
     def test_string_availabilities_invalid(self):

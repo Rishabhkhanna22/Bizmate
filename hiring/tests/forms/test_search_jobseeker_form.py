@@ -2,7 +2,7 @@ from django.test import TestCase
 from django import forms
 
 from hiring.forms import SearchJobseekerForm
-from hiring.models import Availabilities, Location, Education
+from hiring.models import Availability, Location, Education
 
 class SearchJobseekerFormTest(TestCase):
     fixtures = [
@@ -14,7 +14,7 @@ class SearchJobseekerFormTest(TestCase):
             "skills": "Python, Django",
             "experience": "NotApple",
             "education": Education.objects.get_or_create(level=1)[0],
-            "availabilities": Availabilities.objects.get_or_create(name="FT")[0],
+            "availabilities": Availability.objects.get_or_create(name="FT")[0],
             "location": Location.objects.get_or_create(code=8)[0],
             "sort_by": "name",
         }
@@ -63,7 +63,7 @@ class SearchJobseekerFormTest(TestCase):
         self.assertTrue(form.is_valid())
 
     def test_only_availabilities_id_is_valid(self):
-        form_data = {"availabilities": Availabilities.objects.get_or_create(name="FT")[0]}
+        form_data = {"availabilities": Availability.objects.get_or_create(name="FT")[0]}
         form = SearchJobseekerForm(data=form_data)
         self.assertTrue(form.is_valid())
 
