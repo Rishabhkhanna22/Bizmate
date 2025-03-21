@@ -5,7 +5,7 @@ from hiring.models import Employer, Jobseeker, Company
 
 
 class UserSignUpForm(forms.Form):
-    email = forms.EmailField(max_length=100)
+    email = forms.EmailField(max_length=100, required=True)
     password = forms.CharField(max_length=100, widget=forms.PasswordInput)
     password_confirmation = forms.CharField(max_length=100, widget=forms.PasswordInput)
 
@@ -69,7 +69,6 @@ class CompanySignUpForm(UserSignUpForm, forms.ModelForm):
 
 # Employer sign-up form
 class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
-    email = forms.EmailField(required=True)
     str_company = forms.CharField(max_length=100, label="Company Name")
     access_token = forms.CharField(max_length=100, required=False, label="Company Access Token")
 
@@ -111,7 +110,6 @@ class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
 # Jobseeker sign-up form
 class JobseekerSignUpForm(UserSignUpForm, forms.ModelForm):
     fullname = forms.CharField(max_length=100)
-    email = forms.EmailField(required=True)
     
     class Meta:
         model = Jobseeker

@@ -9,8 +9,8 @@ class JobseekerSignUpFormTests(TestCase):
     def setUp(self):
         self.jobseeker_form_data = {
             'email': 'jobseeker@mail.com',
-            'password': 'password',
-            'password_confirmation': 'password',
+            'password': 'Helloo123',
+            'password_confirmation': 'Helloo123',
             'fullname': 'John Doe'
         }
 
