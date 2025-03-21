@@ -8,7 +8,7 @@ class EmployerListViewTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/posts.json',
+        'hiring/tests/fixtures/job_postings.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
@@ -47,7 +47,7 @@ class EmployerListViewTestCase(TestCase):
         response = self.client.get(self.url)
         self.assertContains(response, User.objects.get(username="@zuck").get_full_name())
         self.assertContains(response, User.objects.get(username="@james").get_full_name())
-        self.assertNotContains(response, User.objects.get(username="@johndoe").get_full_name())
+        self.assertNotContains(response, User.objects.get(username="@bobsmith").get_full_name())
         self.assertNotContains(response, 'Remove</button>')
         self.assertFalse(response.context["is_manager"])
 
