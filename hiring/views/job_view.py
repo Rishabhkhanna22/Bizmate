@@ -77,15 +77,12 @@ class JobCreateView(UserIsEmployerMixin, CreateView):
     form_class = CreateJobForm
     success_url = reverse_lazy('job_postings')
 
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs['employer'] = self.request.user.employer
-        return kwargs
-
     def form_valid(self, form):
         self.object = form.save(commit=False)
         self.object.created_by = self.request.user
+        self.object.company = self.request.user.employer.company_name
         self.object.save()
+        form.save_m2m()
         return redirect(self.get_success_url())
 
 
