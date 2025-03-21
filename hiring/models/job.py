@@ -61,4 +61,4 @@ class Application(models.Model):
         unique_together = ('jobseeker', 'job_posting')  # Prevent duplicate applications
 
     def __str__(self):
-        return f"{self.jobseeker.user.username} - {self.job_post.title}"
+        return f"{self.jobseeker.user.username} - {self.job_posting.title}"
