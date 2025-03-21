@@ -9,12 +9,12 @@ class CreateJobTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/posts.json',
+        'hiring/tests/fixtures/job_postings.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
     def setUp(self):
-        self.url = reverse('post')
+        self.url = reverse('create_job')
         self.client.login(username='@johndoe', password='Password123')
         self.form_input = {
             "title": "Worker2",
@@ -27,7 +27,7 @@ class CreateJobTestCase(TestCase):
         }
 
     def test_post_url(self):
-        self.assertEqual(self.url, '/post/')
+        self.assertEqual(self.url, '/create_job/')
 
     def test_get_post(self):
         response = self.client.get(self.url)
@@ -43,7 +43,7 @@ class CreateJobTestCase(TestCase):
         self.client.logout()
         
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = f'/login/?next={self.url}'
+        expected_redirect_url = f'/sign_in/?next={self.url}'
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_get_create_job_as_not_employer(self):
