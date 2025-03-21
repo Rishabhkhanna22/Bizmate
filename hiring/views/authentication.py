@@ -52,5 +52,5 @@ def verify_email(request, uidb64, token):
     else:
         return render(request, 'email_invalid.html')
     
-class PasswordResetConfirmViewwithMessage(SuccessMessageMixin, PasswordResetConfirmView):
+class PasswordResetConfirmViewWithMessage(SuccessMessageMixin, PasswordResetConfirmView):
     success_message = "Your password has been reset successfully. Please log in with your new password."
