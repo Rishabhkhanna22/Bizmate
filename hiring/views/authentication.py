@@ -53,14 +53,4 @@ def verify_email(request, uidb64, token):
         return render(request, 'email_invalid.html')
     
 class PasswordResetConfirmViewwithMessage(SuccessMessageMixin, PasswordResetConfirmView):
-    success_url = reverse_lazy('sign_in')  
-
-    def form_valid(self, form):
-        user = form.user  
-        new_password = form.cleaned_data["new_password1"]
-        user.set_password(new_password)  
-        user.save()
-        update_session_auth_hash(self.request, user)  
-
-        messages.success(self.request, "Your password has been reset successfully. Please log in with your new password.")
-        return redirect(self.get_success_url())
+    success_message = "Your password has been reset successfully. Please log in with your new password."
