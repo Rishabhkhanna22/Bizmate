@@ -24,12 +24,11 @@ class CreateJobFormTestCase(TestCase):
         self.company = Company.objects.get_or_create(name="Doe Company")[0]
         self.form_data = {
             "title": "Worker",
-            "str_company": self.company.name,
             "description": "Work in our company to earn money and do a job.",
-            "availabilities": [self.availabilities_ft],
-            "sector": self.sector_ot,
-            "location": self.location_8,
             "salary": 30000,
+            "sector": self.sector_ot,
+            "availabilities": [self.availabilities_ft],
+            "location": self.location_8
         }
     
 
@@ -50,7 +49,6 @@ class CreateJobFormTestCase(TestCase):
         form = CreateJobForm()
         expected_fields = {
             "title": forms.CharField,
-            "str_company": forms.CharField,
             "description": forms.CharField,
             "salary": forms.IntegerField,
             "sector": forms.ModelChoiceField,
@@ -74,6 +72,7 @@ class CreateJobFormTestCase(TestCase):
         before_count = JobPosting.objects.count()
         job = form.save(commit=False)
         job.created_by = User.objects.get(username="@johndoe")
+        job.company = self.company
         job.save()
         after_count = JobPosting.objects.count()
         self.assertEqual(before_count + 1, after_count)
@@ -89,15 +88,6 @@ class CreateJobFormTestCase(TestCase):
 
     def test_overshort_title_invalid(self):
         self.assertFieldInvalid(field="title", value='x' * 3)
-
-    def test_null_str_company_invalid(self):
-        self.assertFieldInvalid(field="str_company", value=None)
-
-    def test_blank_str_company_invalid(self):
-        self.assertFieldInvalid(field="str_company", value="")
-
-    def test_unexisting_str_company_invalid(self):
-        self.assertFieldInvalid(field="str_company", value="abcde")
 
     def test_blank_description_invalid(self):
         self.assertFieldInvalid(field="description", value="")
@@ -126,8 +116,8 @@ class CreateJobFormTestCase(TestCase):
     def test_string_sector_invalid(self):
         self.assertFieldInvalid(field="sector", value="x")
 
-    def test_no_availabilities_invalid(self):
-        self.assertFieldInvalid(field="availabilities", value=[])
+    def test_no_availabilities_valid(self):
+        self.assertFieldValid(field="availabilities", value=[])
 
     def test_multiple_availabilities_valid(self):
         self.assertFieldValid(field="availabilities", value= [
