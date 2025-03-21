@@ -7,7 +7,7 @@
         <div class="col-12">
             <a class="btn btn-success mb-3" href="create_admin/" role="button"><i class="bi bi-plus-lg"></i>Add Admin</a>
             {% if form %}
-                {% include "partials/search_filter_form.html" with filters=False %}
+                {% include "partials/searchbar.html" with filters=False %}
             {% endif %}
             {% for admin in object_list %}
                 {% include "partials/admin_list_card.html" %}

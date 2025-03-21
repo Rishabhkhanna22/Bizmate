@@ -5,7 +5,7 @@
     <div class="row">
         <h3 class="mb-4">{{ title|default:"Ratings" }}</h3>
         {% if form %}
-            {% include "partials/search_filter_form.html" with filters=True %}
+            {% include "partials/searchbar.html" with filters=True %}
         {% endif %}
         {% for object in object_list %}
             <div class="container mt-5">

@@ -4,7 +4,7 @@
 <div class="container mt-5">
     <div class="row">
         <h3 class="mb-4">Companies</h3>
-        {% include "partials/search_filter_form.html" with filters=False %}
+        {% include "partials/searchbar.html" with filters=False %}
         {% for company in object_list %}
             <a href="{% url 'company_detail' company.id %}" class="text-decoration-none mb-3">
                 <div class="card">
