@@ -9,4 +9,7 @@ def home(request):
     context = {}
     if hasattr(request.user, 'employer'):
         context['recommended_jobseekers'] = recommend_jobseekers(request.user)
+    if hasattr(request.user, 'jobseeker'):
+        context['recommended_jobs'] = recommend_jobs(request.user.jobseeker)
+        context['recommended_employers'] = recommend_employers(request.user.jobseeker)
     return render(request, 'home.html', context)
