@@ -45,7 +45,7 @@ class NotificationsViewTestCase(TestCase):
     def test_get_notifications_not_logged_in(self):
         self.client.logout()
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = f'{reverse('login')}?next=/notifications/'
+        expected_redirect_url = f'{reverse('sign_in')}?next=/notifications/'
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_notifications_view_logged_in(self):
@@ -53,11 +53,10 @@ class NotificationsViewTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'hiring/notification_list.html')
 
-        notifications = list(response.context['object_list'])
+        notifications = list(response.context['notification_list'])
 
-        self.assertEqual(len(read_notifications), 2)
-        self.assertEqual(len(unread_notifications), 2)
-        self.assertIn(self.read_notification1, read_notifications)
-        self.assertIn(self.read_notification2, read_notifications)
-        self.assertIn(self.unread_notification1, unread_notifications)
-        self.assertIn(self.unread_notification2, unread_notifications)
+        self.assertEqual(len(notifications), 4)
+        self.assertIn(self.read_notification1, notifications)
+        self.assertIn(self.read_notification2, notifications)
+        self.assertIn(self.unread_notification1, notifications)
+        self.assertIn(self.unread_notification2, notifications)
