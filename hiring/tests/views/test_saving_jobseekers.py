@@ -22,7 +22,8 @@ class SaveUnsaveJobseekerViewsTestCase(TestCase):
 
     def test_save_jobseeker_success(self):
         response = self.client.post(self.save_url)
-        self.assertRedirects(response, self.saved_url)
+        expected_url = reverse('search_jobseeker')
+        self.assertRedirects(response, expected_url)
         self.assertIn(self.jobseeker, self.employer.saved_jobseekers.all())
 
     def test_unsave_jobseeker_success(self):

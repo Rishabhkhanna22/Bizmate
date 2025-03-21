@@ -10,7 +10,8 @@ class RemoveEmployerViewTestCase(TestCase):
     """Test remove employer view."""
 
     fixtures = [
-        'hiring/tests/fixtures/users.json'
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/preferences.json'
     ]
 
     def setUp(self):
