@@ -35,12 +35,12 @@ class JobseekerTestCase(TestCase):
 
     def test_jobseeker_favourite_jobs(self):
         posting = JobPosting.objects.get(company=2) if self.user.username == "@johndoe" else JobPosting.objects.get(company=1)
-        favourite = Favourite.objects.create(job_seeker=self.jobseeker, job_post=posting)
+        favourite = Favourite.objects.create(job_seeker=self.jobseeker, job_posting=posting)
         self.assertEqual(list(self.jobseeker.favourite_jobs), [posting])
 
     def test_jobseeker_applied_jobs(self):
         posting = JobPosting.objects.get(company=2) if self.user.username == "@johndoe" else JobPosting.objects.get(company=1)
-        application = Application.objects.create(jobseeker=self.jobseeker, job_post=posting)
+        application = Application.objects.create(jobseeker=self.jobseeker, job_posting=posting)
         self.assertEqual(list(self.jobseeker.applied_jobs), [posting])
 
     """Sector field"""
@@ -162,9 +162,9 @@ class JobseekerTestCase(TestCase):
 
     def test_jobseeker_get_experience_list(self):
         self.jobseeker.experience = "a,b,c,d,e"
-        self.assertEqual(self.jobseeker.get_experience(), ["a","b","c","d","e"])
+        self.assertEqual(self.jobseeker.get_experience_list(), ["a","b","c","d","e"])
         self.jobseeker.experience = None
-        self.assertFalse(self.jobseeker.get_experience())
+        self.assertFalse(self.jobseeker.get_experience_list())
 
     """Skills field"""
 
