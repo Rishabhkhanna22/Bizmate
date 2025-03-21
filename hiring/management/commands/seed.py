@@ -148,7 +148,7 @@ class Command(BaseCommand):
                     sector=random.choice(self.sectors),
                     availability=random.choice(self.availabilities),
                     location=random.choice(self.locations),
-                    education=random.choice(self.educations),
+                    highest_education_achieved=random.choice(self.educations),
                     experience="Teamwork, Communication",
                     skills=", ".join(random.sample(self.skills, random.randint(10, 30))),
                     cv_file=None,
@@ -263,7 +263,7 @@ class Command(BaseCommand):
         """Add availabilities to job postings. Update all many-to-many fields at same time."""
         # Get job postings to update (all except fixtures)
         job_postings = JobPosting.objects.exclude(company_id=1)
-        availabilities_ids = [a.id for a in self.availabilities]
+        availability_ids = [a.id for a in self.availabilities]
         # Get through model (intermediary table between JobPosting and Availabilities)
         Relationship = JobPosting.availabilities.through
         relationships_to_create = []
@@ -271,10 +271,10 @@ class Command(BaseCommand):
         for i, job_posting in enumerate(job_postings, start=1):
             print(f"Generating availabilities for job posting {i}/{len(job_postings)}", end="\r")
             # Set random availabilities for job posting
-            availabilities_ids_to_add = random.sample(availabilities_ids, random.randint(1, self.MAX_AVAILABILITIES_PER_JOB_POSTING))
+            availability_ids_to_add = random.sample(availability_ids, random.randint(1, self.MAX_AVAILABILITIES_PER_JOB_POSTING))
             # Add availabilities
-            for a_id in availabilities_ids_to_add:
-                r = Relationship(jobposting_id=job_posting.id, availabilities_id=a_id)
+            for a_id in availability_ids_to_add:
+                r = Relationship(jobposting_id=job_posting.id, availability_id=a_id)
                 relationships_to_create.append(r)
             clear_line()
         print(f"Inserting job posting availabilities into database...", end="\r")
@@ -295,7 +295,7 @@ class Command(BaseCommand):
             for j, job_posting in enumerate(jobs, start=1):
                 print(f"Generating favourite {j}/{len(jobs)} for job seeker {i}/{len(all_jobseekers)}", end="\r")
                 # Add favourite
-                f = Favourite(job_seeker=jobseeker, job_post=job_posting)
+                f = Favourite(job_seeker=jobseeker, job_posting=job_posting)
                 favourites_to_create.append(f)
                 clear_line()
         print(f"Inserting favourites into database...", end="\r")
@@ -342,7 +342,7 @@ class Command(BaseCommand):
             for j, job_posting in enumerate(jobs, start=1):
                 print(f"Generating application {j}/{len(jobs)} for job seeker {i}/{len(all_jobseekers)}", end="\r")
                 # Add application
-                a = Application(jobseeker=jobseeker, job_post=job_posting, status=random.choice(Application.Status.values))
+                a = Application(jobseeker=jobseeker, job_posting=job_posting, status=random.choice(Application.Status.values))
                 applications_to_create.append(a)
                 clear_line()
         print(f"Inserting applications into database...", end="\r")

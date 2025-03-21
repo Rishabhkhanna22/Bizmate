@@ -62,7 +62,7 @@
         "sector": 9,
         "availability": 1,
         "location": 8,
-        "education": 4,
+        "highest_education_achieved": 4,
         "experience": "Teamwork, Communication",
         "skills": "Python, Java, JavaScript, C++, Scala",
         "cv_file": "",
