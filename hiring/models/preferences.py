@@ -31,7 +31,7 @@ class Availability(models.Model):
     name = models.CharField(max_length=2, choices=AvailabilityChoices, default="FT", unique=True)
 
     def __str__(self):
-        return self.AvailabilitiesChoices(self.name).label
+        return self.AvailabilityChoices(self.name).label
 
 
 class Location(models.Model):

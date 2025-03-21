@@ -22,7 +22,7 @@ class JobseekerProfileForm(forms.ModelForm):
 
     class Meta:
         model = Jobseeker
-        fields = ['education', 'location', 'skills', 'experience', 'profile_picture', 'cv_file']
+        fields = ['sector', 'availability', 'education', 'location', 'skills', 'experience', 'profile_picture', 'cv_file']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
