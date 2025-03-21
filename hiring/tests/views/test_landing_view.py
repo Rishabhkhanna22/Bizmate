@@ -23,6 +23,6 @@ class LandingViewTestCase(TestCase):
         self.client.login(username='@johndoe', password='Password123')
         response = self.client.get(self.url, follow=True)
 
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
-        self.assertTemplateUsed(response, 'dashboard.html')
+        self.assertTemplateUsed(response, 'home.html')
