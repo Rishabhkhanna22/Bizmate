@@ -31,8 +31,15 @@ class UserSignUpForm(forms.Form):
             self.add_error('password_confirmation', 'Passwords do not match.')
         return cleaned_data
 
-    def save(self):
-        user = User.objects.create_user(username=self.cleaned_data['email'], email=self.cleaned_data['email'], password=self.cleaned_data['password'])
+    def save(self, commit=True):
+        user = User.objects.create_user(
+        username=self.cleaned_data['email'],
+        email=self.cleaned_data['email'],
+        password=self.cleaned_data['password']
+    )
+        user.is_active = False
+        if commit:
+            user.save()
         return user
 
 # Company sign-up form
