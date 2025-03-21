@@ -12,7 +12,7 @@ class FavouriteTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/posts.json',
+        'hiring/tests/fixtures/job_postings.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
@@ -20,7 +20,7 @@ class FavouriteTestCase(TestCase):
         self.user = User.objects.get(username="@thedon")
         self.jobseeker = Jobseeker.objects.get(user=self.user)
         self.posting = JobPosting.objects.get(company=1)
-        self.favourite = Favourite.objects.create(job_seeker=self.jobseeker, job_posting=self.posting)
+        self.favourite = Favourite.objects.create(job_seeker=self.jobseeker, job_post=self.posting)
 
     def test_favourite_is_valid(self):
         self._assert_favourite_is_valid()
@@ -75,7 +75,7 @@ class FavouriteTestCase(TestCase):
             self.favourite.job_post = True
 
     def test_favourite_other_job_posting_valid(self):
-        self.favourite.job_posting = JobPosting.objects.get(company=2) if self.favourite.job_posting.company.name != "Meta" else JobPosting.objects.get(company=1)
+        self.favourite.job_post = JobPosting.objects.get(company=2) if self.favourite.job_post.company.name != "Meta" else JobPosting.objects.get(company=1)
         self._assert_favourite_is_valid()
 
     def test_favourite_delete_job_postposting_deletes_favourite(self):
