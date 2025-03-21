@@ -37,7 +37,7 @@ class JobRecommendationTests(TestCase):
         job.location = jobseeker.location
         job.company = MagicMock()
         job.company.name = "TechCorp"
-        job.minimum_criteria = jobseeker.education
+        job.minimum_criteria = jobseeker.highest_education_achieved
 
         mock_qs = MagicMock()
         mock_qs.exists.return_value = True
