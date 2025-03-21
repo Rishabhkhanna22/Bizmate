@@ -5,7 +5,10 @@ from hiring.models import Notification
 
 class ChangeNotificationsToReadViewTestCase(TestCase):
 
-    fixtures = ['hiring/tests/fixtures/users.json']
+    fixtures = [
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/preferences.json',
+    ]
 
     def setUp(self):
         self.user = User.objects.first()
@@ -21,7 +24,7 @@ class ChangeNotificationsToReadViewTestCase(TestCase):
 
     def test_change_notification_to_read_url(self):
         self.assertEqual(self.url, '/notifications/mark_read/1/')
-    
+
     def test_get_change_notifications_not_logged_in(self):
         self.client.logout()
         response = self.client.get(self.url, follow=True)

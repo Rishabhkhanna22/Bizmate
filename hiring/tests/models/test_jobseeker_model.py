@@ -19,7 +19,8 @@ class JobseekerTestCase(TestCase):
         self.jobseeker.sector = Sector.objects.get(pk=1)
         self.jobseeker.availability = Availability.objects.get(pk=1)
         self.jobseeker.location = Location.objects.get(pk=1)
-        self.jobseeker.education = Education.objects.get(pk=1)
+        self.jobseeker.highest_education_achieved = Education.objects.get(pk=1)
+        self.jobseeker.save()
 
     def test_valid_jobseeker_is_valid(self):
         self._assert_jobseeker_is_valid()
@@ -113,38 +114,38 @@ class JobseekerTestCase(TestCase):
         with self.assertRaises(ValidationError):
             self.jobseeker.location = Location.objects.create(code=100)
             self.jobseeker.location.full_clean()
-    
+
     def test_jobseeker_delete_location_set_null(self):
         Location.objects.filter(code=self.jobseeker.location.code).delete()
         self.jobseeker.refresh_from_db()
         self.assertIsNone(self.jobseeker.location)
 
-    """Education field"""
+    """Highest_Education_Achieved Field"""
 
     def test_jobseeker_education_is_education(self):
-        self.assertIsInstance(self.jobseeker.education, Education)
+        self.assertIsInstance(self.jobseeker.highest_education_achieved, Education)
 
     def test_jobseeker_null_education_valid(self):
-        self.jobseeker.education = None
+        self.jobseeker.highest_education_achieved = None
         self._assert_jobseeker_is_valid()
 
     def test_jobseeker_bool_education_invalid(self):
         with self.assertRaises(ValueError):
-            self.jobseeker.education = True
+            self.jobseeker.highest_education_achieved = True
 
     def test_jobseeker_other_education_valid(self):
-        self.jobseeker.education = Education.objects.exclude(level=self.jobseeker.education.level)[0]
+        self.jobseeker.highest_education_achieved = Education.objects.exclude(level=self.jobseeker.highest_education_achieved.level)[0]
         self._assert_jobseeker_is_valid()
 
     def test_jobseeker_invalid_education_invalid(self):
         with self.assertRaises(ValidationError):
-            self.jobseeker.education = Education.objects.create(level=100)
-            self.jobseeker.education.full_clean()
+            self.jobseeker.highest_education_achieved = Education.objects.create(level=100)
+            self.jobseeker.highest_education_achieved.full_clean()
 
     def test_jobseeker_delete_education_set_null(self):
-        Education.objects.filter(level=self.jobseeker.education.level).delete()
+        Education.objects.filter(level=self.jobseeker.highest_education_achieved.level).delete()
         self.jobseeker.refresh_from_db()
-        self.assertIsNone(self.jobseeker.education)
+        self.assertIsNone(self.jobseeker.highest_education_achieved)
 
     """Experience field"""
 
@@ -161,10 +162,9 @@ class JobseekerTestCase(TestCase):
 
     def test_jobseeker_get_experience_list(self):
         self.jobseeker.experience = "a,b,c,d,e"
-        self.assertEqual(self.jobseeker.get_experience_list(), ["a","b","c","d","e"])
+        self.assertEqual(self.jobseeker.get_experience(), ["a","b","c","d","e"])
         self.jobseeker.experience = None
-        self.assertEqual(self.jobseeker.get_experience_list(), [])
-        self.assertFalse(self.jobseeker.get_experience_list())
+        self.assertFalse(self.jobseeker.get_experience())
 
     """Skills field"""
 

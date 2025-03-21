@@ -23,9 +23,9 @@ class SearchJobseekerForm(forms.Form):
         empty_label="Any",
         required=False
     )
-    availability = forms.ModelChoiceField(
+    availabilities = forms.ModelChoiceField(
         queryset=Availability.objects.all(),
-        label="availability",
+        label="Availabilities",
         empty_label="Any",
         required=False
     )

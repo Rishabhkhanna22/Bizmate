@@ -14,15 +14,15 @@ class JobRecommendationTests(TestCase):
     def test_recommend_jobs_valid_case(self, mock_fav, mock_app, mock_jobs):
         jobseeker = MagicMock(spec=Jobseeker)
         jobseeker.skills = "Python, Django"
-        jobseeker.experience = "Backend Developer"
+        jobseeker.highest_education_achieved = "Backend Developer"
         jobseeker.sector = MagicMock(name="sector")
         jobseeker.sector.name = "TE"
         jobseeker.availabilities = MagicMock(name="availabilities")
         jobseeker.availabilities.name = "FT"
         jobseeker.location = MagicMock()
         jobseeker.location.code = 8
-        jobseeker.education = MagicMock()
-        jobseeker.education.level = 4
+        jobseeker.highest_education_achieved = MagicMock()
+        jobseeker.highest_education_achieved.level = 4
 
         mock_app.filter.return_value.values_list.return_value = []
         mock_fav.filter.return_value.values_list.return_value = []
@@ -158,7 +158,7 @@ class JobRecommendationTests(TestCase):
         mock_fav.filter.return_value.values_list.return_value = []
 
         mock_combined_qs = MagicMock()
-        mock_combined_qs.values_list.return_value = [] 
+        mock_combined_qs.values_list.return_value = []
         mock_combined_filter.return_value = mock_combined_qs
 
         job = MagicMock(spec=JobPosting)

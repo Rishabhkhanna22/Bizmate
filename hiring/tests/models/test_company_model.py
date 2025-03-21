@@ -6,11 +6,14 @@ from hiring.models import Company, Rating, Jobseeker
 class CompanyTestCase(TestCase):
     """Tests for Company model."""
 
-    fixtures = ['hiring/tests/fixtures/users.json']
+    fixtures = [
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/preferences.json',
+    ]
 
     def setUp(self):
         self.company = Company.objects.get(name="Doe Company")
-    
+
     def test_valid_company_is_valid(self):
         self._assert_company_is_valid()
 
@@ -44,7 +47,7 @@ class CompanyTestCase(TestCase):
 
     def test_company_description_is_str(self):
         self.assertIsInstance(self.company.description, str)
-    
+
     def test_company_blank_description_invalid(self):
         self.company.description = ""
         self._assert_company_is_invalid()

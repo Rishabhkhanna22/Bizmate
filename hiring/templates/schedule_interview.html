@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Schedule Interview{% endblock %}
+
+{% block content %}
+  <div class="container mt-5">
+      <h3 class="mb-4">
+          <i class="bi bi-calendar-event"></i> Schedule Interview
+      </h3>
+
+    <div class="card shadow-sm p-4">
+        <h5>
+            Jobseeker: {{ application.jobseeker.user.first_name }} {{ application.jobseeker.user.last_name }}
+        </h5>
+        <p>
+            <strong>Job Title:</strong> {{ application.job_posting.title }}
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Interview Date</label>
+                <input type="date" name="interview_date" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Interview Time</label>
+                <input type="time" name="interview_time" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Video Interview Link</label>
+                <input type="url" name="interview_link" class="form-control" placeholder="Enter Zoom, Google Meet, etc.">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">In-Person Interview Location</label>
+                <input type="text" name="interview_location" class="form-control" placeholder="Enter address">
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'view_application' application.id %}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-check-circle"></i> Confirm Interview
+                </button>
+            </div>
+        </form>
+    </div>
+  </div>
+{% endblock %}

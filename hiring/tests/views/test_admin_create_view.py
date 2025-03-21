@@ -8,6 +8,7 @@ class AdminCreateViewTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/preferences.json',
     ]
 
     def setUp(self):
@@ -29,7 +30,7 @@ class AdminCreateViewTestCase(TestCase):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'admin_form.html')
-        
+
         self.assertIn('form', response.context)
         form = response.context['form']
         self.assertTrue(isinstance(form, AdminCreationForm))
@@ -37,7 +38,7 @@ class AdminCreateViewTestCase(TestCase):
 
     def test_get_admin_create_logged_out(self):
         self.client.logout()
-        
+
         response = self.client.get(self.url, follow=True)
         expected_redirect_url = f'/login/?next={self.url}'
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
@@ -45,7 +46,7 @@ class AdminCreateViewTestCase(TestCase):
     def test_get_admin_create_as_non_admin(self):
         self.client.logout()
         self.client.login(username="@bobsmith", password='Password123')
-        
+
         response = self.client.get(self.url, follow=True)
         expected_redirect_url = reverse('dashboard')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)

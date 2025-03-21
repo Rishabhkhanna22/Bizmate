@@ -3,14 +3,17 @@ from django.urls import reverse
 
 class AccountTypeViewTestCase(TestCase):
 
-    fixtures = ['hiring/tests/fixtures/users.json']
+    fixtures = [
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/preferences.json',
+    ]
 
     def setUp(self):
         self.url = reverse('account_type')
 
     def test_account_type_url(self):
         self.assertEqual(self.url, '/account_type/')
-    
+
     def test_account_type_view(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)

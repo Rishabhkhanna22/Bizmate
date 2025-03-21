@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Review Your Profile Before Applying</h2>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <h3>Profile Information</h3>
+    {{ profile_form.as_p }}
+
+    <button type="submit" class="btn btn-primary">Confirm & Apply</button>
+</form>
+
+<a href="{% url 'job_detail' job.id %}" class="btn btn-secondary">Cancel</a>
+{% endblock %}
