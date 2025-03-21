@@ -1,14 +1,20 @@
 from django.test import TestCase
 from django import forms
-
+from hiring.models import Company
 from hiring.forms import EmployerProfileForm
 
 class EmployerProfileFormTestCase(TestCase):
 
+    fixtures = [
+        "hiring/tests/fixtures/users.json"
+    ]
+
     def setUp(self):
         self.form_data = {
+            "username": "@TheBoss",
             "profile_picture": None,
             "about": "Software company",
+            "company_name": Company.objects.first()
         }
     
     # Helper function
