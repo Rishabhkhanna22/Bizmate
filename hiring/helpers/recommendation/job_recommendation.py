@@ -15,7 +15,7 @@ def recommend_jobs(jobseeker, top_n=5):
     jobseeker_skills = jobseeker.skills or ""
     jobseeker_experience = jobseeker.experience or ""
     jobseeker_sector = jobseeker.sector.name if jobseeker.sector else "OT"
-    jobseeker_availabilities = jobseeker.availabilities.name if jobseeker.availabilities else "FT"
+    jobseeker_availabilities = jobseeker.availability.name if jobseeker.availability else "FT"
     jobseeker_location = jobseeker.location.code if jobseeker.location else 1
     jobseeker_highest_education_achieved = jobseeker.highest_education_achieved if jobseeker.highest_education_achieved else 0
 

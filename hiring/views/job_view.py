@@ -422,19 +422,19 @@ def accept_application(request, application_id):
     messages.success(request, "Application has been accepted.")
     return redirect("view_applicants")
 
-#class ApplicationsView(UserIsJobseekerMixin, ListView):
-    #model = Application
-    #paginate_by = 25
+class ApplicationsView(UserIsJobseekerMixin, ListView):
+    model = Application
+    paginate_by = 25
 
-    #def get_ordering(self):
-        #return self.request.GET.get("sort", "-applied_at")
+    def get_ordering(self):
+        return self.request.GET.get("sort", "-applied_at")
 
-    #def get_queryset(self):
-        #queryset = super().get_queryset().filter(jobseeker=self.request.user.jobseeker).select_related("job_posting")
+    def get_queryset(self):
+        queryset = super().get_queryset().filter(jobseeker=self.request.user.jobseeker).select_related("job_posting")
 
-        #if status_filter := self.request.GET.get("status"):
-            #queryset = queryset.filter(status=status_filter)
-        #return queryset
+        if status_filter := self.request.GET.get("status"):
+            queryset = queryset.filter(status=status_filter)
+        return queryset
 
-    #def get_context_data(self, **kwargs):
-        #return {**super().get_context_data(**kwargs), "form": FilterApplicationsForm(self.request.GET)}
+    def get_context_data(self, **kwargs):
+        return {**super().get_context_data(**kwargs), "form": FilterApplicationsForm(self.request.GET)}

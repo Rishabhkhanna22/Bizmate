@@ -47,7 +47,7 @@ def recommend_employers(jobseeker, top_n=5):
             "id": employer.id,
             "company": company.name if company else "Unknown",
             "description": job_descriptions,
-            "sector": posts.first().sector.name if posts.exists() and posts.first().sector else "OT",
+            "sector": job_postings.first().sector.name if job_postings.exists() and job_postings.first().sector else "OT",
             "location": employer.location.code if hasattr(employer, "location") and employer.location else 1,
             "rating": avg_rating,
         })

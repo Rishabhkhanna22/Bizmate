@@ -44,7 +44,7 @@ urlpatterns = [
     path('employer/unsave/<int:jobseeker_id>/', views.UnsaveJobseekerView.as_view(), name='unsave_jobseeker'),
     path('employer/saved/', views.SavedJobseekerListView.as_view(), name='saved_jobseekers'),
 
-    #path('applications/', views.ApplicationsView.as_view(), name='applications'),
+    path('applications/', views.ApplicationsView.as_view(), name='applications'),
 
     path('notifications/', views.NotificationListView.as_view(), name='notifications'),
     path('notifications/mark_read/<int:notification_id>/', views.ReadNotificationView.as_view(), name='change_notification_to_read'),
