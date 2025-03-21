@@ -3,7 +3,7 @@ from django.views.generic.detail import DetailView
 from hiring.helpers import UserIsAuthenticatedMixin
 from hiring.helpers import UserIsAuthenticatedMixin
 from django.shortcuts import render
-from hiring.helpers import recommend_jobseekers
+from hiring.helpers import recommend_jobseekers, recommend_jobs, recommend_employers
 
 def home(request):
     context = {}
