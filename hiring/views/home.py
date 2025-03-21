@@ -7,6 +7,6 @@ from hiring.helpers import recommend_jobseekers
 
 def home(request):
     context = {}
-    jobseeker_recommendations = recommend_jobseekers(request.user)
-    context['recommended_jobseekers'] = jobseeker_recommendations
+    if hasattr(request.user, 'employer'):
+        context['recommended_jobseekers'] = recommend_jobseekers(request.user)
     return render(request, 'home.html', context)
