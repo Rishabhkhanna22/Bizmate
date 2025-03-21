@@ -20,7 +20,7 @@ class RecommendJobseekersTest(TestCase):
         self.sector = Sector.objects.create(name="TE")
         self.availability = Availability.objects.create(name="FT")
         self.location = Location.objects.create(code=8)
-        self.education = Education.objects.create(level=4)
+        self.highest_education_achieved = Education.objects.create(level=4)
 
         self.job = JobPosting.objects.create(
             created_by=self.employer.user,
@@ -30,7 +30,7 @@ class RecommendJobseekersTest(TestCase):
             company=self.company,
             sector=self.sector,
             location=self.location,
-            minimum_criteria=self.education
+            minimum_criteria=self.highest_education_achieved
         )
         self.job.availabilities.add(self.availability)
 
@@ -39,7 +39,7 @@ class RecommendJobseekersTest(TestCase):
             sector=self.sector,
             availability=self.availability,
             location=self.location,
-            education=self.education,
+            highest_education_achieved=self.highest_education_achieved,
             skills="Python, Django",
             experience="1 year"
         )
@@ -48,7 +48,7 @@ class RecommendJobseekersTest(TestCase):
             sector=self.sector,
             availability=self.availability,
             location=self.location,
-            education=self.education,
+            highest_education_achieved=self.highest_education_achieved,
             skills="React, Node.js",
             experience="2 years"
         )
@@ -69,13 +69,13 @@ class RecommendJobseekersTest(TestCase):
         )
         result = recommend_jobseekers(self.employer.user)
         result_ids = self.extract_ids(result)
-        self.assertIn(self.jobseeker2.id, result_ids)  
+        self.assertIn(self.jobseeker2.id, result_ids)
 
     def test_saved_only(self):
         self.employer.saved_jobseekers.add(self.jobseeker2)
         result = recommend_jobseekers(self.employer.user)
         result_ids = self.extract_ids(result)
-        self.assertIn(self.jobseeker1.id, result_ids) 
+        self.assertIn(self.jobseeker1.id, result_ids)
 
     def test_saved_and_invited(self):
         Notification.objects.create(

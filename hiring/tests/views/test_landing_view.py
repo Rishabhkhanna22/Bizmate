@@ -3,7 +3,10 @@ from django.urls import reverse
 
 class LandingViewTestCase(TestCase):
 
-    fixtures = ['hiring/tests/fixtures/users.json']
+    fixtures = [
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/preferences.json',
+    ]
 
     def setUp(self):
         self.url = reverse('landing')
@@ -22,3 +25,4 @@ class LandingViewTestCase(TestCase):
 
         expected_redirect_url = reverse('dashboard')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
+        self.assertTemplateUsed(response, 'dashboard.html')

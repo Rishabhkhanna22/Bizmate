@@ -13,8 +13,12 @@ class JobseekerDetailsViewTestCase(TestCase):
         self.jobseeker = Jobseeker.objects.first()                          #@bobsmith - Jobseeker
         self.url = reverse('jobseeker_details', args=[1])
         self.client.login(username="@johndoe", password="Password123")      #@johndoe - Employer
+<<<<<<< HEAD
+        full_time = Availabilities.objects.get(name="FT")
+=======
         
         full_time = Availability.objects.get(name="FT")
+>>>>>>> beta
         london = Location.objects.get(code=8)
         self.jobseeker.availabilities = full_time
         self.jobseeker.location = london
@@ -32,7 +36,7 @@ class JobseekerDetailsViewTestCase(TestCase):
         self.assertContains(response, "Collecting Bananas")
         self.assertContains(response, "London")
         self.assertContains(response, "Full-Time")
-    
+
     def test_invalid_jobseeker_id(self):
         response = self.client.get(reverse('jobseeker_details', args=[1000]))
         self.assertEqual(response.status_code, 404)
@@ -42,4 +46,3 @@ class JobseekerDetailsViewTestCase(TestCase):
         response = self.client.get(self.url, follow=True)
         expected_redirect_url = f'{reverse('login')}?next={self.url}'
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
-    
