@@ -4,7 +4,10 @@ from hiring.helpers import UserIsAuthenticatedMixin
 from hiring.helpers import UserIsAuthenticatedMixin
 from django.shortcuts import render
 from hiring.helpers import recommend_jobseekers, recommend_jobs, recommend_employers
+from django.contrib.auth.decorators import login_required
 
+
+@login_required
 def home(request):
     context = {}
     if hasattr(request.user, 'employer'):
