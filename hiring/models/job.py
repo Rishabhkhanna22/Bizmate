@@ -52,6 +52,11 @@ class Application(models.Model):
     applied_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    interview_date = models.DateField(null=True, blank=True, verbose_name="Interview Date")
+    interview_time = models.TimeField(null=True, blank=True, verbose_name="Interview Time")
+    interview_location = models.CharField(max_length=255, null=True, blank=True, verbose_name="Interview Location")
+    interview_link = models.URLField(null=True, blank=True, verbose_name="Interview Link")
+
     class Meta:
         unique_together = ('jobseeker', 'job_posting')  # Prevent duplicate applications
 

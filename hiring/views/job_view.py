@@ -258,14 +258,6 @@ def saved_jobseekers(request):
 
 @login_required
 def view_applicants(request):
-    employer = get_object_or_404(Employer, user=request.user)
-    applications = Application.objects.filter(
-        job_posting__created_by=request.user
-    ).select_related('job_posting', 'jobseeker', 'jobseeker__user')
-    return render(request, 'view_applicants.html', {'applications': applications})
-
-@login_required
-def view_applicants(request):
     """Display all applications for jobs created by the logged-in employer with search and sorting."""
 
     employer = get_object_or_404(Employer, user=request.user)
@@ -317,6 +309,7 @@ def view_applicants(request):
     })
 
 @login_required
+@redirect_if_user_not_employer
 def view_application(request, application_id):
     """View a job application, update status to 'Under Review', and provide options to reject or schedule an interview."""
 
@@ -329,6 +322,7 @@ def view_application(request, application_id):
     return render(request, "view_application.html", {"application": application})
 
 @login_required
+@redirect_if_user_not_employer
 def reject_application(request, application_id):
     """Reject an application by updating its status to 'Rejected'."""
     application = get_object_or_404(Application, id=application_id)
@@ -340,25 +334,36 @@ def reject_application(request, application_id):
     return redirect("view_applicants")
 
 @login_required
+@redirect_if_user_not_employer
 def schedule_interview(request, application_id):
-    """Schedule an interview by entering a video link or physical location."""
+    """Schedule an interview by entering a video link or physical location along with date and time."""
     application = get_object_or_404(Application, id=application_id)
 
     if request.method == "POST":
         interview_link = request.POST.get("interview_link", "").strip()
         interview_location = request.POST.get("interview_location", "").strip()
+        interview_date = request.POST.get("interview_date", "").strip()
+        interview_time = request.POST.get("interview_time", "").strip()
 
-        if not interview_link and not interview_location:
+        if not (interview_link or interview_location):
             messages.error(request, "You must enter either a video link or a location.")
+        elif not interview_date or not interview_time:
+            messages.error(request, "You must provide a date and time for the interview.")
         else:
             application.status = Application.Status.INTERVIEW
+            application.interview_link = interview_link if interview_link else None
+            application.interview_location = interview_location if interview_location else None
+            application.interview_date = interview_date
+            application.interview_time = interview_time
             application.save()
+
             messages.success(request, "Interview scheduled successfully.")
             return redirect("view_applicants")
 
     return render(request, "schedule_interview.html", {"application": application})
 
 @login_required
+@redirect_if_user_not_employer
 def accept_application(request, application_id):
     """Accept an application by updating its status to 'Accepted'."""
     application = get_object_or_404(Application, id=application_id)
