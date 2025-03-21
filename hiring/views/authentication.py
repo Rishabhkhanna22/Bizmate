@@ -8,6 +8,7 @@ from django.utils.http import urlsafe_base64_decode
 from django.utils.encoding import force_str
 from hiring.models import Profile
 from django.contrib.auth.views import PasswordResetConfirmView, update_session_auth_hash
+from django.contrib.messages.views import SuccessMessageMixin
 from django.urls import reverse_lazy
 from django.contrib import messages
 
@@ -51,7 +52,7 @@ def verify_email(request, uidb64, token):
     else:
         return render(request, 'email_invalid.html')
     
-class CustomPasswordResetConfirmView(PasswordResetConfirmView):
+class PasswordResetConfirmViewwithMessage(SuccessMessageMixin, PasswordResetConfirmView):
     success_url = reverse_lazy('sign_in')  
 
     def form_valid(self, form):
