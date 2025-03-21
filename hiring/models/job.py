@@ -34,7 +34,7 @@ class Favourite(models.Model):
         unique_together = ('job_seeker', 'job_posting')  # Prevent duplicate favourites
 
     def __str__(self):
-        return f"{self.job_seeker.user.username} - {self.job_post.title}"
+        return f"{self.job_seeker.user.username} - {self.job_posting.title}"
 
 
 class Application(models.Model):
