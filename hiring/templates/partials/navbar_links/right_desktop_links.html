@@ -1,0 +1,43 @@
+<ul class="navbar-nav mb-lg-0">
+    {% if not request.user.is_staff %}
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'message_list' %}">
+                <i class="bi bi-chat"></i><span class="d-lg-none">&ensp;Messages</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'notifications' %}">
+                <i class="bi bi-bell"></i><span class="d-lg-none">&ensp;Notifications</span>
+            </a>
+        </li>
+    {% endif %}
+    <li class="nav-item d-lg-none">
+        <a class="nav-link" href="{% url 'profile' %}">
+            <i class="bi bi-person-fill"></i>&ensp;Profile
+        </a>
+    </li>
+    <li class="nav-item d-lg-none">
+        <form method="post" action="{% url 'sign_out' %}">
+            {% csrf_token %}
+            <button type="submit" class="nav-link">
+                <i class="bi bi-box-arrow-right"></i>&ensp;Logout
+            </button>
+        </form>
+    </li>
+    <li class="nav-item dropdown d-none d-lg-flex">
+        <a class="nav-link dropdown-toggle" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+            {{ request.user.employer.company_name|default:request.user.first_name }}
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li>
+                <a class="dropdown-item" href="{% url 'profile' %}">Profile</a>
+            </li>
+            <li>
+                <form method="post" action="{% url 'sign_out' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-item">Sign out</button>
+                </form>
+            </li>
+        </ul>
+    </li>
+</ul>
