@@ -1,0 +1,88 @@
+<ul class="navbar-nav mb-lg-0 justify-content-center flex-grow-1">
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'home' %}">
+            <i class="bi bi-house-door d-lg-none"></i>&ensp;Home
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'job_postings' %}">
+            <i class="bi bi-list-ul d-lg-none"></i>&ensp;Search
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'applications' %}">
+            <i class="bi bi-list-check d-lg-none"></i>&ensp;Applications
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'view_favourites' %}">
+            <i class="bi bi-heart d-lg-none"></i>&ensp;Saved
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'employer_list' %}">
+            <i class="bi bi-person-circle d-lg-none"></i>&ensp;Employers
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'company_list' %}">
+            <i class="bi bi-building d-lg-none"></i>&ensp;Companies
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'list_rating' %}">
+            <i class="bi bi-list-stars d-lg-none"></i>&ensp;Ratings
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'list_jobseeker_rating' %}">
+            <i class="bi bi-star d-lg-none"></i>&ensp;My Ratings
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'chatbot' %}">
+            <i class="bi bi-info-circle d-lg-none"></i>&ensp;Help
+        </a>
+    </li>
+</ul>
+<ul class="navbar-nav mb-lg-0">
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'message_list' %}">
+            <i class="bi bi-chat"></i><span class="d-lg-none">&ensp;Messages</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'notifications' %}">
+            <i class="bi bi-bell"></i><span class="d-lg-none">&ensp;Notifications</span>
+        </a>
+    </li>
+    <li class="nav-item d-lg-none">
+        <a class="nav-link" href="{% url 'profile' %}">
+            <i class="bi bi-person-fill"></i>&ensp;Profile
+        </a>
+    </li>
+    <li class="nav-item d-lg-none">
+        <form method="post" action="{% url 'sign_out' %}">
+            {% csrf_token %}
+            <button type="submit" class="nav-link">
+                <i class="bi bi-box-arrow-right"></i>&ensp;Logout
+            </button>
+        </form>
+    </li>
+    <li class="nav-item dropdown d-none d-lg-flex">
+        <a class="nav-link dropdown-toggle" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+            {{ request.user.first_name }}
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li>
+                <a class="dropdown-item" href="{% url 'profile' %}">Profile</a>
+            </li>
+            <li>
+                <form method="post" action="{% url 'sign_out' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-item">Sign out</button>
+                </form>
+            </li>
+        </ul>
+    </li>
+</ul>
