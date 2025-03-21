@@ -5,6 +5,7 @@ from django.db.models.functions import Concat
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse, reverse_lazy
 from django.views.generic.detail import DetailView
+from django.utils.timezone import now
 from django.views.generic.list import ListView
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from hiring.forms import SearchJobseekerForm, JobseekerProfileForm, CreateJobForm, FilterJobPostingsForm, ApplicationForm

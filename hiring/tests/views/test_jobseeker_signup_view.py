@@ -5,7 +5,10 @@ from hiring.models import Jobseeker
 
 class JobseekerSignUpViewTestCase(TestCase):
 
-    fixtures = ['hiring/tests/fixtures/users.json']
+    fixtures = [
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/preferences.json',
+    ]
 
     def setUp(self):
         self.url = reverse('jobseeker_signup')
@@ -17,7 +20,7 @@ class JobseekerSignUpViewTestCase(TestCase):
 
     def test_jobseeker_signup_url(self):
         self.assertEqual(self.url, '/jobseeker_signup/')
-    
+
     def test_jobseeker_signup_view_get(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
@@ -27,7 +30,7 @@ class JobseekerSignUpViewTestCase(TestCase):
         response = self.client.post(self.url, data=self.form_data, follow=True)
         self.assertTrue(User.objects.filter(username='jobseeker').exists())
         self.assertTrue(Jobseeker.objects.filter(user__username='jobseeker').exists())
-        
+
         expected_redirect_url = reverse('dashboard')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
         self.assertTemplateUsed(response, 'dashboard.html')

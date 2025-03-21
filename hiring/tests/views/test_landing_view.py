@@ -3,7 +3,10 @@ from django.urls import reverse
 
 class LandingViewTestCase(TestCase):
 
-    fixtures = ['hiring/tests/fixtures/users.json']
+    fixtures = [
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/preferences.json',
+    ]
 
     def setUp(self):
         self.url = reverse('landing')

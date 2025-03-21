@@ -10,12 +10,12 @@ class JobRecommendationTests(TestCase):
         self.user = User.objects.create(username="testuser")
         self.employer_user = User.objects.create(username="testemployer")
 
-        self.company = Company.objects.create(name="TechCorp")      
+        self.company = Company.objects.create(name="TechCorp")
         self.employer = Employer.objects.create(user=self.employer_user, company_name=self.company)
         self.sector = Sector.objects.create(name="IT")
         self.availability = Availability.objects.create(name="FT")
-        self.location = Location.objects.create(code=1)  
-        self.education = Education.objects.create(level=3)
+        self.location = Location.objects.create(code=1)
+        self.highest_education_achieved = Education.objects.create(level=3)
 
         self.jobseeker = Jobseeker.objects.create(
             user=self.user,
@@ -24,7 +24,7 @@ class JobRecommendationTests(TestCase):
             sector=self.sector,
             availability=self.availability,
             location=self.location,
-            education=self.education
+            highest_education_achieved=self.highest_education_achieved
         )
 
         self.job1 = JobPosting.objects.create(
@@ -32,10 +32,10 @@ class JobRecommendationTests(TestCase):
             description="Looking for a skilled Python Developer",
             sector=self.sector,
             location=self.location,
-            minimum_criteria=self.education,
+            minimum_criteria=self.highest_education_achieved,
             salary=70000,
             company=self.company,
-            created_by=self.employer.user  
+            created_by=self.employer.user
         )
 
         self.job2 = JobPosting.objects.create(
@@ -43,10 +43,10 @@ class JobRecommendationTests(TestCase):
             description="Requires experience with Python and ML",
             sector=self.sector,
             location=self.location,
-            minimum_criteria=self.education,
+            minimum_criteria=self.highest_education_achieved,
             salary=80000,
             company=self.company,
-            created_by=self.employer.user  
+            created_by=self.employer.user
         )
 
     @patch('hiring.models.Application.objects.filter')

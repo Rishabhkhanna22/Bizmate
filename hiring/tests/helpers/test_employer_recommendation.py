@@ -14,14 +14,14 @@ class EmployerRecommendationTest(TestCase):
         self.test_user = User.objects.create_user(username="test_jobseeker")
         self.sector = Sector.objects.create(name="Tech")
         self.location = Location.objects.create(code=Location.LocationChoices.LONDON)
-        self.education = Education.objects.create(level=3)
+        self.highest_education_achieved = Education.objects.create(level=3)
         self.jobseeker = Jobseeker.objects.create(
-            user=self.test_user,  
+            user=self.test_user,
             skills="Python, Machine Learning",
             experience="Worked in AI research",
             sector=self.sector,
             location=self.location,
-            education=self.education
+            highest_education_achieved=self.highest_education_achieved
         )
         self.companies = [
             Company.objects.create(name=f"Company {i}", description=f"Company {i} specializes in AI research.")
@@ -39,12 +39,12 @@ class EmployerRecommendationTest(TestCase):
             JobPosting.objects.create(
                 title=f"AI Engineer {i}",
                 description="Looking for Python & ML experts",
-                created_by=self.employer_users[i], 
+                created_by=self.employer_users[i],
                 sector=self.sector,
                 location=self.location,
-                minimum_criteria=self.education,
+                minimum_criteria=self.highest_education_achieved,
                 company=self.companies[i],
-                salary=80000 
+                salary=80000
             )
             for i in range(3)
         ]
@@ -62,7 +62,6 @@ class EmployerRecommendationTest(TestCase):
     def test_recommend_no_employers(self):
         Employer.objects.all().delete()
         Company.objects.all().delete()
-        self.assertEqual(Employer.objects.count(), 0) 
+        self.assertEqual(Employer.objects.count(), 0)
         recommended_employers = recommend_employers(self.jobseeker, top_n=3)
         self.assertEqual(list(recommended_employers), [])
-

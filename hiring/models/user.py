@@ -65,6 +65,9 @@ class Jobseeker(BaseUser):
     def get_skills_list(self):
         return [skill.strip() for skill in self.skills.split(",")] if self.skills else None
 
+    def get_experience(self):
+        return [experience.strip() for experience in self.experience.split(",")] if self.experience else []
+
     def parse_cv(self):
         # Extracts data from the uploaded CV file
         if self.cv_file:
@@ -84,7 +87,7 @@ class Employer(BaseUser):
     company_name = models.ForeignKey("Company", on_delete=models.CASCADE)
     about = models.TextField(max_length=500)
     is_manager = models.BooleanField(default=False)
-    saved_jobseekers = models.ManyToManyField(Jobseeker, related_name="saved_by_employers", blank=True, null=True)
+    saved_jobseekers = models.ManyToManyField(Jobseeker, related_name="saved_by_employers", blank=True)
 
     class Meta:
         verbose_name = 'Employer'

@@ -29,7 +29,7 @@ class RecommendJobseekersTests(TestCase):
         self.location2 = Location.objects.create(code=2)
 
         # Create Education Levels
-        self.education = Education.objects.create(level=3)
+        self.highest_education_achieved = Education.objects.create(level=3)
 
         # Create Job Postings
         self.job1 = JobPosting.objects.create(
@@ -37,7 +37,7 @@ class RecommendJobseekersTests(TestCase):
             description="Looking for a Python developer",
             sector=self.it_sector,
             location=self.location1,
-            minimum_criteria=self.education,
+            minimum_criteria=self.highest_education_achieved,
             salary=70000,
             company=self.company,
             created_by=self.employer.user
@@ -48,7 +48,7 @@ class RecommendJobseekersTests(TestCase):
             description="Requires SQL and Data skills",
             sector=self.finance_sector,
             location=self.location2,
-            minimum_criteria=self.education,
+            minimum_criteria=self.highest_education_achieved,
             salary=65000,
             company=self.company,
             created_by=self.employer.user
@@ -61,7 +61,7 @@ class RecommendJobseekersTests(TestCase):
             experience="3 years",
             sector=self.it_sector,
             location=self.location1,
-            education=self.education
+            highest_education_achieved=self.highest_education_achieved
         )
 
         self.jobseeker2 = Jobseeker.objects.create(
@@ -70,7 +70,7 @@ class RecommendJobseekersTests(TestCase):
             experience="2 years",
             sector=self.finance_sector,
             location=self.location2,
-            education=self.education
+            highest_education_achieved=self.highest_education_achieved
         )
 
     def test_no_jobs_for_employer(self):

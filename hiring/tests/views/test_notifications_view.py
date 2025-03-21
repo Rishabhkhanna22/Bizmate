@@ -5,7 +5,10 @@ from hiring.models import Notification
 
 class NotificationsViewTestCase(TestCase):
 
-    fixtures = ['hiring/tests/fixtures/users.json']
+    fixtures = [
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/preferences.json',
+    ]
 
     def setUp(self):
         self.user = User.objects.first()
@@ -36,7 +39,7 @@ class NotificationsViewTestCase(TestCase):
 
     def test_notifications_url(self):
         self.assertEqual(self.url, '/notifications/')
-    
+
     def test_get_notifications_not_logged_in(self):
         self.client.logout()
         response = self.client.get(self.url, follow=True)
@@ -57,5 +60,3 @@ class NotificationsViewTestCase(TestCase):
         self.assertIn(self.read_notification2, read_notifications)
         self.assertIn(self.unread_notification1, unread_notifications)
         self.assertIn(self.unread_notification2, unread_notifications)
-
-    

@@ -5,7 +5,10 @@ from hiring.models import Employer, Company #
 
 class EmployerSignUpViewTestCase(TestCase):
 
-    fixtures = ['hiring/tests/fixtures/users.json']
+    fixtures = [
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/preferences.json',
+    ]
 
     def setUp(self):
         self.url = reverse('employer_signup')
@@ -18,7 +21,7 @@ class EmployerSignUpViewTestCase(TestCase):
 
     def test_employer_signup_url(self):
         self.assertEqual(self.url, '/employer_signup/')
-    
+
     def test_employer_signup_view_get(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)

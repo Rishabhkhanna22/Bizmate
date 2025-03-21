@@ -5,17 +5,18 @@ class ActivityLogViewTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/preferences.json',
     ]
 
     def setUp(self):
         self.url = reverse('activity_log')
         self.client.login(username='@admin', password='Password123')
-    
+
     def test_activity_log(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'activity_log.html')
-    
+
     def test_activity_log_context(self):
         response = self.client.get(self.url)
         self.assertIn('object_list', response.context)
