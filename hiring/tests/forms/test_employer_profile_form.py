@@ -6,7 +6,8 @@ from hiring.forms import EmployerProfileForm
 class EmployerProfileFormTestCase(TestCase):
 
     fixtures = [
-        "hiring/tests/fixtures/users.json"
+        "hiring/tests/fixtures/users.json",
+        "hiring/tests/fixtures/preferences.json"
     ]
 
     def setUp(self):
