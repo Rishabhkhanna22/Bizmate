@@ -21,10 +21,7 @@
         <hr>
 
         <h5><i class="bi bi-briefcase"></i> Experience</h5>
-        <p><strong>Company:</strong> {{ application.jobseeker.previous_company|default:"N/A" }}</p>
-        <p><strong>Location:</strong> {{ application.jobseeker.previous_company_address|default:"N/A" }}</p>
-        <p><strong>Start Date:</strong> {{ application.jobseeker.previous_job_start_date|date:"M Y" }}</p>
-        <p><strong>End Date:</strong> {{ application.jobseeker.previous_job_end_date|default:"Current"|date:"M Y" }}</p>
+        <p><strong>Company:</strong> {{ application.jobseeker.experience|default:"N/A" }}</p>
 
         <hr>
 

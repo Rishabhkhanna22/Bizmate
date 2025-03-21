@@ -24,7 +24,7 @@ class Jobseeker(BaseUser):
     availability = models.ForeignKey("Availability", on_delete=models.SET_NULL, null=True, blank=True)
     location = models.ForeignKey("Location", on_delete=models.SET_NULL, null=True, blank=True)
 
-    education_level = models.ForeignKey("Education", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Education Level")
+    highest_education_achieved = models.ForeignKey("Education", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Highest Education Achieved")
     highschool_name = models.CharField(max_length=255, blank=True, null=True, verbose_name="HighSchool Name")
     highschool_start_date = models.DateField(blank=True, null=True, verbose_name="HighSchool Start Date")
     highschool_end_date = models.DateField(blank=True, null=True, verbose_name="HighSchool End Date")
@@ -36,10 +36,7 @@ class Jobseeker(BaseUser):
     university_end_date = models.DateField(blank=True, null=True, verbose_name="University End Date or Expected End Date")
     university_grade = models.CharField(max_length=100, blank=True, null=True, verbose_name="Grade Achieved/Expected")
 
-    previous_company = models.CharField(max_length=255, blank=True, null=True, verbose_name="Previous/Current Company Worked For")
-    previous_company_address = models.TextField(blank=True, null=True, verbose_name="Company Address")
-    previous_job_start_date = models.DateField(blank=True, null=True, verbose_name="Job Start Date")
-    previous_job_end_date = models.DateField(blank=True, null=True, verbose_name="Job End Date")
+    experience = models.TextField(blank=True)
 
     skills = models.TextField(blank=True, null=True)
     aditional_information = models.TextField(blank=True)
