@@ -10,7 +10,7 @@ class JobPosting(models.Model):
     salary = models.PositiveIntegerField()
 
     sector = models.ForeignKey("Sector", on_delete=models.SET_NULL, null=True, blank=True)
-    availabilities = models.ManyToManyField("Availabilities", blank=True)
+    availabilities = models.ManyToManyField("Availability", blank=True)
     location = models.ForeignKey("Location", on_delete=models.SET_NULL, null=True, blank=False)
 
     minimum_criteria = models.ForeignKey("Education", on_delete=models.SET_NULL, null=True, blank=True, related_name="jobs_available")
