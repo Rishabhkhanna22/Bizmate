@@ -28,6 +28,9 @@ def _validate_form(request, form):
         user_type.user.save()
         send_verification_email(request, user_type.user)
         return render(request, 'email_sent.html', {'email': user_type.user.email})
+    else:
+        return None
+
 
 def _signup(request, form_class, template_name):
     if request.method == 'POST':
@@ -35,6 +38,7 @@ def _signup(request, form_class, template_name):
         response = _validate_form(request, form)
         if response:
             return response
-
-    form = form_class()
+    else:
+        form = form_class()
     return render(request, template_name, {'form': form})
+

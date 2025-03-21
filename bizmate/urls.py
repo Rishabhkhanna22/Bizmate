@@ -102,11 +102,11 @@ urlpatterns = [
         template_name='registration/password_reset_done.html'), name='password_reset_done'),
 
     path('reset/<uidb64>/<token>/', CustomPasswordResetConfirmView.as_view(
-        template_name='registration/password_reset_confirm.html', success_url=reverse_lazy('login')), 
+        template_name='registration/password_reset_confirm.html', success_url=reverse_lazy('sign_in')), 
         name='password_reset_confirm'),
 
     path('reset/done/', auth_views.PasswordResetCompleteView.as_view(
-        template_name='registration/password_reset_complete.html',  extra_context={'login_url': 'login'}), 
+        template_name='registration/password_reset_complete.html',  extra_context={'login_url': 'sign_in'}), 
         name='password_reset_complete'),
 ]
 

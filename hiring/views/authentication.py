@@ -52,7 +52,7 @@ def verify_email(request, uidb64, token):
         return render(request, 'email_invalid.html')
     
 class CustomPasswordResetConfirmView(PasswordResetConfirmView):
-    success_url = reverse_lazy('login')  
+    success_url = reverse_lazy('sign_in')  
 
     def form_valid(self, form):
         user = form.user  
