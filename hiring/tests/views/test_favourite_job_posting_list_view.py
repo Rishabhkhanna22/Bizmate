@@ -9,7 +9,7 @@ class FavouriteJobPostingListViewTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/posts.json',
+        'hiring/tests/fixtures/job_postings.json',
         'hiring/tests/fixtures/preferences.json'
     ]
 
@@ -28,7 +28,7 @@ class FavouriteJobPostingListViewTestCase(TestCase):
     def test_get_view_favourite_not_logged_in(self):
         self.client.logout()
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = f'{reverse('login')}?next=/favourites/'
+        expected_redirect_url = f'{reverse('sign_in')}?next=/favourites/'
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_get_view_favourites_as_not_jobseeker(self):
@@ -50,7 +50,7 @@ class FavouriteJobPostingListViewTestCase(TestCase):
         self.assertTrue(isinstance(favourites[0], JobPosting))
 
     def test_get_view_favourite_multiple_favourites(self):
-        Favourite.objects.create(job_seeker=self.jobseeker, job_post=self.job2)
+        Favourite.objects.create(job_seeker=self.jobseeker, job_posting=self.job2)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed('hiring/jobposting_list.html')
@@ -72,7 +72,7 @@ class FavouriteJobPostingListViewTestCase(TestCase):
         self.assertContains(response, "No job postings found.")
 
     def test_view_favourite_does_not_show_other_jobseeker_favourites(self):
-        Favourite.objects.create(job_seeker=Jobseeker.objects.get(pk=2), job_post=self.job2)
+        Favourite.objects.create(job_seeker=Jobseeker.objects.get(pk=2), job_posting=self.job2)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed('hiring/jobposting_list.html')
