@@ -29,6 +29,14 @@ def redirect_if_user_not_jobseeker(func):
             return func(request, *args, **kwargs)
     return decorator
 
+def redirect_if_user_is_admin(func):
+    def decorator(request, *args, **kwargs):
+        if request.user.is_staff:
+            return redirect('admin_dashboard')
+        else:
+            return func(request, *args, **kwargs)
+    return decorator
+    
 
 def redirect_if_user_not_admin(func):
     def decorator(request, *args, **kwargs):
