@@ -85,3 +85,10 @@ class Employer(BaseUser):
     @property
     def full_name(self):
         return f"{self.user.first_name} {self.user.last_name}"
+
+class Profile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    email_verified = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.user.username
