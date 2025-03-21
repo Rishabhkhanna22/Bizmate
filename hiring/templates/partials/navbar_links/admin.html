@@ -1,0 +1,38 @@
+<ul class="navbar-nav mb-lg-0 justify-content-center flex-grow-1">
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'admin_dashboard' %}">
+            <i class="bi bi-house-door d-lg-none"></i>&ensp;Home
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'search_jobseeker' %}">
+            <i class="bi bi-person-lines-fill d-lg-none"></i>&ensp;Jobseekers
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'job_postings' %}">
+            <i class="bi bi-list-ul d-lg-none"></i>&ensp;Job Postings
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'employer_list' %}">
+            <i class="bi bi-person-circle d-lg-none"></i>&ensp;Employers
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'list_rating' %}">
+            <i class="bi bi-list-stars d-lg-none"></i>&ensp;Ratings
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'admin_list' %}">
+            <i class="bi bi-person-badge d-lg-none"></i>&ensp;Admins
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'activity_log' %}">
+            <i class="bi bi-clock-history d-lg-none"></i>&ensp;History
+        </a>
+    </li>
+</ul>
+{% include "partials/navbar_links/right_desktop_links.html" %}
