@@ -9,7 +9,7 @@ class EditJobTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/posts.json',
+        'hiring/tests/fixtures/job_postings.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
@@ -44,7 +44,7 @@ class EditJobTestCase(TestCase):
         self.client.logout()
 
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = f'/login/?next={self.url}'
+        expected_redirect_url = f'/sign_in/?next={self.url}'
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_get_edit_job_as_not_employer(self):

@@ -161,7 +161,7 @@ class DeleteViewTestCase(TestCase):
 
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, '/dashboard/')
+        self.assertRedirects(response, '/home/')
     
     def test_invalid_for_employer(self):
         self.client.logout()
@@ -171,4 +171,4 @@ class DeleteViewTestCase(TestCase):
 
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, '/dashboard/')
+        self.assertRedirects(response, '/home/')
