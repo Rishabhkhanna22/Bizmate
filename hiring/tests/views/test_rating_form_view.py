@@ -39,7 +39,7 @@ class RatingFormViewTestCase(TestCase):
         self.client.logout()
 
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = f'/login/?next={self.url}'
+        expected_redirect_url = f'/sign_in/?next={self.url}'
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_get_rate_form_as_not_jobseeker(self):
@@ -47,7 +47,7 @@ class RatingFormViewTestCase(TestCase):
         self.client.login(username="@johndoe", password='Password123')
 
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
     
     def test_get_rating_form_as_admin_user(self):
@@ -55,7 +55,7 @@ class RatingFormViewTestCase(TestCase):
         self.client.login(username="@admin", password='Password123')
 
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = reverse('admin_dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_post_with_valid_data(self):
