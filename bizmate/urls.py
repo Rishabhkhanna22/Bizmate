@@ -35,7 +35,7 @@ urlpatterns = [
     path('job/<int:pk>/update/',views.JobUpdateView.as_view(), name='edit_job'),
     path('job/<int:pk>/delete/', views.JobDeleteView.as_view(), name='delete_job'),
 
-    path('search/jobseekers/', views.SearchJobseekerView.as_view(), name='search_jobseeker'),
+    path('list_employer_jobs/', views.EmployerJobPostingListView.as_view(), name='list_employer_jobs'),
 
     path('invite/<int:jobseeker_id>/', views.invite_job, name='invite_job'),
     path('send_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
@@ -69,20 +69,18 @@ urlpatterns = [
     path('companies/', views.CompanyListView.as_view(), name='company_list'),
     path('company/<int:pk>/', views.CompanyDetailView.as_view(), name='company_detail'),
 
-    path('list_employer_jobs/', views.EmployerJobPostingListView.as_view(), name='list_employer_jobs'),
-
     path('rate/<int:company_id>/', views.RatingFormView.as_view(), name='rate_company'),
     path('rating/<int:pk>/view/', views.RatingDetailView.as_view(), name='rating_view'),
     path('rating/list/', views.RatingListView.as_view(), name='list_rating'),
     path('company_rating/', views.CompanyRatingListView.as_view(), name='list_company_rating'),
     path('jobseeker_rating/', views.JobseekerRatingListView.as_view(), name='list_jobseeker_rating'),
     path('rating/<int:pk>/delete/', views.DeleteRatingView.as_view(), name='delete_rating'),
-    path('view_applicants/', views.view_applicants, name='view_applicants'),
 
     path('messages/', views.message_list, name='message_list'),  
     path('messages/<int:user_id>/', views.conversation_detail, name='message_detail'),  
     path('messages/send/<int:user_id>/', views.send_message, name='send_message'),
     path('messages/start/', views.start_conversation, name='start_conversation'),
+
     path('activity_log/', views.ActivityLogView.as_view(), name='activity_log'),
     path('admins/', views.AdminListView.as_view(), name='admin_list'),
     path('admins/create_admin/', views.AdminCreateView.as_view(), name='create_admin'),
