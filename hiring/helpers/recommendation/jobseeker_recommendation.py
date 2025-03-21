@@ -40,7 +40,7 @@ def recommend_jobseekers(user, top_n=5):
             "skills": js.skills if js.skills else "",
             "experience": js.experience if js.experience else "",
             "sector": js.sector.name if js.sector else "OT",
-            "availability": js.availability.name if js.availability else "FT",
+            "availabilities": js.availabilities.name if js.availabilities else "FT",
             "location": str(js.location.code) if js.location else "1"
         })
     jobseeker_df = pd.DataFrame(jobseeker_data)
@@ -88,12 +88,13 @@ def recommend_jobseekers(user, top_n=5):
             model_knn = NearestNeighbors(metric="cosine",algorithm="brute")
             model_knn.fit(sparse_matrix)
             
-            employer_jobseeker_ids = list(saved_jobseekers.values.list("id",flat=True))+list(invited_jobseekers.values.list("id",flat=True))
+            employer_jobseeker_ids = list(saved_jobseekers.values_list("id",flat=True))+list(invited_jobseekers.values_list("id",flat=True))
             similar_jobseeker_scores = {}
             
             for jobseeker_id in employer_jobseeker_ids:
                 if jobseeker_id in interaction_matrix.index:
-                    distances, indices = model_knn.kneighbors(interaction_matrix.loc[jobseeker_id].values.reshape(1,-1),n_neighbors=5)
+                    n_neighbors = min(5, sparse_matrix.shape[0])
+                    distances, indices = model_knn.kneighbors(interaction_matrix.loc[jobseeker_id].values.reshape(1,-1),n_neighbors=n_neighbors)
                     for i,idx in enumerate(indices[0]):
                         similar_js_id = interaction_matrix.index[idx]
                         similar_jobseeker_scores[similar_js_id] = 1-distances[0][i]
@@ -105,12 +106,12 @@ def recommend_jobseekers(user, top_n=5):
         # Collect saved & invited preferences
         saved_prefs = {
             "sectors": [js.sector.name for js in saved_jobseekers if js.sector],
-            "availabilities": [js.availability.name for js in saved_jobseekers if js.availability],
+            "availabilities": [js.availabilities.name for js in saved_jobseekers if js.availabilities],
             "locations": [str(js.location.code) for js in saved_jobseekers if js.location],
         }
         invited_prefs = {
             "sectors": [js.sector.name for js in invited_jobseekers if js.sector],
-            "availabilities": [js.availability.name for js in invited_jobseekers if js.availability],
+            "availabilities": [js.availabilities.name for js in invited_jobseekers if js.availabilities],
             "locations": [str(js.location.code) for js in invited_jobseekers if js.location],
         }
 
@@ -120,14 +121,14 @@ def recommend_jobseekers(user, top_n=5):
             # Saved
             if row["sector"] in saved_prefs["sectors"]:
                 score_saved += 1
-            if row["availability"] in saved_prefs["availabilities"]:
+            if row["availabilities"] in saved_prefs["availabilities"]:
                 score_saved += 1
             if row["location"] in saved_prefs["locations"]:
                 score_saved += 1
             # Invited
             if row["sector"] in invited_prefs["sectors"]:
                 score_invited += 1
-            if row["availability"] in invited_prefs["availabilities"]:
+            if row["availabilities"] in invited_prefs["availabilities"]:
                 score_invited += 1
             if row["location"] in invited_prefs["locations"]:
                 score_invited += 1
@@ -145,12 +146,10 @@ def recommend_jobseekers(user, top_n=5):
     else:
         # Fallback to TF-IDF only
         # Only contextual
-        cosine_similarities = cosine_similarity(tfidf_matrix).flatten()
-        jobseeker_df["final_score"] = cosine_similarities  
-    
-    jobseeker_df["tfidf_score"] = cosine_similarities
-    
-    jobseeker_df["final_score"] = (jobseeker_df["tfidf_score"]*0.4) + (jobseeker_df["collab_score"]*0.6)
+        centroid_vector = tfidf_matrix.mean(axis=0).A1.reshape(1, -1)
+        cosine_similarities = cosine_similarity(tfidf_matrix, centroid_vector).flatten()
+        jobseeker_df["final_score"] = cosine_similarities
+        jobseeker_df["collab_score"] = 0
 
     recommended_jobseekers = jobseeker_df.sort_values("final_score", ascending=False).head(top_n)
 

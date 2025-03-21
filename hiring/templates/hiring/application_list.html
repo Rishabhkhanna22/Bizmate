@@ -1,36 +1,30 @@
-<div class="container mt-4">
-    <h2 class="mb-3">My Job Applications</h2>
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% load widget_tweaks %}
+{% block content %}
+    <div class="container mt-5">
+        <h3 class="mb-4">My Job Applications</h3>
 
-    <!-- Filtering & Sorting Form -->
-    <form method="GET" class="mb-3">
-        <div class="row">
-            <div class="col-md-4">
-                <select name="status" class="form-select">
-                    <option value="">Filter by Status</option>
-                    <option value="AP">Applied</option>
-                    <option value="UR">Under Review</option>
-                    <option value="IN">Interview Scheduled</option>
-                    <option value="OF">Offered</option>
-                    <option value="RJ">Rejected</option>
-                </select>
+        <!-- Filtering & Sorting Form -->
+        {# Use custom style so don't include "partials/form_fields.html" #}
+        <form method="GET" class="mb-3">
+            <div class="row">
+                <div class="col">
+                    {{ form.status|add_class:"form-select" }}
+                </div>
+                <div class="col">
+                    {{ form.sort|add_class:"form-select" }}
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">Apply</button>
+                    <a href="{% url 'application_list' %}" class="btn btn-secondary">Reset</a>
+                </div>
             </div>
-            <div class="col-md-4">
-                <select name="sort" class="form-select">
-                    <option value="newest">Newest First</option>
-                    <option value="oldest">Oldest First</option>
-                </select>
-            </div>
-            <div class="col-md-4">
-                <button type="submit" class="btn btn-primary">Apply</button>
-                <a href="{% url 'dashboard' %}" class="btn btn-secondary">Reset</a>
-            </div>
-        </div>
-    </form>
+        </form>
 
-    <!-- Application List -->
-    {% if applications %}
+        <!-- Application List -->
         <ul class="list-group">
-            {% for app in applications %}
+            {% for app in object_list %}
                 <li class="list-group-item">
                     <h5>{{ app.job_posting.title }}</h5>
                     <p><strong>Status:</strong> {{ app.get_status_display }}</p>
@@ -53,9 +47,12 @@
                     <p class="text-muted">Applied At: {{ app.applied_at }}</p>
                     <p class="text-muted">Last Updated: {{ app.updated_at }}</p>
                 </li>
+            {% empty %}
+                <li class="list-group-item text-center">
+                    <div class="my-3">No applications found.</div>
+                </li>
             {% endfor %}
         </ul>
-    {% else %}
-        <p>No applications found.</p>
-    {% endif %}
-</div>
+        {% include "partials/paginator.html" %}
+    </div>
+{% endblock %}

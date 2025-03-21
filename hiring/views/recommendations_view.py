@@ -31,7 +31,7 @@ def employer_recommendations(request):
 
 @login_required
 def jobseeker_recommendations(request):
-    if not Employer.objects.filter(user=request.user).exists():
+    if Jobseeker.objects.filter(user=request.user).exists():
         return redirect("dashboard")
     
     try:

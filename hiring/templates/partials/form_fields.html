@@ -10,36 +10,45 @@
 
 {# Form fields #}
 {% for field in form %}
-    <div class="mb-3">
-        {# Field label #}
-        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+    {% if field.field.widget.input_type == "hidden" %}
+        {# Hidden field #}
+        {{ field }}
+    {% else %}
+        <div class="mb-3">
+            {# Field label #}
+            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
 
-        {# Field #}
-        {% if field|field_type == "modelmultiplechoicefield" %}
-            {% for choice in field %}
-                <div class="form-check{% if form.is_bound and field.errors %} is-invalid{% endif %}">
-                    {{ choice }}
+            {# Field #}
+            {% if field|field_type == "modelmultiplechoicefield" %}
+                <div class="card">
+                    <div class="card-body p-2 overflow-auto vh-25">
+                        {% for choice in field %}
+                            <div class="form-check">
+                                {{ choice }}
+                            </div>
+                        {% endfor %}
+                    </div>
                 </div>
-            {% endfor %}
-        {% elif field|field_type == "modelchoicefield" or field|field_type == "choicefield" %}
-            {% if form.is_bound and field.errors %}
-                {{ field|add_class:"form-select is-invalid" }}
+            {% elif field|field_type == "modelchoicefield" or field|field_type == "choicefield" %}
+                {% if form.is_bound and field.errors %}
+                    {{ field|add_class:"form-select is-invalid" }}
+                {% else %}
+                    {{ field|add_class:"form-select" }}
+                {% endif %}
             {% else %}
-                {{ field|add_class:"form-select" }}
+                {% if form.is_bound and field.errors %}
+                    {{ field|add_class:"form-control is-invalid" }}
+                {% else %}
+                    {{ field|add_class:"form-control" }}
+                {% endif %}
             {% endif %}
-        {% else %}
-            {% if form.is_bound and field.errors %}
-                {{ field|add_class:"form-control is-invalid" }}
-            {% else %}
-                {{ field|add_class:"form-control" }}
-            {% endif %}
-        {% endif %}
 
-        {# Field errors #}
-        {% if form.is_bound and field.errors %}
-            <div class="invalid-feedback">
-                {{ field.errors }}
-            </div>
-        {% endif %}
-    </div>
+            {# Field errors #}
+            {% if form.is_bound and field.errors %}
+                <div class="invalid-feedback">
+                    {{ field.errors }}
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
 {% endfor %}

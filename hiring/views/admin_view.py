@@ -5,11 +5,11 @@ from django.db.models import Q, Value as V
 from django.db.models.functions import Concat
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse_lazy
-from hiring.models import Jobseeker, Employer, JobPosting, Application,Sector, Company, AdminActivityLog
+from hiring.models import Jobseeker, Employer, JobPosting, Application,Sector, Company, AdminActivityLog, Rating
 from hiring.helpers import redirect_if_user_not_admin, get_company_counts, get_sector_counts, log_admin_action, UserIsAdminMixin
 from hiring.forms import AdminCreationForm
 from django.views.generic.list import ListView
-from django.views.generic.edit import CreateView
+from django.views.generic.edit import CreateView, DeleteView
 
 
 @redirect_if_user_not_admin
@@ -35,7 +35,8 @@ def delete(request, model, id):
         'jobseeker': Jobseeker,
         'employer': Employer,
         'job_posting': JobPosting,
-        'admin': User
+        'admin': User,
+        'rating': Rating
     }
 
     if model not in model_mapping:

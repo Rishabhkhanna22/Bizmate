@@ -47,7 +47,7 @@ def recommend_employers(jobseeker, top_n=5):
             "id": employer.id,
             "company": company.name if company else "Unknown",
             "description": job_descriptions,
-            "sector": job_postings.first().sector.name if job_postings.exists() and job_postings.first().sector else "OT",
+            "sector": posts.first().sector.name if posts.exists() and posts.first().sector else "OT",
             "location": employer.location.code if hasattr(employer, "location") and employer.location else 1,
             "rating": avg_rating,
         })
@@ -55,6 +55,11 @@ def recommend_employers(jobseeker, top_n=5):
     employer_df = pd.DataFrame(employer_data)
 
     if employer_df.empty:
+        return []
+    
+    employer_descriptions = employer_df["description"].fillna("")
+
+    if not any(desc.strip() for desc in employer_descriptions):
         return []
     
     # TF-IDF similarity

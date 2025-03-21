@@ -96,7 +96,7 @@ class UserIsNotEmployerMixinTestCase(TestCase):
     ]
 
     def setUp(self):
-        self.url = reverse("job_detail", args=[1]) # View that uses UserIsNotEmployerMixin
+        self.url = reverse("employer_detail", args=[1]) # View that uses UserIsNotEmployerMixin
 
     def test_jobseeker_can_access_view(self):
         self.client.login(username="@bobsmith", password="Password123")

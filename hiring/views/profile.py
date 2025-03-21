@@ -9,31 +9,48 @@ from hiring.helpers import redirect_if_user_not_jobseeker, log_admin_action
     
 
 @login_required
-def edit_profile(request):
+def profile(request):
     profile = None
     form = None
-    user = request.user
-    if request.user.is_staff and 'user_id' in request.GET:
-        user = get_object_or_404(User, id=request.GET.get('user_id'))
-        messages.info(request, "You are an admin. Edit Responsibily")
-    if Jobseeker.objects.filter(user=user).exists():
-        profile = Jobseeker.objects.get(user=user)
-        form = JobseekerProfileForm(request.POST or None, request.FILES or None, instance=profile)
-    elif Employer.objects.filter(user=user).exists():
-        profile = Employer.objects.get(user=user)
-        form = EmployerProfileForm(request.POST or None, request.FILES or None, instance=profile)
-
-    if profile is None:
-        return redirect('dashboard')
-
-    if request.method == 'POST' and form.is_valid():
-        profile = form.save()
-        if request.user.is_staff:
-            log_admin_action(request.user, "EDIT", getattr(user, 'jobseeker', None) or getattr(user, 'employer', None))
-        if 'cv_file' in request.FILES:
-            profile.parse_cv()
-        return redirect('dashboard')  
-    return render(request, 'edit_profile.html', {'form': form})
+    if Jobseeker.objects.filter(user=request.user).exists():
+        profile = Jobseeker.objects.get(user=request.user)
+        if request.method == 'POST':
+            form = JobseekerProfileForm(request.POST or None, request.FILES or None, instance=profile)
+            if form.is_valid():
+                profile = form.save()
+                request.user.first_name = request.POST.get('first_name')
+                request.user.last_name = request.POST.get('last_name')
+                new_username = request.POST.get('username')
+                if new_username and new_username != request.user.username:
+                    if not User.objects.filter(username=new_username).exists():
+                        request.user.username = new_username
+                    else:
+                        messages.error(request, "Username already exists")
+                request.user.save()
+                if 'cv_file' in request.FILES:
+                    parse_cv(profile)
+                return redirect('home')
+            else:
+                print("Form Errors:", form.errors)
+        else:
+            form = JobseekerProfileForm(instance=profile)
+    elif Employer.objects.filter(user=request.user).exists():
+        profile = Employer.objects.get(user=request.user)
+        if request.method == 'POST':
+            form = EmployerProfileForm(request.POST, request.FILES, instance=profile)
+            if form.is_valid():
+                profile = form.save()
+                new_username = request.POST.get('username')
+                if new_username and new_username != request.user.username:
+                    if not User.objects.filter(username=new_username).exists():
+                        request.user.username = new_username
+                    else:
+                        messages.error(request, "Username already exists")
+                request.user.save()
+                return redirect('home')
+        else:
+            form = EmployerProfileForm(instance=profile)
+    return render(request, 'profile.html', {'form': form})
 
 @login_required
 @redirect_if_user_not_jobseeker

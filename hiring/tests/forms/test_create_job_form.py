@@ -5,7 +5,7 @@ from django import forms
 
 import datetime
 
-from hiring.models import JobPosting, Sector, Availability, Location, Education, Company
+from hiring.models import JobPosting, Sector, Availabilities, Location, Education, Company
 from hiring.forms import CreateJobForm
 
 class CreateJobFormTestCase(TestCase):
@@ -13,12 +13,12 @@ class CreateJobFormTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/posts.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
     def setUp(self):
-        self.availability_ft = Availability.objects.get_or_create(name="FT")[0]
+        self.availabilities_ft = Availabilities.objects.get_or_create(name="FT")[0]
         self.sector_ot = Sector.objects.get_or_create(name="OT")[0]
         self.location_8 = Location.objects.get_or_create(code=8)[0]
         self.company = Company.objects.get_or_create(name="Doe Company")[0]
@@ -26,7 +26,7 @@ class CreateJobFormTestCase(TestCase):
             "title": "Worker",
             "str_company": self.company.name,
             "description": "Work in our company to earn money and do a job.",
-            "availabilities": [self.availability_ft],
+            "availabilities": [self.availabilities_ft],
             "sector": self.sector_ot,
             "location": self.location_8,
             "salary": 30000,
@@ -130,9 +130,9 @@ class CreateJobFormTestCase(TestCase):
         self.assertFieldInvalid(field="availabilities", value=[])
 
     def test_multiple_availabilities_valid(self):
-        self.assertFieldValid(field="availability", value= [
-            Availability.objects.get_or_create(name='FT')[0],
-            Availability.objects.get_or_create(name='PT')[0],
+        self.assertFieldValid(field="availabilities", value= [
+            Availabilities.objects.get_or_create(name='FT')[0],
+            Availabilities.objects.get_or_create(name='PT')[0],
         ])
 
     def test_string_availabilities_invalid(self):

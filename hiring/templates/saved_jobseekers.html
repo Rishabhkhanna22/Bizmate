@@ -1,11 +1,37 @@
-<h2>Saved Jobseekers</h2>
-<ul>
-    {% for jobseeker in saved_jobseekers %}
-        <li>
-            {{ jobseeker.user.first_name }} {{jobseeker.user.last_name }} - {{ jobseeker.skills }} - {{ jobseeker.experience }} years
-            <a href="{% url 'unsave_jobseeker' jobseeker.id %}">Unsave</a>
-        </li>
-    {% empty %}
-        <li>You haven't saved any jobseekers yet.</li>
-    {% endfor %}
-</ul>
+{% extends 'base.html' %}
+{% block title %}Saved Jobseekers{% endblock %}
+{% block content %}
+<section class="d-flex vh-100 w-50 mx-auto mb-3">
+    <div class="w-100">
+        <h5 class="m-3">Saved Jobseekers</h5>
+        <hr class="m-3">
+        <div class="w-75 mx-auto">
+            {% include "partials/searchbar.html" with filters=True %}
+        </div>
+        <ul class="d-flex flex-column justify-content-center align-items-center list-unstyled">
+            {% for jobseeker in jobseekers %}
+            <div class="card mb-3 w-75">
+                <div class="card-body">
+                    {% include "partials/jobseeker_card.html" %}
+                    <div class="d-flex gap-1 mt-3">
+                        <form method="post" action="{% url 'invite_job' jobseeker.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary">Invite</button>
+                        </form>
+                        <form method="post" action="{% url 'unsave_jobseeker' jobseeker.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-bookmark-dash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+                <p>You haven't saved any jobseekers yet.</p>
+            {% endfor %}
+        </ul>
+        {% include "partials/paginator.html" %}
+    </div>
+</section>
+{% endblock %}

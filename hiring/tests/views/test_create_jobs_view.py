@@ -9,12 +9,12 @@ class CreateJobTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/posts.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
     def setUp(self):
-        self.url = reverse('create_job')
+        self.url = reverse('post')
         self.client.login(username='@johndoe', password='Password123')
         self.form_input = {
             "title": "Worker2",
@@ -26,10 +26,10 @@ class CreateJobTestCase(TestCase):
             "location": 8,
         }
 
-    def test_create_job_url(self):
-        self.assertEqual(self.url, '/create_job/')
+    def test_post_url(self):
+        self.assertEqual(self.url, '/post/')
 
-    def test_get_create_job(self):
+    def test_get_post(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'hiring/jobposting_form.html')
@@ -51,7 +51,7 @@ class CreateJobTestCase(TestCase):
         self.client.login(username="@bobsmith", password='Password123')
         
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
 
@@ -88,7 +88,7 @@ class CreateJobTestCase(TestCase):
         self.assertEqual(after_count, before_count)
 
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'create_job.html')
+        self.assertTemplateUsed(response, 'post.html')
 
         self.assertIn('form', response.context)
         form = response.context['form']

@@ -38,6 +38,11 @@ class JobPostingListViewTestCase(TestCase):
         response = self.client.get(f"{self.url}?query=asdkl;fjnlkasdjflkasdjf;lkasdjfkl;jdashlfkasdjkl")
         self.assertContains(response, "No job postings found.")
 
+    def test_job_postings_company_filter(self):
+        response = self.client.get(f"{self.url}?company_id=1")
+        self.assertContains(response, "Doe Company - Worker")
+        self.assertNotContains(response, "Meta - Software Engineer")
+
     def test_job_postings_employer_filter(self):
         response = self.client.get(f"{self.url}?created_by_id=1")
         self.assertContains(response, "Doe Company - Worker")
@@ -48,7 +53,7 @@ class JobPostingListViewTestCase(TestCase):
         self.assertContains(response, "Meta - Software Engineer")
         self.assertNotContains(response, "Doe Company - Worker")
 
-    def test_job_postings_availability_filter(self):
+    def test_job_postings_availabilities_filter(self):
         response = self.client.get(f"{self.url}?availabilities__in=1")
         self.assertContains(response, "Meta - Software Engineer")
         self.assertNotContains(response, "Doe Company - Worker")

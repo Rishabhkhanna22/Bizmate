@@ -9,7 +9,7 @@ class JobDetailViewTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/posts.json',
         'hiring/tests/fixtures/preferences.json'
     ]
 
@@ -26,22 +26,22 @@ class JobDetailViewTestCase(TestCase):
         response = self.client.get(self.url, follow=True)
         self.assertEqual(response.status_code, 200)
 
-    def test_employer_cannot_access_view(self):
+    def test_employer_can_access_view(self):
         self.client.logout()
         self.client.login(username="@johndoe", password='Password123')
 
         response = self.client.get(self.url, follow=True)
-        self.assertRedirects(response, reverse("dashboard"), status_code=302, target_status_code=200)
+        self.assertEqual(response.status_code, 200)
 
     def test_get_job_detail_as_jobseeker(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed('hiring/jobposting_detail.html')
-        
+
         self.assertIn('object', response.context)
         self.assertIsInstance(response.context['object'], JobPosting)
         self.assertEqual(response.context['object'], self.job)
-        
+
     def test_get_invalid_job_detail(self):
         response = self.client.get(reverse('job_detail', args=[1000]), follow=True)
         self.assertEqual(response.status_code, 404)

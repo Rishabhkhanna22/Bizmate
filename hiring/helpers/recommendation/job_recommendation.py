@@ -15,7 +15,7 @@ def recommend_jobs(jobseeker, top_n=5):
     jobseeker_skills = jobseeker.skills or ""
     jobseeker_experience = jobseeker.experience or ""
     jobseeker_sector = jobseeker.sector.name if jobseeker.sector else "OT"
-    jobseeker_availability = jobseeker.availability.name if jobseeker.availability else "FT"
+    jobseeker_availabilities = jobseeker.availabilities.name if jobseeker.availabilities else "FT"
     jobseeker_location = jobseeker.location.code if jobseeker.location else 1
     jobseeker_highest_education_achieved = jobseeker.highest_education_achieved if jobseeker.highest_education_achieved else 0
 
@@ -48,7 +48,7 @@ def recommend_jobs(jobseeker, top_n=5):
             "description": job.description,
             "skills": job.description,
             "sector": job.sector.name if job.sector else "OT",
-            "availability": job.availabilities.all()[0].name if job.availabilities.exists() else "FT",
+            "availabilities": job.availabilities.all()[0].name if job.availabilities.exists() else "FT",
             "location": job.location.code if job.location else 1,
             "company": job.company.name if job.company else "",
             "education": job.minimum_criteria.level if job.minimum_criteria else 0
@@ -77,10 +77,10 @@ def recommend_jobs(jobseeker, top_n=5):
     # Content + Collaborative hybrid
     hybrid_scores = (cosine_sim * 0.5) + (past_jobs_sim * 0.5)
 
-    # One-hot encode categorical features (sector, availability, location)
+    # One-hot encode categorical features (sector, availabilities, location)
     encoder = OneHotEncoder(handle_unknown="ignore")
-    job_features = encoder.fit_transform(job_df[["sector", "availability", "location", "company"]].values.astype(str)).toarray()
-    jobseeker_features = encoder.transform([[jobseeker_sector, jobseeker_availability, jobseeker_location, ""]]).toarray()
+    job_features = encoder.fit_transform(job_df[["sector", "availabilities", "location", "company"]].values.astype(str)).toarray()
+    jobseeker_features = encoder.transform([[jobseeker_sector, jobseeker_availabilities, jobseeker_location, ""]]).toarray()
 
     # Euclidean distance on categorical features
     euclidean_distances = np.linalg.norm(job_features - jobseeker_features, axis=1)
@@ -107,4 +107,4 @@ def recommend_jobs(jobseeker, top_n=5):
     # Sort and return top recommendations
     recommended_jobs = job_df.sort_values("score", ascending=False).head(top_n)
 
-    return JobPosting.objects.filter(id__in=recommended_jobs["id"].tolist())
+    return list(jobs.filter(id__in=recommended_jobs["id"].tolist()))

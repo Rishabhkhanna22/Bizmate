@@ -38,6 +38,7 @@ class DownloadCVTestCase(TestCase):
         self.assertIsNotNone(filename_match, "Filename not found in Content-Disposition header")
         downloaded_filename = filename_match.group(1)
         self.assertTrue(downloaded_filename.endswith('.pdf'))
+        self.jobseeker.cv_file.delete()
 
     def test_download_cv_no_file(self):
         response = self.client.get(self.url)

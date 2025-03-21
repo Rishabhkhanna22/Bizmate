@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 from django.contrib.auth.models import User
-from hiring.models import Availability, Location, Jobseeker
+from hiring.models import Availabilities, Location, Jobseeker
 
 class JobseekerDetailsViewTestCase(TestCase):
     fixtures = [
@@ -13,10 +13,9 @@ class JobseekerDetailsViewTestCase(TestCase):
         self.jobseeker = Jobseeker.objects.first()                          #@bobsmith - Jobseeker
         self.url = reverse('jobseeker_details', args=[1])
         self.client.login(username="@johndoe", password="Password123")      #@johndoe - Employer
-
-        full_time = Availability.objects.get(name="FT")
+        full_time = Availabilities.objects.get(name="FT")
         london = Location.objects.get(code=8)
-        self.jobseeker.availability = full_time
+        self.jobseeker.availabilities = full_time
         self.jobseeker.location = london
         self.jobseeker.save()
 

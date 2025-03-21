@@ -6,6 +6,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.conf import settings
 from django.contrib.auth.models import User
 import os
+from reportlab.pdfgen.canvas import Canvas
 
 class EditProfileViewTestCase(TestCase):
 
@@ -110,8 +111,11 @@ class EditProfileViewTestCase(TestCase):
         self.client.login(username="@bobsmith", password="Password123")
         test_cv_path = os.path.join(settings.MEDIA_ROOT, 'cv_files')
         os.makedirs(test_cv_path, exist_ok=True)
-        cv_file = SimpleUploadedFile("resume.pdf", b"dummy content", content_type="application/pdf")
-        data = {'cv_file': cv_file}
+
+        cv_file = Canvas("hello.pdf")
+        cv_file.setFont("Times-Roman", 18)
+        cv_file.drawString(72, 72, "Hello, World!")
+        cv_file.save()
         data = {
             "first_name": "Bob",
             "last_name": "Smith",
@@ -119,17 +123,19 @@ class EditProfileViewTestCase(TestCase):
             "phone_number": "1234567890",
             "skills": "Collecting Oranges",
             "experience": "Worked as an orange farmer",
-            "cv_file": cv_file
+            'cv_file': open("hello.pdf", 'rb')
         }
 
         response = self.client.post(reverse('edit_profile'), data, format='multipart', follow=True)
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
+
         jobseeker = Jobseeker.objects.first()
         self.assertIsNotNone(jobseeker.cv_file)
         self.assertTrue(jobseeker.cv_file.name.endswith('.pdf'))
         file_path = jobseeker.cv_file.path
         self.assertTrue(os.path.exists(file_path), f"File {file_path} does not exist!")
+        os.remove("hello.pdf")
         jobseeker.cv_file.delete()
 
     def test_get_edit_jobseeker_profile_view_as_admin_user(self):
@@ -153,7 +159,7 @@ class EditProfileViewTestCase(TestCase):
         }
 
         response = self.client.post(f"{self.url}?user_id={Jobseeker.objects.first().user.id}", data, follow=True)
-        self.assertRedirects(response, reverse('dashboard'), status_code=302, target_status_code=200)
+        self.assertRedirects(response, reverse('admin_dashboard'), status_code=302, target_status_code=200)
 
         jobseeker = Jobseeker.objects.first()
         self.assertEqual(jobseeker.skills, 'Editing Skills')
@@ -172,7 +178,7 @@ class EditProfileViewTestCase(TestCase):
         self.client.login(username="@admin", password="Password123")
         data = {'company_name':2, 'about':'Admin edited about'}
         response = self.client.post(f"{self.url}?user_id={Employer.objects.first().user.id}", data, follow=True)
-        self.assertRedirects(response, reverse('dashboard'), status_code=302, target_status_code=200)
+        self.assertRedirects(response, reverse('admin_dashboard'), status_code=302, target_status_code=200)
 
         employer = Employer.objects.first()
         self.assertEqual(employer.about, 'Admin edited about')

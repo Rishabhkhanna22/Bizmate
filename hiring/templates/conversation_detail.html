@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Chat with {{ other_user.username }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Chat with {{ other_user.username }}</h2>
+
+    {% if messages %}
+        <div class="messages-box border rounded p-3 mb-3">
+            {% for message in messages %}
+                <div class="message {% if message.sender == request.user %}text-end{% endif %}">
+                    <p><strong>{{ message.sender.username }}</strong>: {{ message.content }}</p>
+                    <small>{{ message.timestamp }}</small>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No conversation found. Start a new one by sending a message.</p>
+    {% endif %}
+
+    <form method="POST" action="{% url 'send_message' user_id=other_user.id %}">
+        {% csrf_token %}
+        <div class="mb-3">
+            <textarea name="content" class="form-control" placeholder="Type your message..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Send</button>
+    </form>
+</div>
+{% endblock %}
+

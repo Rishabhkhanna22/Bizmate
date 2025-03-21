@@ -5,7 +5,7 @@ from django import forms
 
 from hiring.models import Jobseeker, Sector, Availability, Location, Education
 from hiring.forms import JobseekerProfileForm
-
+from hiring.models import Education, Availabilities, Sector, Location
 
 class JobseekerProfileFormTestCase(TestCase):
     """Test form used for jobseeker profile updates."""
@@ -18,7 +18,7 @@ class JobseekerProfileFormTestCase(TestCase):
     def setUp(self):
         """Load existing objects from fixtures instead of creating new ones."""
         self.sector = Sector.objects.get(name="ED")
-        self.availability = Availability.objects.get(name="FT")
+        self.availabilities = availabilities.objects.get(name="FT")
         self.location = Location.objects.get(code=8)
         self.highest_education_achieved = Education.objects.get(level=2)
         self.user = User.objects.get(username="@bobsmith")
@@ -30,7 +30,7 @@ class JobseekerProfileFormTestCase(TestCase):
             "phone_number": "1234567890",
             "profile_picture": None,
             "sector": self.sector,
-            "availability": self.availability,
+            "availabilities": self.availabilities,
             "location": self.location,
             "highest_education_achieved": self.highest_education_achieved,
             "highschool_name": "Fake High",
@@ -104,6 +104,9 @@ class JobseekerProfileFormTestCase(TestCase):
     def test_blank_email_invalid(self):
         self.assertFieldInvalid(field="email", value="")
 
+    def test_invalid_availabilities_is_invalid(self):
+        self.assertFieldInvalid(field='availabilities', value=9999)
+
     def test_invalid_email_format(self):
         self.assertFieldInvalid(field="email", value="not_an_email")
 
@@ -116,6 +119,9 @@ class JobseekerProfileFormTestCase(TestCase):
     def test_not_null_sector_valid(self):
         valid_sector = Sector.objects.get(name="HE")
         self.assertFieldValid(field="sector", value=valid_sector)
+
+    def test_null_availabilities_is_valid(self):
+        self.assertFieldValid(field='availabilities', value=None)
 
     def test_blank_highschool_name_valid(self):
         self.assertFieldValid(field="highschool_name", value="")

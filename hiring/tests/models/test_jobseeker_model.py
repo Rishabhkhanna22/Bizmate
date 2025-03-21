@@ -2,14 +2,14 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.contrib.auth.models import User
 
-from hiring.models import Jobseeker, Sector, Availability, Location, Education, JobPosting, Favourite, Application, Company
+from hiring.models import Jobseeker, Sector, Availabilities, Location, Education, JobPosting, Favourite, Application, Company
 
 class JobseekerTestCase(TestCase):
     """Tests for Jobseeker model."""
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/job_postings.json',
+        'hiring/tests/fixtures/posts.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
@@ -17,7 +17,7 @@ class JobseekerTestCase(TestCase):
         self.user = User.objects.get(username="@thedon")
         self.jobseeker = Jobseeker.objects.get(user=self.user)
         self.jobseeker.sector = Sector.objects.get(pk=1)
-        self.jobseeker.availability = Availability.objects.get(pk=1)
+        self.jobseeker.availabilities = Availabilities.objects.get(pk=1)
         self.jobseeker.location = Location.objects.get(pk=1)
         self.jobseeker.highest_education_achieved = Education.objects.get(pk=1)
         self.jobseeker.save()
@@ -70,28 +70,28 @@ class JobseekerTestCase(TestCase):
         self.jobseeker.refresh_from_db()
         self.assertIsNone(self.jobseeker.sector)
 
-    """Availability field"""
+    """Availabilities field"""
 
-    def test_jobseeker_availability_is_availability(self):
-        self.assertIsInstance(self.jobseeker.availability, Availability)
+    def test_jobseeker_availabilities_is_availabilities(self):
+        self.assertIsInstance(self.jobseeker.availabilities, Availabilities)
 
-    def test_jobseeker_null_availability_valid(self):
-        self.jobseeker.availability = None
+    def test_jobseeker_null_availabilities_valid(self):
+        self.jobseeker.availabilities = None
         self._assert_jobseeker_is_valid()
 
-    def test_jobseeker_bool_availability_invalid(self):
+    def test_jobseeker_bool_availabilities_invalid(self):
         with self.assertRaises(ValueError):
-            self.jobseeker.availability = True
+            self.jobseeker.availabilities = True
 
-    def test_jobseeker_invalid_availability_invalid(self):
+    def test_jobseeker_invalid_availabilities_invalid(self):
         with self.assertRaises(ValidationError):
-            self.jobseeker.availability = Availability.objects.create(name="AA")
-            self.jobseeker.availability.full_clean()
+            self.jobseeker.availabilities = Availabilities.objects.create(name="AA")
+            self.jobseeker.availabilities.full_clean()
 
-    def test_jobseeker_delete_availability_set_null(self):
-        Availability.objects.filter(name=self.jobseeker.availability.name).delete()
+    def test_jobseeker_delete_availabilities_set_null(self):
+        Availabilities.objects.filter(name=self.jobseeker.availabilities.name).delete()
         self.jobseeker.refresh_from_db()
-        self.assertIsNone(self.jobseeker.availability)
+        self.assertIsNone(self.jobseeker.availabilities)
 
     """Location field"""
 
