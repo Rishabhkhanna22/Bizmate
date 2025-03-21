@@ -13,7 +13,7 @@ class ApplicationTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/posts.json',
+        'hiring/tests/fixtures/job_postings.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
@@ -24,7 +24,7 @@ class ApplicationTestCase(TestCase):
         self.jobseeker2 = Jobseeker.objects.get(user=self.user2)
         self.jobposting = JobPosting.objects.get(company=2)
         self.jobposting2 = JobPosting.objects.get(company=1)
-        self.application = Application.objects.create(jobseeker=self.jobseeker, job_posting=self.jobposting)
+        self.application = Application.objects.create(jobseeker=self.jobseeker, job_post=self.jobposting)
 
     def test_application_is_valid(self):
         self._assert_application_is_valid()

@@ -21,7 +21,7 @@ class Jobseeker(BaseUser):
     """Jobseeker model inheriting from BaseUser."""
 
     sector = models.ForeignKey("Sector", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Preferred Sector")
-    availabilities = models.ForeignKey("Availabilities", on_delete=models.SET_NULL, null=True, blank=True)
+    availability = models.ForeignKey("availability", on_delete=models.SET_NULL, null=True, blank=True)
     location = models.ForeignKey("Location", on_delete=models.SET_NULL, null=True, blank=True)
     education = models.ForeignKey("Education", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Education Level")
     experience = models.TextField(blank=True)
@@ -48,10 +48,10 @@ class Jobseeker(BaseUser):
     def applied_jobs(self):
         return JobPosting.objects.filter(application__jobseeker=self)
 
-    def get_skills(self):
+    def get_skills_list(self):
         return [skill.strip() for skill in self.skills.split(",")] if self.skills else []
 
-    def get_experience(self):
+    def get_experience_list(self):
         return [experience.strip() for experience in self.experience.split(",")] if self.experience else []
     
     def parse_cv(self):

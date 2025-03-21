@@ -4,7 +4,7 @@ from hiring.models.user import Employer, Jobseeker
 from hiring.models.company import Company
 from hiring.models.job import JobPosting
 from hiring.models.notification import Notification
-from hiring.models.preferences import Sector, Availabilities, Location, Education
+from hiring.models.preferences import Sector, Availability, Location, Education
 from hiring.helpers.recommendation.jobseeker_recommendation import recommend_jobseekers
 
 class RecommendJobseekersTest(TestCase):
@@ -18,7 +18,7 @@ class RecommendJobseekersTest(TestCase):
             is_manager=True
         )
         self.sector = Sector.objects.create(name="TE")
-        self.availabilities = Availabilities.objects.create(name="FT")
+        self.availability = Availability.objects.create(name="FT")
         self.location = Location.objects.create(code=8)
         self.education = Education.objects.create(level=4)
 
@@ -32,12 +32,12 @@ class RecommendJobseekersTest(TestCase):
             location=self.location,
             minimum_criteria=self.education
         )
-        self.job.availabilities.add(self.availabilities)
+        self.job.availabilities.add(self.availability)
 
         self.jobseeker1 = Jobseeker.objects.create(
             user=User.objects.create_user(username="jobseeker1", password="password"),
             sector=self.sector,
-            availabilities=self.availabilities,
+            availability=self.availability,
             location=self.location,
             education=self.education,
             skills="Python, Django",
@@ -46,7 +46,7 @@ class RecommendJobseekersTest(TestCase):
         self.jobseeker2 = Jobseeker.objects.create(
             user=User.objects.create_user(username="jobseeker2", password="password"),
             sector=self.sector,
-            availabilities=self.availabilities,
+            availability=self.availability,
             location=self.location,
             education=self.education,
             skills="React, Node.js",

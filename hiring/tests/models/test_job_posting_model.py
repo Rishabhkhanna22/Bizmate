@@ -4,14 +4,14 @@ from django.contrib.auth.models import User
 
 from datetime import datetime
 
-from hiring.models import JobPosting, Sector, Availabilities, Location, Education, Company
+from hiring.models import JobPosting, Sector, Availability, Location, Education, Company
 
 class JobPostingTestCase(TestCase):
     """Tests for JobPosting model."""
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/posts.json',
+        'hiring/tests/fixtures/job_postings.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
@@ -20,7 +20,7 @@ class JobPostingTestCase(TestCase):
         self.posting = JobPosting.objects.get(company=1)
 
     def test_valid_posting_is_valid(self):
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
 
     def test_posting_to_str(self):
         self.assertEqual(str(self.posting), self.posting.title)
@@ -46,11 +46,11 @@ class JobPostingTestCase(TestCase):
 
     def test_posting_title_equal_4_valid(self):
         self.posting.title = "x" * 4
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
 
     def test_posting_title_equal_50_valid(self):
         self.posting.title = "x" * 50
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
 
     def test_posting_title_gt_50_invalid(self):
         self.posting.title = "x" * 51
@@ -93,13 +93,13 @@ class JobPostingTestCase(TestCase):
 
     def test_posting_long_description_valid(self):
         self.posting.description = "x" * 100000
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
 
     """Sector field"""
 
     def test_posting_with_valid_sector_valid(self):
         self.posting.sector = Sector.objects.get_or_create(name="GO")[0]
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
 
     def test_posting_with_invalid_sector_invalid(self):
         sector = Sector.objects.create(name="AB")
@@ -109,25 +109,25 @@ class JobPostingTestCase(TestCase):
     """availabilities field"""
 
     def test_posting_with_valid_availabilities_valid(self):
-        self.posting.availabilities.add(Availabilities.objects.get_or_create(name='FT')[0])
-        self._assert_job_post_is_valid()
+        self.posting.availabilities.add(Availability.objects.get_or_create(name='FT')[0])
+        self._assert_job_posting_is_valid()
 
     def test_posting_with_invalid_availabilities_invalid(self):
-        availabilities = Availabilities.objects.create(name='AA')
+        availabilities = Availability.objects.create(name='AA')
         with self.assertRaises(ValidationError):
             availabilities.full_clean()
 
     def test_posting_with_many_availabilities_valid(self):
-        self.posting.availabilities.add(Availabilities.objects.get_or_create(name='FT')[0])
-        self.posting.availabilities.add(Availabilities.objects.get_or_create(name='PT')[0])
-        self._assert_job_post_is_valid()
+        self.posting.availabilities.add(Availability.objects.get_or_create(name='FT')[0])
+        self.posting.availabilities.add(Availability.objects.get_or_create(name='PT')[0])
+        self._assert_job_posting_is_valid()
         self.assertEqual(self.posting.availabilities.count(), 5)
 
     """Location field"""
 
     def test_posting_with_valid_location_valid(self):
         self.posting.location = Location.objects.get_or_create(code=1)[0]
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
 
     def test_posting_with_invalid_location_invalid(self):
         location = Location.objects.create(code=100)
@@ -138,7 +138,7 @@ class JobPostingTestCase(TestCase):
 
     def test_posting_with_valid_minimum_criteria_valid(self):
         self.posting.minimum_criteria = Education.objects.get_or_create(level=1)[0]
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
 
     def test_posting_with_invalid_minimum_criteria_invalid(self):
         minimum_criteria = Education.objects.create(level=100)
@@ -149,7 +149,7 @@ class JobPostingTestCase(TestCase):
 
     def test_posting_with_valid_desired_criteria_valid(self):
         self.posting.desired_criteria = Education.objects.get_or_create(level=1)[0]
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
 
     def test_posting_with_invalid_desired_criteria_invalid(self):
         desired_criteria = Education.objects.create(level=100)
@@ -171,7 +171,7 @@ class JobPostingTestCase(TestCase):
 
     def test_posting_salary_gte_0_valid(self):
         self.posting.salary = 0
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
 
     def test_posting_salary_lt_0_invalid(self):
         self.posting.salary = -1
@@ -184,7 +184,7 @@ class JobPostingTestCase(TestCase):
 
     def test_posting_null_sector_valid(self):
         self.posting.sector = None
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
 
     def test_posting_bool_sector_invalid(self):
         with self.assertRaises(ValueError):
@@ -192,7 +192,7 @@ class JobPostingTestCase(TestCase):
 
     def test_posting_other_sector_valid(self):
         self.posting.sector = Sector.objects.exclude(name=self.posting.sector.name)[0]
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
 
     def test_posting_invalid_sector_invalid(self):
         with self.assertRaises(ValidationError):
@@ -208,11 +208,11 @@ class JobPostingTestCase(TestCase):
 
     def test_posting_availabilities_are_availabilities(self):
         for availabilities in self.posting.availabilities.all():
-            self.assertIsInstance(availabilities, Availabilities)
+            self.assertIsInstance(availabilities, Availability)
 
     def test_posting_null_availabilities_valid(self):
         self.posting.availabilities.set([])
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
 
     def test_posting_bool_availabilities_invalid(self):
         with self.assertRaises(TypeError):
@@ -220,15 +220,15 @@ class JobPostingTestCase(TestCase):
 
     def test_posting_invalid_availabilities_invalid(self):
         with self.assertRaises(ValidationError):
-            self.posting.availabilities.add(Availabilities.objects.create(name="AA"))
+            self.posting.availabilities.add(Availability.objects.create(name="AA"))
             self.availabilities = self.posting.availabilities.all()[len(self.posting.availabilities.all()) - 1]
             self.availabilities.full_clean()
 
     def test_posting_many_availabilities_valid(self):
         old_count = self.posting.availabilities.count()
-        availabilities = (set(Availabilities.objects.all()) - set(self.posting.availabilities.all())).pop()
+        availabilities = (set(Availability.objects.all()) - set(self.posting.availabilities.all())).pop()
         self.posting.availabilities.add(availabilities)
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
         self.assertEqual(self.posting.availabilities.count() - old_count, 1)
 
     """Location field"""
@@ -248,7 +248,7 @@ class JobPostingTestCase(TestCase):
 
     def test_posting_other_location_valid(self):
         self.posting.location = Location.objects.exclude(id=self.posting.location.id)[0]
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
 
     def test_posting_invalid_location_invalid(self):
         with self.assertRaises(ValidationError):
@@ -267,7 +267,7 @@ class JobPostingTestCase(TestCase):
 
     def test_posting_null_minimum_criteria_valid(self):
         self.posting.minimum_criteria = None
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
 
     def test_posting_bool_minimum_criteria_invalid(self):
         with self.assertRaises(ValueError):
@@ -275,7 +275,7 @@ class JobPostingTestCase(TestCase):
 
     def test_posting_other_minimum_criteria_valid(self):
         self.posting.minimum_criteria = Education.objects.exclude(level=self.posting.minimum_criteria.level)[0]
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
 
     def test_posting_invalid_minimum_criteria_invalid(self):
         with self.assertRaises(ValidationError):
@@ -294,7 +294,7 @@ class JobPostingTestCase(TestCase):
 
     def test_posting_null_desired_criteria_valid(self):
         self.posting.desired_criteria = None
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
 
     def test_posting_bool_desired_criteria_invalid(self):
         with self.assertRaises(ValueError):
@@ -302,7 +302,7 @@ class JobPostingTestCase(TestCase):
 
     def test_posting_other_desired_criteria_valid(self):
         self.posting.desired_criteria = Education.objects.exclude(level=self.posting.desired_criteria.level)[0]
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
 
     def test_posting_invalid_desired_criteria_invalid(self):
         with self.assertRaises(ValidationError):
@@ -329,7 +329,7 @@ class JobPostingTestCase(TestCase):
 
     def test_posting_other_application_open_valid(self):
         self.posting.application_is_open = not self.posting.application_is_open
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
 
     def test_posting_application_open_default_open(self):
         self.assertTrue(JobPosting._meta.get_field("application_is_open").default)
@@ -349,7 +349,7 @@ class JobPostingTestCase(TestCase):
 
     def test_posting_other_created_by_valid(self):
         self.posting.created_by = User.objects.get(username="@zuck") if self.posting.created_by.username != "@zuck" else User.objects.get(username="@johndoe")
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
 
     def test_posting_delete_created_by_user_deletes_job_post(self):
         old_count = JobPosting.objects.count()
@@ -391,7 +391,7 @@ class JobPostingTestCase(TestCase):
 
     def test_posting_other_updated_at_valid(self):
         self.posting.updated_at = datetime.now()
-        self._assert_job_post_is_valid()
+        self._assert_job_posting_is_valid()
 
     def test_posting_updated_at_auto_now(self):
         posting = JobPosting.objects.create(title="test", company=Company.objects.get(name="Doe Company"), description="test", salary=0, location=Location.objects.get(code=1), created_by=self.user)
@@ -407,7 +407,7 @@ class JobPostingTestCase(TestCase):
 
     """Helpers"""
 
-    def _assert_job_post_is_valid(self):
+    def _assert_job_posting_is_valid(self):
         try:
             self.posting.full_clean()
         except ValidationError:

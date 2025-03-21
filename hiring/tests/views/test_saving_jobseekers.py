@@ -52,16 +52,16 @@ class SaveUnsaveJobseekerViewsTestCase(TestCase):
         self.client.logout()
         self.client.login(username='@bobsmith', password='Password123')  
         response = self.client.post(self.save_url)
-        self.assertRedirects(response, reverse('dashboard'))
+        self.assertRedirects(response, reverse('home'))
 
     def test_unsave_requires_employer(self):
         self.client.logout()
         self.client.login(username='@bobsmith', password='Password123') 
         response = self.client.post(self.unsave_url)
-        self.assertRedirects(response, reverse('dashboard'))
+        self.assertRedirects(response, reverse('home'))
 
     def test_saved_jobseekers_requires_employer(self):
         self.client.logout()
         self.client.login(username='@bobsmith', password='Password123') 
         response = self.client.get(self.saved_url)
-        self.assertRedirects(response, reverse('dashboard'))
+        self.assertRedirects(response, reverse('home'))
