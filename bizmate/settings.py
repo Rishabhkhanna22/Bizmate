@@ -203,8 +203,8 @@ ACCOUNT_EMAIL_REQUIRED = True
 
 # Password Reset
 PASSWORD_RESET_TIMEOUT = 86400  # 1 day expiration
-logging.basicConfig(
+"""logging.basicConfig(
     level=logging.DEBUG,
     format='%(asctime)s %(levelname)s %(message)s',
-)
+)"""
 

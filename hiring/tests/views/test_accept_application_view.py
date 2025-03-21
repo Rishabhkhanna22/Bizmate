@@ -46,7 +46,7 @@ class AcceptApplicationTestCase(TestCase):
     def test_accept_application_not_logged_in(self):
         self.client.logout()
         response = self.client.post(self.url, follow=True)
-        expected_redirect_url = f"{reverse('login')}?next={self.url}"
+        expected_redirect_url = f"{reverse('sign_in')}?next={self.url}"
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_accept_application_not_existing(self):
