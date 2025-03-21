@@ -10,6 +10,11 @@ from django.views.generic.detail import DetailView
 from django.views.generic.list import ListView
 from django.views.generic.edit import FormView, DeleteView
 from django.utils.timezone import now
+from django.utils.http import urlsafe_base64_decode
+from django.shortcuts import render, redirect
+from django.utils.encoding import force_str
+from django.contrib.auth.tokens import default_token_generator
+from django.contrib.auth.views import PasswordResetConfirmView, update_session_auth_hash
 
 from hiring.forms import (
     EmployerSignUpForm, JobseekerSignUpForm, SearchJobseekerForm, JobseekerProfileForm, MessageForm,
@@ -17,8 +22,8 @@ from hiring.forms import (
 )
 from hiring.models import (
     Jobseeker, Employer, JobPosting, Application, Favourite,
-    Sector, Availabilities, Location, Education,
-    Notification, Company, Rating, Message, Conversation
+    Sector, Availability, Location, Education,
+    Notification, Company, Rating, Profile, Message, Conversation
 )
 from hiring.helpers import (
     _signup,
@@ -765,3 +770,32 @@ def start_conversation(request):
         users = users.filter(username__icontains=query)
 
     return render(request, "start_conversation.html", {"users": users})
+        
+def verify_email(request, uidb64, token):
+    try:
+        uid = force_str(urlsafe_base64_decode(uidb64))
+        user = User.objects.get(pk=uid)
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        user = None
+
+    if user and default_token_generator.check_token(user, token):
+        user.is_active = True
+        user.save()
+        Profile.objects.filter(user=user).update(email_verified=True)
+        
+        return render(request, 'email_verified.html')
+    else:
+        return render(request, 'email_invalid.html')
+    
+class CustomPasswordResetConfirmView(PasswordResetConfirmView):
+    success_url = reverse_lazy('login')  
+
+    def form_valid(self, form):
+        user = form.user  
+        new_password = form.cleaned_data["new_password1"]
+        user.set_password(new_password)  
+        user.save()
+        update_session_auth_hash(self.request, user)  
+
+        messages.success(self.request, "Your password has been reset successfully. Please log in with your new password.")
+        return redirect(self.get_success_url())
