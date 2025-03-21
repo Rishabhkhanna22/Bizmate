@@ -9,8 +9,8 @@ def get_chatbot_response(user_input):
             'response': "To apply for a job, go to the job listing, click on the job title, and then click the 'Apply' button.",
         },
         'profile': {
-            'keywords': ['profile'],
-            'response': "You can edit your profile by clicking on 'Edit Profile' in the dashboard.",
+            'keywords': ['profile', 'edit'],
+            'response': "You can edit your profile by clicking on the arrow in the top right corner, then clicking 'Profile'.",
         },
         'login': {
             'keywords': ['login', 'log in', 'sign in', 'logon', 'log on'],
@@ -18,11 +18,11 @@ def get_chatbot_response(user_input):
         },
         'signup': {
             'keywords': ['signup', 'sign up', 'register', 'create account'],
-            'response': "To sign up, click on 'Sign In' and then select 'Create an Account'.",
+            'response': "To sign up, click on 'Sign In' in the top-right corner and then select 'Sign up' at the bottom.",
         },
         'job': {
             'keywords': ['job', 'jobs', 'job listing', 'job listings'],
-            'response': "You can browse job listings by clicking on 'Job Listings' in the navigation bar.",
+            'response': "You can browse job listings by clicking on 'Home' in the navigation bar to find recommended jobs or you can search for jobs by clicking on 'Search' in the navigation bar.",
         },
         'notification': {
             'keywords': ['notification', 'notifications', 'alert', 'alerts'],
