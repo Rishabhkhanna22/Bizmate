@@ -21,7 +21,11 @@ class Jobseeker(BaseUser):
     """Jobseeker model inheriting from BaseUser."""
 
     sector = models.ForeignKey("Sector", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Preferred Sector")
+<<<<<<< HEAD
     availabilities = models.ForeignKey("Availability", on_delete=models.SET_NULL, null=True, blank=True)
+=======
+    availability = models.ForeignKey("availability", on_delete=models.SET_NULL, null=True, blank=True)
+>>>>>>> beta
     location = models.ForeignKey("Location", on_delete=models.SET_NULL, null=True, blank=True)
 
     highest_education_achieved = models.ForeignKey("Education", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Highest Education Achieved")
@@ -62,10 +66,10 @@ class Jobseeker(BaseUser):
     def applied_jobs(self):
         return JobPosting.objects.filter(application__jobseeker=self)
 
-    def get_skills(self):
+    def get_skills_list(self):
         return [skill.strip() for skill in self.skills.split(",")] if self.skills else []
 
-    def get_experience(self):
+    def get_experience_list(self):
         return [experience.strip() for experience in self.experience.split(",")] if self.experience else []
 
     def parse_cv(self):
@@ -99,3 +103,10 @@ class Employer(BaseUser):
     @property
     def full_name(self):
         return f"{self.user.first_name} {self.user.last_name}"
+
+class Profile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    email_verified = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.user.username

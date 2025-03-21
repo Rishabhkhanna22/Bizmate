@@ -1,4 +1,4 @@
-from hiring.models.user import Jobseeker, Employer, BaseUser
+from hiring.models.user import Jobseeker, Employer, BaseUser, Profile
 from hiring.models.notification import Notification
 from hiring.models.job import JobPosting, Favourite, Application
 from hiring.models.preferences import Sector, Availability, Location, Education

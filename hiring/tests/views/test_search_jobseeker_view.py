@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.contrib.auth.models import User
 
 
-from hiring.models import Jobseeker, Employer, Availabilities, Location
+from hiring.models import Jobseeker, Employer, Availability, Location
 
 class SearchJobseekerViewTestCase(TestCase):
     fixtures = [
@@ -15,8 +15,8 @@ class SearchJobseekerViewTestCase(TestCase):
         self.employer_user = User.objects.create_user(username="employer", password="password")
         self.employer = Employer.objects.first()
 
-        self.full_time = Availabilities.objects.get(name="FT")
-        self.part_time = Availabilities.objects.get(name="PT")
+        self.full_time = Availability.objects.get(name="FT")
+        self.part_time = Availability.objects.get(name="PT")
         self.london = Location.objects.get(code=8)
         self.remote = Location.objects.get(code=1)
 

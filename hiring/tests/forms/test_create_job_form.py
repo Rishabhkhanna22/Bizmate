@@ -5,7 +5,7 @@ from django import forms
 
 import datetime
 
-from hiring.models import JobPosting, Sector, Availabilities, Location, Education, Company
+from hiring.models import JobPosting, Sector, Availability, Location, Education, Company
 from hiring.forms import CreateJobForm
 
 class CreateJobFormTestCase(TestCase):
@@ -13,23 +13,22 @@ class CreateJobFormTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/posts.json',
+        'hiring/tests/fixtures/job_postings.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
     def setUp(self):
-        self.availabilities_ft = Availabilities.objects.get_or_create(name="FT")[0]
+        self.availabilities_ft = Availability.objects.get_or_create(name="FT")[0]
         self.sector_ot = Sector.objects.get_or_create(name="OT")[0]
         self.location_8 = Location.objects.get_or_create(code=8)[0]
         self.company = Company.objects.get_or_create(name="Doe Company")[0]
         self.form_data = {
             "title": "Worker",
-            "str_company": self.company.name,
             "description": "Work in our company to earn money and do a job.",
-            "availabilities": [self.availabilities_ft],
-            "sector": self.sector_ot,
-            "location": self.location_8,
             "salary": 30000,
+            "sector": self.sector_ot,
+            "availabilities": [self.availabilities_ft],
+            "location": self.location_8
         }
     
 
@@ -50,7 +49,6 @@ class CreateJobFormTestCase(TestCase):
         form = CreateJobForm()
         expected_fields = {
             "title": forms.CharField,
-            "str_company": forms.CharField,
             "description": forms.CharField,
             "salary": forms.IntegerField,
             "sector": forms.ModelChoiceField,
@@ -74,6 +72,7 @@ class CreateJobFormTestCase(TestCase):
         before_count = JobPosting.objects.count()
         job = form.save(commit=False)
         job.created_by = User.objects.get(username="@johndoe")
+        job.company = self.company
         job.save()
         after_count = JobPosting.objects.count()
         self.assertEqual(before_count + 1, after_count)
@@ -89,15 +88,6 @@ class CreateJobFormTestCase(TestCase):
 
     def test_overshort_title_invalid(self):
         self.assertFieldInvalid(field="title", value='x' * 3)
-
-    def test_null_str_company_invalid(self):
-        self.assertFieldInvalid(field="str_company", value=None)
-
-    def test_blank_str_company_invalid(self):
-        self.assertFieldInvalid(field="str_company", value="")
-
-    def test_unexisting_str_company_invalid(self):
-        self.assertFieldInvalid(field="str_company", value="abcde")
 
     def test_blank_description_invalid(self):
         self.assertFieldInvalid(field="description", value="")
@@ -126,13 +116,13 @@ class CreateJobFormTestCase(TestCase):
     def test_string_sector_invalid(self):
         self.assertFieldInvalid(field="sector", value="x")
 
-    def test_no_availabilities_invalid(self):
-        self.assertFieldInvalid(field="availabilities", value=[])
+    def test_no_availabilities_valid(self):
+        self.assertFieldValid(field="availabilities", value=[])
 
     def test_multiple_availabilities_valid(self):
         self.assertFieldValid(field="availabilities", value= [
-            Availabilities.objects.get_or_create(name='FT')[0],
-            Availabilities.objects.get_or_create(name='PT')[0],
+            Availability.objects.get_or_create(name='FT')[0],
+            Availability.objects.get_or_create(name='PT')[0],
         ])
 
     def test_string_availabilities_invalid(self):

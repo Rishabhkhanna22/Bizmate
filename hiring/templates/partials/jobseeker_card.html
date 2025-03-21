@@ -21,7 +21,7 @@
 <p class="card-text">
     <i class="bi bi-briefcase text-primary"></i>
     <strong>Experience:</strong>
-    {% for experience in jobseeker.get_experience %}
+    {% for experience in jobseeker.get_experience_list %}
         {% if forloop.counter <= 4 %}
             <span class="badge border border-secondary text-secondary">{{ experience }}</span>
         {% endif %}
@@ -32,7 +32,7 @@
 <p class="card-text">
     <i class="bi bi-tools text-primary"></i>
     <strong>Skills:</strong>
-    {% for skill in jobseeker.get_skills %}
+    {% for skill in jobseeker.get_skills_list %}
         {% if forloop.counter <= 4 %}
             <span class="badge border border-secondary text-secondary">{{ skill }}</span>
         {% endif %}

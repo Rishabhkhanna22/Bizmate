@@ -3,6 +3,13 @@ from django.views.generic.detail import DetailView
 from hiring.helpers import UserIsAuthenticatedMixin
 from hiring.helpers import UserIsAuthenticatedMixin
 from django.shortcuts import render
+from hiring.helpers import recommend_jobseekers, recommend_jobs, recommend_employers
 
 def home(request):
-    return render(request, 'home.html')
+    context = {}
+    if hasattr(request.user, 'employer'):
+        context['recommended_jobseekers'] = recommend_jobseekers(request.user)
+    if hasattr(request.user, 'jobseeker'):
+        context['recommended_jobs'] = recommend_jobs(request.user.jobseeker)
+        context['recommended_employers'] = recommend_employers(request.user.jobseeker)
+    return render(request, 'home.html', context)

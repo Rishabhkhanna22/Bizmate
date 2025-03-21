@@ -1,9 +1,11 @@
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, reverse_lazy
 from django.contrib.auth import views as auth_views
 from hiring import views
 from django.conf import settings
 from django.conf.urls.static import static
+from hiring.views.authentication import verify_email
+from hiring.views import CustomPasswordResetConfirmView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -33,7 +35,7 @@ urlpatterns = [
     path('job/<int:pk>/update/',views.JobUpdateView.as_view(), name='edit_job'),
     path('job/<int:pk>/delete/', views.JobDeleteView.as_view(), name='delete_job'),
 
-    path('search/jobseekers/', views.SearchJobseekerView.as_view(), name='search_jobseeker'),
+    path('list_employer_jobs/', views.EmployerJobPostingListView.as_view(), name='list_employer_jobs'),
 
     path('invite/<int:jobseeker_id>/', views.invite_job, name='invite_job'),
     path('send_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
@@ -71,8 +73,6 @@ urlpatterns = [
     path('companies/', views.CompanyListView.as_view(), name='company_list'),
     path('company/<int:pk>/', views.CompanyDetailView.as_view(), name='company_detail'),
 
-    path('list_employer_jobs/', views.EmployerJobPostingListView.as_view(), name='list_employer_jobs'),
-
     path('rate/<int:company_id>/', views.RatingFormView.as_view(), name='rate_company'),
     path('rating/<int:pk>/view/', views.RatingDetailView.as_view(), name='rating_view'),
     path('rating/list/', views.RatingListView.as_view(), name='list_rating'),
@@ -84,6 +84,7 @@ urlpatterns = [
     path('messages/<int:user_id>/', views.conversation_detail, name='message_detail'),
     path('messages/send/<int:user_id>/', views.send_message, name='send_message'),
     path('messages/start/', views.start_conversation, name='start_conversation'),
+
     path('activity_log/', views.ActivityLogView.as_view(), name='activity_log'),
     path('admins/', views.AdminListView.as_view(), name='admin_list'),
     path('admins/create_admin/', views.AdminCreateView.as_view(), name='create_admin'),
@@ -91,6 +92,22 @@ urlpatterns = [
     path('chatbot/', views.chatbot, name='chatbot'),
 
     path('', include('pwa.urls')),
+
+    path('verify-email/<uidb64>/<token>/', verify_email, name='verify_email'),
+
+    path('password_reset/', auth_views.PasswordResetView.as_view(
+        template_name='registration/password_reset.html'), name='password_reset'),
+
+    path('password_reset_done/', auth_views.PasswordResetDoneView.as_view(
+        template_name='registration/password_reset_done.html'), name='password_reset_done'),
+
+    path('reset/<uidb64>/<token>/', CustomPasswordResetConfirmView.as_view(
+        template_name='registration/password_reset_confirm.html', success_url=reverse_lazy('login')), 
+        name='password_reset_confirm'),
+
+    path('reset/done/', auth_views.PasswordResetCompleteView.as_view(
+        template_name='registration/password_reset_complete.html',  extra_context={'login_url': 'login'}), 
+        name='password_reset_complete'),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

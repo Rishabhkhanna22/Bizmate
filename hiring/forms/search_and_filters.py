@@ -39,7 +39,7 @@ class SearchJobseekerForm(forms.Form):
         label="Sort By",
         choices=[
             ("name", "Name (A-Z)"),
-            ("availabilities", "Availabilities"),
+            ("availability", "availability"),
         ],
         required=False,
     )

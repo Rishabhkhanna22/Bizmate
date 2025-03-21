@@ -5,7 +5,7 @@ from django import forms
 
 from hiring.models import Jobseeker, Sector, Availability, Location, Education
 from hiring.forms import JobseekerProfileForm
-from hiring.models import Education, Availabilities, Sector, Location
+from hiring.models import Education, Availability, Sector, Location
 
 class JobseekerProfileFormTestCase(TestCase):
     """Test form used for jobseeker profile updates."""
@@ -16,12 +16,19 @@ class JobseekerProfileFormTestCase(TestCase):
     ]
 
     def setUp(self):
+<<<<<<< HEAD
         """Load existing objects from fixtures instead of creating new ones."""
         self.sector = Sector.objects.get(name="ED")
         self.availabilities = availabilities.objects.get(name="FT")
         self.location = Location.objects.get(code=8)
         self.highest_education_achieved = Education.objects.get(level=2)
         self.user = User.objects.get(username="@bobsmith")
+=======
+        self.education = Education.objects.get_or_create(level=6)[0]
+        self.sector = Sector.objects.get_or_create(name="FI")[0]
+        self.availabilities = Availability.objects.get_or_create(name="FT")[0]
+        self.location = Location.objects.get_or_create(code=8)[0]
+>>>>>>> beta
 
         self.form_data = {
             "first_name": "Bob",
