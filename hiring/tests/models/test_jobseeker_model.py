@@ -20,6 +20,7 @@ class JobseekerTestCase(TestCase):
         self.jobseeker.availability = Availability.objects.get(pk=1)
         self.jobseeker.location = Location.objects.get(pk=1)
         self.jobseeker.highest_education_achieved = Education.objects.get(pk=1)
+        self.jobseeker.save()
 
     def test_valid_jobseeker_is_valid(self):
         self._assert_jobseeker_is_valid()
@@ -161,9 +162,9 @@ class JobseekerTestCase(TestCase):
 
     def test_jobseeker_get_experience_list(self):
         self.jobseeker.experience = "a,b,c,d,e"
-        self.assertEqual(self.jobseeker.get_experience_list(), ["a","b","c","d","e"])
+        self.assertEqual(self.jobseeker.get_experience(), ["a","b","c","d","e"])
         self.jobseeker.experience = None
-        self.assertIsNone(self.jobseeker.get_experience_list())
+        self.assertFalse(self.jobseeker.get_experience())
 
     """Skills field"""
 
