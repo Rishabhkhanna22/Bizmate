@@ -46,7 +46,6 @@ class RatingDetailView(UserIsAuthenticatedMixin, DetailView):
 class RatingListView(UserIsAuthenticatedMixin, ListView):
     model = Rating
     paginate_by = 25
-    #template_name = ''
 
     def get_ordering(self):
         return self.request.GET.get("sort", "-created_at")
