@@ -55,7 +55,7 @@ class RatingFormViewTestCase(TestCase):
         self.client.login(username="@admin", password='Password123')
 
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = reverse('home')
+        expected_redirect_url = reverse('admin_dashboard')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_post_with_valid_data(self):

@@ -19,7 +19,7 @@ def invite_job(request, jobseeker_id):
 @redirect_if_user_not_employer
 def send_job_invite(request, jobseeker_id, job_id):
     if request.method != "POST":
-        return redirect('invite_job_for_jobseeker', jobseeker_id=jobseeker_id)
+        return redirect('invite_job', jobseeker_id=jobseeker_id)
 
     employer = Employer.objects.get(user=request.user)
     jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
