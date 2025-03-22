@@ -1,7 +1,6 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="container">
-    <h1 class="mt-5">Admin_Dashboard</h1>
     <div class="row mt-5">
         <div class="col-md-6 col-sm-12 mb-3">
             <div class="card h-100">
@@ -28,10 +27,6 @@
                             <tr class="table-active">
                                 <th scope="row">Applications</th>
                                 <td>{{ applications.count }}</td>
-                            </tr>
-                            <tr class="table-active">
-                                <th scope="row">Advertisements</th>
-                                <td>0</td>
                             </tr>
                         </tbody>
                     </table>
@@ -80,13 +75,15 @@
                     <h5 class="card-title mt-3 ms-3">Employers</h5>
                     <div class="card-body">
                         {% for sector in employer_company_counts %}
-                            <div class="mb-2">
-                                {% if sector.company_name_id is not None %}
-                                    <div class="progress" role="progressbar" aria-label="{{ sector.company_name_id }}" aria-valuenow="{{ sector.count }}" aria-valuemin="0" aria-valuemax="100">
-                                        <div class="progress-bar bg-info text-dark" style="width: {{ sector.percentage }}%"><strong>{{ sector.company_name_id }}</strong></div>
-                                    </div>
-                                {% endif %}
-                            </div>
+                            {% if forloop.counter <= 10 %}
+                                <div class="mb-2">
+                                    {% if sector.company_name_id is not None %}
+                                        <div class="progress" role="progressbar" aria-label="{{ sector.company_name_id }}" aria-valuenow="{{ sector.count }}" aria-valuemin="0" aria-valuemax="100">
+                                            <div class="progress-bar bg-info text-dark" style="width: {{ sector.percentage }}%"><strong>{{ sector.company_name_id }}</strong></div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
                         {% endfor %}
                     </div>
                 </div>
