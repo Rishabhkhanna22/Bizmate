@@ -4,7 +4,7 @@
         <p class="card-text text-muted">{{ admin.date_joined }}</p>
         <p class="card-text text-muted">{{ admin.username }}</p>
         <p class="card-text text-muted">{{ admin.email }}</p>
-        <div class="btn-group btn-group-sm" role="group" aria-label="Admin actions">
+        <div class="btn-group gap-2" role="group" aria-label="Admin actions">
             <form method="post" action="{% url 'delete' 'admin' admin.id %}">
                 {% csrf_token %}
                 <button type="submit" onclick="return confirm('Are you sure you want to delete this admin? \nThis action cannot be reversed!!!')" class="btn btn-danger">Delete</button>
