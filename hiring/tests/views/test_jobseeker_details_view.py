@@ -13,14 +13,10 @@ class JobseekerDetailsViewTestCase(TestCase):
         self.jobseeker = Jobseeker.objects.first()                          #@bobsmith - Jobseeker
         self.url = reverse('jobseeker_details', args=[1])
         self.client.login(username="@johndoe", password="Password123")      #@johndoe - Employer
-<<<<<<< HEAD
-        full_time = Availabilities.objects.get(name="FT")
-=======
         
         full_time = Availability.objects.get(name="FT")
->>>>>>> beta
         london = Location.objects.get(code=8)
-        self.jobseeker.availabilities = full_time
+        self.jobseeker.availability = full_time
         self.jobseeker.location = london
         self.jobseeker.save()
 
@@ -44,5 +40,5 @@ class JobseekerDetailsViewTestCase(TestCase):
     def test_redirect_when_not_logged_in(self):
         self.client.logout()
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = f'{reverse('login')}?next={self.url}'
+        expected_redirect_url = f'{reverse('sign_in')}?next={self.url}'
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)

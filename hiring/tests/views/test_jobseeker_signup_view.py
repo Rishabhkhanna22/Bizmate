@@ -11,7 +11,7 @@ class JobseekerSignUpViewTestCase(TestCase):
     ]
 
     def setUp(self):
-        self.url = reverse('jobseeker_signup')
+        self.url = reverse('register_jobseeker')
         self.form_data = {
             'username': 'jobseeker',
             'password': 'password',
@@ -19,24 +19,24 @@ class JobseekerSignUpViewTestCase(TestCase):
         }
 
     def test_jobseeker_signup_url(self):
-        self.assertEqual(self.url, '/jobseeker_signup/')
+        self.assertEqual(self.url, '/jobseeker/register')
 
     def test_jobseeker_signup_view_get(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'jobseeker_signup.html')
+        self.assertTemplateUsed(response, 'register_jobseeker.html')
 
     def test_jobseeker_signup_view_post_valid(self):
         response = self.client.post(self.url, data=self.form_data, follow=True)
         self.assertTrue(User.objects.filter(username='jobseeker').exists())
         self.assertTrue(Jobseeker.objects.filter(user__username='jobseeker').exists())
 
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_jobseeker_signup_view_post_invalid(self):
         self.form_data['username'] = ''
-        response = self.client.post(reverse('jobseeker_signup'), data=self.form_data)
+        response = self.client.post(reverse('register_jobseeker'), data=self.form_data)
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(username='').exists())
         self.assertFalse(Jobseeker.objects.filter(user__first_name='John').exists())
@@ -45,5 +45,5 @@ class JobseekerSignUpViewTestCase(TestCase):
         self.client.login(username='@johndoe', password='Password123')
         response = self.client.get(self.url, follow=True)
 
-        expected_redirect_url = reverse('dashboard')
+        expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)

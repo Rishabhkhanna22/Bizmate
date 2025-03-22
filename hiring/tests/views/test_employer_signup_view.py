@@ -11,7 +11,7 @@ class EmployerSignUpViewTestCase(TestCase):
     ]
 
     def setUp(self):
-        self.url = reverse('employer_signup')
+        self.url = reverse('register_employer')
         self.form_data = {
             'username': 'employer',
             'password': 'password',
@@ -20,12 +20,12 @@ class EmployerSignUpViewTestCase(TestCase):
         }
 
     def test_employer_signup_url(self):
-        self.assertEqual(self.url, '/employer_signup/')
+        self.assertEqual(self.url, '/employer/register')
 
     def test_employer_signup_view_get(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'employer_signup.html')
+        self.assertTemplateUsed(response, 'register_employer.html')
 
     def test_employer_signup_view_post_valid(self):
         response = self.client.post(self.url, data=self.form_data, follow=True)

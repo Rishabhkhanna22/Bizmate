@@ -16,21 +16,21 @@ class EditProfileViewTestCase(TestCase):
     ]
 
     def setUp(self):
-        self.url = reverse('edit_profile')
+        self.url = reverse('profile')
 
     def test_edit_profile_url(self):
-        self.assertEqual(self.url, '/edit_profile/')
+        self.assertEqual(self.url, '/profile/')
 
     def test_get_edit_profile_not_logged_in(self):
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = f"{reverse('login')}?next={self.url}"
+        expected_redirect_url = f"{reverse('sign_in')}?next={self.url}"
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_get_edit_profile_view_as_jobseeker(self):
         self.client.login(username="@bobsmith", password="Password123")
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'edit_profile.html')
+        self.assertTemplateUsed(response, 'profile.html')
         self.assertIn('form', response.context)
         self.assertIsInstance(response.context['form'], JobseekerProfileForm)
         self.assertFalse(response.context['form'].is_bound)
@@ -46,7 +46,7 @@ class EditProfileViewTestCase(TestCase):
             "experience": "Worked as an orange farmer"
         }
         response = self.client.post(self.url, data, follow=True)
-        self.assertRedirects(response, reverse('dashboard'), status_code=302, target_status_code=200)
+        self.assertRedirects(response, reverse('home'), status_code=302, target_status_code=200)
         jobseeker = Jobseeker.objects.first()
         self.assertEqual(jobseeker.skills, 'Collecting Oranges')
         self.assertEqual(jobseeker.experience, 'Worked as an orange farmer')
@@ -59,7 +59,7 @@ class EditProfileViewTestCase(TestCase):
         data = {'sector': 123}
         response = self.client.post(self.url, data)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'edit_profile.html')
+        self.assertTemplateUsed(response, 'profile.html')
         jobseeker.refresh_from_db()
         self.assertEqual(jobseeker.skills, old_skills)
         self.assertEqual(jobseeker.experience, old_experience)
@@ -72,7 +72,7 @@ class EditProfileViewTestCase(TestCase):
         self.client.login(username="@johndoe", password="Password123")
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'edit_profile.html')
+        self.assertTemplateUsed(response, 'profile.html')
 
         self.assertIn('form', response.context)
         self.assertIsInstance(response.context['form'], EmployerProfileForm)
@@ -87,7 +87,7 @@ class EditProfileViewTestCase(TestCase):
 
         if 'form' in response.context:
             print("Form Errors:", response.context['form'].errors)
-            expected_redirect_url = reverse('dashboard')
+            expected_redirect_url = reverse('home')
             self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
             employer = Employer.objects.first()
             self.assertEqual(employer.about, 'Being a company')
@@ -99,7 +99,7 @@ class EditProfileViewTestCase(TestCase):
         data = {'company_name': 9999}
         response = self.client.post(self.url, data)
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'edit_profile.html')
+        self.assertTemplateUsed(response, 'profile.html')
         employer.refresh_from_db()
         self.assertEqual(employer.about, old_about)
         self.assertIn('form', response.context)
@@ -126,7 +126,7 @@ class EditProfileViewTestCase(TestCase):
             'cv_file': open("hello.pdf", 'rb')
         }
 
-        response = self.client.post(reverse('edit_profile'), data, format='multipart', follow=True)
+        response = self.client.post(reverse('profile'), data, format='multipart', follow=True)
         expected_redirect_url = reverse('home')
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
@@ -142,7 +142,7 @@ class EditProfileViewTestCase(TestCase):
         self.client.login(username="@admin", password="Password123")
         response = self.client.get(f"{self.url}?user_id={Jobseeker.objects.first().user.id}")
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'edit_profile.html')
+        self.assertTemplateUsed(response, 'profile.html')
 
         self.assertIn('form', response.context)
         self.assertIsInstance(response.context['form'], JobseekerProfileForm)
@@ -169,7 +169,7 @@ class EditProfileViewTestCase(TestCase):
         self.client.login(username="@admin", password="Password123")
         response = self.client.get(f"{self.url}?user_id={Employer.objects.first().user.id}")
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'edit_profile.html')
+        self.assertTemplateUsed(response, 'profile.html')
 
         self.assertIn('form', response.context)
         self.assertIsInstance(response.context['form'], EmployerProfileForm)
