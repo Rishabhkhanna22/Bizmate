@@ -28,7 +28,7 @@ def profile(request):
                         messages.error(request, "Username already exists")
                 request.user.save()
                 if 'cv_file' in request.FILES:
-                    parse_cv(profile)
+                    profile.parse_cv()
                 return redirect('home')
             else:
                 print("Form Errors:", form.errors)

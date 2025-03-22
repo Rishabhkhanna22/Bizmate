@@ -101,7 +101,7 @@
         "fields": {
             "user": 3,
             "sector": 1,
-            "availability": 3,
+            "availability": 1,
             "location": 8,
             "highest_education_achieved": 2,
             "highschool_name": "Fake High",
@@ -114,7 +114,7 @@
             "university_end_date": "2025-01-01",
             "university_grade": "1st",
             "experience": "Worked as a banana farmer",
-            "skills": "Doing Fake Things",
+            "skills": "Collecting Bananas",
             "aditional_information": "Interested in coding",
             "cv_file": null
         }
