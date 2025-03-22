@@ -11,6 +11,7 @@
         <ul class="d-flex flex-column justify-content-center align-items-center list-unstyled">
             {% for jobseeker in jobseekers %}
             <div class="card mb-3 w-75">
+                <a class="text-decoration-none text-black" href="{% url 'jobseeker_details' jobseeker.id %}"></a>
                 <div class="card-body">
                     {% include "partials/jobseeker_card.html" %}
                     <div class="d-flex gap-1 mt-3">
