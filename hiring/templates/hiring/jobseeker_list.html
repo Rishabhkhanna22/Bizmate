@@ -15,21 +15,25 @@
                 <div class="card-body">
                     {% include "partials/jobseeker_card.html" %}
                     <div class="d-flex gap-1 mt-3">
-                        <form method="post" action="{% url 'invite_job' jobseeker.id %}">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-primary"> Invite </button>
-                        </form>
-                        {% if jobseeker.id in saved_jobseeker_ids %}
-                            <a href="{% url 'saved_jobseekers' %}" class="btn btn-success">
-                                <i class="bi bi-bookmark-check"></i>
-                            </a>
+                        {% if user.is_staff %}
+                            {% include "partials/admin_action_buttons.html" with model='jobseeker' object=jobseeker %}
                         {% else %}
-                            <form method="post" action="{% url 'save_jobseeker' jobseeker.id %}">
+                            <form method="post" action="{% url 'invite_job' jobseeker.id %}">
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-secondary">
-                                    <i class="bi bi-bookmark"></i>
-                                </button>
+                                <button type="submit" class="btn btn-primary"> Invite </button>
                             </form>
+                            {% if jobseeker.id in saved_jobseeker_ids %}
+                                <a href="{% url 'saved_jobseekers' %}" class="btn btn-success">
+                                    <i class="bi bi-bookmark-check"></i>
+                                </a>
+                            {% else %}
+                                <form method="post" action="{% url 'save_jobseeker' jobseeker.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-secondary">
+                                        <i class="bi bi-bookmark"></i>
+                                    </button>
+                                </form>
+                            {% endif %}
                         {% endif %}
                     </div>
                 </div>
