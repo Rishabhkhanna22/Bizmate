@@ -5,7 +5,7 @@ from django.contrib.messages import get_messages
 
 from hiring.models import Employer, Jobseeker, JobPosting, Rating, Company
 
-class DeleteViewTestCase(TestCase):
+class DeleteInstanceViewTestCase(TestCase):
     """Delete instance of model view"""
 
     fixtures = [
@@ -23,9 +23,9 @@ class DeleteViewTestCase(TestCase):
         jobseekers_before_count = Jobseeker.objects.count()
         users_before_count = User.objects.count()
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, '/admin_dashboard')
+        self.assertRedirects(response, '/search_jobseeker/')
 
         jobseekers_after_count = Jobseeker.objects.count()
         users_after_count = User.objects.count()
@@ -43,9 +43,9 @@ class DeleteViewTestCase(TestCase):
         employers_before_count = Employer.objects.count()
         users_before_count = User.objects.count()
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, '/admin_dashboard')
+        self.assertRedirects(response, '/employers/')
 
         employers_after_count = Employer.objects.count()
         users_after_count = User.objects.count()
@@ -64,9 +64,9 @@ class DeleteViewTestCase(TestCase):
 
         ratings_before_count = Rating.objects.count()
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, '/admin_dashboard')
+        self.assertRedirects(response, '/rating/list/')
 
         ratings_after_count = Rating.objects.count()
 
@@ -81,9 +81,9 @@ class DeleteViewTestCase(TestCase):
 
         job_posting_before_count = JobPosting.objects.count()
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, '/admin_dashboard')
+        self.assertRedirects(response, '/job_postings/')
 
         job_posting_after_count = JobPosting.objects.count()
 
@@ -98,9 +98,9 @@ class DeleteViewTestCase(TestCase):
 
         company_before_count = Company.objects.count()
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, '/admin_dashboard')
+        self.assertRedirects(response, '/companies/')
 
         company_after_count = Company.objects.count()
 
@@ -112,7 +112,7 @@ class DeleteViewTestCase(TestCase):
     
     def test_invalid_object_redirects_admin_dashboard(self):
         self.url = reverse('delete', args=['invalid_model', JobPosting.objects.first().id])
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, '/admin_dashboard')
     
@@ -122,7 +122,7 @@ class DeleteViewTestCase(TestCase):
         jobseekers_before_count = Jobseeker.objects.count()
         users_before_count = User.objects.count()
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 404)
 
         jobseekers_after_count = Jobseeker.objects.count()
@@ -137,7 +137,7 @@ class DeleteViewTestCase(TestCase):
         employers_before_count = Employer.objects.count()
         users_before_count = User.objects.count()
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 404)
 
         employers_after_count = Employer.objects.count()
@@ -151,7 +151,7 @@ class DeleteViewTestCase(TestCase):
 
         ratings_before_count = Rating.objects.count()
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 404)
 
         ratings_after_count = Rating.objects.count()
@@ -163,7 +163,7 @@ class DeleteViewTestCase(TestCase):
 
         job_posting_before_count = JobPosting.objects.count()
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 404)
 
         job_posting_after_count = JobPosting.objects.count()
@@ -175,7 +175,7 @@ class DeleteViewTestCase(TestCase):
 
         company_before_count = Company.objects.count()
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 404)
 
         company_after_count = Company.objects.count()
@@ -188,7 +188,7 @@ class DeleteViewTestCase(TestCase):
 
         self.url = reverse('delete', args=['jobseeker', Jobseeker.objects.first().id])
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, '/home/')
     
@@ -198,6 +198,6 @@ class DeleteViewTestCase(TestCase):
 
         self.url = reverse('delete', args=['jobseeker', Jobseeker.objects.first().id])
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, '/home/')
