@@ -3,6 +3,7 @@ import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.preprocessing import OneHotEncoder
+from django.db.models import Count
 
 from hiring.models import JobPosting, Application, Jobseeker, Favourite
 
@@ -10,7 +11,7 @@ from hiring.models import JobPosting, Application, Jobseeker, Favourite
 def recommend_jobs(jobseeker, top_n=5):
     if not isinstance(jobseeker, Jobseeker):
         return []
-
+    
     # Extract jobseeker profile data
     jobseeker_skills = jobseeker.skills or ""
     jobseeker_experience = jobseeker.experience or ""
@@ -23,6 +24,14 @@ def recommend_jobs(jobseeker, top_n=5):
     applied_jobs = Application.objects.filter(jobseeker=jobseeker).values_list("job_posting_id", flat=True)
     favourite_jobs = Favourite.objects.filter(job_seeker=jobseeker).values_list("job_posting_id", flat=True)
     excluded_job_ids = set(applied_jobs) | set(favourite_jobs)
+
+    # Recommend popular jobs for new user
+    if not applied_jobs.exists() and not favourite_jobs.exists():
+        popular_jobs = JobPosting.objects.annotate(
+            num_applications=Count("applications")
+        ).order_by("-num_applications")[:top_n]
+        return list(popular_jobs)
+        
 
     # Get latest applicants and status
     applications = Application.objects.filter(jobseeker = jobseeker)
