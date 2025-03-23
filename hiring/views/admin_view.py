@@ -8,6 +8,7 @@ from django.urls import reverse_lazy
 from hiring.models import Jobseeker, Employer, JobPosting, Application, Company, AdminActivityLog, Rating
 from hiring.helpers import redirect_if_user_not_admin, get_company_counts, get_sector_counts, log_admin_action, UserIsAdminMixin
 from hiring.forms import AdminCreationForm
+from django.views import View
 from django.views.generic import TemplateView
 from django.views.generic.list import ListView
 from django.views.generic.edit import CreateView, DeleteView
@@ -28,9 +29,7 @@ class AdminDashboard(UserIsAdminMixin, TemplateView):
 
         return context
 
-@login_required
-@redirect_if_user_not_admin
-def delete(request, model, id):
+class DeleteInstanceView(UserIsAdminMixin, View):
     model_mapping = {
         'jobseeker': Jobseeker,
         'employer': Employer,
@@ -40,22 +39,32 @@ def delete(request, model, id):
         'company': Company,
     }
 
-    if model not in model_mapping:
-        return redirect('admin_dashboard')
+    success_url_mapping = {
+        'jobseeker': reverse_lazy('search_jobseeker'),  
+        'employer': reverse_lazy('employer_list'),      
+        'job_posting': reverse_lazy('job_postings'),   
+        'admin': reverse_lazy('admin_list'),      
+        'rating': reverse_lazy('list_rating'),        
+        'company': reverse_lazy('company_list'),      
+    }
 
-    object = get_object_or_404(model_mapping[model], id=id)
+    def post(self, request, model, id):
+        if model not in self.model_mapping:
+            return redirect('admin_dashboard')
 
-    log_admin_action(request.user, 'DELETE', object)
-    
-    if model == 'employer' or model == 'jobseeker':
-        # Delete user it inherits
-        User.objects.get(id=object.user.id).delete()
-    else:
-        object.delete()
+        object = get_object_or_404(self.model_mapping[model], id=id)
 
-    messages.success(request, f'{model} successfully deleted')
+        log_admin_action(request.user, 'DELETE', object)
+        
+        if model == 'employer' or model == 'jobseeker':
+            # Delete user it inherits
+            User.objects.get(id=object.user.id).delete()
+        else:
+            object.delete()
 
-    return redirect('admin_dashboard')
+        messages.success(request, f'{model} successfully deleted')
+
+        return redirect(self.success_url_mapping.get(model, 'admin_dashboard'))
 
 @login_required
 @redirect_if_user_not_admin

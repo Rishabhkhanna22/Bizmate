@@ -64,7 +64,7 @@ urlpatterns = [
 
     path('search_jobseeker/', views.SearchJobseekerView.as_view(), name='search_jobseeker'),
     path('jobseeker/<int:pk>/', views.JobseekerDetailView.as_view(), name='jobseeker_details'),
-    path('delete/<str:model>/<int:id>', views.delete, name='delete'),
+    path('delete/<str:model>/<int:id>', views.DeleteInstanceView.as_view(), name='delete'),
     path('toggle_active/<int:user_id>/<str:choice>', views.toggle_active, name='toggle_active'),
 
     path('employers/', views.EmployerListView.as_view(), name='employer_list'),
