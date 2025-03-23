@@ -1,4 +1,6 @@
 from django.shortcuts import render
+from hiring.helpers import UserIsAuthenticatedMixin
+from django.views.generic.base import TemplateView
 
 # View for FAQ chatbot page
 def get_chatbot_response(user_input):
@@ -48,15 +50,21 @@ def get_chatbot_response(user_input):
     else:
         return "I'm sorry, I don't understand your question. Please try rephrasing or contact our support team at support@bizmate.com."
 
-def chatbot(request):
-    messages = []  # List to store the conversation
+class ChatbotView(UserIsAuthenticatedMixin, TemplateView):
+    template_name = "chatbot.html"
 
-    if request.method == 'POST':
-        user_input = request.POST.get('user_input', '')
-        messages.append({'sender': 'user', 'text': user_input})
+    def post(self, request, *args, **kwargs):
+        context = self.get_context_data(**kwargs)
+        return self.render_to_response(context)
 
-        # Get the chatbot's response
-        response = get_chatbot_response(user_input)
-        messages.append({'sender': 'bot', 'text': response})
+    def get_context_data(self, **kwargs):
+        messages = []
+        if self.request.method == 'POST':
+            user_input = self.request.POST.get('user_input', '')
+            messages.append({'sender': 'user', 'text': user_input})
 
-    return render(request, 'chatbot.html', {'messages': messages})
+            # Get the chatbot's response
+            response = get_chatbot_response(user_input)
+            messages.append({'sender': 'bot', 'text': response})
+        return {**super().get_context_data(**kwargs), "messages": messages}
+
