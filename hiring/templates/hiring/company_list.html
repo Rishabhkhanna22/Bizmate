@@ -11,6 +11,9 @@
                     <div class="card-body">
                         <h5 class="card-title">{{ company.name }}</h5>
                         <p class="card-text">{{ company.description|truncatechars:"300" }}</p>
+                        {% if request.user.is_staff %}
+                            {% include "partials/admin_action_buttons.html" with model='company' object=company %}
+                        {% endif %}
                     </div>
                 </div>
             </a>

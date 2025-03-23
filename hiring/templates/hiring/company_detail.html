@@ -20,6 +20,9 @@
                     View postings
                 </a>
             {% endif %}
+            {% if request.user.is_staff %}
+                {% include "partials/admin_action_buttons.html" with model='company' object=company %}
+            {% endif %}
         </div>
     </div>
 </div>
