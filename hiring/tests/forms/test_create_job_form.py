@@ -157,3 +157,11 @@ class CreateJobFormTestCase(TestCase):
 
     def test_desired_criteria_valid(self):
         self.assertFieldValid(field='desired_criteria', value=Education.objects.get_or_create(level=1)[0])
+    
+    def test_desired_criteria_below_minimum_criteria_invalid(self):
+        self.form_data['minimum_criteria'] = Education.objects.get_or_create(level=4)[0]
+        self.form_data['desired_criteria'] = Education.objects.get_or_create(level=2)[0]
+        form = CreateJobForm(data=self.form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('minimum_criteria', form.errors)
+        self.assertIn('desired_criteria', form.errors)
