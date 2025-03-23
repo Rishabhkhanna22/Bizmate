@@ -38,8 +38,8 @@ urlpatterns = [
 
     path('list_employer_jobs/', views.EmployerJobPostingListView.as_view(), name='list_employer_jobs'),
 
-    path('invite/<int:jobseeker_id>/', views.invite_job, name='invite_job'),
-    path('send_invite/<int:jobseeker_id>/<int:job_id>/', views.send_job_invite, name='send_job_invite'),
+    path('invite/<int:jobseeker_id>/', views.InviteJobView.as_view(), name='invite_job'),
+    path('send_invite/<int:jobseeker_id>/<int:job_id>/', views.SendJobInviteView.as_view(), name='send_job_invite'),
 
     path('employer/save/<int:jobseeker_id>/', views.SaveJobseekerView.as_view(), name='save_jobseeker'),
     path('employer/unsave/<int:jobseeker_id>/', views.UnsaveJobseekerView.as_view(), name='unsave_jobseeker'),

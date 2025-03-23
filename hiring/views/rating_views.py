@@ -88,7 +88,7 @@ class DeleteRatingView(UserIsNotEmployerMixin, DeleteView):
 
     def get_queryset(self):
         queryset = super().get_queryset()
-        if jobseeker := self.request.user.jobseeker:
-            return queryset.filter(jobseeker=jobseeker)
+        if hasattr(self.request.user, "jobseeker"):
+            return queryset.filter(jobseeker=self.request.user.jobseeker)
         else:
             return queryset

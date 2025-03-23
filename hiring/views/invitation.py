@@ -1,36 +1,44 @@
-from django.contrib.auth.decorators import login_required
-from hiring.helpers import redirect_if_user_not_employer
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import redirect, get_object_or_404
 from hiring.models import Jobseeker, Employer, JobPosting, Notification
 from django.contrib import messages
+from hiring.helpers import UserIsEmployerMixin
+from django.views.generic.list import ListView
+from django.views.generic.base import RedirectView
+from django.urls import reverse
 
-@login_required
-@redirect_if_user_not_employer
-def invite_job(request, jobseeker_id):
-    jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
-    employer = Employer.objects.get(user=request.user)
-    job_postings = JobPosting.objects.filter(created_by=request.user)
-    return render(request, 'invite_job.html', {
-        'job_postings': job_postings,
-        'jobseeker': jobseeker,
-    })
 
-@login_required
-@redirect_if_user_not_employer
-def send_job_invite(request, jobseeker_id, job_id):
-    if request.method != "POST":
-        return redirect('invite_job', jobseeker_id=jobseeker_id)
+class InviteJobView(UserIsEmployerMixin, ListView):
+    model = JobPosting
+    context_object_name = "job_postings"
+    template_name = 'invite_job.html'
+    ordering = "-updated_at"
 
-    employer = Employer.objects.get(user=request.user)
-    jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
-    job = get_object_or_404(JobPosting, id=job_id, created_by=request.user)
-    notification_message = f"{employer.company_name.name} invites you to apply for a position."
+    def get_queryset(self):
+        return self.request.user.employer.company_name.jobposting_set.filter(application_is_open=True)
 
-    Notification.objects.create(
-         recipient=jobseeker.user,
-         type=notification_message,
-         job=job
-    )
+    def get_context_data(self, **kwargs):
+        jobseeker = get_object_or_404(Jobseeker, pk=self.kwargs["jobseeker_id"])
+        return {**super().get_context_data(**kwargs), "jobseeker": jobseeker}
 
-    messages.success(request, f"Invitation for '{job.title}' sent to {jobseeker.user.username}!")
-    return redirect('search_jobseeker')
+class SendJobInviteView(UserIsEmployerMixin, RedirectView):
+        
+    def post(self, request, *args, **kwargs):
+        self.jobseeker = get_object_or_404(Jobseeker, pk=kwargs["jobseeker_id"])
+        self.company = request.user.employer.company_name
+        self.job = get_object_or_404(JobPosting, id=kwargs["job_id"], company=self.company)
+        
+        notification_message = f"{self.company.name} invites you to apply for a position."
+        Notification.objects.create(
+            recipient=self.jobseeker.user,
+            type=notification_message,
+            job=self.job
+        )
+
+        messages.success(request, f"Invitation for '{self.job.title}' sent to {self.jobseeker.user.username}!")
+        return redirect(self.get_redirect_url())
+    
+    def get_redirect_url(self, *args, **kwargs):
+        if self.request.method == "POST":
+            return reverse("search_jobseeker")
+        else:
+            return reverse('invite_job', kwargs={"jobseeker_id": self.kwargs["jobseeker_id"]})
