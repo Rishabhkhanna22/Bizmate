@@ -36,7 +36,8 @@ def delete(request, model, id):
         'employer': Employer,
         'job_posting': JobPosting,
         'admin': User,
-        'rating': Rating
+        'rating': Rating,
+        'company': Company,
     }
 
     if model not in model_mapping:
