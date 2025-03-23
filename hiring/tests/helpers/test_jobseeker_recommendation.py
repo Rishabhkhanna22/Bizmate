@@ -106,4 +106,6 @@ class RecommendJobseekersTest(TestCase):
         self.employer.saved_jobseekers.add(self.jobseeker1, self.jobseeker2)
         result = recommend_jobseekers(self.employer.user)
         result_ids = self.extract_ids(result)
-        self.assertGreaterEqual(len(result_ids), 0)
+        self.assertGreaterEqual(len(result_ids), 0)\
+        
+    

@@ -2,6 +2,8 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from hiring.models import Jobseeker, Employer, Company, JobPosting, Location, Sector, Education, Rating, Favourite
 from hiring.helpers.recommendation.employer_recommendation import recommend_employers
+from unittest.mock import patch, MagicMock
+
 
 class EmployerRecommendationTest(TestCase):
     def setUp(self):
@@ -165,3 +167,44 @@ class EmployerRecommendationTest(TestCase):
             )
         recommended_employers = recommend_employers(self.jobseeker, top_n=3)
         self.assertTrue(recommended_employers.exists())
+
+    def test_empty_employer_descriptions_triggers_early_exit(self):
+        with patch("hiring.helpers.recommendation.employer_recommendation.Employer.objects") as mock_manager:
+            mock_qs = MagicMock()
+            mock_qs.exists.return_value = True
+
+            # Simulate employers with empty/whitespace descriptions
+            mock_employer1 = MagicMock()
+            mock_employer1.company.description = "   "
+            mock_employer2 = MagicMock()
+            mock_employer2.company.description = ""
+
+            mock_qs.__iter__.return_value = [mock_employer1, mock_employer2]
+            mock_manager.filter.return_value = mock_qs
+
+            result = recommend_employers(self.jobseeker, top_n=3)
+            self.assertEqual(result, [])  # NOW it will return a real empty list
+
+    def test_returns_empty_when_all_descriptions_are_blank(self):
+
+        jobseeker = self.jobseeker  # Assuming you have a test jobseeker in setUp()
+
+        # Patch only the part where descriptions are gathered inside recommend_employers
+        with patch("hiring.helpers.recommendation.employer_recommendation.Employer.objects") as mock_manager:
+            mock_qs = MagicMock()
+            mock_qs.exists.return_value = True
+
+            # Employers with blank descriptions
+            mock_employer1 = MagicMock()
+            mock_employer1.company.description = "    "  # whitespace
+            mock_employer2 = MagicMock()
+            mock_employer2.company.description = ""     # empty string
+
+            mock_qs.__iter__.return_value = [mock_employer1, mock_employer2]
+            mock_manager.filter.return_value = mock_qs
+
+            # Act
+            result = recommend_employers(jobseeker, top_n=5)
+
+            # Assert
+            self.assertEqual(result, [])
