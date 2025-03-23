@@ -9,7 +9,7 @@ from hiring.views import PasswordResetConfirmViewWithMessage
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('admin_dashboard', views.admin_dashboard, name='admin_dashboard'),
+    path('admin_dashboard', views.AdminDashboard.as_view(), name='admin_dashboard'),
 
     path('', views.landing, name='landing'),
     path('hire/', views.hire, name='hire'),

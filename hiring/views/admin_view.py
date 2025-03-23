@@ -5,28 +5,28 @@ from django.db.models import Q, Value as V
 from django.db.models.functions import Concat
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse_lazy
-from hiring.models import Jobseeker, Employer, JobPosting, Application,Sector, Company, AdminActivityLog, Rating
+from hiring.models import Jobseeker, Employer, JobPosting, Application, Company, AdminActivityLog, Rating
 from hiring.helpers import redirect_if_user_not_admin, get_company_counts, get_sector_counts, log_admin_action, UserIsAdminMixin
 from hiring.forms import AdminCreationForm
+from django.views.generic import TemplateView
 from django.views.generic.list import ListView
 from django.views.generic.edit import CreateView, DeleteView
 
 
-@redirect_if_user_not_admin
-def admin_dashboard(request):
-    context = {
-        'jobseekers': Jobseeker.objects.all(),
-        'employers': Employer.objects.all(),
-        'job_postings': JobPosting.objects.all(),
-        'applications': Application.objects.all(),
-        'sectors': Sector.objects.all(),
-        'companies': Company.objects.all(),
-        'jobseeker_sector_counts': get_sector_counts(Jobseeker),
-        'job_posting_sector_counts': get_sector_counts(JobPosting),
-        'employer_company_counts': get_company_counts(),
-    }
+class AdminDashboard(UserIsAdminMixin, TemplateView):
+    template_name = "admin_dashboard.html"
 
-    return render(request, "admin_dashboard.html", context)
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        for model in [Jobseeker, Employer, JobPosting, Application, Company]:
+            context[f'{model.__name__}_total'] = model.objects.count()
+        
+        context['jobseeker_sector_counts'] = get_sector_counts(Jobseeker)
+        context['job_posting_sector_counts'] = get_sector_counts(JobPosting)
+        context['employer_company_counts'] = get_company_counts()
+
+        return context
 
 @login_required
 @redirect_if_user_not_admin

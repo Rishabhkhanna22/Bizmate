@@ -21,15 +21,14 @@ class AdminDashboardViewTestCase(TestCase):
 
     def test_admin_dashboard_context(self):
         response = self.client.get(self.url)
-        self.assertIn('jobseekers', response.context)
-        self.assertIn('employers', response.context)
-        self.assertIn('job_postings', response.context)
-        self.assertIn('applications', response.context)
+        self.assertIn('Jobseeker_total', response.context)
+        self.assertIn('Employer_total', response.context)
+        self.assertIn('JobPosting_total', response.context)
+        self.assertIn('Application_total', response.context)
+        self.assertIn('Company_total', response.context)
         self.assertIn('jobseeker_sector_counts', response.context)
         self.assertIn('job_posting_sector_counts', response.context)
         self.assertIn('employer_company_counts', response.context)
-        self.assertIn('sectors', response.context)
-        self.assertIn('companies', response.context)
 
     def test_redirect_if_not_admin(self):
         self.client.logout()
