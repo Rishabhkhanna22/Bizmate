@@ -28,7 +28,7 @@ def recommend_jobs(jobseeker, top_n=5):
     # Recommend popular jobs for new user
     if not applied_jobs.exists() and not favourite_jobs.exists():
         popular_jobs = JobPosting.objects.annotate(
-            num_applications=Count("applications")
+            num_applications=Count("application")
         ).order_by("-num_applications")[:top_n]
         return list(popular_jobs)
         
