@@ -4,24 +4,26 @@ from django.contrib.auth.models import User
 from django.http import HttpResponseForbidden
 from django.shortcuts import render, redirect, get_object_or_404
 from hiring.models import Message, Conversation
+from hiring.helpers import UserIsAuthenticatedMixin
+from django.views.generic.list import ListView
 
+class MessageListView(UserIsAuthenticatedMixin, ListView):
+    model = Conversation
+    template_name = "message_list.html"
+    context_object_name = "conversations"
+    ordering = "-created_at"
 
-@login_required
-def message_list(request):
-    conversations = Conversation.objects.filter(participants=request.user)
+    def get_queryset(self):
+        conversations = super().get_queryset().filter(participants=self.request.user)
+        conversation_data = []
+        for conversation in conversations:
+            if other_user := conversation.participants.exclude(id=self.request.user.id).first():
+                conversation_data.append({
+                    "conversation": conversation,
+                    "other_user": other_user
+                })
 
-    conversation_data = []
-    for conversation in conversations:
-        other_user = conversation.participants.exclude(id=request.user.id).first()
-        if other_user:
-            conversation_data.append({
-                "conversation": conversation,
-                "other_user": other_user
-            })
-
-    return render(request, 'message_list.html', {
-        'conversations': conversation_data
-        })
+        return conversation_data
 
 @login_required
 def conversation_detail(request, user_id):

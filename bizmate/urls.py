@@ -81,7 +81,7 @@ urlpatterns = [
     path('jobseeker_rating/', views.JobseekerRatingListView.as_view(), name='list_jobseeker_rating'),
     path('rating/<int:pk>/delete/', views.DeleteRatingView.as_view(), name='delete_rating'),
 
-    path('messages/', views.message_list, name='message_list'),
+    path('messages/', views.MessageListView.as_view(), name='message_list'),
     path('messages/<int:user_id>/', views.conversation_detail, name='message_detail'),
     path('messages/send/<int:user_id>/', views.send_message, name='send_message'),
     path('messages/start/', views.start_conversation, name='start_conversation'),
