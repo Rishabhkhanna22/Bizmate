@@ -8,10 +8,10 @@
             <h1 class="text-primary ms-2">bizmate.</h1>
         </div>
         <p class="lead">Your gateway to endless opportunities<br>where jobseekers find careers and employers discover top talent.</p>
-        <form class="d-flex align-items-center">
+        <form class="d-flex align-items-center" action="{% url 'job_postings' %}">
             <div class="input-group">
                 <span class="input-group-text"><i class="bi bi-search"></i></span>
-                <input type="text" class="form-control" placeholder="Job title, keywords or company">
+                <input type="text" name="query" class="form-control" placeholder="Job title, keywords or company">
                 <button class="btn btn-primary" type="submit">Find jobs</button>
             </div>
         </form>
