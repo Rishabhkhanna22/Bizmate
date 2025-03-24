@@ -6,7 +6,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from hiring.forms import JobseekerProfileForm, EmployerProfileForm
 from hiring.models import Jobseeker, Employer
 from hiring.helpers import redirect_if_user_not_jobseeker, log_admin_action
-    
+from django.contrib.auth import logout
 
 @login_required
 def profile(request):
@@ -17,7 +17,7 @@ def profile(request):
     user = request.user
     if request.user.is_staff and 'user_id' in request.GET:
         user = get_object_or_404(User, id=request.GET.get('user_id'))
-        messages.info(request, "You are an admin. Edit Responsibily")
+        messages.info(request, "You are an admin. You can edit")
     
     if Jobseeker.objects.filter(user=user).exists():
         profile = Jobseeker.objects.get(user=user)
@@ -67,3 +67,14 @@ def download_cv(request):
     if not jobseeker.cv_file or not jobseeker.cv_file.name:
         return HttpResponse("No CV uploaded", status=404)
     return FileResponse(jobseeker.cv_file.open(), as_attachment=True)
+
+@login_required
+def delete_account(request):
+    if request.method == 'POST':
+        user = request.user
+        logout(request)
+        user.delete()
+        messages.success(request, "Your account has been deleted.")
+        return redirect('landing')
+    else:
+       return redirect('profile')

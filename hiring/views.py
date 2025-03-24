@@ -15,6 +15,7 @@ from django.shortcuts import render, redirect
 from django.utils.encoding import force_str
 from django.contrib.auth.tokens import default_token_generator
 from django.contrib.auth.views import PasswordResetConfirmView, update_session_auth_hash
+from django.contrib.auth import logout
 
 from hiring.forms import (
     EmployerSignUpForm, JobseekerSignUpForm, SearchJobseekerForm, JobseekerProfileForm, MessageForm,

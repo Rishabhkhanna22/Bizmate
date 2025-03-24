@@ -60,20 +60,22 @@ class RemoveEmployerViewTestCase(TestCase):
 
     def test_non_manager_cannot_to_remove_an_employer(self):
         self.client.logout()
+        self.employer.user.is_active = True
+        self.employer.user.save()
         self.client.login(username=self.employer.user.username, password="Password123")
         url = reverse("remove_employer", kwargs={"employer_id": self.manager.id})
 
         response = self.client.post(url)
 
         self.assertEqual(response.status_code, 302)
-        # messages = list(get_messages(response.wsgi_request))
+        messages = list(get_messages(response.wsgi_request))
 
-        # error_message_found = any(
-        #     "You are not authorized to remove employers." in str(message)
-        #     for message in messages
-        # )
+        error_message_found = any(
+            "You are not authorized to remove employers." in str(message)
+            for message in messages
+        )
 
-        # self.assertTrue(error_message_found)
+        self.assertTrue(error_message_found)
 
         self.assertTrue(Employer.objects.filter(id=self.manager.id).exists())
 
