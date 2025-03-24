@@ -140,18 +140,6 @@ class RejectApplicationView(RedirectView):
 
 @login_required
 @redirect_if_user_not_employer
-def reject_application(request, application_id):
-    """Reject an application by updating its status to 'Rejected'."""
-    application = get_object_or_404(Application, id=application_id)
-
-    application.status = Application.Status.REJECTED
-    application.save()
-
-    messages.success(request, "Application has been rejected.")
-    return redirect("view_applicants")
-
-@login_required
-@redirect_if_user_not_employer
 def schedule_interview(request, application_id):
     """Schedule an interview by entering a video link or physical location along with date and time."""
     application = get_object_or_404(Application, id=application_id)
