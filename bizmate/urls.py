@@ -25,7 +25,7 @@ urlpatterns = [
     path('sign_out/', auth_views.LogoutView.as_view(next_page='landing'), name='sign_out'),
 
     path('home/', views.home, name='home'),
-    path('profile/', views.profile, name='profile'),
+    path('profile/', views.ProfileFormView.as_view(), name='profile'),
     path('profile/change_password/', auth_views.PasswordChangeView.as_view(template_name='change_password.html', success_url='/profile/'), name='change_password'),
     path('download_cv/', views.download_cv, name='download_cv'),
 

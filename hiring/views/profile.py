@@ -5,60 +5,54 @@ from django.http import FileResponse, HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from hiring.forms import JobseekerProfileForm, EmployerProfileForm
 from hiring.models import Jobseeker, Employer
-from hiring.helpers import redirect_if_user_not_jobseeker, log_admin_action
+from hiring.helpers import redirect_if_user_not_jobseeker, log_admin_action, UserIsAuthenticatedMixin
 from django.contrib.auth import logout
+from django.views.generic.edit import FormView
 
-@login_required
-def profile(request):
-    profile = None
-    form = None
-
-    # Admin can edit user profiles
-    user = request.user
-    if request.user.is_staff and 'user_id' in request.GET:
-        user = get_object_or_404(User, id=request.GET.get('user_id'))
-        messages.info(request, "You are an admin. You can edit")
+class ProfileFormView(UserIsAuthenticatedMixin, FormView):
+    template_name = "profile.html"
+    success_url = "home"
     
-    if Jobseeker.objects.filter(user=user).exists():
-        profile = Jobseeker.objects.get(user=user)
-        if request.method == 'POST':
-            form = JobseekerProfileForm(request.POST or None, request.FILES or None, instance=profile)
-            if form.is_valid():
-                profile = form.save()
-                user.first_name = request.POST.get('first_name')
-                user.last_name = request.POST.get('last_name')
-                new_username = request.POST.get('username')
-                if new_username and new_username != user.username:
-                    if not User.objects.filter(username=new_username).exists():
-                        user.username = new_username
-                    else:
-                        messages.error(request, "Username already exists")
-                user.save()
-                if 'cv_file' in request.FILES:
-                    profile.parse_cv()
-                return redirect('home')
+    def setup(self, request, *args, **kwargs):
+        self._set_user(request)
+        return super().setup(request, *args, **kwargs)
+
+    def dispatch(self, request, *args, **kwargs):
+        if hasattr(self, "admin_redirect"):
+            return redirect(self.admin_redirect)
+        
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_form_class(self):
+        if hasattr(self.user, "jobseeker"):
+            return JobseekerProfileForm
+        else:
+            return EmployerProfileForm
+    
+    def get_form_kwargs(self):
+        form_kwargs = super().get_form_kwargs()
+        if hasattr(self.user, "jobseeker"):
+            form_kwargs['instance'] = self.user.jobseeker
+        else:
+            form_kwargs['instance'] = self.user.employer
+        
+        return form_kwargs
+
+    def form_valid(self, form):
+        jobseeker = form.save()
+        return redirect('home')
+
+    def get_context_data(self, **kwargs):
+        return {**super().get_context_data(**kwargs), 'user' : self.user, 'is_staff': self.user.is_staff}
+
+    def _set_user(self, request):
+        self.user = request.user
+        if self.user.is_staff:
+            if user_id := request.GET.get('user_id'):
+                self.user = get_object_or_404(User, id=user_id)
+                messages.info(request, "You are an admin. You can edit")
             else:
-                print("Form Errors:", form.errors)
-        else:
-            form = JobseekerProfileForm(instance=profile)
-    elif Employer.objects.filter(user=user).exists():
-        profile = Employer.objects.get(user=user)
-        if request.method == 'POST':
-            form = EmployerProfileForm(request.POST, request.FILES, instance=profile)
-            if form.is_valid():
-                profile = form.save()
-                new_username = request.POST.get('username')
-                if new_username and new_username != user.username:
-                    if not User.objects.filter(username=new_username).exists():
-                        user.username = new_username
-                    else:
-                        messages.error(request, "Username already exists")
-                user.save()
-                return redirect('home')
-        else:
-            form = EmployerProfileForm(instance=profile)
-    
-    return render(request, 'profile.html', {'form': form, 'user' : user, 'is_staff': request.user.is_staff})
+                self.admin_redirect = reverse("admin_dashboard")
 
 @login_required
 @redirect_if_user_not_jobseeker
