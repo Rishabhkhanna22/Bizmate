@@ -8,6 +8,7 @@
         <div class="col-lg-9">
             {% include "partials/searchbar.html" with filters=True %}
             {% for jobseeker in jobseekers %}
+            <a href="{% url 'jobseeker_details' jobseeker.id %}" class="text-decoration-none">
             <div class="card mb-3">
                 <div class="card-body">
                     {% include "partials/jobseeker_card.html" %}
@@ -25,6 +26,7 @@
                     </div>
                 </div>
             </div>
+            </a>
             {% empty %}
                 <p>You haven't saved any jobseekers yet.</p>
             {% endfor %}
