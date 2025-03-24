@@ -3,9 +3,10 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import render, redirect, get_object_or_404
+from django.views.generic.list import ListView
+
 from hiring.models import Message, Conversation
 from hiring.helpers import UserIsAuthenticatedMixin
-from django.views.generic.list import ListView
 
 class MessageListView(UserIsAuthenticatedMixin, ListView):
     model = Conversation
@@ -39,7 +40,7 @@ def conversation_detail(request, user_id):
         'conversation': conversation, 
         'messages': messages,
         'other_user': other_user
-        })
+    })
 
 @login_required
 def send_message(request, user_id):
@@ -47,25 +48,19 @@ def send_message(request, user_id):
     recipient = get_object_or_404(User, id=user_id)
 
     conversation = Conversation.objects.filter(participants=sender).filter(participants=recipient).first()
-
     if not conversation:
         conversation = Conversation.objects.create()
         conversation.participants.set([sender, recipient])  
 
     if request.method == "POST":
-        content = request.POST.get("content")
-        if content:
-            Message.objects.create(conversation=conversation, 
-                                   sender=sender, 
-                                   receiver=recipient,
-                                   content=content, 
-                                   )
+        if content := request.POST.get("content"):
+            Message.objects.create(conversation=conversation, sender=sender, receiver=recipient, content=content)
             return redirect("message_detail", user_id=recipient.id)
 
     return render(request, "send_message.html", {
         "recipient": recipient, 
         "conversation": conversation
-        })
+    })
 
 @login_required
 def start_conversation(request):
