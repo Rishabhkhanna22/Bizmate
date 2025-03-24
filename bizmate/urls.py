@@ -31,10 +31,6 @@ urlpatterns = [
     path('profile/change_password/', auth_views.PasswordChangeView.as_view(template_name='change_password.html', success_url='/profile/'), name='change_password'),
     path('download_cv/', views.download_cv, name='download_cv'),
 
-    path('jobseeker_recommendations/', views.jobseeker_recommendations, name='jobseeker_recommendations'),
-    path("job_recommendations/", views.job_recommendations, name="job_recommendations"),
-    path("employer_recommendations/", views.employer_recommendations, name="employer_recommendations"),
-
     path('create_job/',views.JobCreateView.as_view(), name='create_job'),
     path('job_postings/', views.JobPostingListView.as_view(), name='job_postings'),
     path('jobs/<int:pk>/', views.JobPostingDetailView.as_view(), name='job_detail'),
