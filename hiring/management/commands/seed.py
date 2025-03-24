@@ -243,7 +243,7 @@ class Command(BaseCommand):
                 # Add job posting
                 minimum_criteria = random.choice(self.educations)
                 j = JobPosting(
-                    title=self.fake.job(),
+                    title=self.fake.job()[:50].strip(),
                     company=company,
                     description=self.generate_paragraphs(num_paragraphs=random.randint(1, 10)),
                     salary=random.randrange(20_000, 250_000, 1_000),
