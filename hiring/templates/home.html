@@ -1,16 +1,20 @@
 {% extends 'base.html' %}
 {% block title %}Home{% endblock %}
 {% block content %}
-    {% if user.is_authenticated %}
-        {% if user.employer %}
-            <div class="d-flex mt-3 justify-content-center w-75 mx-auto">
-                {% include "partials/jobseeker_recommendations.html" %}
-            </div>
-        {% elif user.jobseeker %}
-            <div class="d-flex mt-3 justify-content-center w-75 mx-auto">
-                {% include "partials/job_recommendations.html" %}
-                {% include "partials/employer_recommendations.html" %}
-            </div>
-        {% endif %}
-    {% endif %}
+    <div class="container">
+        <div class="row">
+            {% if user.employer %}
+                <div class="col-lg-6">
+                    {% include "partials/jobseeker_recommendations.html" %}
+                </div>
+            {% elif user.jobseeker %}
+                <div class="col-lg-6">
+                    {% include "partials/job_recommendations.html" %}
+                </div>
+                <div class="col-lg-6">
+                    {% include "partials/employer_recommendations.html" %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
 {% endblock %}
