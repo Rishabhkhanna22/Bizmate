@@ -24,17 +24,17 @@
             </h5>
             <h5 class="card-text mt-4">
                 <strong>Education:</strong> 
-                {% if jobseeker.education %} 
-                    {{ jobseeker.education }}
+                {% if jobseeker.highest_education_achieved %} 
+                    {{ jobseeker.highest_education_achieved }}
                 {% else %}
                     <span class="text-muted">Not specified</span> 
                 {% endif %}
             </h5>
             <h5 class="card-text mt-4">
-                <strong>Availabilities:</strong> <span class="badge rounded-pill bg-warning text-bg-info">{{ jobseeker.availability }}</span>
+                <strong>Availability:</strong> <span class="badge rounded-pill bg-warning text-bg-info">{{ jobseeker.availability }}</span>
             </h5>
             {% if not request.user.jobseeker %}
-                <div class="btn-group btn-group mt-3" role="group" aria-label="Jobseeker actions">
+                <div class="btn-group gap-2 mt-3" role="group" aria-label="Jobseeker actions">
                     {% if request.user.is_staff %}
                         <form method="post" action="{% url 'delete' 'jobseeker' jobseeker.id %}">
                             {% csrf_token %}
@@ -51,7 +51,7 @@
                                 <button type="submit" onclick="return confirm('Are you sure you want to activate this user?')" class="btn btn-success">Activate</button>
                             </form>
                         {% endif %}
-                        <form method="get" action="{% url 'edit_profile' %}">
+                        <form method="get" action="{% url 'profile' %}">
                             <input type="hidden" name="user_id" value="{{ jobseeker.user.id }}">
                             <button type="submit" class="btn btn-primary">Edit</button>
                         </form>
