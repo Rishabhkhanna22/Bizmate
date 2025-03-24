@@ -118,45 +118,38 @@ class ApplicationDetailView(UserIsEmployerMixin, DetailView):
             application.save()
         return application
 
-class AcceptApplicationView(RedirectView):
-    
-    @method_decorator(login_required)
-    @method_decorator(redirect_if_user_not_employer)
+class EmployerInteractApplicationView(RedirectView):
+    """Not intended to be used directly, but as a base view for accepting and rejecting applications"""
+    application_status = Application.Status.APPLIED
+    success_message = "Application has been interacted with successfully"
+
+    @method_decorator(login_required, name="dispatch")
+    @method_decorator(redirect_if_user_not_employer, name="dispatch")
     def dispatch(self, request, *args, **kwargs):
-        application = get_object_or_404(
-            Application,
-            id=kwargs["application_id"],
-            job_posting__in=self.request.user.employer.company_name.jobposting_set.all()
-        )
-        
-        application.status = Application.Status.OFFERED
-        application.save()
-        messages.success(request, "Application has been accepted.")
-        
+        self._get_application()
+        self.application.status = self.application_status
+        self.application.save()
+        messages.success(request, self.success_message)
         return super().dispatch(request, *args, **kwargs)
-    
+
     def get_redirect_url(self, *args, **kwargs):
         return reverse("view_applicants")
 
-class RejectApplicationView(RedirectView):
-    
-    @method_decorator(login_required)
-    @method_decorator(redirect_if_user_not_employer)
-    def dispatch(self, request, *args, **kwargs):
-        application = get_object_or_404(
+    def _get_application(self):
+        self.application = get_object_or_404(
             Application,
-            id=kwargs["application_id"],
+            id=self.kwargs["application_id"],
             job_posting__in=self.request.user.employer.company_name.jobposting_set.all()
         )
-        
-        application.status = Application.Status.REJECTED
-        application.save()
-        messages.success(request, "Application has been rejected.")
-        
-        return super().dispatch(request, *args, **kwargs)
-    
-    def get_redirect_url(self, *args, **kwargs):
-        return reverse("view_applicants")
+
+
+class AcceptApplicationView(EmployerInteractApplicationView):
+    application_status = Application.Status.OFFERED
+    success_message = "Application has been accepted."
+
+class RejectApplicationView(EmployerInteractApplicationView):
+    application_status = Application.Status.REJECTED
+    success_message = "Application has been rejected."
 
 @login_required
 @redirect_if_user_not_employer
