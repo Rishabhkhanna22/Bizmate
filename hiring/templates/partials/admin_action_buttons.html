@@ -20,4 +20,10 @@
             </button>
         </form>
     {% endif %}
+    {% if object.user.id %}
+        <form method="get" action="{% url 'profile' %}">
+            <input type="hidden" name="user_id" value="{{ object.user.id }}">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-pencil-square"></i> Edit</button>
+        </form>
+    {% endif %}
 </div>

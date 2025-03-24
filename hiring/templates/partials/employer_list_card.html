@@ -10,10 +10,6 @@
             <div class="btn-group gap-2" role="group" aria-label="Employer actions">
                 {% if request.user.is_staff %}
                     {% include "partials/admin_action_buttons.html" with model='employer' object=employer %}
-                    <form method="get" action="{% url 'profile' %}">
-                        <input type="hidden" name="user_id" value="{{ employer.user.id }}">
-                        <button type="submit" class="btn btn-info">Edit</button>
-                    </form>
                 {% elif is_manager and employer.user != request.user %}
                     <form method="post" action="{% url 'remove_employer' employer.id %}">
                         {% csrf_token %}
