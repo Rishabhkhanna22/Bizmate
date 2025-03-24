@@ -9,7 +9,6 @@ from hiring.views import (
     schedule_interview,
     interview_confirmation,
     resume_feedback,
-    leaderboard_view,
     jobseeker_stats_dashboard
 )
 
@@ -102,7 +101,7 @@ urlpatterns = [
     path('schedule_interview/<int:jobseeker_id>/<int:slot_id>/', schedule_interview, name='schedule_interview'),
     path('interview_confirmation/<int:interview_id>/', interview_confirmation, name='interview_confirmation'),
     path('resume-feedback/', resume_feedback, name='resume_feedback'),
-    path('leaderboard/', leaderboard_view, name='leaderboard'),
+    path('profile_status/', views.jobseeker_profile_status, name='profile_status'),
     path('statistics/', jobseeker_stats_dashboard, name='statistics'),
 
 ]

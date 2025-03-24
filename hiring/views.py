@@ -27,7 +27,7 @@ from hiring.forms import (
 from hiring.models import (
     Jobseeker, Employer,
     JobPosting, Application, Favourite,
-    Notification, Interview, InterviewSlot, Leaderboard
+    Notification, Interview, InterviewSlot,
     Jobseeker, Employer, JobPosting, Application, Favourite,
     Sector, Availabilities, Location, Education,
     Notification, Company, Rating, Message, Conversation
@@ -768,9 +768,21 @@ def resume_feedback(request):
 
     return render(request, 'resume_feedback.html', {"feedback_parts": feedback_parts})
 
-def leaderboard_view(request):
-    leaderboard = Leaderboard.objects.all().order_by('-points')
-    return render(request, 'leaderboard.html', {'leaderboard': leaderboard})
+def jobseeker_profile_status(request):
+    try:
+        jobseeker = Jobseeker.objects.get(user=request.user)
+    except Jobseeker.DoesNotExist:
+        return render(request, 'profile_status.html', {'error': 'Jobseeker profile not found.'})
+
+    profile_percentage = jobseeker.get_profile_completion_percentage()
+    applied_jobs_count = jobseeker.application_set.count()  # Count of job applications
+    total_points = jobseeker.total_points
+
+    return render(request, 'profile_status.html', {
+        'profile_percentage': profile_percentage,
+        'applied_jobs_count': applied_jobs_count,
+        'total_points': total_points,
+    })
 
 def jobseeker_stats_dashboard(request):
     jobseeker = Jobseeker.objects.get(user=request.user)

@@ -12,5 +12,5 @@ from hiring.views.company_views import *
 from hiring.views.message_views import *
 from hiring.views.interview_views import *
 from hiring.views.feedback_views import *
-from hiring.views.leaderboard_views import *
+from hiring.views.profile_status_view import *
 from hiring.views.stats_views import *

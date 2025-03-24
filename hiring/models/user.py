@@ -34,6 +34,7 @@ class Jobseeker(BaseUser):
     cv_file = models.FileField(upload_to='cv_files/', null=True, blank=True, verbose_name="CV File", validators=[FileExtensionValidator(allowed_extensions=["pdf"])])
     parsed_cv_data = models.TextField(blank=True, null=True)
     profile_completed = models.BooleanField(default=False)
+    total_points = models.IntegerField(default=0)  # Track total points
 
     class Meta:
         verbose_name = 'Jobseeker'
@@ -102,6 +103,11 @@ class Jobseeker(BaseUser):
     def is_profile_complete(self):
         required_fields = [self.sector, self.availabilities, self.location, self.education, self.experience, self.skills, self.cv_file]
         return all(required_fields)
+
+    def get_profile_completion_percentage(self):
+        required_fields = [self.sector, self.availabilities, self.location, self.education, self.experience, self.skills, self.cv_file]
+        completed_fields = sum(1 for field in required_fields if field)
+        return (completed_fields / len(required_fields)) * 100
 
     def complete_profile(self):
         if not self.profile_completed and self.is_profile_complete():
