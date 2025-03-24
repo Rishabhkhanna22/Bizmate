@@ -4,29 +4,33 @@
 
 {% block content %}
 <div class="container mt-4">
-    <h2>Your Conversations</h2>
-    {% for data in conversations %}
-        <ul class="list-group">
-            <li class="list-group-item d-flex justify-content-between align-items-center">
-                <a href="{% url 'message_detail' user_id=data.other_user.id %}">
-                    Chat with {{ data.other_user.username }}
-                </a>
-                <span class="badge bg-primary rounded-pill">
-                    {{ data.conversation.message_set.count }}
-                </span>
-            </li>
-        </ul>
-    {% empty %}
-        <p class="mt-3">You have no active conversations. Start one now!</p>
-    {% endfor %}
-</div>
-
-<form method="GET" action="{% url 'start_conversation' %}" class="mt-4">
-    <div class="input-group">
-        <input type="text" name="query" class="form-control" placeholder="Search for a user to message...">
-        <button class="btn btn-primary" type="submit">Start Conversation</button>
+    <div class="row">
+        <h2>Your Conversations</h2>
+        <div>
+        {% for data in conversations %}
+            <ul class="list-group">
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <a href="{% url 'message_detail' user_id=data.other_user.id %}">
+                        Chat with {{ data.other_user.username }}
+                    </a>
+                    <span class="badge bg-primary rounded-pill">
+                        {{ data.conversation.message_set.count }}
+                    </span>
+                </li>
+            </ul>
+        {% empty %}
+            <p class="mt-3">You have no active conversations. Start one now!</p>
+        {% endfor %}
+        </div>
+        
     </div>
-</form>
+    <div class="row">
+        <form method="GET" action="{% url 'start_conversation' %}" class="mt-4">
+            <div class="input-group">
+                <input type="text" name="query" class="form-control" placeholder="Search for a user to message...">
+                <button class="btn btn-primary" type="submit">Start Conversation</button>
+            </div>
+        </form>
+    </div>
 </div>
 {% endblock %}
-
