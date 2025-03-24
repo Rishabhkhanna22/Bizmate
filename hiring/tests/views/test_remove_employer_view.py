@@ -85,13 +85,8 @@ class RemoveEmployerViewTestCase(TestCase):
         
         response = self.client.post(url)
 
-        self.assertEqual(response.status_code, 302)
-        messages = list(get_messages(response.wsgi_request))
+        # Employer from another company won't be found
+        self.assertEqual(response.status_code, 404)
 
-        error_message_found = any(
-            "You can only remove employers from your own company." in str(message)
-            for message in messages
-        )
-
-        self.assertTrue(error_message_found)
+        # Employer exists
         self.assertTrue(Employer.objects.filter(id=self.employer.id).exists())
