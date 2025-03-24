@@ -1,16 +1,14 @@
 {% extends 'base.html' %}
 {% block title %}Search Jobseekers{% endblock %}
 {% block content %}
-<section class="d-flex vh-100 w-50 mx-auto mb-3">
-    <div class="w-100">
+<div class="container">
+    <div class="row justify-content-center">
         <h5 class="m-3">Find Jobseekers</h5>
-        <hr class="m-3">
-        <div class="w-75 mx-auto">
+        <hr class="mx-3">
+        <div class="col-lg-9">
             {% include "partials/searchbar.html" with filters=True %}
-        </div>
-        <ul class="d-flex flex-column justify-content-center align-items-center list-unstyled">
             {% for jobseeker in jobseekers %}
-            <div class="card mb-3 w-75">
+            <div class="card mb-3">
                 <a class="text-decoration-none text-black" href="{% url 'jobseeker_details' jobseeker.id %}"></a>
                 <div class="card-body">
                     {% include "partials/jobseeker_card.html" %}
@@ -41,8 +39,8 @@
             {% empty %}
                 <p>No jobseekers found.</p>
             {% endfor %}
-        </ul>
+        </div>
         {% include "partials/paginator.html" %}
     </div>
-</section>
+</div>
 {% endblock %}
