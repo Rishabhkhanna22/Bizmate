@@ -1,9 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.models import User
 from django.db.models import Q, F
 from django.shortcuts import render, redirect, get_object_or_404
-from django.views.generic.base import View
 from django.views.generic.list import ListView
 from django.utils.timezone import now
 
