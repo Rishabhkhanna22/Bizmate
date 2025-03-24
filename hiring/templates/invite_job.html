@@ -10,7 +10,7 @@
             <div class="card mb-3">
                 <div class="card-body">
                     <h5 class="card-title">{{ job.title }}</h5>
-                    <div class="d-flex text-muted">
+                    <div class="d-flex text-muted gap-1">
                         <p class="card-text badge border border-secondary text-secondary">
                             <i class="bi bi-geo-alt-fill"></i>
                             {{ job.location }}
@@ -21,7 +21,7 @@
                         </p>
                         <p class="card-text">
                             <i class="bi bi-calendar"></i>
-                            {{ job.type }}
+                            {{ job.availabilities.all|join:", " }}
                         </p>
                     </div>
                     <p class="card-text">{{ job.description }}</p>
