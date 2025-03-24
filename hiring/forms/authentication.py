@@ -71,6 +71,7 @@ class CompanySignUpForm(UserSignUpForm, forms.ModelForm):
 class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
     str_company = forms.CharField(max_length=100, label="Company Name")
     access_token = forms.CharField(max_length=100, required=False, label="Company Access Token")
+    fullname = forms.CharField(max_length=100, label="Full Name")
 
     class Meta:
         model = Employer
