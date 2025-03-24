@@ -28,8 +28,7 @@ class ViewApplicationTestCase(TestCase):
         self.url = reverse("view_application", args=[self.application.id])
 
     def test_view_application_url(self):
-        expected_url = reverse("view_application", args=[self.application.id])
-        self.assertEqual(self.url, expected_url)
+        self.assertEqual(self.url, f"/application/{self.application.id}/")
 
     def test_view_application_as_employer(self):
         self.client.login(username="@johndoe", password="Password123")
@@ -45,9 +44,14 @@ class ViewApplicationTestCase(TestCase):
         self.assertEqual(response.context["application"], self.application)
 
     def test_view_application_not_logged_in(self):
-        self.client.logout()
         response = self.client.get(self.url, follow=True)
         expected_redirect_url = f"{reverse('sign_in')}?next={self.url}"
+        self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
+
+    def test_view_application_as_jobseeker(self):
+        self.client.login(username="@bobsmith", password="Password123")
+        response = self.client.get(self.url, follow=True)
+        expected_redirect_url = reverse("home")
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_view_application_already_under_review(self):
@@ -66,4 +70,9 @@ class ViewApplicationTestCase(TestCase):
         self.client.login(username="@johndoe", password="Password123")
         invalid_url = reverse("view_application", args=[99999])
         response = self.client.get(invalid_url)
+        self.assertEqual(response.status_code, 404)
+
+    def test_view_application_not_belonging_to_employer(self):
+        self.client.login(username="@zuck", password="Password123")
+        response = self.client.get(self.url)
         self.assertEqual(response.status_code, 404)

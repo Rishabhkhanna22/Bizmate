@@ -3,11 +3,12 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Q, F
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic.list import ListView
+from django.views.generic.detail import DetailView
 from django.utils.timezone import now
 
 from hiring.forms import JobseekerProfileForm, FilterApplicationsForm
 from hiring.models import Jobseeker, Employer, JobPosting, Application
-from hiring.helpers import redirect_if_user_not_employer, redirect_if_user_not_jobseeker, UserIsJobseekerMixin
+from hiring.helpers import redirect_if_user_not_employer, redirect_if_user_not_jobseeker, UserIsJobseekerMixin, UserIsEmployerMixin
 
 
 @login_required
@@ -98,18 +99,22 @@ def view_applicants(request):
         "order": order,
     })
 
-@login_required
-@redirect_if_user_not_employer
-def view_application(request, application_id):
-    """View a job application, update status to 'Under Review', and provide options to reject or schedule an interview."""
+class ApplicationDetailView(UserIsEmployerMixin, DetailView):
+    model = Application
+    context_object_name = "application"
+    template_name = "view_application.html"
 
-    application = get_object_or_404(Application, id=application_id)
+    def get_queryset(self):
+        return super().get_queryset().filter(
+            job_posting__in=self.request.user.employer.company_name.jobposting_set.all()
+            )
 
-    if application.status == Application.Status.APPLIED:
-        application.status = Application.Status.UNDER_REVIEW
-        application.save()
-
-    return render(request, "view_application.html", {"application": application})
+    def get_object(self):
+        application = super().get_object()
+        if application.status == Application.Status.APPLIED:
+            application.status = Application.Status.UNDER_REVIEW
+            application.save()
+        return application
 
 @login_required
 @redirect_if_user_not_employer
