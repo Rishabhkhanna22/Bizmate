@@ -6,7 +6,7 @@
         <h5 class="m-3">Select a job to invite this jobseeker to:</h5>
         <hr class="m-3">
         <ul class="d-flex flex-column justify-content-center align-items-center list-unstyled">
-            {% for jobseeker in jobseekers %}
+            {% for job in job_postings %}
             <div class="card mb-3 w-75">
                 <div class="card-body">
                     <h5 class="card-title">{{ job.title }}</h5>
@@ -17,7 +17,7 @@
                         </p>
                         <p class="card-text badge border border-secondary text-secondary">
                             <i class="bi bi-currency-pound"></i>
-                            {{ jobseeker.salary }}
+                            {{ job.salary }}
                         </p>
                         <p class="card-text">
                             <i class="bi bi-calendar"></i>

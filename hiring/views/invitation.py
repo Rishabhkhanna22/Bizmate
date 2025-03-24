@@ -12,7 +12,12 @@ class InviteJobView(UserIsEmployerMixin, ListView):
     context_object_name = "job_postings"
     template_name = 'invite_job.html'
     ordering = "-updated_at"
-
+    
+    def post(self, request, *args, **kwargs):
+        self.object_list = self.get_queryset()
+        context = self.get_context_data()
+        return self.render_to_response(context)
+    
     def get_queryset(self):
         return self.request.user.employer.company_name.jobposting_set.filter(application_is_open=True)
 
