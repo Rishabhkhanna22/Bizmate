@@ -71,4 +71,4 @@ def delete_account(request):
         messages.success(request, "Your account has been deleted.")
         return redirect('landing')
     else:
-        return redirect('profile')
+       return redirect('profile')

@@ -71,6 +71,7 @@ class CompanySignUpForm(UserSignUpForm, forms.ModelForm):
 class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
     str_company = forms.CharField(max_length=100, label="Company Name")
     access_token = forms.CharField(max_length=100, required=False, label="Company Access Token")
+    fullname = forms.CharField(max_length=100, label="Full Name")
 
     class Meta:
         model = Employer
@@ -98,13 +99,9 @@ class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
         user = super().save()
         fullname = self.cleaned_data['fullname'].strip()
         user.first_name, user.last_name = fullname.split(' ', 1)
-        user.email = self.cleaned_data['email']
         company_name = self.cleaned_data['str_company'].strip()
         company = Company.objects.get(name=company_name)
-        employer = Employer(user=user, company_name=company, about='/', is_manager=False)
-        if commit:
-            user.save()
-            employer.save()
+        employer = Employer.objects.create(user=user, company_name=company, about='/', is_manager=False)
         return employer
 
 # Jobseeker sign-up form
@@ -125,10 +122,5 @@ class JobseekerSignUpForm(UserSignUpForm, forms.ModelForm):
         fullname = self.cleaned_data['fullname'].strip()
         user.first_name, user.last_name = self._split_fullname(fullname)
         user.save()
-        jobseeker = Jobseeker(user=user)
-        user.email = self.cleaned_data['email']
-        if commit:
-            user.save()  
-            jobseeker = Jobseeker(user=user)
-            jobseeker.save()
+        jobseeker = Jobseeker.objects.create(user=user)
         return jobseeker

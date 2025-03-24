@@ -12,7 +12,13 @@
                 <div class="card mb-3">
                     <div class="card-body">
                         <h3>Rating for {{ object.company.name }}</h3>
-                        <p>{{ object.value }} Stars</p>
+                        <p>By {{ object.jobseeker.user.get_full_name }}</p>
+                        <p class="card-text" title="{{ object.value }} Star{{ object.value|pluralize }}">
+                            {% for i in 12345|make_list %}
+                                <i class="text-warning bi bi-star{% if forloop.counter <= object.value %}-fill{% endif %}"></i>
+                            {% endfor %}
+                            &ensp;{{ object.value }} Star{{ object.value|pluralize }}
+                        </p>
                         <p>Last Updated At: {{ object.updated_at }}</p>
                         <p>Created At: {{ object.created_at }}</p>
                         {% if user.jobseeker and user.jobseeker == object.jobseeker %}

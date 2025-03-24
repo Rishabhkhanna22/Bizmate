@@ -11,7 +11,7 @@
             {% csrf_token %}
             {% if user.is_authenticated %}
                 {% if user.jobseeker %}
-                    <div class="d-flex justify-content-between gap-3">
+                    <!-- <div class="d-flex justify-content-between gap-3">
                         <div class="form-group text-start mb-3 w-50">
                             <label for="{{ form.first_name.id_for_label }}" class="d-block text-start mb-1">First Name</label>
                             {{ form.first_name|add_class:"form-control" }}
@@ -42,7 +42,8 @@
                     <div class="form-group text-start mb-3">
                         <label for="{{ form.skills.id_for_label }}" class="d-block text-start mb-1">Skills</label>
                         {{ form.skills|add_class:"form-control" }}
-                    </div>
+                    </div> -->
+                    {% include "partials/form_fields.html" %}
                 {% elif user.employer %}
                     <div class="d-flex justify-content-between gap-3">
                         <div class="form-group text-start mb-3 w-50">
