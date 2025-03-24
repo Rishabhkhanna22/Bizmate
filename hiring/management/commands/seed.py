@@ -436,8 +436,10 @@ class Command(BaseCommand):
         """Create a user."""
         if data is None:
             data = self.generate_user_data()
+
+            email = data["email"]
         try:
-            return User.objects.create(**{**data, "password": self.DEFAULT_PASSWORD_HASH, "is_active": True})
+            return User.objects.create(**{**data, "username": email, "password": self.DEFAULT_PASSWORD_HASH, "is_active": True})
         except:
             pass
 
