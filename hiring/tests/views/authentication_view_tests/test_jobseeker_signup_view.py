@@ -13,8 +13,9 @@ class JobseekerSignUpViewTestCase(TestCase):
     def setUp(self):
         self.url = reverse('register_jobseeker')
         self.form_data = {
-            'username': 'jobseeker',
-            'password': 'password',
+            'email': 'jobseeker@example.com',
+            'password': 'P@ssw0rd123',
+            'password_confirmation': 'P@ssw0rd123',
             'fullname': 'John Doe'
         }
 
@@ -28,18 +29,18 @@ class JobseekerSignUpViewTestCase(TestCase):
 
     def test_jobseeker_signup_view_post_valid(self):
         response = self.client.post(self.url, data=self.form_data, follow=True)
-        self.assertTrue(User.objects.filter(username='jobseeker').exists())
-        self.assertTrue(Jobseeker.objects.filter(user__username='jobseeker').exists())
-
-        expected_redirect_url = reverse('home')
-        self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
+        self.assertTrue(User.objects.filter(username='jobseeker@example.com').exists())
+        self.assertTrue(Jobseeker.objects.filter(user__username='jobseeker@example.com').exists())
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'email_sent.html')
+        self.assertIn('verification_link', response.context)
+        self.assertIn('email', response.context)
 
     def test_jobseeker_signup_view_post_invalid(self):
-        self.form_data['username'] = ''
-        response = self.client.post(reverse('register_jobseeker'), data=self.form_data)
+        self.form_data['email'] = 'invalid-email'
+        response = self.client.post(self.url, data=self.form_data)
         self.assertEqual(response.status_code, 200)
-        self.assertFalse(User.objects.filter(username='').exists())
-        self.assertFalse(Jobseeker.objects.filter(user__first_name='John').exists())
+        self.assertFalse(User.objects.filter(username='invalid-email').exists())
 
     def test_redirect_when_logged_in(self):
         self.client.login(username='@johndoe', password='Password123')
