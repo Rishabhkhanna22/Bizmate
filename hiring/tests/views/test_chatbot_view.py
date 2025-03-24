@@ -60,9 +60,9 @@ class ChatbotTests(TestCase):
         self._assert_chatbot_reply_contains_text(response, "To log in, click on 'Sign In' in the top-right corner of the page.")
 
     def _assert_chatbot_reply_contains_text(self, response, string):
-        self.assertIn('messages', response.context)
-        self.assertIsNotNone(response.context['messages'][1])
-        chatbot_response = response.context['messages'][1]
+        self.assertIn('chatbot_messages', response.context)
+        self.assertIsNotNone(response.context['chatbot_messages'][1])
+        chatbot_response = response.context['chatbot_messages'][1]
 
         self.assertIn('text', chatbot_response)
         self.assertIn(string, chatbot_response['text'])

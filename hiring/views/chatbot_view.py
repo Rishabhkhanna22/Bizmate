@@ -20,4 +20,4 @@ class ChatbotView(UserIsJobseekerMixin, TemplateView):
             # Get the chatbot's response
             response = get_chatbot_response(user_input)
             messages.append({'sender': 'bot', 'text': response})
-        return {**super().get_context_data(**kwargs), "messages": messages}
+        return {**super().get_context_data(**kwargs), "chatbot_messages": messages}

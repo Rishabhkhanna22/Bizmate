@@ -19,7 +19,7 @@
                         </div>
 
                         <!-- Dynamic Messages -->
-                        {% for message in messages %}
+                        {% for message in chatbot_messages %}
                             <div class="message {% if message.sender == 'bot' %}bot-message{% else %}user-message text-end{% endif %} mb-2">
                                 <div class="alert {% if message.sender == 'bot' %}alert-info{% else %}alert-success{% endif %}" role="alert">
                                     {{ message.text }}
