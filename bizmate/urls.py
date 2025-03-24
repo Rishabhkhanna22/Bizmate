@@ -10,6 +10,11 @@ from hiring.views import PasswordResetConfirmViewWithMessage
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('admin_dashboard/', views.AdminDashboard.as_view(), name='admin_dashboard'),
+    path('activity_log/', views.ActivityLogView.as_view(), name='activity_log'),
+    path('admins/', views.AdminListView.as_view(), name='admin_list'),
+    path('admins/create_admin/', views.AdminCreateView.as_view(), name='create_admin'),
+    path('delete/<str:model>/<int:id>', views.DeleteInstanceView.as_view(), name='delete'),
+    path('toggle_active/<int:user_id>/<str:choice>', views.ToggleActiveView.as_view(), name='toggle_active'),
 
     path('', views.landing, name='landing'),
     path('hire/', views.hire, name='hire'),
@@ -64,8 +69,6 @@ urlpatterns = [
 
     path('search_jobseeker/', views.SearchJobseekerView.as_view(), name='search_jobseeker'),
     path('jobseeker/<int:pk>/', views.JobseekerDetailView.as_view(), name='jobseeker_details'),
-    path('delete/<str:model>/<int:id>', views.DeleteInstanceView.as_view(), name='delete'),
-    path('toggle_active/<int:user_id>/<str:choice>', views.toggle_active, name='toggle_active'),
 
     path('employers/', views.EmployerListView.as_view(), name='employer_list'),
     path('remove_employer/<int:employer_id>/', views.remove_employer, name='remove_employer'),
@@ -85,10 +88,6 @@ urlpatterns = [
     path('messages/<int:user_id>/', views.conversation_detail, name='message_detail'),
     path('messages/send/<int:user_id>/', views.send_message, name='send_message'),
     path('messages/start/', views.start_conversation, name='start_conversation'),
-
-    path('activity_log/', views.ActivityLogView.as_view(), name='activity_log'),
-    path('admins/', views.AdminListView.as_view(), name='admin_list'),
-    path('admins/create_admin/', views.AdminCreateView.as_view(), name='create_admin'),
 
     path('chatbot/', views.ChatbotView.as_view(), name='chatbot'),
 

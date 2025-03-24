@@ -11,7 +11,7 @@ from hiring.forms import AdminCreationForm
 from django.views import View
 from django.views.generic import TemplateView
 from django.views.generic.list import ListView
-from django.views.generic.edit import CreateView, DeleteView
+from django.views.generic.edit import CreateView
 
 
 class AdminDashboard(UserIsAdminMixin, TemplateView):
@@ -66,22 +66,26 @@ class DeleteInstanceView(UserIsAdminMixin, View):
 
         return redirect(self.success_url_mapping.get(model, 'admin_dashboard'))
 
-@login_required
-@redirect_if_user_not_admin
-def toggle_active(request, user_id, choice):
-    user = get_object_or_404(User, id=user_id)
-    if choice == 'activate':
-        user.is_active = True
-        message = "User made active"
-    else:
-        user.is_active = False
-        message = "User made inactive"
-    user.save()
+class ToggleActiveView(UserIsAdminMixin, View):
 
-    log_admin_action(request.user, choice.upper(), getattr(user, 'jobseeker', None) or getattr(user, 'employer', None))
+    def post(self, request, user_id, choice):
+        user = get_object_or_404(User, id=user_id)
+        if choice == 'activate':
+            user.is_active = True
+            message = "User made active"
+        else:
+            user.is_active = False
+            message = "User made inactive"
+        user.save()
 
-    messages.success(request, message)
-    return redirect('admin_dashboard')
+        log_admin_action(request.user, choice.upper(), getattr(user, 'jobseeker', None) or getattr(user, 'employer', None))
+
+        messages.success(request, message)
+
+        if getattr(user, 'jobseeker', None) != None:
+            return redirect('search_jobseeker')
+        else:
+            return redirect('employer_list')
 
 class ActivityLogView(UserIsAdminMixin, ListView):
     model = AdminActivityLog

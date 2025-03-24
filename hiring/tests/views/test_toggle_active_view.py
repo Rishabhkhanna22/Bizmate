@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.contrib.auth.models import User
 from django.contrib.messages import get_messages
 
-from hiring.models import Employer, Jobseeker, JobPosting
+from hiring.models import Employer, Jobseeker
 
 class ToggleActiveViewTestCase(TestCase):
     """Activate/Deactivate instance of user view"""
@@ -23,9 +23,9 @@ class ToggleActiveViewTestCase(TestCase):
         jobseekers_before_count = Jobseeker.objects.filter(user__is_active=True).count()
         users_before_count = User.objects.filter(is_active=True).count()
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, '/admin_dashboard/')
+        self.assertRedirects(response, '/search_jobseeker/')
 
         jobseekers_after_count = Jobseeker.objects.filter(user__is_active=True).count()
         users_after_count = User.objects.filter(is_active=True).count()
@@ -43,9 +43,9 @@ class ToggleActiveViewTestCase(TestCase):
         employers_before_count = Employer.objects.filter(user__is_active=True).count()
         users_before_count = User.objects.filter(is_active=True).count()
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, '/admin_dashboard/')
+        self.assertRedirects(response, '/employers/')
 
         employers_after_count = Employer.objects.filter(user__is_active=True).count()
         users_after_count = User.objects.filter(is_active=True).count()
@@ -63,9 +63,9 @@ class ToggleActiveViewTestCase(TestCase):
         jobseekers_before_count = Jobseeker.objects.filter(user__is_active=True).count()
         users_before_count = User.objects.filter(is_active=True).count()
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, '/admin_dashboard/')
+        self.assertRedirects(response, '/search_jobseeker/')
 
         jobseekers_after_count = Jobseeker.objects.filter(user__is_active=True).count()
         users_after_count = User.objects.filter(is_active=True).count()
@@ -83,9 +83,9 @@ class ToggleActiveViewTestCase(TestCase):
         employers_before_count = Employer.objects.filter(user__is_active=True).count()
         users_before_count = User.objects.filter(is_active=True).count()
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, '/admin_dashboard/')
+        self.assertRedirects(response, '/employers/')
 
         employers_after_count = Employer.objects.filter(user__is_active=True).count()
         users_after_count = User.objects.filter(is_active=True).count()
@@ -102,7 +102,7 @@ class ToggleActiveViewTestCase(TestCase):
 
         users_before_count = User.objects.count()
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 404)
 
         users_after_count = User.objects.count()
@@ -114,7 +114,7 @@ class ToggleActiveViewTestCase(TestCase):
 
         users_before_count = User.objects.count()
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 404)
 
         users_after_count = User.objects.count()
@@ -127,7 +127,7 @@ class ToggleActiveViewTestCase(TestCase):
 
         self.url = reverse('toggle_active', args=[Employer.objects.first().user.id, 'deactivate'])
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, '/home/')
     
@@ -137,6 +137,6 @@ class ToggleActiveViewTestCase(TestCase):
 
         self.url = reverse('toggle_active', args=[Employer.objects.first().user.id, 'deactivate'])
 
-        response = self.client.get(self.url)
+        response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, '/home/')
