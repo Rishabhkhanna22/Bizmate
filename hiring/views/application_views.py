@@ -118,6 +118,26 @@ class ApplicationDetailView(UserIsEmployerMixin, DetailView):
             application.save()
         return application
 
+class AcceptApplicationView(RedirectView):
+    
+    @method_decorator(login_required)
+    @method_decorator(redirect_if_user_not_employer)
+    def dispatch(self, request, *args, **kwargs):
+        application = get_object_or_404(
+            Application,
+            id=kwargs["application_id"],
+            job_posting__in=self.request.user.employer.company_name.jobposting_set.all()
+        )
+        
+        application.status = Application.Status.OFFERED
+        application.save()
+        messages.success(request, "Application has been accepted.")
+        
+        return super().dispatch(request, *args, **kwargs)
+    
+    def get_redirect_url(self, *args, **kwargs):
+        return reverse("view_applicants")
+
 class RejectApplicationView(RedirectView):
     
     @method_decorator(login_required)
@@ -167,17 +187,7 @@ def schedule_interview(request, application_id):
 
     return render(request, "schedule_interview.html", {"application": application})
 
-@login_required
-@redirect_if_user_not_employer
-def accept_application(request, application_id):
-    """Accept an application by updating its status to 'Accepted'."""
-    application = get_object_or_404(Application, id=application_id)
 
-    application.status = Application.Status.OFFERED
-    application.save()
-
-    messages.success(request, "Application has been accepted.")
-    return redirect("view_applicants")
 
 class ApplicationsView(UserIsJobseekerMixin, ListView):
     model = Application
