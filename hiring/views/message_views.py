@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.http import HttpResponseForbidden
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import render, redirect, get_object_or_404
 from hiring.models import Message, Conversation
 from hiring.helpers import UserIsAuthenticatedMixin
@@ -30,9 +30,9 @@ def conversation_detail(request, user_id):
     other_user = get_object_or_404(User, id=user_id)
     conversation = Conversation.objects.filter(participants=request.user).filter(participants=other_user).first()
     
-    if not conversation:
-        return HttpResponseForbidden("You do not have permission to access this conversation.")
-    
+    if not conversation or request.user not in conversation.participants.all():
+        raise PermissionDenied("You do not have permission to access this conversation.")
+   
     messages = Message.objects.filter(conversation=conversation).order_by('timestamp')
 
     return render(request, 'conversation_detail.html', {
