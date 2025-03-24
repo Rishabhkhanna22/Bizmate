@@ -4,8 +4,10 @@ from django.db.models import Q, F
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic.list import ListView
 from django.views.generic.detail import DetailView
+from django.views.generic.base import RedirectView
 from django.utils.timezone import now
-
+from django.urls import reverse
+from django.utils.decorators import method_decorator
 from hiring.forms import JobseekerProfileForm, FilterApplicationsForm
 from hiring.models import Jobseeker, Employer, JobPosting, Application
 from hiring.helpers import redirect_if_user_not_employer, redirect_if_user_not_jobseeker, UserIsJobseekerMixin, UserIsEmployerMixin
@@ -115,6 +117,26 @@ class ApplicationDetailView(UserIsEmployerMixin, DetailView):
             application.status = Application.Status.UNDER_REVIEW
             application.save()
         return application
+
+class RejectApplicationView(RedirectView):
+    
+    @method_decorator(login_required)
+    @method_decorator(redirect_if_user_not_employer)
+    def dispatch(self, request, *args, **kwargs):
+        application = get_object_or_404(
+            Application,
+            id=kwargs["application_id"],
+            job_posting__in=self.request.user.employer.company_name.jobposting_set.all()
+        )
+        
+        application.status = Application.Status.REJECTED
+        application.save()
+        messages.success(request, "Application has been rejected.")
+        
+        return super().dispatch(request, *args, **kwargs)
+    
+    def get_redirect_url(self, *args, **kwargs):
+        return reverse("view_applicants")
 
 @login_required
 @redirect_if_user_not_employer

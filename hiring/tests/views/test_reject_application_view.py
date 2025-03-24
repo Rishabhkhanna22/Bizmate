@@ -28,8 +28,7 @@ class RejectApplicationTestCase(TestCase):
         self.url = reverse("reject_application", args=[self.application.id])
 
     def test_reject_application_url(self):
-        expected_url = reverse("reject_application", args=[self.application.id])
-        self.assertEqual(self.url, expected_url)
+        self.assertEqual(self.url, f'/application/{self.application.id}/reject/')
 
     def test_reject_application_as_employer(self):
         self.client.login(username="@johndoe", password="Password123")
@@ -54,3 +53,9 @@ class RejectApplicationTestCase(TestCase):
         invalid_url = reverse("reject_application", args=[99999])
         response = self.client.post(invalid_url)
         self.assertEqual(response.status_code, 404)
+
+    def test_reject_application_not_belonging_to_employer(self):
+        self.client.login(username="@zuck", password="Password123")
+        response = self.client.post(self.url)
+        self.assertEqual(response.status_code, 404)
+
