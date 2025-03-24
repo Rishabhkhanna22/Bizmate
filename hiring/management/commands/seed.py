@@ -425,9 +425,10 @@ class Command(BaseCommand):
     def generate_user_data(self):
         """Generate random username, email, first name, last name."""
         first_name, last_name = self.fake.first_name(), self.fake.last_name()
+        email = f"{first_name.lower()}.{last_name.lower()}{random.randint(1, 1000)}@example.com"
         return {
-            "username": f"{first_name.lower()}{random.randint(1, 1000)}",
-            "email": f"{first_name.lower()}.{last_name.lower()}{random.randint(1, 1000)}@example.com",
+            "username": email, # Username same as email
+            "email": email,
             "first_name": first_name,
             "last_name": last_name,
         }
@@ -436,10 +437,8 @@ class Command(BaseCommand):
         """Create a user."""
         if data is None:
             data = self.generate_user_data()
-
-            email = data["email"]
         try:
-            return User.objects.create(**{**data, "username": email, "password": self.DEFAULT_PASSWORD_HASH, "is_active": True})
+            return User.objects.create(**{**data, "password": self.DEFAULT_PASSWORD_HASH, "is_active": True})
         except:
             pass
 
