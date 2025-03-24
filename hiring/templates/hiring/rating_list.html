@@ -12,6 +12,7 @@
                 <div class="card mb-3">
                     <div class="card-body">
                         <h3>Rating for {{ object.company.name }}</h3>
+                        <p>Rating by {{ object.jobseeker.user.get_full_name }}</p>
                         <p>{{ object.value }} Stars</p>
                         <p>Last Updated At: {{ object.updated_at }}</p>
                         <p>Created At: {{ object.created_at }}</p>
