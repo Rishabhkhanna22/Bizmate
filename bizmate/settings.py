@@ -201,6 +201,9 @@ LOGOUT_REDIRECT_URL = 'login'
 ACCOUNT_EMAIL_VERIFICATION = "mandatory"
 ACCOUNT_EMAIL_REQUIRED = True
 
+# Password Reset and Email Verification Token Expiry (1HR)
+PASSWORD_RESET_TIMEOUT = 3600
+
 # Password Reset
 PASSWORD_RESET_TIMEOUT = 86400  # 1 day expiration
 """logging.basicConfig(

@@ -5,11 +5,13 @@
         <ul class="col-lg-9">
             {% for jobseeker in recommended_jobseekers %}
                 {% if forloop.counter <= 10 %}
-                    <div class="card mb-3">
-                        <div class="card-body">
-                            {% include "partials/jobseeker_card.html" with jobseeker=jobseeker %}
+                    <a href="{% url 'jobseeker_details' jobseeker.id %}" class="text-decoration-none">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                {% include "partials/jobseeker_card.html" with jobseeker=jobseeker %}
+                            </div>
                         </div>
-                    </div>
+                    </a>
                 {% endif %}
             {% empty %}
                 <p>No recommendations are available at the moment.</p>
