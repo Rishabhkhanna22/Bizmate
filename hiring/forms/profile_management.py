@@ -18,7 +18,6 @@ class JobseekerProfileForm(forms.ModelForm):
     first_name = forms.CharField(required=True)
     last_name = forms.CharField(required=True)
     email = forms.EmailField(required=True)
-    phone_number = forms.CharField(required=True)
 
     profile_picture = forms.ImageField(required=False)
     cv_file = forms.FileField(required=False, label="CV File", widget=forms.FileInput(attrs={"accept": "application/pdf"}))
@@ -26,7 +25,7 @@ class JobseekerProfileForm(forms.ModelForm):
     class Meta:
         model = Jobseeker
         fields = [
-            'first_name', 'last_name', 'email', 'phone_number',
+            'first_name', 'last_name', 'email',
             'profile_picture', 'sector', 'availability', 'location',
             'highest_education_achieved', 'highschool_name', 'highschool_start_date', 'highschool_end_date', 'highschool_grades',
             'university_degree', 'university_name', 'university_start_date', 'university_end_date', 'university_grade',

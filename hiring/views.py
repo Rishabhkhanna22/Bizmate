@@ -15,6 +15,7 @@ from django.shortcuts import render, redirect
 from django.utils.encoding import force_str
 from django.contrib.auth.tokens import default_token_generator
 from django.contrib.auth.views import PasswordResetConfirmView, update_session_auth_hash
+from django.contrib.auth import logout
 
 from hiring.forms import (
     EmployerSignUpForm, JobseekerSignUpForm, SearchJobseekerForm, JobseekerProfileForm, MessageForm,
@@ -799,3 +800,14 @@ class CustomPasswordResetConfirmView(PasswordResetConfirmView):
 
         messages.success(self.request, "Your password has been reset successfully. Please log in with your new password.")
         return redirect(self.get_success_url())
+
+@login_required
+def delete_account(request):
+    if request.method == 'POST':
+        user = request.user
+        logout(request)
+        user.delete()
+        messages.success(request, "Your account has been deleted.")
+        return redirect('landing')
+    else:
+        return redirect('profile')
