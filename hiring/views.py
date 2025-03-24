@@ -800,14 +800,3 @@ class CustomPasswordResetConfirmView(PasswordResetConfirmView):
 
         messages.success(self.request, "Your password has been reset successfully. Please log in with your new password.")
         return redirect(self.get_success_url())
-
-@login_required
-def delete_account(request):
-    if request.method == 'POST':
-        user = request.user
-        logout(request)
-        user.delete()
-        messages.success(request, "Your account has been deleted.")
-        return redirect('landing')
-    else:
-        return redirect('profile')
