@@ -17,9 +17,9 @@ class SearchJobseekerForm(forms.Form):
         required=False,
         widget=forms.TextInput(attrs={"placeholder": "E.g. NotApple"})
     )
-    education = forms.ModelChoiceField(
+    highest_education_achieved = forms.ModelChoiceField(
         queryset=Education.objects.all(),
-        label="Education",
+        label="highest Education Achieved",
         empty_label="Any",
         required=False
     )
