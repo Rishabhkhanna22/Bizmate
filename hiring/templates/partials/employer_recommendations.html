@@ -5,12 +5,14 @@
         <ul class="col-lg-9">
             {% for employer in recommended_employers %}
                 {% if forloop.counter <= 10 %}
-                    <div class="card mb-3">
-                        <div class="card-body">
-                            <h5 class="card-title">{{ employer.company_name }}</h5>
-                            <p class="card-text">{{ employer.about }}</p>
+                    <a href="{% url 'employer_detail' employer.id %}" class="text-decoration-none">
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ employer.company_name }}</h5>
+                                <p class="card-text">{{ employer.about }}</p>
+                            </div>
                         </div>
-                    </div>
+                    </a>
                 {% endif %}
             {% empty %}
                 <p>No recommendations are available at the moment.</p>
