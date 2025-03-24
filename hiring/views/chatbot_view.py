@@ -1,5 +1,5 @@
 from django.shortcuts import render
-from hiring.helpers import UserIsAuthenticatedMixin
+from hiring.helpers import UserIsJobseekerMixin
 from django.views.generic.base import TemplateView
 
 # View for FAQ chatbot page
@@ -50,7 +50,7 @@ def get_chatbot_response(user_input):
     else:
         return "I'm sorry, I don't understand your question. Please try rephrasing or contact our support team at support@bizmate.com."
 
-class ChatbotView(UserIsAuthenticatedMixin, TemplateView):
+class ChatbotView(UserIsJobseekerMixin, TemplateView):
     template_name = "chatbot.html"
 
     def post(self, request, *args, **kwargs):
