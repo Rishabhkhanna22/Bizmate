@@ -19,10 +19,6 @@ from hiring.models import (
 )
 
 
-# TODO: Reimplement some functions after models are changed
-# Currently, only know of Application, Jobseeker, and Employer model being changed.
-
-
 class Command(BaseCommand):
     """
     Command to (unseed and) seed database.
