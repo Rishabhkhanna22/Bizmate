@@ -25,7 +25,7 @@ class ToggleActiveViewTestCase(TestCase):
 
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, '/admin_dashboard')
+        self.assertRedirects(response, '/admin_dashboard/')
 
         jobseekers_after_count = Jobseeker.objects.filter(user__is_active=True).count()
         users_after_count = User.objects.filter(is_active=True).count()
@@ -45,7 +45,7 @@ class ToggleActiveViewTestCase(TestCase):
 
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, '/admin_dashboard')
+        self.assertRedirects(response, '/admin_dashboard/')
 
         employers_after_count = Employer.objects.filter(user__is_active=True).count()
         users_after_count = User.objects.filter(is_active=True).count()
@@ -65,7 +65,7 @@ class ToggleActiveViewTestCase(TestCase):
 
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, '/admin_dashboard')
+        self.assertRedirects(response, '/admin_dashboard/')
 
         jobseekers_after_count = Jobseeker.objects.filter(user__is_active=True).count()
         users_after_count = User.objects.filter(is_active=True).count()
@@ -85,7 +85,7 @@ class ToggleActiveViewTestCase(TestCase):
 
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, '/admin_dashboard')
+        self.assertRedirects(response, '/admin_dashboard/')
 
         employers_after_count = Employer.objects.filter(user__is_active=True).count()
         users_after_count = User.objects.filter(is_active=True).count()

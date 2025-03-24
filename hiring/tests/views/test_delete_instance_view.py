@@ -114,7 +114,7 @@ class DeleteInstanceViewTestCase(TestCase):
         self.url = reverse('delete', args=['invalid_model', JobPosting.objects.first().id])
         response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, '/admin_dashboard')
+        self.assertRedirects(response, '/admin_dashboard/')
     
     def test_delete_non_existent_jobseeker_instance_invalid(self):
         self.url = reverse('delete', args=['jobseeker', 9999])
