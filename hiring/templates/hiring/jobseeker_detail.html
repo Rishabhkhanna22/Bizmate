@@ -4,6 +4,9 @@
 <div class="container">
     <div class="card border-secondary mt-5">
         <div class="card-body">
+            {% if jobseeker.profile_picture %}
+                <img src="{{ jobseeker.profile_picture.url }}" class="object-fit-contain mb-1" style="height: 100px;">
+            {% endif %}
             <h2 class="card-title"> {{ jobseeker.user.get_full_name }}</h2>
             <h5 class="card-subtitle text-body-secondary mt-4"> Location:
                 <i class="bi bi-geo-alt"></i> {{ jobseeker.location }}
