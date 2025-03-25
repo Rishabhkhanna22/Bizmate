@@ -2,14 +2,10 @@ from django import forms
 from hiring.models import Employer, Jobseeker
 from django.contrib.auth.models import User
 
-class EmployerProfileForm(forms.ModelForm):
+class BaseProfileForm(forms.ModelForm):
     first_name = forms.CharField(required=True)
     last_name = forms.CharField(required=True)
     email = forms.EmailField(required=True)
-
-    class Meta:
-        model = Employer
-        fields = ['first_name', 'last_name', 'email', 'about', 'profile_picture']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -26,20 +22,20 @@ class EmployerProfileForm(forms.ModelForm):
                 self.add_error("email", "This email is already in use")
 
     def save(self, commit=True):
-        employer = super().save(commit=False)
+        profile = super().save(commit=False)
         if commit:
-            employer.user.first_name = self.cleaned_data["first_name"]
-            employer.user.last_name = self.cleaned_data["last_name"]
-            employer.user.email = self.cleaned_data["email"]
-            employer.save()
-        return employer
+            profile.user.first_name = self.cleaned_data["first_name"]
+            profile.user.last_name = self.cleaned_data["last_name"]
+            profile.user.email = self.cleaned_data["email"]
+            profile.save()
+        return profile
 
-class JobseekerProfileForm(forms.ModelForm):
-    first_name = forms.CharField(required=True)
-    last_name = forms.CharField(required=True)
-    email = forms.EmailField(required=True)
+class EmployerProfileForm(BaseProfileForm):
+    class Meta:
+        model = Employer
+        fields = ['first_name', 'last_name', 'email', 'about', 'profile_picture']
 
-    profile_picture = forms.ImageField(required=False)
+class JobseekerProfileForm(BaseProfileForm):
     cv_file = forms.FileField(required=False, label="CV File", widget=forms.FileInput(attrs={"accept": "application/pdf"}))
 
     class Meta:
@@ -58,27 +54,9 @@ class JobseekerProfileForm(forms.ModelForm):
             'university_end_date': forms.DateInput(attrs={'type': 'date'}),
         }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if self.instance and hasattr(self.instance, 'user') and self.instance.user:
-            self.fields['first_name'].initial = self.instance.user.first_name
-            self.fields['last_name'].initial = self.instance.user.last_name
-            self.fields['email'].initial = self.instance.user.email
-
-    def clean(self):
-        super().clean()
-        if "email" in self.cleaned_data:
-            email = self.cleaned_data["email"]
-            if email != self.instance.user.email and User.objects.filter(email=email).exists():
-                self.add_error("email", "This email is already in use")
-
     def save(self, commit=True):
-        jobseeker = super().save(commit=False)
+        jobseeker = super().save(commit)
         if commit:
-            jobseeker.user.first_name = self.cleaned_data["first_name"]
-            jobseeker.user.last_name = self.cleaned_data["last_name"]
-            jobseeker.user.email = self.cleaned_data["email"]
-            jobseeker.save()
             if "cv_file" in self.cleaned_data:
                 jobseeker.parse_cv()
         return jobseeker
