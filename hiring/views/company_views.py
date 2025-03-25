@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.shortcuts import redirect, get_object_or_404
 from django.urls import reverse
 from django.views.generic.base import View
@@ -38,7 +39,11 @@ class EmployerListView(ListView):
             queryset = queryset.filter(company_name=user_company)
 
         if query := self.request.GET.get("query"):
-            queryset = queryset.filter(company_name__name__icontains=query)
+            queryset = queryset.filter(
+                Q(user__first_name__icontains=query) |
+                Q(user__last_name__icontains=query) |
+                Q(company_name__name__icontains=query)
+            )
 
         return queryset
 
