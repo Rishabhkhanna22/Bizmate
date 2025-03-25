@@ -25,7 +25,6 @@ class JobseekerProfileFormTestCase(TestCase):
             "first_name": "Bob",
             "last_name": "Smith",
             "email": "bob@example.com",
-            "phone_number": "1234567890",
             "profile_picture": None,
             "sector": self.sector,
             "availability": self.availability,
@@ -48,13 +47,13 @@ class JobseekerProfileFormTestCase(TestCase):
 
     def assertFieldInvalid(self, field, value):
         self.form_data[field] = value
-        form = JobseekerProfileForm(data=self.form_data)
+        form = JobseekerProfileForm(data=self.form_data, instance=Jobseeker.objects.first())
         self.assertFalse(form.is_valid())
         self.assertIn(field, form.errors)
 
     def assertFieldValid(self, field, value):
         self.form_data[field] = value
-        form = JobseekerProfileForm(data=self.form_data)
+        form = JobseekerProfileForm(data=self.form_data, instance=Jobseeker.objects.first())
         self.assertTrue(form.is_valid())
 
     def test_form_has_necessary_fields(self):
@@ -63,7 +62,6 @@ class JobseekerProfileFormTestCase(TestCase):
             "first_name": forms.CharField,
             "last_name": forms.CharField,
             "email": forms.EmailField,
-            "phone_number": forms.CharField,
             "profile_picture": forms.ImageField,
             "cv_file": forms.FileField,
             "sector": forms.ModelChoiceField,
@@ -90,7 +88,7 @@ class JobseekerProfileFormTestCase(TestCase):
                 self.assertIsInstance(form.fields[field], field_type)
 
     def test_valid_form(self):
-        form = JobseekerProfileForm(data=self.form_data)
+        form = JobseekerProfileForm(data=self.form_data, instance=Jobseeker.objects.first())
         self.assertTrue(form.is_valid())
 
     def test_blank_first_name_invalid(self):
@@ -107,9 +105,6 @@ class JobseekerProfileFormTestCase(TestCase):
 
     def test_invalid_email_format(self):
         self.assertFieldInvalid(field="email", value="not_an_email")
-
-    def test_blank_phone_number_invalid(self):
-        self.assertFieldInvalid(field="phone_number", value="")
 
     def test_null_sector_valid(self):
         self.assertFieldValid(field="sector", value=None)

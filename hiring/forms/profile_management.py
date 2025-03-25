@@ -3,15 +3,19 @@ from hiring.models import Employer, Jobseeker
 from django.contrib.auth.models import User
 
 class EmployerProfileForm(forms.ModelForm):
+    first_name = forms.CharField(required=True)
+    last_name = forms.CharField(required=True)
     email = forms.EmailField(required=True)
 
     class Meta:
         model = Employer
-        fields = ['about', 'profile_picture', 'company_name']
+        fields = ['about', 'profile_picture']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if self.instance and hasattr(self.instance, 'user') and self.instance.user:
+            self.fields['first_name'].initial = self.instance.user.first_name
+            self.fields['last_name'].initial = self.instance.user.last_name
             self.fields['email'].initial = self.instance.user.email
 
     def clean(self):
@@ -24,6 +28,8 @@ class EmployerProfileForm(forms.ModelForm):
     def save(self, commit=True):
         employer = super().save(commit=False)
         if commit:
+            employer.user.first_name = self.cleaned_data["first_name"]
+            employer.user.last_name = self.cleaned_data["last_name"]
             employer.user.email = self.cleaned_data["email"]
             employer.save()
         return employer
@@ -72,9 +78,9 @@ class JobseekerProfileForm(forms.ModelForm):
             jobseeker.user.first_name = self.cleaned_data["first_name"]
             jobseeker.user.last_name = self.cleaned_data["last_name"]
             jobseeker.user.email = self.cleaned_data["email"]
-            if self.cleaned_data["cv_file"]:
-                jobseeker.parse_cv()
             jobseeker.save()
+            if "cv_file" in self.cleaned_data:
+                jobseeker.parse_cv()
         return jobseeker
             
         
