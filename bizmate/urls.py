@@ -52,8 +52,7 @@ urlpatterns = [
     path('jobs/<int:job_id>/add_to_favourites/', views.AddToFavouriteView.as_view(), name='add_to_favourites'),
     path('jobs/<int:job_id>/remove_from_favourites/', views.RemoveFromFavouriteView.as_view(), name='remove_from_favourites'),
     path('favourites/', views.FavouriteJobPostingListView.as_view(), name='view_favourites'),
-
-    path('job/<int:job_id>/', views.job_applicants, name='applicants'),
+    
     path('jobs/<int:job_id>/apply/', views.apply_for_job, name='apply_for_job'),
     path('view_applicants/', views.view_applicants, name='view_applicants'),
     path("application/<int:pk>/", views.ApplicationDetailView.as_view(), name="view_application"),

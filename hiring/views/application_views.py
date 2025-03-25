@@ -40,15 +40,6 @@ def apply_for_job(request, job_id):
 
     return render(request, 'apply_for_job.html', {'profile_form': profile_form, 'job': job,})
 
-
-@login_required
-@redirect_if_user_not_employer
-def job_applicants(request, job_id):
-    job = get_object_or_404(JobPosting, id=job_id, created_by=request.user)
-    applications = job.application_set.all()
-    return render(request, 'applicants.html', {'job': job, 'applications': applications})
-
-
 @login_required
 def view_applicants(request):
     """Display all applications for jobs created by the logged-in employer with search and sorting."""
