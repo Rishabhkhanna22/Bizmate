@@ -54,8 +54,6 @@ class EmployerProfileForm(BaseProfileForm):
         return employer
 
 class JobseekerProfileForm(BaseProfileForm):
-    cv_file = forms.FileField(required=False, label="CV File", widget=forms.FileInput(attrs={"accept": "application/pdf"}))
-
     class Meta:
         model = Jobseeker
         fields = [
