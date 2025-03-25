@@ -42,7 +42,6 @@ pluggy==1.5.0
 prov==2.0.1
 puremagic==1.28
 pydot==3.0.4
-PyMuPDF==1.25.3
 pyparsing==3.2.1
 PySocks==1.7.1
 pytest==8.3.5
