@@ -44,7 +44,7 @@ class ProfileFormView(UserIsAuthenticatedMixin, FormView):
         return redirect(self.get_success_url())
 
     def get_context_data(self, **kwargs):
-        return {**super().get_context_data(**kwargs), 'user' : self.user, 'is_staff': self.user.is_staff}
+        return {**super().get_context_data(**kwargs), 'user' : self.user}
 
     def _set_user(self, request):
         self.user = request.user

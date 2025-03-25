@@ -9,7 +9,7 @@ class EmployerProfileForm(forms.ModelForm):
 
     class Meta:
         model = Employer
-        fields = ['about', 'profile_picture']
+        fields = ['first_name', 'last_name', 'email', 'about', 'profile_picture']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
