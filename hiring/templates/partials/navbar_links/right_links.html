@@ -29,9 +29,11 @@
             {{ request.user.employer.company_name|default:request.user.first_name }}
         </a>
         <ul class="dropdown-menu dropdown-menu-end">
-            <li>
-                <a class="dropdown-item" href="{% url 'profile' %}">Profile</a>
-            </li>
+            {% if not request.user.is_staff %}
+                <li>
+                    <a class="dropdown-item" href="{% url 'profile' %}">Profile</a>
+                </li>
+            {% endif %}
             <li>
                 <form method="post" action="{% url 'sign_out' %}">
                     {% csrf_token %}
