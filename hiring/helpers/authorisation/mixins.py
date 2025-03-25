@@ -21,6 +21,12 @@ class UserIsAuthenticatedMixin(UserPassesTestMixin):
         return redirect_to_login(self.request.get_full_path())
 
 
+class UserIsNotAuthenticatedMixin(UserIsAuthenticatedMixin):
+    """Class for restricting CBVs to only unauthenticated users."""
+    def test_func(self):
+        return not super().test_func()
+
+
 class UserIsEmployerMixin(UserIsAuthenticatedMixin):
     """Class for restricting CBVs to only employers."""
     def test_func(self):

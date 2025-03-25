@@ -17,9 +17,9 @@ urlpatterns = [
     path('', views.landing, name='landing'),
     path('hire/', views.hire, name='hire'),
 
-    path('company/register', views.register_company, name='register_company'),
-    path('employer/register', views.register_employer, name='register_employer'),
-    path('jobseeker/register', views.register_jobseeker, name='register_jobseeker'),
+    path('company/register', views.RegisterCompanyView.as_view(), name='register_company'),
+    path('employer/register', views.RegisterEmployerView.as_view(), name='register_employer'),
+    path('jobseeker/register', views.RegisterJobseekerView.as_view(), name='register_jobseeker'),
 
     path('sign_in/', auth_views.LoginView.as_view(template_name='sign_in.html'), name='sign_in'),
     path('sign_out/', auth_views.LogoutView.as_view(next_page='landing'), name='sign_out'),

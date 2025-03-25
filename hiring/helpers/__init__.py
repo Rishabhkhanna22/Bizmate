@@ -1,8 +1,8 @@
-from hiring.helpers.authentication import _signup
+from hiring.helpers.authentication import send_verification_email
 from hiring.helpers.authorisation import (
     redirect_if_user_logged_in, redirect_if_user_is_admin,
     redirect_if_user_not_employer, redirect_if_user_not_jobseeker,
-    UserIsAuthenticatedMixin,
+    UserIsAuthenticatedMixin, UserIsNotAuthenticatedMixin,
     UserIsJobseekerMixin, UserIsNotJobseekerMixin,
     UserIsEmployerMixin, UserIsNotEmployerMixin, UserIsAdminMixin
 )

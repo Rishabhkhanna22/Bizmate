@@ -1,16 +1,18 @@
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect
-from hiring.forms import EmployerSignUpForm, JobseekerSignUpForm, CompanySignUpForm
-from hiring.helpers import _signup, redirect_if_user_logged_in
 from django.contrib.auth.models import User
 from django.contrib.auth.tokens import default_token_generator
-from django.utils.http import urlsafe_base64_decode
-from django.utils.encoding import force_str
-from hiring.models import Profile
 from django.contrib.auth.views import PasswordResetConfirmView, update_session_auth_hash
 from django.contrib.messages.views import SuccessMessageMixin
+from django.shortcuts import render, redirect
+from django.utils.encoding import force_str
+from django.utils.http import urlsafe_base64_decode
 from django.urls import reverse_lazy
-from django.contrib import messages
+from django.views.generic.edit import FormView
+
+from hiring.models import Profile
+from hiring.forms import EmployerSignUpForm, JobseekerSignUpForm, CompanySignUpForm
+from hiring.helpers import UserIsNotAuthenticatedMixin, redirect_if_user_logged_in, send_verification_email
+
 
 @redirect_if_user_logged_in
 def landing(request):
@@ -20,20 +22,31 @@ def landing(request):
 def hire(request):
     return render(request, 'hire.html')
 
-@redirect_if_user_logged_in
-def register_company(request):
-    return _signup(request, CompanySignUpForm, 'register_company.html')
 
-@redirect_if_user_logged_in
-def register_employer(request):
-    return _signup(request, EmployerSignUpForm, 'register_employer.html')
+class RegisterView(UserIsNotAuthenticatedMixin, FormView):
+    """Abstract class for register views. Not meant to be used directly."""
+    def form_valid(self, form):
+        user_type = form.save(commit=False)
+        user_type.user.is_active = False
+        user_type.user.save()
+        send_verification_email(self.request, user_type.user)
+        return render(self.request, 'email_sent.html', {'email': user_type.user.email})
 
-@redirect_if_user_logged_in
-def register_jobseeker(request):
-    return _signup(request, JobseekerSignUpForm, 'register_jobseeker.html')
 
-"""def jobseeker_signup(request):
-    return _signup(request, JobseekerSignUpForm, 'jobseeker_signup.html')"""
+class RegisterCompanyView(RegisterView):
+    template_name = "register_company.html"
+    form_class = CompanySignUpForm
+
+
+class RegisterEmployerView(RegisterView):
+    template_name = "register_employer.html"
+    form_class = EmployerSignUpForm
+
+
+class RegisterJobseekerView(RegisterView):
+    template_name = "register_jobseeker.html"
+    form_class = JobseekerSignUpForm
+
 
 def verify_email(request, uidb64, token):
     try:
