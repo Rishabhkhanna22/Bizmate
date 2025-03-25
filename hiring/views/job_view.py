@@ -86,7 +86,7 @@ class JobDeleteView(UserIsNotJobseekerMixin, DeleteView):
         if self.request.user.is_staff:
             return queryset
         else:
-            return queryset.filter(created_by=self.request.user)
+            return queryset.filter(company=self.request.user.employer.company_name)
 
 
 class JobPostingListView(ListView):
@@ -98,9 +98,6 @@ class JobPostingListView(ListView):
 
     def get_queryset(self):
         queryset = super().get_queryset()
-
-        if self.request.user.is_authenticated and hasattr(self.request.user, 'employer'):
-            queryset = queryset.filter(company=self.request.user.employer.company_name)
 
         # Title and description
         if query := self.request.GET.get("query"):
@@ -130,7 +127,7 @@ class JobPostingListView(ListView):
 
 class EmployerJobPostingListView(UserIsEmployerMixin, JobPostingListView):
     def get_queryset(self):
-        return super().get_queryset().filter(created_by=self.request.user)
+        return super().get_queryset().filter(company=self.request.user.employer.company_name)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

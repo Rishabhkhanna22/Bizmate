@@ -102,6 +102,7 @@ class EditJobTestCase(TestCase):
     def test_user_not_job_creator(self):
         other_user = User.objects.get(username='@zuck')
         self.job.created_by = other_user
+        self.job.company = other_user.employer.company_name
         self.job.save()
 
         response = self.client.get(self.url, follow=True)
