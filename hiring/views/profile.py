@@ -8,6 +8,7 @@ from hiring.models import Jobseeker, Employer
 from hiring.helpers import redirect_if_user_not_jobseeker, log_admin_action, UserIsAuthenticatedMixin
 from django.contrib.auth import logout
 from django.views.generic.edit import FormView
+from django.urls import reverse
 
 class ProfileFormView(UserIsAuthenticatedMixin, FormView):
     template_name = "profile.html"
@@ -19,7 +20,7 @@ class ProfileFormView(UserIsAuthenticatedMixin, FormView):
 
     def dispatch(self, request, *args, **kwargs):
         if hasattr(self, "admin_redirect"):
-            return redirect(self.admin_redirect)
+            return redirect(self.get_success_url())
         
         return super().dispatch(request, *args, **kwargs)
 
@@ -39,8 +40,8 @@ class ProfileFormView(UserIsAuthenticatedMixin, FormView):
         return form_kwargs
 
     def form_valid(self, form):
-        jobseeker = form.save()
-        return redirect('home')
+        profile = form.save()
+        return redirect(self.get_success_url())
 
     def get_context_data(self, **kwargs):
         return {**super().get_context_data(**kwargs), 'user' : self.user, 'is_staff': self.user.is_staff}
@@ -48,11 +49,12 @@ class ProfileFormView(UserIsAuthenticatedMixin, FormView):
     def _set_user(self, request):
         self.user = request.user
         if self.user.is_staff:
+            self.success_url = "admin_dashboard"
             if user_id := request.GET.get('user_id'):
                 self.user = get_object_or_404(User, id=user_id)
                 messages.info(request, "You are an admin. You can edit")
             else:
-                self.admin_redirect = reverse("admin_dashboard")
+                self.admin_redirect = True
 
 @login_required
 @redirect_if_user_not_jobseeker

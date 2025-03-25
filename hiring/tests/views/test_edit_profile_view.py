@@ -80,9 +80,7 @@ class EditProfileViewTestCase(TestCase):
 
     def test_post_edit_profile_view_as_employer(self):
         self.client.login(username="@johndoe", password="Password123")
-        data = {
-            'about': 'Being a company'
-            }
+        data = {'first_name':"John", "last_name": "Doe", "email": "johndoe@example.com", 'about':'Being a Company'}
         response = self.client.post(self.url, data, follow=True)
 
         if 'form' in response.context:
@@ -176,7 +174,7 @@ class EditProfileViewTestCase(TestCase):
 
     def test_post_edit_employer_profile_view_as_admin_user(self):
         self.client.login(username="@admin", password="Password123")
-        data = {'company_name':2, 'about':'Admin edited about'}
+        data = {'first_name':"John", "last_name": "Doe", "email": "johndoe@example.com", 'about':'Admin edited about'}
         response = self.client.post(f"{self.url}?user_id={Employer.objects.first().user.id}", data, follow=True)
         self.assertRedirects(response, reverse('admin_dashboard'), status_code=302, target_status_code=200)
 
@@ -188,3 +186,8 @@ class EditProfileViewTestCase(TestCase):
         response = self.client.get(f"{self.url}?user_id={9999}")
 
         self.assertEqual(response.status_code, 404)
+
+    def test_get_edit_profile_view_as_admin_no_args(self):
+        self.client.login(username="@admin", password="Password123")
+        response = self.client.get(self.url, follow=True)
+        self.assertRedirects(response, reverse('admin_dashboard'), status_code=302, target_status_code=200)
