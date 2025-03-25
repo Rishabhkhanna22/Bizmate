@@ -48,22 +48,18 @@ def view_applicants(request):
     job_postings = JobPosting.objects.filter(company=employer.company_name)
     applications = Application.objects.filter(job_posting__in=job_postings).select_related('jobseeker', 'job_posting', 'jobseeker__user')
 
-    query = request.GET.get("query", "").strip()
-    if query:
+    # Filters
+    if query := request.GET.get("query", "").strip():
         applications = applications.filter(
             Q(jobseeker__user__first_name__icontains=query) |
             Q(jobseeker__user__last_name__icontains=query) |
             Q(job_posting__title__icontains=query)
         )
-
-    job_id = request.GET.get("job_id")
-    if job_id:
+    if job_id := request.GET.get("job_id"):
         applications = applications.filter(job_posting_id=job_id)
-
-    status = request.GET.get("status")
-    if status:
+    if status := request.GET.get("status"):
         applications = applications.filter(status=status)
-
+    # Sort
     sort_by = request.GET.get("sort", "date")
     order = request.GET.get("order", "desc")
 
