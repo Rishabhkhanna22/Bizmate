@@ -2,9 +2,6 @@
 <div class="card mb-3">
     <div class="card-body">
         <a href="{% url 'employer_detail' employer.id %}" class="text-decoration-none text-dark">
-            {% if employer.profile_picture %}
-                <img src="{{ employer.profile_picture.url }}" class="object-fit-contain mb-1" style="height: 40px;">
-            {% endif %}
             <h5 class="card-title">{{ employer.user.first_name }} {{ employer.user.last_name }}</h5>
             <p class="card-text text-muted">{{ employer.company_name.name }}</p>
             <p class="card-text">{{ employer.about|truncatechars:"300" }}</p>
