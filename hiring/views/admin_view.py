@@ -6,7 +6,7 @@ from django.db.models.functions import Concat
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse_lazy
 from hiring.models import Jobseeker, Employer, JobPosting, Application, Company, AdminActivityLog, Rating
-from hiring.helpers import redirect_if_user_not_admin, get_company_counts, get_sector_counts, log_admin_action, UserIsAdminMixin
+from hiring.helpers import get_company_counts, get_sector_counts, log_admin_action, UserIsAdminMixin
 from hiring.forms import AdminCreationForm
 from django.views import View
 from django.views.generic import TemplateView

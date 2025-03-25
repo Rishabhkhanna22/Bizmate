@@ -111,6 +111,14 @@ class ScheduleInterviewTestCase(TestCase):
         expected_redirect_url = f"{reverse('sign_in')}?next={self.url}"
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
+    def test_schedule_interview_as_not_employer(self):
+        self.client.logout()
+        self.client.login(username="@bobsmith", password="Password123")
+
+        response = self.client.post(self.url, self.valid_form_data, follow=True)
+        expected_redirect_url = reverse("home")
+        self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
+
     def test_schedule_interview_not_existing(self):
         self.client.login(username="@johndoe", password="Password123")
         invalid_url = reverse("schedule_interview", args=[99999])

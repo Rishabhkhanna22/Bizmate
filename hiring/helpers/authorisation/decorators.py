@@ -36,21 +36,3 @@ def redirect_if_user_is_admin(func):
         else:
             return func(request, *args, **kwargs)
     return decorator
-    
-
-def redirect_if_user_not_admin(func):
-    def decorator(request, *args, **kwargs):
-        if not request.user.is_staff:
-            return redirect('home')
-        else:
-            return func(request, *args, **kwargs)
-    return decorator
-
-
-def redirect_if_user_is_jobseeker(func):
-    def decorator(request, *args, **kwargs):
-        if Jobseeker.objects.filter(user=request.user).exists():
-            return redirect('home')
-        else:
-            return func(request, *args, **kwargs)
-    return decorator

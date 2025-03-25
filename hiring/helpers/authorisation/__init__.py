@@ -1,2 +1,2 @@
-from hiring.helpers.authorisation.decorators import redirect_if_user_logged_in, redirect_if_user_not_employer, redirect_if_user_not_jobseeker, redirect_if_user_is_admin, redirect_if_user_not_admin, redirect_if_user_is_jobseeker
+from hiring.helpers.authorisation.decorators import redirect_if_user_logged_in, redirect_if_user_not_employer, redirect_if_user_not_jobseeker, redirect_if_user_is_admin
 from hiring.helpers.authorisation.mixins import UserIsAuthenticatedMixin, UserIsJobseekerMixin, UserIsNotJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin, UserIsAdminMixin

@@ -1,7 +1,7 @@
 from hiring.helpers.authentication import _signup
 from hiring.helpers.authorisation import (
-    redirect_if_user_logged_in, redirect_if_user_is_admin, redirect_if_user_not_admin,
-    redirect_if_user_not_employer, redirect_if_user_not_jobseeker, redirect_if_user_is_jobseeker,
+    redirect_if_user_logged_in, redirect_if_user_is_admin,
+    redirect_if_user_not_employer, redirect_if_user_not_jobseeker,
     UserIsAuthenticatedMixin,
     UserIsJobseekerMixin, UserIsNotJobseekerMixin,
     UserIsEmployerMixin, UserIsNotEmployerMixin, UserIsAdminMixin
