@@ -101,7 +101,9 @@ class JobPostingListView(ListView):
 
         # Title and description
         if query := self.request.GET.get("query"):
-            queryset = queryset.filter(Q(title__icontains=query) | Q(description__icontains=query))
+            queryset = queryset.filter(
+                Q(title__icontains=query) | Q(description__icontains=query) | Q(company__name__icontains=query)
+            )
         # Filters
         if (form := FilterJobPostingsForm(self.request.GET)).is_valid():
             queryset = queryset.filter(**form.cleaned_data)
