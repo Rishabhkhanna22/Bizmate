@@ -100,6 +100,9 @@ class JobseekerProfileFormTestCase(TestCase):
     def test_blank_email_invalid(self):
         self.assertFieldInvalid(field="email", value="")
 
+    def test_already_used_email_invalid(self):
+        self.assertFieldInvalid(field="email", value="thedon@example.com")
+
     def test_invalid_availabilities_is_invalid(self):
         self.assertFieldInvalid(field='availability', value=9999)
 

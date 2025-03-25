@@ -63,6 +63,9 @@ class EmployerProfileFormTestCase(TestCase):
     def test_blank_email_invalid(self):
         self.assertFieldInvalid(field="email", value="")
 
+    def test_already_used_email_invalid(self):
+        self.assertFieldInvalid(field="email", value="thedon@example.com")
+
     def test_invalid_email_format(self):
         self.assertFieldInvalid(field="email", value="not_an_email")
 

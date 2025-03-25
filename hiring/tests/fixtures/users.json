@@ -129,7 +129,7 @@
             "username": "@thedon",
             "first_name": "The",
             "last_name": "Don",
-            "email": "",
+            "email": "thedon@example.com",
             "is_staff": false,
             "is_active": true,
             "date_joined": "2025-01-29T21:19:32.798Z",
