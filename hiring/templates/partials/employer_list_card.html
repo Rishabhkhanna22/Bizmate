@@ -1,13 +1,16 @@
-<a href="{% url 'employer_detail' employer.id %}" class="text-decoration-none mb-3">
-    <div class="card">
-        <div class="card-body">
+
+<div class="card mb-3">
+    <div class="card-body">
+        <a href="{% url 'employer_detail' employer.id %}" class="text-decoration-none text-dark">
             {% if employer.profile_picture %}
                 <img src="{{ employer.profile_picture.url }}" class="object-fit-contain mb-1" style="height: 40px;">
             {% endif %}
             <h5 class="card-title">{{ employer.user.first_name }} {{ employer.user.last_name }}</h5>
             <p class="card-text text-muted">{{ employer.company_name.name }}</p>
             <p class="card-text">{{ employer.about|truncatechars:"300" }}</p>
-            <div class="btn-group gap-2" role="group" aria-label="Employer actions">
+        </a>
+        <div class="btn-group gap-2" role="group" aria-label="Employer actions">
+            <div class="d-flex gap-1 mt-3">
                 {% if request.user.is_staff %}
                     {% include "partials/admin_action_buttons.html" with model='employer' object=employer %}
                 {% elif is_manager and employer.user != request.user %}
@@ -19,4 +22,4 @@
             </div>
         </div>
     </div>
-</a>
+</div>

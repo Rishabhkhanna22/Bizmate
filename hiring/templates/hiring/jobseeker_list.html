@@ -8,10 +8,11 @@
         <div class="col-lg-9">
             {% include "partials/searchbar.html" with filters=True %}
             {% for jobseeker in jobseekers %}
-            <a href="{% url 'jobseeker_details' jobseeker.id %}" class="text-decoration-none">
             <div class="card mb-3">
                 <div class="card-body">
-                    {% include "partials/jobseeker_card.html" %}
+                    <a href="{% url 'jobseeker_details' jobseeker.id %}" class="text-decoration-none text-dark">
+                        {% include "partials/jobseeker_card.html" %}
+                    </a>
                     <div class="d-flex gap-1 mt-3">
                         {% if user.is_staff %}
                             {% include "partials/admin_action_buttons.html" with model='jobseeker' object=jobseeker %}
@@ -39,7 +40,6 @@
                     </div>
                 </div>
             </div>
-            </a>
             {% empty %}
                 <p>No jobseekers found.</p>
             {% endfor %}

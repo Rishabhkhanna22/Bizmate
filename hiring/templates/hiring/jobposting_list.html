@@ -7,6 +7,7 @@
         {% if form %}
             {% include "partials/searchbar.html" with filters=True %}
         {% endif %}
+        <div class="col-12">
         {% for job in object_list %}
             {% include "partials/job_posting_list_card.html" %}
         {% empty %}
@@ -16,6 +17,7 @@
                 </div>
             </div>
         {% endfor %}
+        </div>
         {% include "partials/paginator.html" %}
     </div>
 </div>
