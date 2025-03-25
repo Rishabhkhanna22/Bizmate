@@ -77,7 +77,7 @@ class Jobseeker(BaseUser):
                 self.parsed_cv_data = text
                 self.save()
             except Exception as e:
-                print(f"Error parsing CV: {e}")
+                self.parsed_cv_data = f"Error parsing CV: {e}"
 
 
 

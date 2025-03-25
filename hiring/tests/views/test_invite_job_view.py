@@ -48,7 +48,7 @@ class InviteJobViewTestCase(TestCase):
         self.assertEqual(jobseeker, Jobseeker.objects.first())
 
     def test_post_invite_job(self):
-        response = self.client.get(self.url, follow=True)
+        response = self.client.post(self.url, follow=True)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed("invite_job.html")
 

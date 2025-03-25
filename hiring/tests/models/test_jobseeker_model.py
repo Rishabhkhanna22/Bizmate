@@ -1,8 +1,12 @@
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.contrib.auth.models import User
-
 from hiring.models import Jobseeker, Sector, Availability, Location, Education, JobPosting, Favourite, Application, Company
+from django.conf import settings
+import os
+from reportlab.pdfgen.canvas import Canvas
+from django.core.files import File
+from django.core.files.uploadedfile import SimpleUploadedFile
 
 class JobseekerTestCase(TestCase):
     """Tests for Jobseeker model."""
@@ -234,6 +238,34 @@ class JobseekerTestCase(TestCase):
         self.jobseeker.university_end_date = ""
         self.jobseeker.university_grade = ""
         self._assert_jobseeker_is_valid()
+
+    def test_jobseeker_cv_is_valid(self):
+        test_cv_path = os.path.join(settings.MEDIA_ROOT, 'cv_files')
+        os.makedirs(test_cv_path, exist_ok=True)
+
+        cv_file = Canvas("hello.pdf")
+        cv_file.setFont("Times-Roman", 18)
+        cv_file.drawString(72, 72, "Hello, World!")
+        cv_file.save()
+
+        self.jobseeker.cv_file = File(open("hello.pdf", "rb"))
+        self.jobseeker.save()
+        self.jobseeker.parse_cv()
+        self.assertEqual("Hello, World!\n", self.jobseeker.parsed_cv_data)
+        
+        os.remove("hello.pdf")
+        self.jobseeker.cv_file.delete()
+
+    def test_dummy_cv_parsed_data_is_exception_string(self):
+        test_cv_path = os.path.join(settings.MEDIA_ROOT, 'cv_files')
+        os.makedirs(test_cv_path, exist_ok=True)
+
+        self.jobseeker.cv_file = SimpleUploadedFile("resume.pdf", b"dummy content", content_type="application/pdf")
+        self.jobseeker.save()
+        self.jobseeker.parse_cv()
+        self.assertIn("Error parsing CV: ", self.jobseeker.parsed_cv_data)
+        
+        self.jobseeker.cv_file.delete()
     
     """Addtional information field"""
     def test_jobseeker_aditional_information_valid(self):

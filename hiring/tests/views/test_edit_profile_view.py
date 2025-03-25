@@ -134,6 +134,7 @@ class EditProfileViewTestCase(TestCase):
         self.assertTrue(jobseeker.cv_file.name.endswith('.pdf'))
         file_path = jobseeker.cv_file.path
         self.assertTrue(os.path.exists(file_path), f"File {file_path} does not exist!")
+        self.assertEqual(jobseeker.parsed_cv_data, "Hello, World!\n")
         os.remove("hello.pdf")
         jobseeker.cv_file.delete()
 
