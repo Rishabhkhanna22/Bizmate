@@ -7,20 +7,20 @@ from django.shortcuts import render, redirect
 from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode
 from django.urls import reverse_lazy
+from django.views.generic import TemplateView
 from django.views.generic.edit import FormView
 
 from hiring.models import Profile
 from hiring.forms import EmployerSignUpForm, JobseekerSignUpForm, CompanySignUpForm
-from hiring.helpers import UserIsNotAuthenticatedMixin, redirect_if_user_logged_in, send_verification_email
+from hiring.helpers import UserIsNotAuthenticatedMixin, send_verification_email
 
 
-@redirect_if_user_logged_in
-def landing(request):
-    return render(request, 'landing.html')
+class LandingView(UserIsNotAuthenticatedMixin, TemplateView):
+    template_name = "landing.html"
 
-@redirect_if_user_logged_in
-def hire(request):
-    return render(request, 'hire.html')
+
+class HireView(UserIsNotAuthenticatedMixin, TemplateView):
+    template_name = "hire.html"
 
 
 class RegisterView(UserIsNotAuthenticatedMixin, FormView):

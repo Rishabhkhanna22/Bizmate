@@ -14,8 +14,8 @@ urlpatterns = [
     path('delete/<str:model>/<int:id>', views.DeleteInstanceView.as_view(), name='delete'),
     path('toggle_active/<int:user_id>/<str:choice>', views.ToggleActiveView.as_view(), name='toggle_active'),
 
-    path('', views.landing, name='landing'),
-    path('hire/', views.hire, name='hire'),
+    path('', views.LandingView.as_view(), name='landing'),
+    path('hire/', views.HireView.as_view(), name='hire'),
 
     path('company/register', views.RegisterCompanyView.as_view(), name='register_company'),
     path('employer/register', views.RegisterEmployerView.as_view(), name='register_employer'),
