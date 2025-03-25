@@ -71,7 +71,7 @@ class JobUpdateView(UserIsNotJobseekerMixin, UpdateView):
         if self.request.user.is_staff:
             return queryset
         else:
-            return queryset.filter(created_by=self.request.user)
+            return queryset.filter(company=self.request.user.employer.company_name)
 
 
 class JobDeleteView(UserIsNotJobseekerMixin, DeleteView):
