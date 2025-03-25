@@ -23,7 +23,7 @@
     <strong>Experience:</strong>
     {% for experience in jobseeker.get_experience_list %}
         {% if forloop.counter <= 4 %}
-            <span class="badge border border-secondary text-secondary">{{ experience|truncatechars:"25" }}</span>
+            <span class="badge border border-secondary text-secondary" title="{{ experience }}">{{ experience|truncatechars:"25" }}</span>
         {% endif %}
     {% empty %}
         <span class="text-muted">None specified</span> 
@@ -34,7 +34,7 @@
     <strong>Skills:</strong>
     {% for skill in jobseeker.get_skills_list %}
         {% if forloop.counter <= 4 %}
-            <span class="badge border border-secondary text-secondary">{{ skill|truncatechars:"25" }}</span>
+            <span class="badge border border-secondary text-secondary" title="{{ skill }}">{{ skill|truncatechars:"25" }}</span>
         {% endif %}
     {% empty %}
         <span class="text-muted">None specified</span> 
