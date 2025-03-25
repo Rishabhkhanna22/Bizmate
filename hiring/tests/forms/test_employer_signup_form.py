@@ -136,3 +136,19 @@ class EmployerSignUpFormTest(TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn('access_token', form.errors)
         self.assertEqual(form.errors['access_token'], ['Invalid access token for this company.'])
+    
+    def test_existing_email_is_invalid(self):
+        self.employer_form_data['email'] = "john@example.com"
+        form = EmployerSignUpForm(data=self.employer_form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('email', form.errors)
+        self.assertEqual(form.errors['email'], ['Email already exists.'])
+    
+    def test_similar_password_to_user_data_is_invalid(self):
+        self.employer_form_data['fullname'] = "Jonathan"
+        self.employer_form_data['password'] = "Jonathan"
+        self.employer_form_data['password_confirmation'] = "Jonathan"
+        form = EmployerSignUpForm(data=self.employer_form_data)
+        self.assertFalse(form.is_valid())
+        self.assertEqual(form.errors['password'], ["This password is too common."])
+

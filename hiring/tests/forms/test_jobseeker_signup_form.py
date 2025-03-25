@@ -6,9 +6,15 @@ from hiring.models import Jobseeker
 
 
 class JobseekerSignUpFormTests(TestCase):
+    
+    fixtures = [
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/preferences.json',
+    ]
+    
     def setUp(self):
         self.jobseeker_form_data = {
-            'email': 'jobseeker@mail.com',
+            'email': 'jobseeker@example.com',
             'password': 'Helloo123',
             'password_confirmation': 'Helloo123',
             'fullname': 'John Doe'
@@ -90,3 +96,18 @@ class JobseekerSignUpFormTests(TestCase):
         form = JobseekerSignUpForm(data=self.jobseeker_form_data)
         self.assertFalse(form.is_valid())
         self.assertIn('fullname', form.errors) 
+    
+    def test_existing_email_is_invalid(self):
+        self.jobseeker_form_data['email'] = "john@example.com"
+        form = JobseekerSignUpForm(data=self.jobseeker_form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('email', form.errors)
+        self.assertEqual(form.errors['email'], ['Email already exists.'])
+    
+    def test_similar_password_to_user_data_is_invalid(self):
+        self.jobseeker_form_data['fullname'] = "Jonathan"
+        self.jobseeker_form_data['password'] = "Jonathan"
+        self.jobseeker_form_data['password_confirmation'] = "Jonathan"
+        form = JobseekerSignUpForm(data=self.jobseeker_form_data)
+        self.assertFalse(form.is_valid())
+        self.assertEqual(form.errors['password'], ["This password is too common."])

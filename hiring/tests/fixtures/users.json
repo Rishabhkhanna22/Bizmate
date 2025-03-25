@@ -9,7 +9,7 @@
             "username": "@johndoe",
             "first_name": "John",
             "last_name": "Doe",
-            "email": "",
+            "email": "john@example.com",
             "is_staff": false,
             "is_active": true,
             "date_joined": "2025-01-29T21:19:32.798Z",

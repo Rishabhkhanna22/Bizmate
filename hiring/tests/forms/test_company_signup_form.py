@@ -108,6 +108,21 @@ class CompanySignUpFormTestCase(TestCase):
         with self.assertRaisesMessage(forms.ValidationError, 'Company name cannot be empty.'):
             form.is_valid()
             form.clean_str_company()
+        
+    def test_existing_email_is_invalid(self):
+        self.company_form_data['email'] = "john@example.com"
+        form = CompanySignUpForm(data=self.company_form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('email', form.errors)
+        self.assertEqual(form.errors['email'], ['Email already exists.'])
+    
+    def test_similar_password_to_user_data_is_invalid(self):
+        self.company_form_data['str_company'] = "Jonathan"
+        self.company_form_data['password'] = "Jonathan"
+        self.company_form_data['password_confirmation'] = "Jonathan"
+        form = CompanySignUpForm(data=self.company_form_data)
+        self.assertFalse(form.is_valid())
+        self.assertEqual(form.errors['password'], ["This password is too common."])
 
 
 
