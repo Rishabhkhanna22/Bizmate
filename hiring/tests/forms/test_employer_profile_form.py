@@ -17,6 +17,8 @@ class EmployerProfileFormTestCase(TestCase):
             "email": "johndoe@example.com",
             "profile_picture": None,
             "about": "Software company",
+            "comp_name": "Doe Comp",
+            "company_description": "Doing Doe things"
         }
     
     # Helper function
@@ -38,7 +40,9 @@ class EmployerProfileFormTestCase(TestCase):
             "last_name": forms.CharField,
             "email": forms.EmailField,
             "about": forms.CharField,
-            "profile_picture": forms.ImageField
+            "profile_picture": forms.ImageField,
+            "comp_name": forms.CharField,
+            "company_description": forms.CharField
         }
 
         for field, field_type in expected_fields.items():

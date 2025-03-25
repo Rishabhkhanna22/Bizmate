@@ -31,9 +31,27 @@ class BaseProfileForm(forms.ModelForm):
         return profile
 
 class EmployerProfileForm(BaseProfileForm):
+    comp_name = forms.CharField(max_length=100, label="Company Name", required=True)
+    company_description = forms.CharField(max_length=10000, required=True, widget=forms.Textarea)
+
     class Meta:
         model = Employer
-        fields = ['first_name', 'last_name', 'email', 'about', 'profile_picture']
+        fields = ['first_name', 'last_name', 'email', 
+                'about', 'profile_picture', 'comp_name', 'company_description']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and hasattr(self.instance, 'company_name') and self.instance.company_name:
+            self.fields['comp_name'].initial = self.instance.company_name.name
+            self.fields['company_description'].initial = self.instance.company_name.description
+
+    def save(self, commit=True):
+        employer = super().save(commit)
+        if commit:
+            employer.company_name.name = self.cleaned_data["comp_name"]
+            employer.company_name.description = self.cleaned_data["company_description"]
+            employer.company_name.save()
+        return employer
 
 class JobseekerProfileForm(BaseProfileForm):
     cv_file = forms.FileField(required=False, label="CV File", widget=forms.FileInput(attrs={"accept": "application/pdf"}))
@@ -60,9 +78,3 @@ class JobseekerProfileForm(BaseProfileForm):
             if "cv_file" in self.cleaned_data:
                 jobseeker.parse_cv()
         return jobseeker
-            
-        
-
-
-
-

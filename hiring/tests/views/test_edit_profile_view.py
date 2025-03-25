@@ -80,7 +80,8 @@ class EditProfileViewTestCase(TestCase):
 
     def test_post_edit_profile_view_as_employer(self):
         self.client.login(username="@johndoe", password="Password123")
-        data = {'first_name':"John", "last_name": "Doe", "email": "johndoe@example.com", 'about':'Being a Company'}
+        data = {'first_name':"John", "last_name": "Doe", "email": "johndoe@example.com", 
+                'about':'Being a Company', 'comp_name': "Doe Company", 'company_description': "Doing Doe things"}
         response = self.client.post(self.url, data, follow=True)
 
         if 'form' in response.context:
@@ -174,7 +175,8 @@ class EditProfileViewTestCase(TestCase):
 
     def test_post_edit_employer_profile_view_as_admin_user(self):
         self.client.login(username="@admin", password="Password123")
-        data = {'first_name':"John", "last_name": "Doe", "email": "johndoe@example.com", 'about':'Admin edited about'}
+        data = {'first_name':"John", "last_name": "Doe", "email": "johndoe@example.com", 
+                'about':'Admin edited about', 'comp_name': "Doe Company", 'company_description': "Doing Doe things"}
         response = self.client.post(f"{self.url}?user_id={Employer.objects.first().user.id}", data, follow=True)
         self.assertRedirects(response, reverse('admin_dashboard'), status_code=302, target_status_code=200)
 

@@ -12,20 +12,10 @@
             {% if user.is_authenticated %}
                 {% include "partials/form_fields.html" %}
                 {% if user.employer %}
-                    <!--<div class="d-flex justify-content-between gap-3">
-                        <div class="form-group text-start mb-3 w-50">
-                            <label class="d-block text-start mb-1">Company Name</label>
-                            <div class="form-control bg-light" >{{ user.employer.company_name }}</div>
-                        </div>
-                        <div class="form-group text-start mb-3 w-50">
-                            <label for="{{ form.username.id_for_label }}" class="d-block text-start mb-1">Email</label>
-                            {{ form.username|add_class:"form-control" }}
-                        </div>
+                    <div class="mb-3">
+                        <label class="form-label">Company Access Token</label>
+                        <div class="form-control bg-light" >{{ user.employer.company_name.access_token }}</div>
                     </div>
-                    <div class="form-group text-start mb-3">
-                        <label for="{{ form.about.id_for_label }}" class="d-block text-start mb-1">Mission</label>
-                        {{ form.about|add_class:"form-control" }}
-                    </div>-->
                 {% endif %}
             <div class="d-flex align-items-center justify-content-center mt-3 gap-3">
                 {% include "partials/form_error.html" %}
