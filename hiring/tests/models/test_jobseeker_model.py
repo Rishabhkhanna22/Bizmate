@@ -125,24 +125,24 @@ class JobseekerTestCase(TestCase):
     def test_jobseeker_education_is_education(self):
         self.assertIsInstance(self.jobseeker.highest_education_achieved, Education)
 
-    def test_jobseeker_null_education_valid(self):
+    def test_jobseeker_null_highest_education_field_valid(self):
         self.jobseeker.highest_education_achieved = None
         self._assert_jobseeker_is_valid()
 
-    def test_jobseeker_bool_education_invalid(self):
+    def test_jobseeker_bool_highest_education_field_invalid(self):
         with self.assertRaises(ValueError):
             self.jobseeker.highest_education_achieved = True
 
-    def test_jobseeker_other_education_valid(self):
+    def test_jobseeker_other_highest_education_field_valid(self):
         self.jobseeker.highest_education_achieved = Education.objects.exclude(level=self.jobseeker.highest_education_achieved.level)[0]
         self._assert_jobseeker_is_valid()
 
-    def test_jobseeker_invalid_education_invalid(self):
+    def test_jobseeker_invalid_highest_education_field_invalid(self):
         with self.assertRaises(ValidationError):
             self.jobseeker.highest_education_achieved = Education.objects.create(level=100)
             self.jobseeker.highest_education_achieved.full_clean()
 
-    def test_jobseeker_delete_education_set_null(self):
+    def test_jobseeker_delete_highest_education_field_set_null(self):
         Education.objects.filter(level=self.jobseeker.highest_education_achieved.level).delete()
         self.jobseeker.refresh_from_db()
         self.assertIsNone(self.jobseeker.highest_education_achieved)
@@ -184,7 +184,65 @@ class JobseekerTestCase(TestCase):
         self.assertEqual(self.jobseeker.get_skills_list(), ["a","b","c","d","e"])
         self.jobseeker.skills = None
         self.assertEqual(self.jobseeker.get_skills_list(), [])
-        self.assertFalse(self.jobseeker.get_skills_list())
+        self.assertFalse(self.jobseeker.get_skills_list())  
+
+    """Highschool field"""
+
+    def test_valid_highschool_fields(self):
+        self.jobseeker.highschool_name = "Example High School"
+        self.jobseeker.highschool_start_date = "2018-09-01"
+        self.jobseeker.highschool_end_date = "2022-06-30"
+        self.jobseeker.highschool_grades = "A, B, C"
+        self._assert_jobseeker_is_valid()
+
+    def test_null_highschool_fields_valid(self):
+        self.jobseeker.highschool_name = None
+        self.jobseeker.highschool_start_date = None
+        self.jobseeker.highschool_end_date = None
+        self.jobseeker.highschool_grades = None
+        self._assert_jobseeker_is_valid()
+
+    def test_blank_highschool_fields_valid(self):
+        self.jobseeker.highschool_name = ""
+        self.jobseeker.highschool_start_date = ""
+        self.jobseeker.highschool_end_date = ""
+        self.jobseeker.highschool_grades = ""
+        self._assert_jobseeker_is_valid()
+
+    """University field"""
+
+    def test_valid_university_fields(self):
+        self.jobseeker.university_name = "University"
+        self.jobseeker.university_degree = "BSc Computer Science"
+        self.jobseeker.university_start_date = "2022-09-01"
+        self.jobseeker.university_end_date = "2025-06-30"
+        self.jobseeker.university_grade = "First Class"
+        self._assert_jobseeker_is_valid()
+
+    def test_null_university_fields_valid(self):
+        self.jobseeker.university_name = None
+        self.jobseeker.university_degree = None
+        self.jobseeker.university_start_date = None
+        self.jobseeker.university_end_date = None
+        self.jobseeker.university_grade = None
+        self._assert_jobseeker_is_valid()
+
+    def test_blank_university_fields_valid(self):
+        self.jobseeker.university_degree = ""
+        self.jobseeker.university_degree = ""
+        self.jobseeker.university_start_date = ""
+        self.jobseeker.university_end_date = ""
+        self.jobseeker.university_grade = ""
+        self._assert_jobseeker_is_valid()
+    
+    """Addtional information field"""
+    def test_jobseeker_aditional_information_valid(self):
+        self.jobseeker.aditional_information = "Additonal information"
+        self._assert_jobseeker_is_valid()
+
+    def test_jobseeker_blank_aditional_information_valid(self):
+        self.jobseeker.aditional_information = ""
+        self._assert_jobseeker_is_valid()
 
     """Helpers"""
 
