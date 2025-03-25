@@ -2,4 +2,5 @@
     {% for star in company.get_stars_display %}
         <i class="bi {{ star }}"></i>
     {% endfor %}
+    &ensp;{{ company.get_avg_rating|floatformat:1 }}
 </p>

@@ -14,6 +14,9 @@
                         {% include "partials/company_rating.html" %}
                         <p class="card-text">{{ company.description|truncatechars:"300" }}</p>
                     </a>
+                    {% if request.user.jobseeker %}
+                        <a href="{% url 'rate_company' company.id %}" style="float: right;">Rate Company</a>
+                    {% endif %}
                     <div class="d-flex gap-1 mt-3">
                         {% if request.user.is_staff %}
                             {% include "partials/admin_action_buttons.html" with model='company' object=company %}
