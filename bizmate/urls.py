@@ -102,7 +102,7 @@ urlpatterns = [
         template_name='registration/password_reset_complete.html',  extra_context={'login_url': 'sign_in'}), 
         name='password_reset_complete'),
 
-    path('delete_account/', views.delete_account, name='delete_account'),
+    path('delete_account/', views.DeleteAccountView.as_view(), name='delete_account'),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

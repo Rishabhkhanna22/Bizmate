@@ -9,6 +9,7 @@ from hiring.helpers import redirect_if_user_not_jobseeker, log_admin_action, Use
 from django.contrib.auth import logout
 from django.views.generic.edit import FormView
 from django.urls import reverse
+from django.views.generic.base import RedirectView
 
 class ProfileFormView(UserIsAuthenticatedMixin, FormView):
     template_name = "profile.html"
@@ -64,13 +65,12 @@ def download_cv(request):
         return HttpResponse("No CV uploaded", status=404)
     return FileResponse(jobseeker.cv_file.open(), as_attachment=True)
 
-@login_required
-def delete_account(request):
-    if request.method == 'POST':
+class DeleteAccountView(UserIsAuthenticatedMixin, RedirectView):
+    pattern_name = "profile"
+
+    def post(self, request, *args, **kwargs):
         user = request.user
         logout(request)
         user.delete()
         messages.success(request, "Your account has been deleted.")
         return redirect('landing')
-    else:
-       return redirect('profile')
