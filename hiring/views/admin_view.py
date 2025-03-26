@@ -1,18 +1,18 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db.models import Q, Value as V
 from django.db.models.functions import Concat
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import redirect, get_object_or_404
 from django.urls import reverse_lazy
-from hiring.models import Jobseeker, Employer, JobPosting, Application, Company, AdminActivityLog, Rating
-from hiring.helpers import get_company_counts, get_sector_counts, log_admin_action, UserIsAdminMixin
-from hiring.forms import AdminCreationForm
+
 from django.views import View
 from django.views.generic import TemplateView
 from django.views.generic.list import ListView
 from django.views.generic.edit import CreateView
 
+from hiring.forms import AdminCreationForm
+from hiring.helpers import get_company_counts, get_sector_counts, log_admin_action, UserIsAdminMixin
+from hiring.models import Jobseeker, Employer, JobPosting, Application, Company, AdminActivityLog, Rating
 
 class AdminDashboard(UserIsAdminMixin, TemplateView):
     template_name = "admin_dashboard.html"

@@ -15,7 +15,6 @@ class AdminCreateViewTestCase(TestCase):
         self.url = reverse('create_admin')
         self.client.login(username='@admin', password='Password123')
         self.form_input = {
-            "username": "adminuser",
             "first_name": "Admin",
             "last_name": "User",
             "email": "adminuser@example.com",
@@ -74,9 +73,9 @@ class AdminCreateViewTestCase(TestCase):
         self.assertTrue(isinstance(form, AdminCreationForm))
         self.assertTrue(form.is_bound)
 
-    def test_post_with_non_unique_username(self):
+    def test_post_with_non_unique_email(self):
         before_count = User.objects.count()
-        self.form_input['username'] = '@admin'
+        self.form_input['email'] = '@adminuser@example.com'
         response = self.client.post(self.url, self.form_input, follow=True)
         after_count = User.objects.count()
         self.assertEqual(after_count, before_count)
