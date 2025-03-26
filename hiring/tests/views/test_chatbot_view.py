@@ -33,7 +33,7 @@ class ChatbotTests(TestCase):
         response = self.client.post(reverse('chatbot'), {'user_input': 'How do I log in and edit my profile?'})
         self.assertEqual(response.status_code, 200)
         self._assert_chatbot_reply_contains_text(response, "To log in, click on 'Sign In' in the top-right corner of the page.")
-        self._assert_chatbot_reply_contains_text(response, "You can edit your profile by clicking on 'Edit Profile' in the dashboard.")
+        self._assert_chatbot_reply_contains_text(response, "You can edit your profile by clicking on the arrow in the top right corner, then clicking 'Profile'.")
 
     def test_chatbot_no_keywords(self):
         # Test that the chatbot provides a fallback response when no keywords are found
@@ -60,9 +60,9 @@ class ChatbotTests(TestCase):
         self._assert_chatbot_reply_contains_text(response, "To log in, click on 'Sign In' in the top-right corner of the page.")
 
     def _assert_chatbot_reply_contains_text(self, response, string):
-        self.assertIn('messages', response.context)
-        self.assertIsNotNone(response.context['messages'][1])
-        chatbot_response = response.context['messages'][1]
+        self.assertIn('chatbot_messages', response.context)
+        self.assertIsNotNone(response.context['chatbot_messages'][1])
+        chatbot_response = response.context['chatbot_messages'][1]
 
         self.assertIn('text', chatbot_response)
         self.assertIn(string, chatbot_response['text'])
@@ -77,7 +77,7 @@ class GetChatbotResponseTests(TestCase):
         # Test that get_chatbot_response combines responses for multiple keywords
         response = get_chatbot_response('How do I apply for a job and edit my profile?')
         self.assertIn("To apply for a job, go to the job listing, click on the job title, and then click the 'Apply' button.", response)
-        self.assertIn("You can edit your profile by clicking on 'Edit Profile' in the dashboard.", response)
+        self.assertIn("You can edit your profile by clicking on the arrow in the top right corner, then clicking 'Profile'.", response)
 
     def test_get_chatbot_response_no_keywords(self):
         # Test that get_chatbot_response provides a fallback response when no keywords are found

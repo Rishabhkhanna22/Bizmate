@@ -2,18 +2,11 @@
 {% block title %}Rating{% endblock %}
 {% block content %}
 {% if user.is_authenticated %}
-    <div class="container mt-5">
-        <div class="row">
-            <h3>Rating for {{ object.company.name }}</h3>
-            <p>{{ object.value }} Stars</p>
-            <p>Last Updated At: {{ object.updated_at }}</p>
-            <p>Created At: {{ object.created_at }}</p>
-            {% if user.jobseeker and user.jobseeker == object.jobseeker %}
-                <a href="{% url 'rate_company' object.company.id%}">Edit Rating</a>
-                <a href="{% url 'delete_rating' object.id%}">Delete Rating</a>
-            {% endif %}
-        </div>
+<div class="container mt-5">
+    <div class="row">
+        {% include 'partials/jobseeker_rating.html' with show_urls=True %}
     </div>
+</div>
 {% else %}
     <p>You are not logged in.</p>
 {% endif %}

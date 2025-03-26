@@ -23,9 +23,23 @@ class Jobseeker(BaseUser):
     sector = models.ForeignKey("Sector", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Preferred Sector")
     availability = models.ForeignKey("Availability", on_delete=models.SET_NULL, null=True, blank=True)
     location = models.ForeignKey("Location", on_delete=models.SET_NULL, null=True, blank=True)
-    education = models.ForeignKey("Education", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Education Level")
+
+    highest_education_achieved = models.ForeignKey("Education", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Highest Education Achieved")
+    highschool_name = models.CharField(max_length=255, blank=True, null=True, verbose_name="HighSchool Name")
+    highschool_start_date = models.DateField(blank=True, null=True, verbose_name="HighSchool Start Date")
+    highschool_end_date = models.DateField(blank=True, null=True, verbose_name="HighSchool End Date")
+    highschool_grades = models.TextField(max_length=255, blank=True)
+
+    university_name = models.CharField(max_length=255, blank=True, null=True, verbose_name="University/College Name")
+    university_degree = models.CharField(max_length=255, blank=True, null=True, verbose_name="University/College Degree")
+    university_start_date = models.DateField(blank=True, null=True, verbose_name="University Start Date")
+    university_end_date = models.DateField(blank=True, null=True, verbose_name="University End Date or Expected End Date")
+    university_grade = models.CharField(max_length=100, blank=True, null=True, verbose_name="Grade Achieved/Expected")
+
     experience = models.TextField(blank=True)
-    skills = models.TextField(blank=True)
+
+    skills = models.TextField(blank=True, null=True)
+    aditional_information = models.TextField(blank=True)
     cv_file = models.FileField(upload_to='cv_files/', null=True, blank=True, verbose_name="CV File", validators=[FileExtensionValidator(allowed_extensions=["pdf"])])
     parsed_cv_data = models.TextField(blank=True, null=True)
 
@@ -49,21 +63,21 @@ class Jobseeker(BaseUser):
         return JobPosting.objects.filter(application__jobseeker=self)
 
     def get_skills_list(self):
-        return [skill.strip() for skill in self.skills.split(",")] if self.skills else None
+        return [skill.strip() for skill in self.skills.split(",")] if self.skills else []
 
     def get_experience_list(self):
-        return [experience.strip() for experience in self.experience.split(",")] if self.experience else None
-    
+        return [experience.strip() for experience in self.experience.split(",")] if self.experience else []
+
     def parse_cv(self):
         # Extracts data from the uploaded CV file
         if self.cv_file:
             try:
-                doc = fitz.open(self.cv_file.path)  
-                text = "\n".join([page.get_text() for page in doc]) 
+                doc = fitz.open(self.cv_file.path)
+                text = "\n".join([page.get_text() for page in doc])
                 self.parsed_cv_data = text
-                self.save() 
+                self.save()
             except Exception as e:
-                print(f"Error parsing CV: {e}")
+                self.parsed_cv_data = f"Error parsing CV: {e}"
 
 
 
@@ -73,7 +87,7 @@ class Employer(BaseUser):
     company_name = models.ForeignKey("Company", on_delete=models.CASCADE)
     about = models.TextField(max_length=500)
     is_manager = models.BooleanField(default=False)
-    saved_jobseekers = models.ManyToManyField(Jobseeker, related_name="saved_by_employers")
+    saved_jobseekers = models.ManyToManyField(Jobseeker, related_name="saved_by_employers", blank=True)
 
     class Meta:
         verbose_name = 'Employer'
@@ -85,3 +99,10 @@ class Employer(BaseUser):
     @property
     def full_name(self):
         return f"{self.user.first_name} {self.user.last_name}"
+
+class Profile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    email_verified = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.user.username

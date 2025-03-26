@@ -18,18 +18,17 @@ class CreateJobFormTestCase(TestCase):
     ]
 
     def setUp(self):
-        self.availability_ft = Availability.objects.get_or_create(name="FT")[0]
+        self.availabilities_ft = Availability.objects.get_or_create(name="FT")[0]
         self.sector_ot = Sector.objects.get_or_create(name="OT")[0]
         self.location_8 = Location.objects.get_or_create(code=8)[0]
         self.company = Company.objects.get_or_create(name="Doe Company")[0]
         self.form_data = {
             "title": "Worker",
-            "str_company": self.company.name,
             "description": "Work in our company to earn money and do a job.",
-            "availabilities": [self.availability_ft],
-            "sector": self.sector_ot,
-            "location": self.location_8,
             "salary": 30000,
+            "sector": self.sector_ot,
+            "availabilities": [self.availabilities_ft],
+            "location": self.location_8
         }
     
 
@@ -50,7 +49,6 @@ class CreateJobFormTestCase(TestCase):
         form = CreateJobForm()
         expected_fields = {
             "title": forms.CharField,
-            "str_company": forms.CharField,
             "description": forms.CharField,
             "salary": forms.IntegerField,
             "sector": forms.ModelChoiceField,
@@ -74,6 +72,7 @@ class CreateJobFormTestCase(TestCase):
         before_count = JobPosting.objects.count()
         job = form.save(commit=False)
         job.created_by = User.objects.get(username="@johndoe")
+        job.company = self.company
         job.save()
         after_count = JobPosting.objects.count()
         self.assertEqual(before_count + 1, after_count)
@@ -89,15 +88,6 @@ class CreateJobFormTestCase(TestCase):
 
     def test_overshort_title_invalid(self):
         self.assertFieldInvalid(field="title", value='x' * 3)
-
-    def test_null_str_company_invalid(self):
-        self.assertFieldInvalid(field="str_company", value=None)
-
-    def test_blank_str_company_invalid(self):
-        self.assertFieldInvalid(field="str_company", value="")
-
-    def test_unexisting_str_company_invalid(self):
-        self.assertFieldInvalid(field="str_company", value="abcde")
 
     def test_blank_description_invalid(self):
         self.assertFieldInvalid(field="description", value="")
@@ -126,11 +116,11 @@ class CreateJobFormTestCase(TestCase):
     def test_string_sector_invalid(self):
         self.assertFieldInvalid(field="sector", value="x")
 
-    def test_no_availabilities_invalid(self):
-        self.assertFieldInvalid(field="availabilities", value=[])
+    def test_no_availabilities_valid(self):
+        self.assertFieldValid(field="availabilities", value=[])
 
     def test_multiple_availabilities_valid(self):
-        self.assertFieldValid(field="availability", value= [
+        self.assertFieldValid(field="availabilities", value= [
             Availability.objects.get_or_create(name='FT')[0],
             Availability.objects.get_or_create(name='PT')[0],
         ])
@@ -167,3 +157,11 @@ class CreateJobFormTestCase(TestCase):
 
     def test_desired_criteria_valid(self):
         self.assertFieldValid(field='desired_criteria', value=Education.objects.get_or_create(level=1)[0])
+    
+    def test_desired_criteria_below_minimum_criteria_invalid(self):
+        self.form_data['minimum_criteria'] = Education.objects.get_or_create(level=4)[0]
+        self.form_data['desired_criteria'] = Education.objects.get_or_create(level=2)[0]
+        form = CreateJobForm(data=self.form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('minimum_criteria', form.errors)
+        self.assertIn('desired_criteria', form.errors)

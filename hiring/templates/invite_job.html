@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Select Job to Invite{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h3 class="mt-5">
+        Select a Job to Invite {{ jobseeker.user.first_name }} {{ jobseeker.user.last_name }}
+    </h3>
+
+    {% if messages %}
+      <div class="mt-3">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="row mt-4">
+        {% if job_postings %}
+            {% for job in job_postings %}
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ job.title }}</h5>
+                            <p class="card-text">{{ job.description|truncatewords:30 }}</p>
+                            <p class="card-text"><strong>Salary:</strong> ${{ job.salary }}</p>
+
+                            <form method="post" action="{% url 'send_job_invite' jobseeker.id job.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success">Invite</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>You have no job listings available for invitations.</p>
+        {% endif %}
+        </div>
+        {% include "partials/paginator.html" %}
+    </div>
+</div>
+{% endblock %}

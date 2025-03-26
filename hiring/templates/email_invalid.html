@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Invalid Verification Link{% endblock %}
+{% block content %}
+<section class="d-flex align-items-center justify-content-center vh-100 px-4">
+    <div class="text-center">
+        <h1 class="text-danger mb-3">Invalid or Expired Link</h1>
+        <p class="lead">Oops! It looks like this verification link is no longer valid.</p>
+        <p>This may happen if the link has expired or was used already.</p>
+        <p>Please try signing in and requesting a new verification email if needed.</p>
+        
+        <div class="mt-4">
+            <a href="{% url 'sign_in' %}" class="btn btn-primary">Go to Sign In</a>
+        </div>
+        
+    </div>
+</section>
+{% endblock %}

@@ -14,9 +14,9 @@ def recommend_jobseekers(user, top_n=5):
     # Fetch saved and invited jobseekers
     saved_jobseekers = employer.saved_jobseekers.all()
     invite_notifications = Notification.objects.filter(
-        type__icontains="invited you to apply", 
+        type=Notification.INVITE,
         recipient__jobseeker__isnull=False,
-        job__created_by=employer.user
+        job_posting__created_by=employer.user
     )
     invited_jobseekers = Jobseeker.objects.filter(
         user__in=invite_notifications.values_list("recipient", flat=True)
@@ -56,61 +56,60 @@ def recommend_jobseekers(user, top_n=5):
         preferred_skills_experience_invited = [(js.skills or "") + " " + (js.experience or "") for js in invited_jobseekers]
 
         aggregated_skills_experience = (
-            " ".join(preferred_skills_experience_saved) + 
-            " " + 
+            " ".join(preferred_skills_experience_saved) +
+            " " +
             " ".join(preferred_skills_experience_invited)
         )
 
         employer_vector = vectorizer.transform([aggregated_skills_experience])
         cosine_similarities = cosine_similarity(employer_vector, tfidf_matrix).flatten()
-        
+
         # Collaborative Filtering - Item-Based (Jobseeker Similarity)
         interaction_data = []
         all_employers = Employer.objects.all()
-        
+
         for emp in all_employers:
             saved_ids = emp.saved_jobseekers.values_list("id",flat=True)
             invited_ids = Notification.objects.filter(
-                type__icontains="invited you to apply",
+                type=Notification.INVITE,
                 recipient__jobseeker__isnull=False,
-                job__created_by=emp.user
+                job_posting__created_by=emp.user
             ).values_list("recipient",flat=True)
-            
+
             interacted_ids = set(saved_ids) | set(invited_ids)
             for js_id in interacted_ids:
                 interaction_data.append({"employer_id":emp.id,"jobseeker_id":js_id,"interaction":1})
-        
+
         if interaction_data:
             interaction_df = pd.DataFrame(interaction_data)
             interaction_matrix = interaction_df.pivot(index="jobseeker_id",columns="employer_id",values="interaction").fillna(0)
             sparse_matrix = csr_matrix(interaction_matrix)
-            
+
             model_knn = NearestNeighbors(metric="cosine",algorithm="brute")
             model_knn.fit(sparse_matrix)
-            
+
             employer_jobseeker_ids = list(saved_jobseekers.values_list("id",flat=True))+list(invited_jobseekers.values_list("id",flat=True))
             similar_jobseeker_scores = {}
-            
+
             for jobseeker_id in employer_jobseeker_ids:
                 if jobseeker_id in interaction_matrix.index:
-                    distances, indices = model_knn.kneighbors(interaction_matrix.loc[jobseeker_id].values.reshape(1,-1),n_neighbors=5)
+                    n_neighbors = min(5, sparse_matrix.shape[0])
+                    distances, indices = model_knn.kneighbors(interaction_matrix.loc[jobseeker_id].values.reshape(1,-1),n_neighbors=n_neighbors)
                     for i,idx in enumerate(indices[0]):
                         similar_js_id = interaction_matrix.index[idx]
                         similar_jobseeker_scores[similar_js_id] = 1-distances[0][i]
-            
+
             jobseeker_df["collab_score"] = jobseeker_df["id"].map(similar_jobseeker_scores).fillna(0)
-        else:
-            jobseeker_df["collab_score"] = 0
-        
+
         # Collect saved & invited preferences
         saved_prefs = {
             "sectors": [js.sector.name for js in saved_jobseekers if js.sector],
-            "availabilities": [js.availability.name for js in saved_jobseekers if js.availability],
+            "availability": [js.availability.name for js in saved_jobseekers if js.availability],
             "locations": [str(js.location.code) for js in saved_jobseekers if js.location],
         }
         invited_prefs = {
             "sectors": [js.sector.name for js in invited_jobseekers if js.sector],
-            "availabilities": [js.availability.name for js in invited_jobseekers if js.availability],
+            "availability": [js.availability.name for js in invited_jobseekers if js.availability],
             "locations": [str(js.location.code) for js in invited_jobseekers if js.location],
         }
 
@@ -120,14 +119,14 @@ def recommend_jobseekers(user, top_n=5):
             # Saved
             if row["sector"] in saved_prefs["sectors"]:
                 score_saved += 1
-            if row["availability"] in saved_prefs["availabilities"]:
+            if row["availability"] in saved_prefs["availability"]:
                 score_saved += 1
             if row["location"] in saved_prefs["locations"]:
                 score_saved += 1
             # Invited
             if row["sector"] in invited_prefs["sectors"]:
                 score_invited += 1
-            if row["availability"] in invited_prefs["availabilities"]:
+            if row["availability"] in invited_prefs["availability"]:
                 score_invited += 1
             if row["location"] in invited_prefs["locations"]:
                 score_invited += 1
@@ -145,15 +144,12 @@ def recommend_jobseekers(user, top_n=5):
     else:
         # Fallback to TF-IDF only
         # Only contextual
-        cosine_similarities = cosine_similarity(tfidf_matrix).flatten()
-        jobseeker_df["final_score"] = cosine_similarities  
-    
-    jobseeker_df["tfidf_score"] = cosine_similarities
-    
-    jobseeker_df["final_score"] = (jobseeker_df["tfidf_score"]*0.4) + (jobseeker_df["collab_score"]*0.6)
+        centroid_vector = tfidf_matrix.mean(axis=0).A1.reshape(1, -1)
+        cosine_similarities = cosine_similarity(tfidf_matrix, centroid_vector).flatten()
+        jobseeker_df["final_score"] = cosine_similarities
+        jobseeker_df["collab_score"] = 0
 
     recommended_jobseekers = jobseeker_df.sort_values("final_score", ascending=False).head(top_n)
 
-    print("Final Recommended Jobseekers:", recommended_jobseekers[["id", "final_score"]].to_dict(orient="records"))
 
     return Jobseeker.objects.filter(id__in=recommended_jobseekers["id"].tolist())

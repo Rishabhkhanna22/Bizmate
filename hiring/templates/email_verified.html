@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Email Verified{% endblock %}
+{% block content %}
+<section class="d-flex align-items-center justify-content-center vh-100 px-4">
+    <div class="text-center">
+        <h1 class="text-success mb-3">Email Verified Successfully!</h1>
+        <p class="lead">Thank you! Your email address has been verified.</p>
+        <p>You can now proceed to sign in and explore the opportunities available to you.</p>
+        
+        <div class="mt-4">
+            <a href="{% url 'sign_in' %}" class="btn btn-primary">Go to Sign In</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

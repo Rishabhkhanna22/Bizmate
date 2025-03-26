@@ -1,0 +1,18 @@
+{% load humanize %}
+<h5 class="card-title">{{ job.title }}</h5>
+<div class="text-muted">
+    <div class="card-text badge border border-secondary text-secondary">
+        <i class="bi bi-geo-alt-fill"></i>
+        {{ job.location }}
+    </div>
+    <div class="card-text badge border border-secondary text-secondary">
+        <i class="bi bi-currency-pound"></i>
+        {{ job.salary|intcomma }}
+    </div>
+    {% for availability in job.availabilities.all %}
+        <div class="card-text badge border border-secondary text-secondary">
+            <i class="bi bi-calendar"></i>
+            {{ availability }}
+        </div>
+    {% endfor %}
+</div>

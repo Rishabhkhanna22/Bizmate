@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Register Jobseeker{% endblock %}
+{% load widget_tweaks %}
+{% block content %}
+<section class="d-flex align-items-center justify-content-center" style="padding-top: 5%;padding-bottom: 5%;">
+    <div class="text-center">
+        <h1 class="text-primary">bizmate.</h1>
+        <h3 class="mt-3 mb-3">Start your job search</h3>
+        <form method="post">
+            {% csrf_token %}
+            {% include "partials/form_fields.html" %}
+            <button type="submit" class="btn btn-primary btn-block w-100 mt-3">Join now</button>
+            <a href="{% url 'register_employer' %}" class="d-block text-decoration-none mt-1">Employer? Post a job</a>
+            <a href="{% url 'sign_in' %}" class="d-block text-decoration-none">Already have an account? Sign in</a>
+        </form>
+    </div>
+</section>
+{% endblock %}

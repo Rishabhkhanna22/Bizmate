@@ -8,7 +8,7 @@ from django.views.generic.edit import FormView, DeleteView
 from hiring.forms import RatingForm, FilterRatingForm
 from hiring.models import Jobseeker, Employer, Company, Rating
 from hiring.helpers import (
-    UserIsJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin, UserRoleMixin  
+    UserIsJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin, UserIsAuthenticatedMixin,
 )
 
 class RatingFormView(UserIsJobseekerMixin, FormView):
@@ -40,13 +40,12 @@ class RatingFormView(UserIsJobseekerMixin, FormView):
         
         return form_kwargs
 
-class RatingDetailView(UserRoleMixin, DetailView):
+class RatingDetailView(UserIsAuthenticatedMixin, DetailView):
     queryset = Rating.objects.all()
 
-class RatingListView(UserRoleMixin, ListView):
+class RatingListView(UserIsAuthenticatedMixin, ListView):
     model = Rating
     paginate_by = 25
-    #template_name = ''
 
     def get_ordering(self):
         return self.request.GET.get("sort", "-created_at")
@@ -55,7 +54,10 @@ class RatingListView(UserRoleMixin, ListView):
         queryset = super().get_queryset()
         # Title and description
         if query := self.request.GET.get("query"):
-            queryset = queryset.filter(Q(company__name__icontains=query))
+            queryset = queryset.filter(
+                Q(company__name__icontains=query)|
+                Q(jobseeker__user__first_name__icontains=query)|
+                Q(jobseeker__user__last_name__icontains=query))
         # Filters
         if (form := FilterRatingForm(self.request.GET)).is_valid():
             queryset = queryset.filter(**form.cleaned_data)
@@ -65,7 +67,7 @@ class RatingListView(UserRoleMixin, ListView):
         return queryset
 
     def get_context_data(self, **kwargs):
-        return {**super().get_context_data(), "form": FilterRatingForm(self.request.GET)}
+        return {**super().get_context_data(), "form": FilterRatingForm(self.request.GET), "show_jobseeker_name": True}
 
 class CompanyRatingListView(UserIsEmployerMixin, RatingListView):
 
@@ -81,7 +83,7 @@ class JobseekerRatingListView(UserIsJobseekerMixin, RatingListView):
         return super().get_queryset().filter(jobseeker=self.request.user.jobseeker)
 
     def get_context_data(self, **kwargs):
-        return {**super().get_context_data(), "title": "My Ratings"}
+        return {**super().get_context_data(), "title": "My Ratings", "show_jobseeker_name": False}
 
 class DeleteRatingView(UserIsNotEmployerMixin, DeleteView):
     model = Rating
@@ -89,7 +91,7 @@ class DeleteRatingView(UserIsNotEmployerMixin, DeleteView):
 
     def get_queryset(self):
         queryset = super().get_queryset()
-        if jobseeker := self.request.user.jobseeker:
-            return queryset.filter(jobseeker=jobseeker)
+        if hasattr(self.request.user, "jobseeker"):
+            return queryset.filter(jobseeker=self.request.user.jobseeker)
         else:
             return queryset

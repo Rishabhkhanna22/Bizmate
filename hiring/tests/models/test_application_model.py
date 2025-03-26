@@ -69,22 +69,22 @@ class ApplicationTestCase(TestCase):
 
     """Job posting field"""
 
-    def test_application_job_posting_is_jobposting(self):
+    def test_application_job_post_is_jobposting(self):
         self.assertIsInstance(self.application.job_posting, JobPosting)
 
-    def test_application_null_job_posting_invalid(self):
+    def test_application_null_job_post_invalid(self):
         self.application.job_posting = None
         self._assert_application_is_invalid()
 
-    def test_application_bool_job_posting_invalid(self):
+    def test_application_bool_job_post_invalid(self):
         with self.assertRaises(ValueError):
             self.application.job_posting = True
 
-    def test_application_other_job_posting_valid(self):
+    def test_application_other_job_post_valid(self):
         self.application.job_posting = self.jobposting2 if self.application.job_posting != self.jobposting2 else self.jobposting
         self._assert_application_is_valid()
 
-    def test_application_delete_job_posting_jobposting_deletes_application(self):
+    def test_application_delete_job_postposting_deletes_application(self):
         old_count = Application.objects.count()
         self.jobposting.delete()
         self.assertEqual(old_count - Application.objects.count(), 1)
@@ -125,7 +125,7 @@ class ApplicationTestCase(TestCase):
     # Will only work after setting applied_at field to noneditable
     '''
     def test_application_applied_at_auto_now_add(self):
-        application = Application.objects.create(jobseeker=self.jobseeker2, job_posting=self.jobposting2)
+        application = Application.objects.create(jobseeker=self.jobseeker2, job_post=self.jobposting2)
         self.assertIsNotNone(application.applied_at)
         original_applied_at = application.applied_at
         new_datetime = datetime.now()

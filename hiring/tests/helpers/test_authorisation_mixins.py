@@ -24,7 +24,7 @@ class UserIsJobseekerMixinTestCase(TestCase):
     def test_employer_cannot_access_view(self):
         self.client.login(username="@johndoe", password="Password123")
         response = self.client.get(self.url, follow=True)
-        self.assertRedirects(response, reverse("dashboard"), status_code=302, target_status_code=200)
+        self.assertRedirects(response, reverse("home"), status_code=302, target_status_code=200)
 
     def test_unauthenticated_user_cannot_access_view(self):
         response = self.client.get(self.url, follow=True)
@@ -46,7 +46,7 @@ class UserIsNotJobseekerMixinTestCase(TestCase):
     def test_jobseeker_cannot_access_view(self):
         self.client.login(username="@bobsmith", password="Password123")
         response = self.client.get(self.url, follow=True)
-        self.assertRedirects(response, reverse("dashboard"), status_code=302, target_status_code=200)
+        self.assertRedirects(response, reverse("home"), status_code=302, target_status_code=200)
 
     def test_employer_can_access_view(self):
         self.client.login(username="@johndoe", password="Password123")
@@ -55,7 +55,7 @@ class UserIsNotJobseekerMixinTestCase(TestCase):
 
     def test_unauthenticated_user_cannot_access_view(self):
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = f'/login/?next={self.url}'
+        expected_redirect_url = f"{settings.LOGIN_URL}?next={self.url}"
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
 
@@ -74,7 +74,7 @@ class UserIsEmployerMixinTestCase(TestCase):
     def test_jobseeker_cannot_access_view(self):
         self.client.login(username="@bobsmith", password="Password123")
         response = self.client.get(self.url, follow=True)
-        self.assertRedirects(response, reverse("dashboard"), status_code=302, target_status_code=200)
+        self.assertRedirects(response, reverse("home"), status_code=302, target_status_code=200)
 
     def test_employer_can_access_view(self):
         self.client.login(username="@johndoe", password="Password123")
@@ -96,7 +96,7 @@ class UserIsNotEmployerMixinTestCase(TestCase):
     ]
 
     def setUp(self):
-        self.url = reverse("job_detail", args=[1]) # View that uses UserIsNotEmployerMixin
+        self.url = reverse("employer_detail", args=[1]) # View that uses UserIsNotEmployerMixin
 
     def test_jobseeker_can_access_view(self):
         self.client.login(username="@bobsmith", password="Password123")
@@ -106,11 +106,11 @@ class UserIsNotEmployerMixinTestCase(TestCase):
     def test_employer_can_access_view(self):
         self.client.login(username="@johndoe", password="Password123")
         response = self.client.get(self.url, follow=True)
-        self.assertRedirects(response, reverse("dashboard"), status_code=302, target_status_code=200)
+        self.assertRedirects(response, reverse("home"), status_code=302, target_status_code=200)
 
     def test_unauthenticated_user_cannot_access_view(self):
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = f'/login/?next={self.url}'
+        expected_redirect_url = f"{settings.LOGIN_URL}?next={self.url}"
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
 
@@ -134,7 +134,7 @@ class UserIsAdminMixinTestCase(TestCase):
     def test_non_admin_cannot_access_view(self):
         self.client.login(username="@johndoe", password="Password123")
         response = self.client.get(self.url, follow=True)
-        self.assertRedirects(response, reverse("dashboard"), status_code=302, target_status_code=200)
+        self.assertRedirects(response, reverse("home"), status_code=302, target_status_code=200)
 
     def test_unauthenticated_user_cannot_access_view(self):
         response = self.client.get(self.url, follow=True)

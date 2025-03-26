@@ -1,11 +1,37 @@
-<h2>Saved Jobseekers</h2>
-<ul>
-    {% for jobseeker in saved_jobseekers %}
-        <li>
-            {{ jobseeker.user.first_name }} {{jobseeker.user.last_name }} - {{ jobseeker.skills }} - {{ jobseeker.experience }} years
-            <a href="{% url 'unsave_jobseeker' jobseeker.id %}">Unsave</a>
-        </li>
-    {% empty %}
-        <li>You haven't saved any jobseekers yet.</li>
-    {% endfor %}
-</ul>
+{% extends 'base.html' %}
+{% block title %}Saved Jobseekers{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <h5 class="m-3">Saved Jobseekers</h5>
+        <hr class="mx-3">
+        <div class="col-lg-9">
+            {% include "partials/searchbar.html" with filters=True %}
+            {% for jobseeker in jobseekers %}
+            <a href="{% url 'jobseeker_details' jobseeker.id %}" class="text-decoration-none">
+            <div class="card mb-3">
+                <div class="card-body">
+                    {% include "partials/jobseeker_card.html" %}
+                    <div class="d-flex gap-1 mt-3">
+                        <form method="post" action="{% url 'invite_job' jobseeker.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary">Invite</button>
+                        </form>
+                        <form method="post" action="{% url 'unsave_jobseeker' jobseeker.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-bookmark-dash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            </a>
+            {% empty %}
+                <p>You haven't saved any jobseekers yet.</p>
+            {% endfor %}
+        </div>
+        {% include "partials/paginator.html" %}
+    </div>
+</div>
+{% endblock %}

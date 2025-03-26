@@ -13,26 +13,26 @@ class AvailabilityTestCase(TestCase):
         self.availabilities = Availability.objects.all()
 
     def test_valid_availabilities(self):
-        for availability in self.availabilities:
+        for availabilities in self.availabilities:
             try:
-                availability.full_clean()
+                availabilities.full_clean()
             except (ValidationError):
-                self.fail('Test availability should be valid')
+                self.fail('Test availabilities should be valid')
 
     def test_invalid_availabilities(self):
         a = Availability.objects.create(name="AA")
         with self.assertRaises(ValidationError):
             a.full_clean()
 
-    def test_availability_default_FT(self):
+    def test_availabilities_default_FT(self):
         self.availabilities.delete()
         a = Availability.objects.create()
         self.assertEqual(a.name, "FT")
 
-    def test_availability_to_str(self):
+    def test_availabilities_to_str(self):
         a = self.availabilities.get(name="FT")
         self.assertEqual(str(a), Availability.AvailabilityChoices("FT").label)
 
-    def test_availability_unique(self):
+    def test_availabilities_unique(self):
         with self.assertRaises(IntegrityError):
             Availability.objects.create(name="FT")

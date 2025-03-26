@@ -19,17 +19,13 @@ from hiring.models import (
 )
 
 
-# TODO: Reimplement some functions after models are changed
-# Currently, only know of Application, Jobseeker, and Employer model being changed.
-
-
 class Command(BaseCommand):
     """
     Command to (unseed and) seed database.
 
     Optimisations made to speed up seeding:
     1. Hash password once and use create instead of create_user
-    2. Use bulk_create to create objects and m2m relationships
+    2. Use bulk_create to create objects and m2m relationships (except saved jobseekers)
     """
 
     ADMIN_USER_COUNT = 10
@@ -39,13 +35,14 @@ class Command(BaseCommand):
     JOB_POSTINGS_PER_COMPANY = 30
     LOGS_PER_ADMIN = 50
 
+
     # Use // 2 to calculate some constants since it would be unusual if
     #     e.g. a job seeker favourited all job postings
     MAX_SAVED_JOBSEEKERS_PER_EMPLOYER = min(50, JOBSEEKER_COUNT // 2)
-    MAX_AVAILABILITIES_PER_JOB_POSTING = 3
+    MAX_AVAILABILITIES_PER_JOB_POSTING = min(3, len(Availability.AvailabilityChoices.choices))
     TOTAL_JOB_POSTINGS = COMPANY_COUNT * JOB_POSTINGS_PER_COMPANY
     MAX_FAVOURITES_PER_JOBSEEKER = min(250, TOTAL_JOB_POSTINGS // 2)
-    MAX_INVITATIONS_PER_JOBSEEKER = min(100, TOTAL_JOB_POSTINGS // 2)
+    MAX_INVITATIONS_PER_JOBSEEKER = min(5, TOTAL_JOB_POSTINGS // 2)
     MAX_APPLICATIONS_PER_JOBSEEKER = min(150, TOTAL_JOB_POSTINGS // 2)
 
     DEFAULT_PASSWORD = "Password123"
@@ -119,7 +116,7 @@ class Command(BaseCommand):
         management.call_command(loaddata.Command(), os.path.join("data", "fixtures.json"))
 
     def get_preferences(self):
-        """Get Sector, Availability, Location, Education objects."""
+        """Get Sector, Availabilities, Location, Education objects."""
         self.sectors = Sector.objects.all()
         self.availabilities = Availability.objects.all()
         self.locations = Location.objects.all()
@@ -148,7 +145,7 @@ class Command(BaseCommand):
                     sector=random.choice(self.sectors),
                     availability=random.choice(self.availabilities),
                     location=random.choice(self.locations),
-                    education=random.choice(self.educations),
+                    highest_education_achieved=random.choice(self.educations),
                     experience="Teamwork, Communication",
                     skills=", ".join(random.sample(self.skills, random.randint(10, 30))),
                     cv_file=None,
@@ -213,7 +210,7 @@ class Command(BaseCommand):
 
         # For each employer...
         for i, employer in enumerate(all_employers, start=1):
-            print(f"Generating saved job seekers for employer {i}/{len(all_employers)}", end="\r")
+            print(f"Adding saved job seekers for employer {i}/{len(all_employers)}", end="\r")
             # Skip if no Jobseekers
             if not all_jobseekers:
                 continue
@@ -223,12 +220,8 @@ class Command(BaseCommand):
                 all_jobseekers,
                 random.randint(1, self.MAX_SAVED_JOBSEEKERS_PER_EMPLOYER)
             )
-            
+
             employer.saved_jobseekers.add(*jobseekers_to_add)
-
-            clear_line()
-
-        print(f"Inserting saved job seekers into database...", end="\r")
 
         clear_line()
 
@@ -247,7 +240,7 @@ class Command(BaseCommand):
                 # Add job posting
                 minimum_criteria = random.choice(self.educations)
                 j = JobPosting(
-                    title=self.fake.job(),
+                    title=self.fake.job()[:50].strip(),
                     company=company,
                     description=self.generate_paragraphs(num_paragraphs=random.randint(1, 10)),
                     salary=random.randrange(20_000, 250_000, 1_000),
@@ -268,7 +261,7 @@ class Command(BaseCommand):
         # Get job postings to update (all except fixtures)
         job_postings = JobPosting.objects.exclude(company_id=1)
         availability_ids = [a.id for a in self.availabilities]
-        # Get through model (intermediary table between JobPosting and Availability)
+        # Get through model (intermediary table between JobPosting and Availabilities)
         Relationship = JobPosting.availabilities.through
         relationships_to_create = []
         # Set job availabilities
@@ -323,9 +316,10 @@ class Command(BaseCommand):
                 # Add invite
                 n = Notification(
                     recipient=user,
-                    type=f"{job_posting.company.name} invited you to apply for a {job_posting.title} position.",
-                    job=job_posting,
+                    type=Notification.INVITE,
+                    job_posting=job_posting
                 )
+
                 invitations_to_create.append(n)
                 clear_line()
         print(f"Inserting invitations into database...", end="\r")
@@ -380,6 +374,7 @@ class Command(BaseCommand):
         all_admin_users = User.objects.filter(is_staff=True)
         action_types = [a[0] for a in AdminActivityLog.ACTION_TYPES]
         logs_to_create = []
+        models_admin_accessible = Jobseeker, JobPosting, Employer, Company
         # For each admin user...
         for i, user in enumerate(all_admin_users, start=1):
             # Create some random activity logs
@@ -389,7 +384,7 @@ class Command(BaseCommand):
                 log = AdminActivityLog(
                     admin_user=user,
                     action_type=random.choice(action_types),
-                    object_repr=random.choice(self.models).__name__,
+                    object_repr=random.choice(models_admin_accessible).__name__,
                 )
                 logs_to_create.append(log)
                 clear_line()
@@ -429,9 +424,10 @@ class Command(BaseCommand):
     def generate_user_data(self):
         """Generate random username, email, first name, last name."""
         first_name, last_name = self.fake.first_name(), self.fake.last_name()
+        email = f"{first_name.lower()}.{last_name.lower()}{random.randint(1, 1000)}@example.com"
         return {
-            "username": f"{first_name.lower()}{random.randint(1, 1000)}",
-            "email": f"{first_name.lower()}.{last_name.lower()}{random.randint(1, 1000)}@example.com",
+            "username": email, # Username same as email
+            "email": email,
             "first_name": first_name,
             "last_name": last_name,
         }

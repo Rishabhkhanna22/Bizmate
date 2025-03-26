@@ -1,18 +1,23 @@
 {% extends 'base.html' %}
 {% block title %}Landing{% endblock %}
 {% block content %}
-<section class="d-flex align-items-center justify-content-center vh-100">
-    <div class="text-center px-3">
+<section class="d-flex align-items-center justify-content-center vh-100 px-4">
+    <div class="text-center">
         <div class="d-flex align-items-center justify-content-center">
-            <h1>Welcome to </h1>
+            <h1>Welcome to</h1>
             <h1 class="text-primary ms-2">bizmate.</h1>
         </div>
         <p class="lead">Your gateway to endless opportunities<br>where jobseekers find careers and employers discover top talent.</p>
-        <a class="btn btn-primary" href="{% url 'account_type' %}" role="button">Join Now</a>
-        <a class="btn btn-secondary" href="{% url 'login' %}" role="button">Sign In</a>
-        <div class="mt-5">
-            {% url "job_postings" as job_postings_url %}
-            {% include "partials/search_filter_form.html" with search_form_action=job_postings_url filters=False %}
+        <form class="d-flex align-items-center" action="{% url 'job_postings' %}">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" name="query" class="form-control" placeholder="Job title, keywords or company">
+                <button class="btn btn-primary" type="submit">Find jobs</button>
+            </div>
+        </form>
+        <div>
+            <a href="{% url 'register_jobseeker' %}" class="d-block text-decoration-none mt-1">Applying for jobs? Upload your CV</a>
+            <a href="{% url 'hire' %}" class="d-block text-decoration-none mt-1">Looking to hire? Post a job</a>
         </div>
     </div>
 </section>

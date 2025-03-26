@@ -5,35 +5,57 @@ from django.http import FileResponse, HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from hiring.forms import JobseekerProfileForm, EmployerProfileForm
 from hiring.models import Jobseeker, Employer
-from hiring.helpers import redirect_if_user_not_jobseeker, log_admin_action
+from hiring.helpers import redirect_if_user_not_jobseeker, log_admin_action, UserIsAuthenticatedMixin
+from django.contrib.auth import logout
+from django.views.generic.edit import FormView
+from django.urls import reverse
+from django.views.generic.base import RedirectView
+
+class ProfileFormView(UserIsAuthenticatedMixin, FormView):
+    template_name = "profile.html"
+    success_url = "home"
     
+    def setup(self, request, *args, **kwargs):
+        self._set_user(request)
+        return super().setup(request, *args, **kwargs)
 
-@login_required
-def edit_profile(request):
-    profile = None
-    form = None
-    user = request.user
-    if request.user.is_staff and 'user_id' in request.GET:
-        user = get_object_or_404(User, id=request.GET.get('user_id'))
-        messages.info(request, "You are an admin. Edit Responsibily")
-    if Jobseeker.objects.filter(user=user).exists():
-        profile = Jobseeker.objects.get(user=user)
-        form = JobseekerProfileForm(request.POST or None, request.FILES or None, instance=profile)
-    elif Employer.objects.filter(user=user).exists():
-        profile = Employer.objects.get(user=user)
-        form = EmployerProfileForm(request.POST or None, request.FILES or None, instance=profile)
+    def dispatch(self, request, *args, **kwargs):
+        if hasattr(self, "admin_redirect"):
+            return redirect(self.get_success_url())
+        
+        return super().dispatch(request, *args, **kwargs)
 
-    if profile is None:
-        return redirect('dashboard')
+    def get_form_class(self):
+        if hasattr(self.user, "jobseeker"):
+            return JobseekerProfileForm
+        else:
+            return EmployerProfileForm
+    
+    def get_form_kwargs(self):
+        form_kwargs = super().get_form_kwargs()
+        if hasattr(self.user, "jobseeker"):
+            form_kwargs['instance'] = self.user.jobseeker
+        else:
+            form_kwargs['instance'] = self.user.employer
+        
+        return form_kwargs
 
-    if request.method == 'POST' and form.is_valid():
+    def form_valid(self, form):
         profile = form.save()
-        if request.user.is_staff:
-            log_admin_action(request.user, "EDIT", getattr(user, 'jobseeker', None) or getattr(user, 'employer', None))
-        if 'cv_file' in request.FILES:
-            profile.parse_cv()
-        return redirect('dashboard')  
-    return render(request, 'edit_profile.html', {'form': form})
+        return redirect(self.get_success_url())
+
+    def get_context_data(self, **kwargs):
+        return {**super().get_context_data(**kwargs), 'user' : self.user}
+
+    def _set_user(self, request):
+        self.user = request.user
+        if self.user.is_staff:
+            self.success_url = "admin_dashboard"
+            if user_id := request.GET.get('user_id'):
+                self.user = get_object_or_404(User, id=user_id)
+                messages.info(request, "You are an admin. You can edit")
+            else:
+                self.admin_redirect = True
 
 @login_required
 @redirect_if_user_not_jobseeker
@@ -42,3 +64,13 @@ def download_cv(request):
     if not jobseeker.cv_file or not jobseeker.cv_file.name:
         return HttpResponse("No CV uploaded", status=404)
     return FileResponse(jobseeker.cv_file.open(), as_attachment=True)
+
+class DeleteAccountView(UserIsAuthenticatedMixin, RedirectView):
+    pattern_name = "profile"
+
+    def post(self, request, *args, **kwargs):
+        user = request.user
+        logout(request)
+        user.delete()
+        messages.success(request, "Your account has been deleted.")
+        return redirect('landing')

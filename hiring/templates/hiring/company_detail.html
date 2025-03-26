@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ object.name }} - Company Details{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <div class="card">
+        <div class="card-body">
+            <h2 class="card-title">{{ object.name }}</h2>
+            {% include "partials/company_rating.html" with company=object %}
+            <p class="card-text my-4">{{ object.description|linebreaksbr }}</p>
+            {% if not request.user.employer %}
+                <a
+                    href="{% url 'job_postings' %}?company_id={{ company.id }}"
+                    class="btn btn-primary"
+                    title="View {{ company.name }}'s job postings."
+                >
+                    View postings
+                </a>
+            {% endif %}
+            {% if request.user.is_staff %}
+                {% include "partials/admin_action_buttons.html" with model='company' object=company %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 
 from pathlib import Path
 import os
+import logging 
 
 from django.contrib.messages import constants as messages
 
@@ -28,10 +29,7 @@ SECRET_KEY = 'django-insecure-89s10o5=irpk==l&gq4!c$afygy+z1y5=v94sbfr6@=yy=0#ev
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-if DEBUG:
-    ALLOWED_HOSTS = ["*"]
-else:
-    ALLOWED_HOSTS = [] # TODO: Add URL(s) for deployed site
+ALLOWED_HOSTS = ["*"]
 
 
 # Application definition
@@ -64,7 +62,7 @@ ROOT_URLCONF = 'bizmate.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [os.path.join(BASE_DIR, 'hiring', 'templates')],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -100,6 +98,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
     {
         'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        'OPTIONS': {'min_length': 8}
     },
     {
         'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
@@ -140,9 +139,9 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-LOGIN_REDIRECT_URL = '/dashboard/'  # Replace '/dashboard/' with your desired URL
+LOGIN_REDIRECT_URL = '/home/'  # Replace '/home/' with your desired URL
 
-LOGIN_URL = '/login/'
+LOGIN_URL = '/sign_in/'
 
 # Convert Django ERROR messages to Bootstrap DANGER messages
 MESSAGE_TAGS = {
@@ -165,8 +164,8 @@ PWA_APP_SPLASH_SCREEN = [
 ]
 PWA_APP_SHORTCUTS = [
     {
-        "name": "Dashboard",
-        "url": "/dashboard",
+        "name": "home",
+        "url": "/home",
         "icons": [{"src": "/static/icons/home.png", "sizes": "96x96"}],
     },
     {
@@ -176,3 +175,36 @@ PWA_APP_SHORTCUTS = [
     },
 ]
 PWA_APP_DEBUG_MODE = DEBUG
+
+# Email Configuration
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'  
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'bizmate966@gmail.com'
+EMAIL_HOST_PASSWORD = 'lzap nqon mabi xbwt'
+DEFAULT_FROM_EMAIL = "BizMate <bizmate966@gmail.com"
+
+# Authentication Settings
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+# Redirects
+LOGIN_REDIRECT_URL = 'home'
+LOGOUT_REDIRECT_URL = 'login'
+
+# Email Verification
+ACCOUNT_EMAIL_VERIFICATION = "mandatory"
+ACCOUNT_EMAIL_REQUIRED = True
+
+# Password Reset and Email Verification Token Expiry (1HR)
+PASSWORD_RESET_TIMEOUT = 3600
+
+# Password Reset
+PASSWORD_RESET_TIMEOUT = 86400  # 1 day expiration
+"""logging.basicConfig(
+    level=logging.DEBUG,
+    format='%(asctime)s %(levelname)s %(message)s',
+)"""
+

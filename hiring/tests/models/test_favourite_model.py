@@ -63,7 +63,7 @@ class FavouriteTestCase(TestCase):
         self.assertEqual(old_count - Favourite.objects.count(), 1)
 
     """Job posting field"""
-    def test_favourite_job_posting_is_jobposting(self):
+    def test_favourite_job_post_is_jobposting(self):
         self.assertIsInstance(self.favourite.job_posting, JobPosting)
 
     def test_favourite_null_job_posting_invalid(self):
@@ -78,7 +78,7 @@ class FavouriteTestCase(TestCase):
         self.favourite.job_posting = JobPosting.objects.get(company=2) if self.favourite.job_posting.company.name != "Meta" else JobPosting.objects.get(company=1)
         self._assert_favourite_is_valid()
 
-    def test_favourite_delete_job_posting_jobposting_deletes_favourite(self):
+    def test_favourite_delete_job_postposting_deletes_favourite(self):
         old_count = Favourite.objects.count()
         self.posting.delete()
         self.assertEqual(old_count - Favourite.objects.count(), 1)
@@ -92,20 +92,6 @@ class FavouriteTestCase(TestCase):
         with self.assertRaises(TypeError):
             self.favourite.saved_on = True
             self.favourite.full_clean()
-
-    # Will only work after setting saved_on field to noneditable
-    '''
-    def test_favourite_saved_on_auto_now_add(self):
-        user = User.objects.get(username="@zuck")
-        favourite = Favourite.objects.create(job_seeker=Jobseeker.objects.create(user=user), job_posting=JobPosting.objects.get(company=2))
-        self.assertIsNotNone(favourite.saved_on)
-        original_saved_on = favourite.saved_on
-        new_datetime = datetime.now()
-        favourite.saved_on = new_datetime
-        favourite.save()
-        favourite.refresh_from_db()
-        self.assertEqual(favourite.saved_on, original_saved_on)
-    '''
 
     """Helpers"""
 

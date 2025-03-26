@@ -1,7 +1,7 @@
 from django import forms
 from django.db.models import Q
 
-from hiring.models import Jobseeker, Sector, Availability, Location, Education
+from hiring.models import Jobseeker, Sector, Availability, Location, Education, Application
 
 
 class SearchJobseekerForm(forms.Form):
@@ -17,9 +17,9 @@ class SearchJobseekerForm(forms.Form):
         required=False,
         widget=forms.TextInput(attrs={"placeholder": "E.g. NotApple"})
     )
-    education = forms.ModelChoiceField(
+    highest_education_achieved = forms.ModelChoiceField(
         queryset=Education.objects.all(),
-        label="Education",
+        label="highest Education Achieved",
         empty_label="Any",
         required=False
     )
@@ -52,7 +52,7 @@ class FilterJobPostingsForm(forms.Form):
     availabilities__in = forms.ModelMultipleChoiceField(
         queryset=Availability.objects.all(),
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
-        label="Availability",
+        label="Availabilities",
         required=False,
     )
     location = forms.ModelChoiceField(queryset=Location.objects.all(), empty_label="Any", required=False)
@@ -74,6 +74,8 @@ class FilterJobPostingsForm(forms.Form):
         ),
         required=False,
     )
+    company_id = forms.IntegerField(widget=forms.HiddenInput, required=False)
+    created_by_id = forms.IntegerField(widget=forms.HiddenInput, required=False)
 
     def clean(self):
         super().clean()
@@ -91,6 +93,7 @@ class FilterJobPostingsForm(forms.Form):
         # Convert from Education object to level (integer)
         if education := self.cleaned_data.get("minimum_criteria__level__gte"):
             self.cleaned_data["minimum_criteria__level__gte"] = education.level
+
 
 class FilterRatingForm(forms.Form):
 
@@ -120,3 +123,15 @@ class FilterRatingForm(forms.Form):
             self.add_error("value__gte", "Must be less than or equal to Max Rating")
             self.add_error("value__lte", "Must be greater than or equal to Min Rating")
 
+
+class FilterApplicationsForm(forms.Form):
+    """Filter application list for job seekers."""
+    status = forms.ChoiceField(choices=[("", "Filter by Status"), *Application.Status.choices], required=False)
+    sort = forms.ChoiceField(
+        choices=(
+            ("-applied_at", "Newest First"),
+            ("applied_at", "Oldest First"),
+            ("-updated_at", "Last Updated"),
+        ),
+        required=False
+    )

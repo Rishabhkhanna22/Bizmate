@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+    <div class="container">
+        <div class="row justify-content-center">
+            {% if user.employer %}
+                {% include "partials/jobseeker_recommendations.html" %}
+            {% elif user.jobseeker %}
+                <div class="col-lg-6">
+                    {% include "partials/job_recommendations.html" %}
+                </div>
+                <div class="col-lg-6">
+                    {% include "partials/employer_recommendations.html" %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

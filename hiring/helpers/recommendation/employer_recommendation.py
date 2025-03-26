@@ -57,13 +57,14 @@ def recommend_employers(jobseeker, top_n=5):
     if employer_df.empty:
         return []
     
-    # TF-IDF similarity
-    vectorizer = TfidfVectorizer(stop_words="english")
     employer_descriptions = employer_df["description"].fillna("")
-    tfidf_matrix = vectorizer.fit_transform(employer_descriptions)
 
     if not any(desc.strip() for desc in employer_descriptions):
         return []
+    
+    # TF-IDF similarity
+    vectorizer = TfidfVectorizer(stop_words="english")
+    tfidf_matrix = vectorizer.fit_transform(employer_descriptions)
     
     jobseeker_vector = vectorizer.transform([jobseeker_skills + " " + jobseeker_experience])
     cosine_similarities = cosine_similarity(jobseeker_vector, tfidf_matrix).flatten()

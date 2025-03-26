@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Send Message{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Send a Message</h2>
+    <form method="post" action="{% url 'send_message' user_id=recipient.id %}">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="message" class="form-label">Message</label>
+            <textarea name="content" id="message" class="form-control" rows="3" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Send</button>
+    </form>
+</div>
+{% endblock %}

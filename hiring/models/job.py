@@ -10,7 +10,7 @@ class JobPosting(models.Model):
     salary = models.PositiveIntegerField()
 
     sector = models.ForeignKey("Sector", on_delete=models.SET_NULL, null=True, blank=True)
-    availabilities = models.ManyToManyField("Availability")
+    availabilities = models.ManyToManyField("Availability", blank=True)
     location = models.ForeignKey("Location", on_delete=models.SET_NULL, null=True, blank=False)
 
     minimum_criteria = models.ForeignKey("Education", on_delete=models.SET_NULL, null=True, blank=True, related_name="jobs_available")
@@ -51,6 +51,11 @@ class Application(models.Model):
     status = models.CharField(max_length=2, choices=Status.choices, default=Status.APPLIED)
     applied_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    interview_date = models.DateField(null=True, blank=True, verbose_name="Interview Date")
+    interview_time = models.TimeField(null=True, blank=True, verbose_name="Interview Time")
+    interview_location = models.CharField(max_length=255, null=True, blank=True, verbose_name="Interview Location")
+    interview_link = models.URLField(null=True, blank=True, verbose_name="Interview Link")
 
     class Meta:
         unique_together = ('jobseeker', 'job_posting')  # Prevent duplicate applications

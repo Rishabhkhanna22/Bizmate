@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="container mt-3">
+    <div class="row justify-content-center">
+    <div class="col-lg-7">
+        <h5 class="m-3">Profile</h5>
+        <hr class="m-3">
+        <form method="post" enctype="multipart/form-data" class="mx-3">
+            {% csrf_token %}
+            {% if user.is_authenticated %}
+                {% include "partials/form_fields.html" %}
+                {% if user.employer %}
+                    <div class="mb-3">
+                        <label class="form-label">Company Access Token</label>
+                        <div class="form-control bg-light" >{{ user.employer.company_name.access_token }}</div>
+                    </div>
+                {% endif %}
+            <div class="d-flex align-items-center justify-content-center mt-3 gap-3">
+                {% include "partials/form_error.html" %}
+                <button type="submit" class="btn btn-primary mb-5">Update profile</button>
+                {% if not request.user.is_staff %}
+                    <a href="{% url 'change_password' %}" class="btn btn-secondary mb-5">Change Password</a>
+                    <button type="button" class="btn btn-danger mb-5" data-bs-toggle="modal" data-bs-target="#deleteAccountModal">Delete Account
+                    </button>
+                {% endif %}
+            </div>
+            {% else %}
+                <p>You are not logged in.</p>
+            {% endif %}
+        </form>
+        <div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-labelledby="deleteAccountModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+              <div class="modal-content rounded-3">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="deleteAccountModalLabel">Confirm Account Deletion</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                  Are you sure you want to delete your account? Your account will be deleted forever.
+                </div>
+                <div class="modal-footer">
+                  <form method="post" action="{% url 'delete_account' %}">
+                      {% csrf_token %}
+                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No</button>
+                      <button type="submit" class="btn btn-danger">Yes, delete my account</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+    </div>
+    </div>
+</div>
+{% endblock %}
