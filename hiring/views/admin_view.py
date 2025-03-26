@@ -11,7 +11,7 @@ from django.views.generic.list import ListView
 from django.views.generic.edit import CreateView
 
 from hiring.forms import AdminCreationForm
-from hiring.helpers import get_company_counts, get_sector_counts, log_admin_action, UserIsAdminMixin
+from hiring.helpers import get_company_counts, get_sector_counts, log_admin_action, UserIsAdminMixin, send_admin_email
 from hiring.models import Jobseeker, Employer, JobPosting, Application, Company, AdminActivityLog, Rating
 
 class AdminDashboard(UserIsAdminMixin, TemplateView):
@@ -58,7 +58,9 @@ class DeleteInstanceView(UserIsAdminMixin, View):
         
         if model == 'employer' or model == 'jobseeker':
             # Delete user it inherits
-            User.objects.get(id=object.user.id).delete()
+            user = User.objects.get(id=object.user.id)
+            send_admin_email(user, 'delete')
+            user.delete()
         else:
             object.delete()
 
@@ -77,6 +79,8 @@ class ToggleActiveView(UserIsAdminMixin, View):
             user.is_active = False
             message = "User made inactive"
         user.save()
+
+        send_admin_email(user, choice)
 
         log_admin_action(request.user, choice.upper(), getattr(user, 'jobseeker', None) or getattr(user, 'employer', None))
 

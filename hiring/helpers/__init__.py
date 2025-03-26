@@ -7,5 +7,5 @@ from hiring.helpers.authorisation import (
     UserIsEmployerMixin, UserIsNotEmployerMixin, UserIsAdminMixin
 )
 from hiring.helpers.recommendation import recommend_employers, recommend_jobs, recommend_jobseekers
-from hiring.helpers.admin import get_sector_counts, get_company_counts, log_admin_action
+from hiring.helpers.admin import get_sector_counts, get_company_counts, log_admin_action, send_admin_email
 from hiring.helpers.chatbot import get_chatbot_response
