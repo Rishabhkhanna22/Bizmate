@@ -25,7 +25,7 @@
                         {% endif %}
 
                         {% if notification.type == 'message' %}
-                            <a href="{% url 'message_detail' notification.message.id %}" class="btn btn-sm btn-secondary">View Message</a>
+                            <a href="{% url 'message_detail' notification.message.sender.id %}" class="btn btn-sm btn-secondary">View Message</a>
                         {% elif notification.type == 'invite' %}
                             <a href="{% url 'job_detail' notification.job_posting.id %}" class="btn btn-sm btn-success">View Job</a>
                         {% elif notification.type == 'status_update'%}

@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.http import HttpResponseForbidden
 from django.shortcuts import render, redirect, get_object_or_404
-from hiring.models import Message, Conversation
+from hiring.models import Message, Conversation, Notification
 from hiring.helpers import UserIsAuthenticatedMixin
 from django.views.generic.list import ListView
 
@@ -29,14 +29,21 @@ class MessageListView(UserIsAuthenticatedMixin, ListView):
 def conversation_detail(request, user_id):
     other_user = get_object_or_404(User, id=user_id)
     conversation = Conversation.objects.filter(participants=request.user).filter(participants=other_user).first()
-    
+
     if not conversation:
         return HttpResponseForbidden("You do not have permission to access this conversation.")
+
+    Notification.objects.filter(
+        recipient=request.user,
+        type=Notification.MESSAGE,
+        message__conversation=conversation,
+        is_read=False
+    ).update(is_read=True)
     
     messages = Message.objects.filter(conversation=conversation).order_by('timestamp')
 
     return render(request, 'conversation_detail.html', {
-        'conversation': conversation, 
+        'conversation': conversation,
         'messages': messages,
         'other_user': other_user
         })
@@ -50,22 +57,38 @@ def send_message(request, user_id):
 
     if not conversation:
         conversation = Conversation.objects.create()
-        conversation.participants.set([sender, recipient])  
+        conversation.participants.set([sender, recipient])
 
     if request.method == "POST":
         content = request.POST.get("content")
         if content:
-            Message.objects.create(conversation=conversation, 
-                                   sender=sender, 
-                                   receiver=recipient,
-                                   content=content, 
-                                   )
+            message = Message.objects.create(
+                conversation=conversation,
+                sender=sender,
+                receiver=recipient,
+                content=content
+            )
+
+            existing_notification = Notification.objects.filter(
+                type=Notification.MESSAGE,
+                recipient=recipient,
+                is_read=False,
+                message__conversation=conversation
+            ).exists()
+
+            if not existing_notification:
+                Notification.objects.create(
+                    type=Notification.MESSAGE,
+                    recipient=recipient,
+                    message=message
+                )
+
             return redirect("message_detail", user_id=recipient.id)
 
     return render(request, "send_message.html", {
-        "recipient": recipient, 
+        "recipient": recipient,
         "conversation": conversation
-        })
+    })
 
 @login_required
 def start_conversation(request):

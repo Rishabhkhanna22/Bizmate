@@ -18,7 +18,7 @@ class Notification(models.Model):
     type = models.CharField(max_length=20, choices=NOTIFICATION_TYPES)
 
     job_posting = models.ForeignKey("JobPosting", on_delete=models.CASCADE, null=True, blank=True)
-    Application = models.ForeignKey("Application", on_delete=models.CASCADE, null=True, blank=True)
+    application = models.ForeignKey("Application", on_delete=models.CASCADE, null=True, blank=True)
     message = models.ForeignKey("Message", on_delete=models.CASCADE, null=True, blank=True)
 
     is_read = models.BooleanField(default=False)
