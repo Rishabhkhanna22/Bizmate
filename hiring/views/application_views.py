@@ -11,7 +11,7 @@ from django.utils.decorators import method_decorator
 from hiring.forms import JobseekerProfileForm, FilterApplicationsForm
 from hiring.models import Jobseeker, Employer, JobPosting, Application
 from hiring.helpers import redirect_if_user_not_employer, redirect_if_user_not_jobseeker, UserIsJobseekerMixin, UserIsEmployerMixin
-
+from hiring.helpers.notification import create_application_status_change_notification
 
 @login_required
 @redirect_if_user_not_jobseeker
@@ -103,6 +103,7 @@ class ApplicationDetailView(UserIsEmployerMixin, DetailView):
         if application.status == Application.Status.APPLIED:
             application.status = Application.Status.UNDER_REVIEW
             application.save()
+            create_application_status_change_notification(application)
         return application
 
 class EmployerInteractApplicationView(RedirectView):
@@ -116,6 +117,7 @@ class EmployerInteractApplicationView(RedirectView):
         self._get_application()
         self.application.status = self.application_status
         self.application.save()
+        create_application_status_change_notification(self.application)
         messages.success(request, self.success_message)
         return super().dispatch(request, *args, **kwargs)
 
@@ -161,6 +163,7 @@ def schedule_interview(request, application_id):
             application.interview_date = interview_date
             application.interview_time = interview_time
             application.save()
+            create_application_status_change_notification(application)
 
             messages.success(request, "Interview scheduled successfully.")
             return redirect("view_applicants")

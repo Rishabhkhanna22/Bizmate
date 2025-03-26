@@ -17,7 +17,7 @@
                         {% if user.is_staff %}
                             {% include "partials/admin_action_buttons.html" with model='jobseeker' object=jobseeker %}
                         {% else %}
-                            <form method="post" action="{% url 'invite_job' jobseeker.id %}">
+                            <form method="get" action="{% url 'invite_job' jobseeker.id %}">
                                 {% csrf_token %}
                                 <button type="submit" class="btn btn-primary"> Invite </button>
                             </form>

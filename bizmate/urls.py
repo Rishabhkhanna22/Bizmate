@@ -4,7 +4,7 @@ from django.contrib.auth import views as auth_views
 from hiring import views
 from django.conf import settings
 from django.conf.urls.static import static
-
+from hiring.views import PasswordResetConfirmViewWithMessage
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('admin_dashboard/', views.AdminDashboard.as_view(), name='admin_dashboard'),
@@ -52,7 +52,7 @@ urlpatterns = [
     path('jobs/<int:job_id>/add_to_favourites/', views.AddToFavouriteView.as_view(), name='add_to_favourites'),
     path('jobs/<int:job_id>/remove_from_favourites/', views.RemoveFromFavouriteView.as_view(), name='remove_from_favourites'),
     path('favourites/', views.FavouriteJobPostingListView.as_view(), name='view_favourites'),
-    
+
     path('jobs/<int:job_id>/apply/', views.apply_for_job, name='apply_for_job'),
     path('view_applicants/', views.view_applicants, name='view_applicants'),
     path("application/<int:pk>/", views.ApplicationDetailView.as_view(), name="view_application"),
@@ -94,12 +94,12 @@ urlpatterns = [
     path('password_reset_done/', auth_views.PasswordResetDoneView.as_view(
         template_name='registration/password_reset_done.html'), name='password_reset_done'),
 
-    path('reset/<uidb64>/<token>/', views.PasswordResetConfirmViewWithMessage.as_view(
-        template_name='registration/password_reset_confirm.html', success_url=reverse_lazy('sign_in')), 
+    path('reset/<uidb64>/<token>/', PasswordResetConfirmViewWithMessage.as_view(
+        template_name='registration/password_reset_confirm.html', success_url=reverse_lazy('sign_in')),
         name='password_reset_confirm'),
 
     path('reset/done/', auth_views.PasswordResetCompleteView.as_view(
-        template_name='registration/password_reset_complete.html',  extra_context={'login_url': 'sign_in'}), 
+        template_name='registration/password_reset_complete.html',  extra_context={'login_url': 'sign_in'}),
         name='password_reset_complete'),
 
     path('delete_account/', views.DeleteAccountView.as_view(), name='delete_account'),

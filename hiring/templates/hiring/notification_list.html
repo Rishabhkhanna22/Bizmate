@@ -6,7 +6,7 @@
     <table class="table">
         <thead>
             <tr>
-                <th>Type</th>
+                <th>Notification</th>
                 <th>Received At</th>
                 <th>Action</th>
             </tr>
@@ -14,19 +14,24 @@
         <tbody>
             {% for notification in notification_list %}
                 <tr {% if not notification.is_read %}class="table-primary"{% endif %}>
-                    <td>{{ notification.type }}</td>
-                    <td>{{ notification.created_at }}</td>
+                    <td>{{ notification }}</td>
+                    <td>{{ notification.created_at|date:"F d, Y H:i" }}</td>
                     <td>
                         {% if not notification.is_read %}
                             <form action="{% url 'change_notification_to_read' notification.id %}" method="post" style="display:inline;">
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-sm btn-primary">Read</button>
+                                <button type="submit" class="btn btn-sm btn-primary">Mark as Read</button>
                             </form>
-                            {% if notification.job %}
-                                <a href="{% url 'job_detail' notification.job.id %}" class="btn btn-sm btn-secondary">Apply</a>
-                            {% endif %}
                         {% endif %}
-                      </td>
+
+                        {% if notification.type == 'message' %}
+                            <a href="{% url 'message_detail' notification.message.sender.id %}" class="btn btn-sm btn-secondary">View Message</a>
+                        {% elif notification.type == 'invite' %}
+                            <a href="{% url 'job_detail' notification.job_posting.id %}" class="btn btn-sm btn-success">View Job</a>
+                        {% elif notification.type == 'status_update'%}
+                            <a href="{% url 'applications'%}" class="btn btn-sm btn-info">View Status</a>
+                        {% endif %}
+                    </td>
                 </tr>
             {% empty %}
                 <tr>
