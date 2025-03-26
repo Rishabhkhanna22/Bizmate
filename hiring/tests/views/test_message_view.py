@@ -24,7 +24,7 @@ class MessageViewTests(TestCase):
         self.assertContains(response, f"Chat with {self.user2.username}")
 
 
-    def test_send_message(self):
+    def test_post_send_message(self):
         """Test sending a message between users"""
         conversation = Conversation.objects.create()
         conversation.participants.set([self.user1, self.user2])
@@ -35,6 +35,18 @@ class MessageViewTests(TestCase):
 
         self.assertEqual(response.status_code, 302)  # Redirect after sending
         self.assertTrue(Message.objects.filter(sender=self.user1, receiver=self.user2, content="Hello, user2!").exists())
+    
+    def test_get_send_message(self):
+        """Test get sending a message between users"""
+        conversation = Conversation.objects.create()
+        conversation.participants.set([self.user1, self.user2])
+
+        response = self.client.get(reverse("send_message", args=[self.user2.id]))
+
+        self.assertTemplateUsed("send_message.html")
+        self.assertIn("conversation", response.context)
+        self.assertIn("recipient", response.context)
+
 
     def test_conversation_creation_on_message_send(self):
         """Ensure conversation is created if it does not exist"""
