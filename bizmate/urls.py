@@ -1,10 +1,11 @@
 from django.contrib import admin
 from django.urls import path, include, reverse_lazy
 from django.contrib.auth import views as auth_views
-from hiring import views
 from django.conf import settings
 from django.conf.urls.static import static
-from hiring.views import PasswordResetConfirmViewWithMessage
+
+from hiring import views
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('admin_dashboard/', views.AdminDashboard.as_view(), name='admin_dashboard'),
@@ -21,7 +22,7 @@ urlpatterns = [
     path('employer/register', views.RegisterEmployerView.as_view(), name='register_employer'),
     path('jobseeker/register', views.RegisterJobseekerView.as_view(), name='register_jobseeker'),
 
-    path('sign_in/', auth_views.LoginView.as_view(template_name='sign_in.html'), name='sign_in'),
+    path('sign_in/', views.CustomLoginView.as_view(), name='sign_in'),
     path('sign_out/', auth_views.LogoutView.as_view(next_page='landing'), name='sign_out'),
 
     path('home/', views.home, name='home'),
@@ -94,7 +95,7 @@ urlpatterns = [
     path('password_reset_done/', auth_views.PasswordResetDoneView.as_view(
         template_name='registration/password_reset_done.html'), name='password_reset_done'),
 
-    path('reset/<uidb64>/<token>/', PasswordResetConfirmViewWithMessage.as_view(
+    path('reset/<uidb64>/<token>/', views.PasswordResetConfirmViewWithMessage.as_view(
         template_name='registration/password_reset_confirm.html', success_url=reverse_lazy('sign_in')),
         name='password_reset_confirm'),
 

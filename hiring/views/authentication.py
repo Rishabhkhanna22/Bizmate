@@ -1,3 +1,5 @@
+from django.contrib import messages
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib.auth.tokens import default_token_generator
@@ -11,7 +13,7 @@ from django.views.generic import TemplateView
 from django.views.generic.edit import FormView
 
 from hiring.models import Profile
-from hiring.forms import EmployerSignUpForm, JobseekerSignUpForm, CompanySignUpForm
+from hiring.forms import UserSignInForm, EmployerSignUpForm, JobseekerSignUpForm, CompanySignUpForm
 from hiring.helpers import UserIsNotAuthenticatedMixin, send_verification_email
 
 
@@ -21,6 +23,17 @@ class LandingView(UserIsNotAuthenticatedMixin, TemplateView):
 
 class HireView(UserIsNotAuthenticatedMixin, TemplateView):
     template_name = "hire.html"
+
+
+class CustomLoginView(UserIsNotAuthenticatedMixin, FormView):
+    template_name = "sign_in.html"
+    form_class = UserSignInForm
+    success_url = reverse_lazy("home")
+
+    def form_valid(self, form):
+        user = form.cleaned_data["user"]
+        login(self.request, user)
+        return super().form_valid(form)
 
 
 class RegisterView(UserIsNotAuthenticatedMixin, FormView):
