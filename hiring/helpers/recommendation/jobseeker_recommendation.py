@@ -100,8 +100,6 @@ def recommend_jobseekers(user, top_n=5):
                         similar_jobseeker_scores[similar_js_id] = 1-distances[0][i]
 
             jobseeker_df["collab_score"] = jobseeker_df["id"].map(similar_jobseeker_scores).fillna(0)
-        else:
-            jobseeker_df["collab_score"] = 0
 
         # Collect saved & invited preferences
         saved_prefs = {
