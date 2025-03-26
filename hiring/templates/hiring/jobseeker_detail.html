@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Jobseeker Details{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="card border-secondary mt-5">
+        <div class="card-body">
+            {% if jobseeker.profile_picture %}
+                <img src="{{ jobseeker.profile_picture.url }}" class="object-fit-contain mb-1" style="height: 100px;">
+            {% endif %}
+            <h2 class="card-title"> {{ jobseeker.user.get_full_name }}</h2>
+            <h5 class="card-subtitle text-body-secondary mt-4"> Location:
+                <i class="bi bi-geo-alt"></i> {{ jobseeker.location }}
+            </h5>
+            <h5 class="card-text mt-4"><strong>Skills:</strong> 
+                {% for skill in jobseeker.get_skills_list %}
+                    <span class="badge rounded-pill bg-info text-bg-info">{{ skill }}</span>
+                {% empty %}
+                    <span class="text-muted">Not specified</span> 
+                {% endfor %}
+            </h5>
+            <h5 class="card-text mt-4"><strong>Experience:</strong> 
+                {% for experience in jobseeker.get_experience_list %}
+                    <span class="badge rounded-pill bg-info text-bg-info">{{ experience }}</span>
+                {% empty %}
+                    <span class="text-muted">Not specified</span> 
+                {% endfor %}
+            </h5>
+            <h5 class="card-text mt-4">
+                <strong>Education:</strong> 
+                {% if jobseeker.highest_education_achieved %} 
+                    {{ jobseeker.highest_education_achieved }}
+                {% else %}
+                    <span class="text-muted">Not specified</span> 
+                {% endif %}
+            </h5>
+            <h5 class="card-text mt-4">
+                <strong>Availability:</strong> <span class="badge rounded-pill bg-warning text-bg-info">{{ jobseeker.availability }}</span>
+            </h5>
+            {% if not request.user.jobseeker %}
+                <div class="btn-group gap-2 mt-3" role="group" aria-label="Jobseeker actions">
+                    {% if request.user.is_staff %}
+                        {% include "partials/admin_action_buttons.html" with model='jobseeker' object=jobseeker %}
+                    {% else %}
+                        <form method="post" action="{% url 'invite_job' jobseeker.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary"> Invite </button>
+                        </form>
+                        {% if jobseeker.id in saved_jobseeker_ids %}
+                            <form action="{% url 'saved_jobseekers' %}" method="get">
+                                <input type="hidden" name="query" value="{{ jobseeker.user.first_name }} {{ jobseeker.user.last_name }}">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-bookmark-check"></i>
+                                </button>
+                            </form>
+                        {% else %}
+                            <form method="post" action="{% url 'save_jobseeker' jobseeker.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-secondary">
+                                    <i class="bi bi-bookmark"></i>
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

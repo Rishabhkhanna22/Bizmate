@@ -1,27 +1,27 @@
 {% extends 'base.html' %}
 {% block title %}Invite To Job{% endblock %}
 {% block content %}
-<section class="d-flex vh-100 w-50 mx-auto mb-3">
-    <div class="w-100">
+<div class="container mb-3">
+    <div class="row justify-content-center">
         <h5 class="m-3">Select a job to invite this jobseeker to:</h5>
-        <hr class="m-3">
-        <ul class="d-flex flex-column justify-content-center align-items-center list-unstyled">
-            {% for jobseeker in jobseekers %}
-            <div class="card mb-3 w-75">
+        <hr class="mx-3">
+        <div class="col-lg-7">
+            {% for job in job_postings %}
+            <div class="card mb-3">
                 <div class="card-body">
                     <h5 class="card-title">{{ job.title }}</h5>
-                    <div class="d-flex text-muted">
+                    <div class="d-flex text-muted gap-1">
                         <p class="card-text badge border border-secondary text-secondary">
                             <i class="bi bi-geo-alt-fill"></i>
                             {{ job.location }}
                         </p>
                         <p class="card-text badge border border-secondary text-secondary">
                             <i class="bi bi-currency-pound"></i>
-                            {{ jobseeker.salary }}
+                            {{ job.salary }}
                         </p>
                         <p class="card-text">
                             <i class="bi bi-calendar"></i>
-                            {{ job.type }}
+                            {{ job.availabilities.all|join:", " }}
                         </p>
                     </div>
                     <p class="card-text">{{ job.description }}</p>
@@ -34,8 +34,8 @@
             {% empty %}
                 <p>You have no jobs posted.</p>
             {% endfor %}
-        </ul>
+        </div>
         {% include "partials/paginator.html" %}
     </div>
-</section>
+</div>
 {% endblock %}

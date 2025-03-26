@@ -1,0 +1,43 @@
+<ul class="navbar-nav mb-lg-0 justify-content-center flex-grow-1">
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'home' %}">
+            <i class="bi bi-house-door d-lg-none"></i>&ensp;Home
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'search_jobseeker' %}">
+            <i class="bi bi-person-lines-fill d-lg-none"></i>&ensp;Search
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'saved_jobseekers' %}">
+            <i class="bi bi-bookmark d-lg-none"></i>&ensp;Saved
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'list_employer_jobs' %}">
+            <i class="bi bi-list-ul d-lg-none"></i>&ensp;My Jobs
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'create_job' %}">
+            <i class="bi bi-plus-square d-lg-none"></i>&ensp;Post a Job
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'view_applicants' %}">
+            <i class="bi bi-person-plus-fill d-lg-none"></i>&ensp;My Applicants
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'list_rating' %}">
+            <i class="bi bi-list-stars d-lg-none"></i>&ensp;Ratings
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'list_company_rating' %}">
+            <i class="bi bi-star d-lg-none"></i>&ensp;My Ratings
+        </a>
+    </li>
+</ul>
+{% include "partials/navbar_links/right_links.html" %}

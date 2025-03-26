@@ -1,0 +1,22 @@
+<div class="card mb-3">
+    <div class="card-body">
+        <h3>Rating for {{ object.company.name }}</h3>
+        {% if show_jobseeker_name %}
+            <p>By {{ object.jobseeker.user.get_full_name }}</p>
+        {% endif %}
+        <p class="card-text" title="{{ object.value }} Star{{ object.value|pluralize }}">
+            {% for i in 12345|make_list %}
+                <i class="text-warning bi bi-star{% if forloop.counter <= object.value %}-fill{% endif %}"></i>
+            {% endfor %}
+        </p>
+        <p>Last Updated At: {{ object.updated_at }}</p>
+        <p>Created At: {{ object.created_at }}</p>
+        {% if show_urls and user.jobseeker and user.jobseeker == object.jobseeker %}
+            <div><a href="{% url 'rate_company' object.company.id%}">Edit Rating</a></div>
+            <div><a href="{% url 'delete_rating' object.id%}">Delete Rating</a></div>
+        {% endif %}
+        {% if user.is_staff %}
+            {% include "partials/admin_action_buttons.html" with model='rating' object=object %}
+        {% endif %}
+    </div>
+</div>

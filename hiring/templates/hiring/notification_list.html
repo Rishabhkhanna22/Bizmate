@@ -12,7 +12,7 @@
             </tr>
         </thead>
         <tbody>
-            {% for notification in object_list %}
+            {% for notification in notification_list %}
                 <tr {% if not notification.is_read %}class="table-primary"{% endif %}>
                     <td>{{ notification.type }}</td>
                     <td>{{ notification.created_at }}</td>

@@ -6,7 +6,7 @@
         "password": "pbkdf2_sha256$870000$4dZxACzMJ6O5tu1V2yIspX$1JDkwy2bsm0onOgpHsjrCkUSVJ6V0WmAloDMbruENVw=",
         "last_login": "2025-03-14T19:37:51.956Z",
         "is_superuser": true,
-        "username": "john",
+        "username": "john@example.com",
         "first_name": "John",
         "last_name": "Doe",
         "email": "john@example.com",
@@ -24,7 +24,7 @@
         "password": "pbkdf2_sha256$870000$wcrTbsDucV1RnsRfBVxidA$oQF9McYpnCqCXsqG9k0/p+LletnVwajHKUPjBDamHzw=",
         "last_login": "2025-03-14T19:46:30.746Z",
         "is_superuser": false,
-        "username": "zuck",
+        "username": "zuck@example.com",
         "first_name": "Mark",
         "last_name": "Zuckerberg",
         "email": "zuck@example.com",
@@ -42,7 +42,7 @@
         "password": "pbkdf2_sha256$870000$gJ9af2PfGtMnydemEVLBpj$aVYfls86ShYnDzur1IApGVyilyHTu/WuWKwnSCkYegM=",
         "last_login": "2025-03-14T19:40:44.043Z",
         "is_superuser": false,
-        "username": "bob",
+        "username": "bob@example.com",
         "first_name": "Bob",
         "last_name": "Smith",
         "email": "bob@example.com",
@@ -60,9 +60,9 @@
         "user": 3,
         "profile_picture": "",
         "sector": 9,
-        "availabilities": 1,
+        "availability": 1,
         "location": 8,
-        "education": 4,
+        "highest_education_achieved": 4,
         "experience": "Teamwork, Communication",
         "skills": "Python, Java, JavaScript, C++, Scala",
         "cv_file": "",
@@ -226,35 +226,35 @@
     }
 },
 {
-    "model": "hiring.availabilities",
+    "model": "hiring.availability",
     "pk": 1,
     "fields": {
         "name": "FT"
     }
 },
 {
-    "model": "hiring.availabilities",
+    "model": "hiring.availability",
     "pk": 2,
     "fields": {
         "name": "PT"
     }
 },
 {
-    "model": "hiring.availabilities",
+    "model": "hiring.availability",
     "pk": 3,
     "fields": {
         "name": "IN"
     }
 },
 {
-    "model": "hiring.availabilities",
+    "model": "hiring.availability",
     "pk": 4,
     "fields": {
         "name": "PL"
     }
 },
 {
-    "model": "hiring.availabilities",
+    "model": "hiring.availability",
     "pk": 5,
     "fields": {
         "name": "GR"

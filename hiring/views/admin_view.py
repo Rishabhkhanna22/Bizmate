@@ -5,73 +5,87 @@ from django.db.models import Q, Value as V
 from django.db.models.functions import Concat
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse_lazy
-from hiring.models import Jobseeker, Employer, JobPosting, Application,Sector, Company, AdminActivityLog, Rating
-from hiring.helpers import redirect_if_user_not_admin, get_company_counts, get_sector_counts, log_admin_action, UserIsAdminMixin
+from hiring.models import Jobseeker, Employer, JobPosting, Application, Company, AdminActivityLog, Rating
+from hiring.helpers import get_company_counts, get_sector_counts, log_admin_action, UserIsAdminMixin
 from hiring.forms import AdminCreationForm
+from django.views import View
+from django.views.generic import TemplateView
 from django.views.generic.list import ListView
-from django.views.generic.edit import CreateView, DeleteView
+from django.views.generic.edit import CreateView
 
 
-@redirect_if_user_not_admin
-def admin_dashboard(request):
-    context = {
-        'jobseekers': Jobseeker.objects.all(),
-        'employers': Employer.objects.all(),
-        'job_postings': JobPosting.objects.all(),
-        'applications': Application.objects.all(),
-        'sectors': Sector.objects.all(),
-        'companies': Company.objects.all(),
-        'jobseeker_sector_counts': get_sector_counts(Jobseeker),
-        'job_posting_sector_counts': get_sector_counts(JobPosting),
-        'employer_company_counts': get_company_counts(),
-    }
+class AdminDashboard(UserIsAdminMixin, TemplateView):
+    template_name = "admin_dashboard.html"
 
-    return render(request, "admin_dashboard.html", context)
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
 
-@login_required
-@redirect_if_user_not_admin
-def delete(request, model, id):
+        for model in [Jobseeker, Employer, JobPosting, Application, Company]:
+            context[f'{model.__name__}_total'] = model.objects.count()
+        
+        context['jobseeker_sector_counts'] = get_sector_counts(Jobseeker)
+        context['job_posting_sector_counts'] = get_sector_counts(JobPosting)
+        context['employer_company_counts'] = get_company_counts()
+
+        return context
+
+class DeleteInstanceView(UserIsAdminMixin, View):
     model_mapping = {
         'jobseeker': Jobseeker,
         'employer': Employer,
         'job_posting': JobPosting,
         'admin': User,
-        'rating': Rating
+        'rating': Rating,
+        'company': Company,
     }
 
-    if model not in model_mapping:
-        return redirect('admin_dashboard')
+    success_url_mapping = {
+        'jobseeker': reverse_lazy('search_jobseeker'),  
+        'employer': reverse_lazy('employer_list'),      
+        'job_posting': reverse_lazy('job_postings'),   
+        'admin': reverse_lazy('admin_list'),      
+        'rating': reverse_lazy('list_rating'),        
+        'company': reverse_lazy('company_list'),      
+    }
 
-    object = get_object_or_404(model_mapping[model], id=id)
+    def post(self, request, model, id):
+        if model not in self.model_mapping:
+            return redirect('admin_dashboard')
 
-    log_admin_action(request.user, 'DELETE', object)
-    
-    if model == 'employer' or model == 'jobseeker':
-        # Delete user it inherits
-        User.objects.get(id=object.user.id).delete()
-    else:
-        object.delete()
+        object = get_object_or_404(self.model_mapping[model], id=id)
 
-    messages.success(request, f'{model} successfully deleted')
+        log_admin_action(request.user, 'DELETE', object)
+        
+        if model == 'employer' or model == 'jobseeker':
+            # Delete user it inherits
+            User.objects.get(id=object.user.id).delete()
+        else:
+            object.delete()
 
-    return redirect('admin_dashboard')
+        messages.success(request, f'{model} successfully deleted')
 
-@login_required
-@redirect_if_user_not_admin
-def toggle_active(request, user_id, choice):
-    user = get_object_or_404(User, id=user_id)
-    if choice == 'activate':
-        user.is_active = True
-        message = "User made active"
-    else:
-        user.is_active = False
-        message = "User made inactive"
-    user.save()
+        return redirect(self.success_url_mapping.get(model, 'admin_dashboard'))
 
-    log_admin_action(request.user, choice.upper(), getattr(user, 'jobseeker', None) or getattr(user, 'employer', None))
+class ToggleActiveView(UserIsAdminMixin, View):
 
-    messages.success(request, message)
-    return redirect('admin_dashboard')
+    def post(self, request, user_id, choice):
+        user = get_object_or_404(User, id=user_id)
+        if choice == 'activate':
+            user.is_active = True
+            message = "User made active"
+        else:
+            user.is_active = False
+            message = "User made inactive"
+        user.save()
+
+        log_admin_action(request.user, choice.upper(), getattr(user, 'jobseeker', None) or getattr(user, 'employer', None))
+
+        messages.success(request, message)
+
+        if getattr(user, 'jobseeker', None) != None:
+            return redirect('search_jobseeker')
+        else:
+            return redirect('employer_list')
 
 class ActivityLogView(UserIsAdminMixin, ListView):
     model = AdminActivityLog

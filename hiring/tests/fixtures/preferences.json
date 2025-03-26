@@ -72,35 +72,35 @@
 
 
     {
-        "model": "hiring.availabilities",
+        "model": "hiring.availability",
         "pk": 1,
         "fields": {
             "name": "FT"
         }
     },
     {
-        "model": "hiring.availabilities",
+        "model": "hiring.availability",
         "pk": 2,
         "fields": {
             "name": "PT"
         }
     },
     {
-        "model": "hiring.availabilities",
+        "model": "hiring.availability",
         "pk": 3,
         "fields": {
             "name": "IN"
         }
     },
     {
-        "model": "hiring.availabilities",
+        "model": "hiring.availability",
         "pk": 4,
         "fields": {
             "name": "PL"
         }
     },
     {
-        "model": "hiring.availabilities",
+        "model": "hiring.availability",
         "pk": 5,
         "fields": {
             "name": "GR"

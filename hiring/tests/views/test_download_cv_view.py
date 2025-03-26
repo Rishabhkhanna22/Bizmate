@@ -7,7 +7,10 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 
 class DownloadCVTestCase(TestCase):
 
-    fixtures = ['hiring/tests/fixtures/users.json']
+    fixtures = [
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/preferences.json',
+    ]
 
     def setUp(self):
         self.client.login(username="@bobsmith", password="Password123")
@@ -20,13 +23,13 @@ class DownloadCVTestCase(TestCase):
     def test_get_download_cv_not_logged_in(self):
         self.client.logout()
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = f'{reverse('login')}?next=/download_cv/'
+        expected_redirect_url = f'{reverse('sign_in')}?next=/download_cv/'
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_jobseeker_download_cv(self):
         self.jobseeker.cv_file = SimpleUploadedFile("resume.pdf", b"dummy content", content_type="application/pdf")
         self.jobseeker.save()
-        
+
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
 

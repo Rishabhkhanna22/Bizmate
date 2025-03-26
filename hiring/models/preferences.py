@@ -20,18 +20,18 @@ class Sector(models.Model):
         return self.SectorChoices(self.name).label
 
 
-class Availabilities(models.Model):
-    class AvailabilitiesChoices(models.TextChoices):
+class Availability(models.Model):
+    class AvailabilityChoices(models.TextChoices):
         FULL_TIME = "FT", "Full-Time"
         PART_TIME = "PT", "Part-Time"
         INTERNSHIP = "IN", "Internship"
         PLACEMENT = "PL", "Placement"
         GRADUATE = "GR", "Graduate"
 
-    name = models.CharField(max_length=2, choices=AvailabilitiesChoices, default="FT", unique=True)
+    name = models.CharField(max_length=2, choices=AvailabilityChoices, default="FT", unique=True)
 
     def __str__(self):
-        return self.AvailabilitiesChoices(self.name).label
+        return self.AvailabilityChoices(self.name).label
 
 
 class Location(models.Model):

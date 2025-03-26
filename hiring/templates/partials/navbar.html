@@ -1,76 +1,32 @@
 <nav class="navbar navbar-expand-lg shadow">
     <div class="container-fluid">
-        {% if user.is_authenticated %}
-            <a class="navbar-brand text-primary" href="{% url 'home' %}">bizmate.</a>
-        {% else %}
-            <a class="navbar-brand text-primary" href="{% url 'landing' %}">bizmate.</a>
-        {% endif %}
-        <ul class="navbar-nav mb-2 mb-lg-0">
-            {% if user.is_authenticated %}
-                {% if user.jobseeker %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'home' %}">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="">Search</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="">Applications</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="">Saved</a>
-                    </li>
-                {% elif user.employer %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'home' %}">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'search_jobseeker' %}">Search</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="">Jobs</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'saved_jobseekers' %}">Saved</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-primary" href="{% url 'create_job' %}">Post</a>
-                    </li>
+        <a
+            class="navbar-brand text-primary"
+            href="{% if request.user.is_authenticated %}{% url 'home' %}{% else %}{% url 'landing' %}{% endif %}"
+        >
+            bizmate.
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasNavbar">
+            <div class="offcanvas-header">
+                <h5 class="offcanvas-title" id="offcanvasNavbarLabel">bizmate.</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+            </div>
+            <div class="offcanvas-body">
+                {% if request.user.is_authenticated %}
+                    {% if request.user.is_staff %}
+                        {% include "partials/navbar_links/admin.html" %}
+                    {% elif request.user.employer %}
+                        {% include "partials/navbar_links/employer.html" %}
+                    {% elif request.user.jobseeker %}
+                        {% include "partials/navbar_links/jobseeker.html" %}
+                    {% endif %}
+                {% else %}
+                    {% include "partials/navbar_links/unauthenticated.html" %}
                 {% endif %}
-            {% endif %}
-        </ul>
-        <ul class="navbar-nav mb-2 mb-lg-0">
-            {% if user.is_authenticated %}
-                <li>
-                    <a class="nav-link" href="">
-                        <i class="bi bi-bell"></i>
-                    </a>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
-                        {% if user.jobseeker %}
-                            {{ user.first_name }}
-                        {% elif user.employer %}
-                            {{ user.employer.company_name }}
-                        {% endif %}
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li>
-                            <a class="dropdown-item" href="{% url 'profile' %}">Profile</a>
-                        </li>
-                        <li>
-                            <form method="post" action="{% url 'sign_out' %}">
-                                {% csrf_token %}
-                                <button type="submit" class="dropdown-item">Sign out</button>
-                            </form>
-                        </li>
-                    </ul>
-                </li>
-            {% else %}
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'sign_in' %}">Sign in</a>
-                </li>
-            {% endif %}
-        </ul>
+            </div>
+        </div>
     </div>
 </nav>

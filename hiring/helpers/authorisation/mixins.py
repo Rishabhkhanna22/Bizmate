@@ -16,9 +16,15 @@ class UserIsAuthenticatedMixin(UserPassesTestMixin):
         """Redirect users without permissions to home."""
         if self.request.user.is_authenticated:
             messages.error(self.request, "You do not have permission to view that page.")
-            return redirect(reverse("dashboard"))
+            return redirect(reverse("home"))
         messages.error(self.request, "Please log in to view that page.")
         return redirect_to_login(self.request.get_full_path())
+
+
+class UserIsNotAuthenticatedMixin(UserIsAuthenticatedMixin):
+    """Class for restricting CBVs to only unauthenticated users."""
+    def test_func(self):
+        return not super().test_func()
 
 
 class UserIsEmployerMixin(UserIsAuthenticatedMixin):

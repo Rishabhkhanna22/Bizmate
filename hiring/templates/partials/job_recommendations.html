@@ -1,20 +1,22 @@
-<section class="d-flex vh-100 w-50">
-    <div class="w-100">
-        <h5 class="m-3">Job Recommendations</h5>
-        <hr class="m-3">
-        <ul class="d-flex flex-column justify-content-center align-items-center">
-            {% for job in jobs %}
+<h5 class="m-3">Job Recommendations</h5>
+<hr class="m-3">
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <ul class="col-lg-9">
+            {% for job in recommended_jobs %}
                 {% if forloop.counter <= 10 %}
-                    <div class="card mb-3 w-75">
+                <a href="{% url 'job_detail' job.id %}" class="text-decoration-none">
+                    <div class="card mb-3">
                         <div class="card-body">
-                            {% include "partials/job.html" %}
+                            {% include "partials/job.html" with job=job %}
                             <p class="card-text">{{ job.description|truncatechars:"200" }}</p>
                         </div>
                     </div>
+                </a>
                 {% endif %}
             {% empty %}
                 <p>No recommendations are available at the moment.</p>
             {% endfor %}
         </ul>
     </div>
-</section>
+</div>

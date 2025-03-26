@@ -12,7 +12,7 @@ class FavouriteTestCase(TestCase):
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/posts.json',
+        'hiring/tests/fixtures/job_postings.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
@@ -27,17 +27,17 @@ class FavouriteTestCase(TestCase):
 
     def test_favourite_creation(self):
         self.assertEqual(self.favourite.job_seeker, self.jobseeker)
-        self.assertEqual(self.favourite.job_post, self.posting)
+        self.assertEqual(self.favourite.job_posting, self.posting)
         self.assertTrue(self.favourite.saved_on)
 
     def test_favourite_to_str(self):
-        self.assertEqual(str(self.favourite), f"{self.favourite.job_seeker.user.username} - {self.favourite.job_post.title}")
-        self.favourite.job_post.title = "abcde"
+        self.assertEqual(str(self.favourite), f"{self.favourite.job_seeker.user.username} - {self.favourite.job_posting.title}")
+        self.favourite.job_posting.title = "abcde"
         self.assertEqual(str(self.favourite), f"{self.favourite.job_seeker.user.username} - abcde")
 
     def test_favourite_unique_together(self):
         with self.assertRaises(IntegrityError):
-            Favourite.objects.create(job_seeker=self.jobseeker, job_post=self.posting)
+            Favourite.objects.create(job_seeker=self.jobseeker, job_posting=self.posting)
 
     """Job seeker field"""
 
@@ -64,15 +64,15 @@ class FavouriteTestCase(TestCase):
 
     """Job posting field"""
     def test_favourite_job_post_is_jobposting(self):
-        self.assertIsInstance(self.favourite.job_post, JobPosting)
+        self.assertIsInstance(self.favourite.job_posting, JobPosting)
 
-    def test_favourite_null_job_post_invalid(self):
-        self.favourite.job_post = None
+    def test_favourite_null_job_posting_invalid(self):
+        self.favourite.job_posting = None
         self._assert_favourite_is_invalid()
 
-    def test_favourite_bool_job_post_invalid(self):
+    def test_favourite_bool_job_posting_invalid(self):
         with self.assertRaises(ValueError):
-            self.favourite.job_post = True
+            self.favourite.job_posting = True
 
     def test_favourite_other_job_posting_valid(self):
         self.favourite.job_posting = JobPosting.objects.get(company=2) if self.favourite.job_posting.company.name != "Meta" else JobPosting.objects.get(company=1)

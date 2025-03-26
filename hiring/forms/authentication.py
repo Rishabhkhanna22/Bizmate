@@ -5,7 +5,7 @@ from hiring.models import Employer, Jobseeker, Company
 
 
 class UserSignUpForm(forms.Form):
-    email = forms.EmailField(max_length=100)
+    email = forms.EmailField(max_length=100, required=True)
     password = forms.CharField(max_length=100, widget=forms.PasswordInput)
     password_confirmation = forms.CharField(max_length=100, widget=forms.PasswordInput)
 
@@ -31,8 +31,15 @@ class UserSignUpForm(forms.Form):
             self.add_error('password_confirmation', 'Passwords do not match.')
         return cleaned_data
 
-    def save(self):
-        user = User.objects.create_user(username=self.cleaned_data['email'], email=self.cleaned_data['email'], password=self.cleaned_data['password'])
+    def save(self, commit=True):
+        user = User.objects.create_user(
+        username=self.cleaned_data['email'],
+        email=self.cleaned_data['email'],
+        password=self.cleaned_data['password']
+    )
+        user.is_active = False
+        if commit:
+            user.save()
         return user
 
 # Company sign-up form
@@ -63,7 +70,8 @@ class CompanySignUpForm(UserSignUpForm, forms.ModelForm):
 # Employer sign-up form
 class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
     str_company = forms.CharField(max_length=100, label="Company Name")
-    access_token = forms.CharField(max_length=100, label="Company Access Token")
+    access_token = forms.CharField(max_length=100, required=False, label="Company Access Token")
+    fullname = forms.CharField(max_length=100, label="Full Name")
 
     class Meta:
         model = Employer
@@ -89,17 +97,17 @@ class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
         
     def save(self, commit=True):
         user = super().save()
+        fullname = self.cleaned_data['fullname'].strip()
+        user.first_name, user.last_name = fullname.split(' ', 1)
         company_name = self.cleaned_data['str_company'].strip()
         company = Company.objects.get(name=company_name)
-        employer = Employer(user=user, company_name=company, about='/', is_manager=False)
-        if commit:
-            employer.save()
+        employer = Employer.objects.create(user=user, company_name=company, about='/', is_manager=False)
         return employer
 
 # Jobseeker sign-up form
 class JobseekerSignUpForm(UserSignUpForm, forms.ModelForm):
     fullname = forms.CharField(max_length=100)
-
+    
     class Meta:
         model = Jobseeker
         fields = []
@@ -114,6 +122,5 @@ class JobseekerSignUpForm(UserSignUpForm, forms.ModelForm):
         fullname = self.cleaned_data['fullname'].strip()
         user.first_name, user.last_name = self._split_fullname(fullname)
         user.save()
-        jobseeker = Jobseeker(user=user)
-        if commit: jobseeker.save()
+        jobseeker = Jobseeker.objects.create(user=user)
         return jobseeker

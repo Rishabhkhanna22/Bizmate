@@ -16,12 +16,12 @@ class SendInviteViewTestCase(TestCase):
         self.url = reverse('send_job_invite', kwargs={'jobseeker_id':1, 'job_id':1})
 
     def test_send_invite_url(self):
-        self.assertEqual(self.url, '/send_job_invite/1/1/')
+        self.assertEqual(self.url, '/send_invite/1/1/')
     
     def test_get_send_invite_not_logged_in(self):
         self.client.logout()
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = f'{reverse('login')}?next={self.url}'
+        expected_redirect_url = f'{reverse('sign_in')}?next={self.url}'
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
     
     def test_get_send_invite_as_not_employer(self):
@@ -34,7 +34,7 @@ class SendInviteViewTestCase(TestCase):
 
     def test_redirects_if_get_request(self):
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = reverse('invite_job_for_jobseeker', args=[1])
+        expected_redirect_url = reverse('invite_job', args=[1])
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
     
     def test_post_send_invite(self):

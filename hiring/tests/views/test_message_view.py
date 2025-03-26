@@ -24,7 +24,7 @@ class MessageViewTests(TestCase):
         self.assertContains(response, f"Chat with {self.user2.username}")
 
 
-    def test_send_message(self):
+    def test_post_send_message(self):
         """Test sending a message between users"""
         conversation = Conversation.objects.create()
         conversation.participants.set([self.user1, self.user2])
@@ -35,6 +35,18 @@ class MessageViewTests(TestCase):
 
         self.assertEqual(response.status_code, 302)  # Redirect after sending
         self.assertTrue(Message.objects.filter(sender=self.user1, receiver=self.user2, content="Hello, user2!").exists())
+    
+    def test_get_send_message(self):
+        """Test get sending a message between users"""
+        conversation = Conversation.objects.create()
+        conversation.participants.set([self.user1, self.user2])
+
+        response = self.client.get(reverse("send_message", args=[self.user2.id]))
+
+        self.assertTemplateUsed("send_message.html")
+        self.assertIn("conversation", response.context)
+        self.assertIn("recipient", response.context)
+
 
     def test_conversation_creation_on_message_send(self):
         """Ensure conversation is created if it does not exist"""
@@ -89,5 +101,38 @@ class MessageViewTests(TestCase):
         response = self.client.get(reverse("message_list"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "You have no active conversations.")
+    
+    def test_start_conversation_view_with_query(self):
+        """Test start conversation with user with no previous messages shared between them"""
+        self.url = f'{reverse('start_conversation')}?query={self.user2.username}'
+
+        response = self.client.get(self.url)
+
+        self.assertTemplateUsed("start_conversation.html")
+        self.assertIn('users', response.context)
+        self.assertNotContains(response, 'user1')
+        self.assertContains(response, 'user2')
+    
+    def test_start_conversation_view_with_no_query(self):
+        """Test start conversation with user with no query"""
+        self.url = reverse('start_conversation')
+
+        response = self.client.get(self.url)
+
+        self.assertTemplateUsed("start_conversation.html")
+        self.assertIn('users', response.context)
+        self.assertNotContains(response, 'user1')
+        self.assertContains(response, 'user2')
+        self.assertContains(response, 'user3')
+    
+    def test_unauthenticated_user_cannot_start_conversation(self):
+        """Test start conversation with not logged in is invalid"""
+        self.client.logout()
+        
+        self.url = reverse('start_conversation')
+        response = self.client.get(self.url)
+
+        expected_redirect_url = f'{reverse('sign_in')}?next={self.url}'
+        self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
 

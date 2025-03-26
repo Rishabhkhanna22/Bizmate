@@ -5,34 +5,19 @@
     <div class="row">
         <h3 class="mb-4">{{ title|default:"Ratings" }}</h3>
         {% if form %}
-            {% include "partials/search_filter_form.html" with filters=True %}
+            {% include "partials/searchbar.html" with filters=True %}
         {% endif %}
-        {% for object in object_list %}
-            <div class="container mt-5">
-                <div class="row">
-                    <h3>Rating for {{ object.company.name }}</h3>
-                    <p>{{ object.value }} Stars</p>
-                    <p>Last Updated At: {{ object.updated_at }}</p>
-                    <p>Created At: {{ object.created_at }}</p>
-                    {% if user.jobseeker and user.jobseeker == object.jobseeker %}
-                        <a href="{% url 'rate_company' object.company.id%}">Edit Rating</a>
-                        <a href="{% url 'delete_rating' object.id%}">Delete Rating</a>
-                    {% endif %}
-                    {% if user.is_staff %}
-                    <form method="post" action="{% url 'delete' 'rating' object.id %}">
-                        {% csrf_token %}
-                        <button type="submit" onclick="return confirm('Are you sure you want to delete this rating? \nThis action cannot be reversed!!!')" class="btn btn-danger">Delete</button>
-                    </form>
-                    {% endif %}
+        <div>
+            {% for object in object_list %}
+                {% include 'partials/jobseeker_rating.html' with show_urls=True %}
+            {% empty %}
+                <div>
+                    <div class="border rounded text-center p-3">
+                        No Ratings Found
+                    </div>
                 </div>
-            </div>
-        {% empty %}
-            <div>
-                <div class="border rounded text-center p-3">
-                    No Ratings Found
-                </div>
-            </div>
-        {% endfor %}
+            {% endfor %}
+        </div>
         {% include "partials/paginator.html" %}
     </div>
 </div>

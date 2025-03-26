@@ -4,24 +4,33 @@
 <div class="container mt-5">
     <div class="row">
         <h3 class="mb-4">Companies</h3>
-        {% include "partials/search_filter_form.html" with filters=False %}
+        {% include "partials/searchbar.html" with filters=False %}
+        <div class="col-12">
         {% for company in object_list %}
-            <a href="{% url 'company_detail' company.id %}" class="text-decoration-none mb-3">
-                <div class="card">
-                    <div class="card-body">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <a href="{% url 'company_detail' company.id %}" class="text-decoration-none text-dark">
                         <h5 class="card-title">{{ company.name }}</h5>
+                        {% include "partials/company_rating.html" %}
                         <p class="card-text">{{ company.description|truncatechars:"300" }}</p>
+                    </a>
+                    {% if request.user.jobseeker %}
+                        <a href="{% url 'rate_company' company.id %}" style="float: right;">Rate Company</a>
+                    {% endif %}
+                    <div class="d-flex gap-1 mt-3">
+                        {% if request.user.is_staff %}
+                            {% include "partials/admin_action_buttons.html" with model='company' object=company %}
+                        {% endif %}
                     </div>
                 </div>
-            </a>
+            </div>
         {% empty %}
-            <div>
-                <div class="border rounded text-center p-3">
-                    No companies found.
-                </div>
+            <div class="border rounded text-center p-3">
+                No companies found.
             </div>
         {% endfor %}
         {% include "partials/paginator.html" %}
+        </div>
     </div>
 </div>
 {% endblock %}

@@ -7,7 +7,10 @@ from hiring.models import Notification
 
 class NotificationsViewTestCase(TestCase):
 
-    fixtures = ['hiring/tests/fixtures/users.json']
+    fixtures = [
+        'hiring/tests/fixtures/users.json',
+        'hiring/tests/fixtures/preferences.json',
+    ]
 
     def setUp(self):
         self.user = User.objects.first()
@@ -38,11 +41,11 @@ class NotificationsViewTestCase(TestCase):
 
     def test_notifications_url(self):
         self.assertEqual(self.url, '/notifications/')
-    
+
     def test_get_notifications_not_logged_in(self):
         self.client.logout()
         response = self.client.get(self.url, follow=True)
-        expected_redirect_url = f'{reverse('login')}?next=/notifications/'
+        expected_redirect_url = f'{reverse('sign_in')}?next=/notifications/'
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
     def test_notifications_view_logged_in(self):
@@ -50,7 +53,7 @@ class NotificationsViewTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'hiring/notification_list.html')
 
-        notifications = list(response.context['object_list'])
+        notifications = list(response.context['notification_list'])
 
         self.assertEqual(len(notifications), 4)
         self.assertIn(self.read_notification1, notifications)

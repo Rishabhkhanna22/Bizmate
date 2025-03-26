@@ -5,11 +5,7 @@
     <div class="card">
         <div class="card-body">
             <h2 class="card-title">{{ object.name }}</h2>
-            <p class="card-text text-warning" title="{{ object.get_avg_rating|floatformat:2 }} stars">
-                {% for star in object.get_stars_display %}
-                    <i class="bi {{ star }}"></i>
-                {% endfor %}
-            </p>
+            {% include "partials/company_rating.html" with company=object %}
             <p class="card-text my-4">{{ object.description|linebreaksbr }}</p>
             {% if not request.user.employer %}
                 <a
@@ -19,6 +15,9 @@
                 >
                     View postings
                 </a>
+            {% endif %}
+            {% if request.user.is_staff %}
+                {% include "partials/admin_action_buttons.html" with model='company' object=company %}
             {% endif %}
         </div>
     </div>

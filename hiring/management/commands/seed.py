@@ -12,15 +12,13 @@ from django.core.management.commands import loaddata
 from django.conf import settings
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
+from datetime import timedelta
+from django.utils import timezone
 
 from hiring.models import (
     Jobseeker, Employer, Company, Rating, JobPosting, Application, Favourite,
-    Sector, Availabilities, Location, Education, Notification, AdminActivityLog,
+    Sector, Availability, Location, Education, Notification, AdminActivityLog,
 )
-
-
-# TODO: Reimplement some functions after models are changed
-# Currently, only know of Application, Jobseeker, and Employer model being changed.
 
 
 class Command(BaseCommand):
@@ -42,7 +40,7 @@ class Command(BaseCommand):
     # Use // 2 to calculate some constants since it would be unusual if
     #     e.g. a job seeker favourited all job postings
     MAX_SAVED_JOBSEEKERS_PER_EMPLOYER = min(50, JOBSEEKER_COUNT // 2)
-    MAX_AVAILABILITIES_PER_JOB_POSTING = min(3, len(Availabilities.AvailabilitiesChoices.choices))
+    MAX_AVAILABILITIES_PER_JOB_POSTING = min(3, len(Availability.AvailabilityChoices.choices))
     TOTAL_JOB_POSTINGS = COMPANY_COUNT * JOB_POSTINGS_PER_COMPANY
     MAX_FAVOURITES_PER_JOBSEEKER = min(250, TOTAL_JOB_POSTINGS // 2)
     MAX_INVITATIONS_PER_JOBSEEKER = min(100, TOTAL_JOB_POSTINGS // 2)
@@ -121,7 +119,7 @@ class Command(BaseCommand):
     def get_preferences(self):
         """Get Sector, Availabilities, Location, Education objects."""
         self.sectors = Sector.objects.all()
-        self.availabilities = Availabilities.objects.all()
+        self.availabilities = Availability.objects.all()
         self.locations = Location.objects.all()
         self.educations = Education.objects.all()
         self.education_levels = {ed.level: ed for ed in self.educations}
@@ -146,9 +144,9 @@ class Command(BaseCommand):
                 j = Jobseeker(
                     user=user,
                     sector=random.choice(self.sectors),
-                    availabilities=random.choice(self.availabilities),
+                    availability=random.choice(self.availabilities),
                     location=random.choice(self.locations),
-                    education=random.choice(self.educations),
+                    highest_education_achieved=random.choice(self.educations),
                     experience="Teamwork, Communication",
                     skills=", ".join(random.sample(self.skills, random.randint(10, 30))),
                     cv_file=None,
@@ -223,7 +221,7 @@ class Command(BaseCommand):
                 all_jobseekers,
                 random.randint(1, self.MAX_SAVED_JOBSEEKERS_PER_EMPLOYER)
             )
-            
+
             employer.saved_jobseekers.add(*jobseekers_to_add)
 
         clear_line()
@@ -243,7 +241,7 @@ class Command(BaseCommand):
                 # Add job posting
                 minimum_criteria = random.choice(self.educations)
                 j = JobPosting(
-                    title=self.fake.job(),
+                    title=self.fake.job()[:50].strip(),
                     company=company,
                     description=self.generate_paragraphs(num_paragraphs=random.randint(1, 10)),
                     salary=random.randrange(20_000, 250_000, 1_000),
@@ -263,7 +261,7 @@ class Command(BaseCommand):
         """Add availabilities to job postings. Update all many-to-many fields at same time."""
         # Get job postings to update (all except fixtures)
         job_postings = JobPosting.objects.exclude(company_id=1)
-        availabilities_ids = [a.id for a in self.availabilities]
+        availability_ids = [a.id for a in self.availabilities]
         # Get through model (intermediary table between JobPosting and Availabilities)
         Relationship = JobPosting.availabilities.through
         relationships_to_create = []
@@ -271,10 +269,10 @@ class Command(BaseCommand):
         for i, job_posting in enumerate(job_postings, start=1):
             print(f"Generating availabilities for job posting {i}/{len(job_postings)}", end="\r")
             # Set random availabilities for job posting
-            availabilities_ids_to_add = random.sample(availabilities_ids, random.randint(1, self.MAX_AVAILABILITIES_PER_JOB_POSTING))
+            availability_ids_to_add = random.sample(availability_ids, random.randint(1, self.MAX_AVAILABILITIES_PER_JOB_POSTING))
             # Add availabilities
-            for a_id in availabilities_ids_to_add:
-                r = Relationship(jobposting_id=job_posting.id, availabilities_id=a_id)
+            for a_id in availability_ids_to_add:
+                r = Relationship(jobposting_id=job_posting.id, availability_id=a_id)
                 relationships_to_create.append(r)
             clear_line()
         print(f"Inserting job posting availabilities into database...", end="\r")
@@ -393,6 +391,65 @@ class Command(BaseCommand):
         AdminActivityLog.objects.bulk_create(logs_to_create, ignore_conflicts=True)
         clear_line()
 
+    def seed_interviews(self):
+        """Seed interviews."""
+        self.print_success("Seeding interviews...")
+
+        jobseekers = Jobseeker.objects.all()
+        employers = Employer.objects.all()
+
+        if not InterviewSlot.objects.exists():
+            for employer in employers:
+                for i in range(5):  # Create 5 slots per employer as an example
+                    random_date = timezone.now().date() + timedelta(days=random.randint(1, 30))
+                    random_time = timezone.now().replace(hour=random.randint(9, 17), minute=random.randint(0, 59)).time()
+                    InterviewSlot.objects.create(
+                        recruiter=employer,
+                        date=random_date,
+                        time=random_time,
+                        available=True,
+                    )
+
+        available_slots = list(InterviewSlot.objects.filter(available=True))
+
+
+        interviews_to_create = []
+        for i, jobseeker in enumerate(jobseekers, start=1):
+                employer = random.choice(employers)
+                slot = random.choice(available_slots)
+                random_time = timezone.now() + timedelta(days=random.randint(1, 30))
+
+                interview = Interview(
+                    jobseeker=jobseeker,
+                    employer=employer,
+                    slot=slot,
+                    scheduled_time=random_time,
+                    status=random.choice(["Scheduled", "Completed", "Canceled"]),
+                )
+                interviews_to_create.append(interview)
+
+                # Mark slot as unavailable after assigning it, but leave some slots available for testing
+                slot.available = False
+                slot.save()
+                available_slots.remove(slot)
+
+                print(f"Generating interview {i}/{len(jobseekers)}", end="\r")
+                clear_line()
+
+        #Manually create some available slots for testing
+        if len(available_slots) < 5:
+            for employer in employers:
+                for _ in range(5):
+                    random_date = timezone.now().date() + timedelta(days=random.randint(1, 30))
+                    random_time = timezone.now().replace(hour=random.randint(9, 17), minute=random.randint(0, 59)).time()
+                    InterviewSlot.objects.create(
+                        recruiter=employer,
+                        date=random_date,
+                        time=random_time,
+                        available=True,
+                    )
+
+
 
     """Helpers"""
 
@@ -425,9 +482,10 @@ class Command(BaseCommand):
     def generate_user_data(self):
         """Generate random username, email, first name, last name."""
         first_name, last_name = self.fake.first_name(), self.fake.last_name()
+        email = f"{first_name.lower()}.{last_name.lower()}{random.randint(1, 1000)}@example.com"
         return {
-            "username": f"{first_name.lower()}{random.randint(1, 1000)}",
-            "email": f"{first_name.lower()}.{last_name.lower()}{random.randint(1, 1000)}@example.com",
+            "username": email, # Username same as email
+            "email": email,
             "first_name": first_name,
             "last_name": last_name,
         }

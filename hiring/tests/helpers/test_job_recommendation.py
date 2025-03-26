@@ -14,15 +14,15 @@ class JobRecommendationTests(TestCase):
     def test_recommend_jobs_valid_case(self, mock_fav, mock_app, mock_jobs):
         jobseeker = MagicMock(spec=Jobseeker)
         jobseeker.skills = "Python, Django"
-        jobseeker.experience = "Backend Developer"
+        jobseeker.highest_education_achieved = "Backend Developer"
         jobseeker.sector = MagicMock(name="sector")
         jobseeker.sector.name = "TE"
         jobseeker.availabilities = MagicMock(name="availabilities")
         jobseeker.availabilities.name = "FT"
         jobseeker.location = MagicMock()
         jobseeker.location.code = 8
-        jobseeker.education = MagicMock()
-        jobseeker.education.level = 4
+        jobseeker.highest_education_achieved = MagicMock()
+        jobseeker.highest_education_achieved.level = 4
 
         mock_app.filter.return_value.values_list.return_value = []
         mock_fav.filter.return_value.values_list.return_value = []
@@ -37,7 +37,7 @@ class JobRecommendationTests(TestCase):
         job.location = jobseeker.location
         job.company = MagicMock()
         job.company.name = "TechCorp"
-        job.minimum_criteria = jobseeker.education
+        job.minimum_criteria = jobseeker.highest_education_achieved
 
         mock_qs = MagicMock()
         mock_qs.exists.return_value = True
@@ -145,6 +145,7 @@ class JobRecommendationTests(TestCase):
             recommended = recommend_jobs(jobseeker, top_n=1)
             self.assertIsNotNone(recommended)
 
+
     @patch("hiring.helpers.recommendation.job_recommendation.JobPosting.objects")
     @patch("hiring.helpers.recommendation.job_recommendation.Application.objects")
     @patch("hiring.helpers.recommendation.job_recommendation.Favourite.objects")
@@ -158,7 +159,7 @@ class JobRecommendationTests(TestCase):
         mock_fav.filter.return_value.values_list.return_value = []
 
         mock_combined_qs = MagicMock()
-        mock_combined_qs.values_list.return_value = [] 
+        mock_combined_qs.values_list.return_value = []
         mock_combined_filter.return_value = mock_combined_qs
 
         job = MagicMock(spec=JobPosting)
@@ -193,3 +194,130 @@ class JobRecommendationTests(TestCase):
 
             recommended = recommend_jobs(jobseeker, top_n=1)
             self.assertIsNotNone(recommended)
+
+
+    @patch("hiring.helpers.recommendation.job_recommendation.JobPosting.objects")
+    @patch("hiring.helpers.recommendation.job_recommendation.Application.objects")
+    @patch("hiring.helpers.recommendation.job_recommendation.Favourite.objects")
+    def test_interview_company_boost(self, mock_fav, mock_app, mock_jobs):
+        jobseeker = MagicMock(spec=Jobseeker)
+        jobseeker.skills = ""
+        jobseeker.experience = ""
+
+        # Setup mocks for Application
+        interview_qs = MagicMock()
+        interview_qs.exists.return_value = True
+        interview_qs.values_list.side_effect = lambda *args, **kwargs: ["BoostCorp"] if "company" in args[0] else []
+
+        # Defensive patch: ensure both .filter() and .filter().exists() return correct values
+        mock_app.filter.return_value.filter.return_value = interview_qs
+        mock_app.filter.return_value.filter.return_value.exists.return_value = True
+
+        mock_app.filter.return_value.values_list.return_value = []
+        mock_fav.filter.return_value.values_list.return_value = []
+
+        # Job 1 (normal)
+        job1 = MagicMock(spec=JobPosting)
+        job1.id = 101
+        job1.title = "Normal Role"
+        job1.description = "Generic description"
+        job1.sector = MagicMock()
+        job1.sector.name = "SE"
+        job1.availabilities.all.return_value = []
+        job1.availabilities.exists.return_value = False
+        job1.location = None
+        job1.company = MagicMock()
+        job1.company.name = "NeutralCorp"
+        job1.minimum_criteria = None
+
+        # Job 2 (interview company boost)
+        job2 = MagicMock(spec=JobPosting)
+        job2.id = 102
+        job2.title = "Boosted Interview Role"
+        job2.description = "Interview match job"
+        job2.sector = MagicMock()
+        job2.sector.name = "SE"
+        job2.availabilities.all.return_value = []
+        job2.availabilities.exists.return_value = False
+        job2.location = None
+        job2.company = MagicMock()
+        job2.company.name = "BoostCorp"
+        job2.minimum_criteria = None
+
+        mock_qs = MagicMock()
+        mock_qs.exists.return_value = True
+        mock_qs.__iter__.return_value = [job1, job2]
+        mock_qs.filter.return_value = [job2]
+        mock_jobs.exclude.return_value = mock_qs
+
+        with patch("hiring.helpers.recommendation.job_recommendation.TfidfVectorizer") as mock_tfidf, \
+            patch("hiring.helpers.recommendation.job_recommendation.OneHotEncoder") as mock_encoder, \
+            patch("hiring.helpers.recommendation.job_recommendation.cosine_similarity") as mock_cosine:
+
+            tfidf_instance = mock_tfidf.return_value
+            tfidf_instance.fit_transform.return_value = np.ones((2, 5))
+            tfidf_instance.transform.return_value = np.ones((1, 5))
+            mock_cosine.return_value = np.array([[0.5]])
+
+            encoder_instance = mock_encoder.return_value
+            encoder_instance.fit_transform.return_value.toarray.return_value = np.ones((2, 4))
+            encoder_instance.transform.return_value.toarray.return_value = np.ones((1, 4))
+
+            recommended = recommend_jobs(jobseeker, top_n=1)
+            self.assertIsNotNone(recommended)
+            self.assertEqual(recommended[0].id, 102)
+
+
+    @patch("hiring.helpers.recommendation.job_recommendation.JobPosting.objects")
+    @patch("hiring.helpers.recommendation.job_recommendation.Application.objects")
+    @patch("hiring.helpers.recommendation.job_recommendation.Favourite.objects")
+    def test_no_boost_scenario(self, mock_fav, mock_app, mock_jobs):
+        jobseeker = MagicMock(spec=Jobseeker)
+        jobseeker.skills = ""
+        jobseeker.experience = ""
+
+        interview_qs = MagicMock()
+        interview_qs.values_list.return_value = []
+        rejected_qs = MagicMock()
+        rejected_qs.values_list.side_effect = [["TE"], ["RejectedCorp"]]
+
+        mock_app.filter.return_value.filter.side_effect = lambda **kwargs: interview_qs if kwargs.get("status") == Application.Status.INTERVIEW else rejected_qs
+        mock_app.filter.return_value.values_list.return_value = []
+        mock_fav.filter.return_value.values_list.return_value = []
+
+        job = MagicMock(spec=JobPosting)
+        job.id = 456
+        job.title = "Neutral Role"
+        job.description = "General content"
+        job.sector = MagicMock()
+        job.sector.name = "NE"  
+        job.availabilities.all.return_value = []
+        job.availabilities.exists.return_value = False
+        job.location = None
+        job.company = MagicMock()
+        job.company.name = "NeutralCorp"  
+        job.minimum_criteria = None
+
+        mock_qs = MagicMock()
+        mock_qs.exists.return_value = True
+        mock_qs.__iter__.return_value = [job]
+        mock_jobs.exclude.return_value = mock_qs
+
+        with patch("hiring.helpers.recommendation.job_recommendation.TfidfVectorizer") as mock_tfidf, \
+            patch("hiring.helpers.recommendation.job_recommendation.OneHotEncoder") as mock_encoder, \
+            patch("hiring.helpers.recommendation.job_recommendation.cosine_similarity") as mock_cosine:
+
+            tfidf_instance = mock_tfidf.return_value
+            tfidf_instance.fit_transform.return_value = np.ones((1, 5))
+            tfidf_instance.transform.return_value = np.ones((1, 5))
+            mock_cosine.return_value = np.array([[0.5]])
+
+            encoder_instance = mock_encoder.return_value
+            encoder_instance.fit_transform.return_value.toarray.return_value = np.ones((1, 4))
+            encoder_instance.transform.return_value.toarray.return_value = np.ones((1, 4))
+
+            recommended = recommend_jobs(jobseeker, top_n=1)
+            self.assertIsNotNone(recommended)
+
+            
+            

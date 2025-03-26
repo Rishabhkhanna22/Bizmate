@@ -1,15 +1,19 @@
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.contrib.auth.models import User
-
-from hiring.models import Jobseeker, Sector, Availabilities, Location, Education, JobPosting, Favourite, Application, Company
+from hiring.models import Jobseeker, Sector, Availability, Location, Education, JobPosting, Favourite, Application, Company
+from django.conf import settings
+import os
+from reportlab.pdfgen.canvas import Canvas
+from django.core.files import File
+from django.core.files.uploadedfile import SimpleUploadedFile
 
 class JobseekerTestCase(TestCase):
     """Tests for Jobseeker model."""
 
     fixtures = [
         'hiring/tests/fixtures/users.json',
-        'hiring/tests/fixtures/posts.json',
+        'hiring/tests/fixtures/job_postings.json',
         'hiring/tests/fixtures/preferences.json',
     ]
 
@@ -17,9 +21,10 @@ class JobseekerTestCase(TestCase):
         self.user = User.objects.get(username="@thedon")
         self.jobseeker = Jobseeker.objects.get(user=self.user)
         self.jobseeker.sector = Sector.objects.get(pk=1)
-        self.jobseeker.availabilities = Availabilities.objects.get(pk=1)
+        self.jobseeker.availability = Availability.objects.get(pk=1)
         self.jobseeker.location = Location.objects.get(pk=1)
-        self.jobseeker.education = Education.objects.get(pk=1)
+        self.jobseeker.highest_education_achieved = Education.objects.get(pk=1)
+        self.jobseeker.save()
 
     def test_valid_jobseeker_is_valid(self):
         self._assert_jobseeker_is_valid()
@@ -69,28 +74,28 @@ class JobseekerTestCase(TestCase):
         self.jobseeker.refresh_from_db()
         self.assertIsNone(self.jobseeker.sector)
 
-    """Availabilities field"""
+    """Availability field"""
 
-    def test_jobseeker_availabilities_is_availabilities(self):
-        self.assertIsInstance(self.jobseeker.availabilities, Availabilities)
+    def test_jobseeker_availability_is_availability(self):
+        self.assertIsInstance(self.jobseeker.availability, Availability)
 
-    def test_jobseeker_null_availabilities_valid(self):
-        self.jobseeker.availabilities = None
+    def test_jobseeker_null_availability_valid(self):
+        self.jobseeker.availability = None
         self._assert_jobseeker_is_valid()
 
-    def test_jobseeker_bool_availabilities_invalid(self):
+    def test_jobseeker_bool_availability_invalid(self):
         with self.assertRaises(ValueError):
-            self.jobseeker.availabilities = True
+            self.jobseeker.availability = True
 
-    def test_jobseeker_invalid_availabilities_invalid(self):
+    def test_jobseeker_invalid_availability_invalid(self):
         with self.assertRaises(ValidationError):
-            self.jobseeker.availabilities = Availabilities.objects.create(name="AA")
-            self.jobseeker.availabilities.full_clean()
+            self.jobseeker.availability = Availability.objects.create(name="AA")
+            self.jobseeker.availability.full_clean()
 
-    def test_jobseeker_delete_availabilities_set_null(self):
-        Availabilities.objects.filter(name=self.jobseeker.availabilities.name).delete()
+    def test_jobseeker_delete_availability_set_null(self):
+        Availability.objects.filter(name=self.jobseeker.availability.name).delete()
         self.jobseeker.refresh_from_db()
-        self.assertIsNone(self.jobseeker.availabilities)
+        self.assertIsNone(self.jobseeker.availability)
 
     """Location field"""
 
@@ -113,38 +118,38 @@ class JobseekerTestCase(TestCase):
         with self.assertRaises(ValidationError):
             self.jobseeker.location = Location.objects.create(code=100)
             self.jobseeker.location.full_clean()
-    
+
     def test_jobseeker_delete_location_set_null(self):
         Location.objects.filter(code=self.jobseeker.location.code).delete()
         self.jobseeker.refresh_from_db()
         self.assertIsNone(self.jobseeker.location)
 
-    """Education field"""
+    """Highest_Education_Achieved Field"""
 
     def test_jobseeker_education_is_education(self):
-        self.assertIsInstance(self.jobseeker.education, Education)
+        self.assertIsInstance(self.jobseeker.highest_education_achieved, Education)
 
-    def test_jobseeker_null_education_valid(self):
-        self.jobseeker.education = None
+    def test_jobseeker_null_highest_education_field_valid(self):
+        self.jobseeker.highest_education_achieved = None
         self._assert_jobseeker_is_valid()
 
-    def test_jobseeker_bool_education_invalid(self):
+    def test_jobseeker_bool_highest_education_field_invalid(self):
         with self.assertRaises(ValueError):
-            self.jobseeker.education = True
+            self.jobseeker.highest_education_achieved = True
 
-    def test_jobseeker_other_education_valid(self):
-        self.jobseeker.education = Education.objects.exclude(level=self.jobseeker.education.level)[0]
+    def test_jobseeker_other_highest_education_field_valid(self):
+        self.jobseeker.highest_education_achieved = Education.objects.exclude(level=self.jobseeker.highest_education_achieved.level)[0]
         self._assert_jobseeker_is_valid()
 
-    def test_jobseeker_invalid_education_invalid(self):
+    def test_jobseeker_invalid_highest_education_field_invalid(self):
         with self.assertRaises(ValidationError):
-            self.jobseeker.education = Education.objects.create(level=100)
-            self.jobseeker.education.full_clean()
+            self.jobseeker.highest_education_achieved = Education.objects.create(level=100)
+            self.jobseeker.highest_education_achieved.full_clean()
 
-    def test_jobseeker_delete_education_set_null(self):
-        Education.objects.filter(level=self.jobseeker.education.level).delete()
+    def test_jobseeker_delete_highest_education_field_set_null(self):
+        Education.objects.filter(level=self.jobseeker.highest_education_achieved.level).delete()
         self.jobseeker.refresh_from_db()
-        self.assertIsNone(self.jobseeker.education)
+        self.assertIsNone(self.jobseeker.highest_education_achieved)
 
     """Experience field"""
 
@@ -163,7 +168,7 @@ class JobseekerTestCase(TestCase):
         self.jobseeker.experience = "a,b,c,d,e"
         self.assertEqual(self.jobseeker.get_experience_list(), ["a","b","c","d","e"])
         self.jobseeker.experience = None
-        self.assertIsNone(self.jobseeker.get_experience_list())
+        self.assertFalse(self.jobseeker.get_experience_list())
 
     """Skills field"""
 
@@ -182,7 +187,94 @@ class JobseekerTestCase(TestCase):
         self.jobseeker.skills = "a,b,c,d,e"
         self.assertEqual(self.jobseeker.get_skills_list(), ["a","b","c","d","e"])
         self.jobseeker.skills = None
-        self.assertIsNone(self.jobseeker.get_skills_list())
+        self.assertEqual(self.jobseeker.get_skills_list(), [])
+        self.assertFalse(self.jobseeker.get_skills_list())  
+
+    """Highschool field"""
+
+    def test_valid_highschool_fields(self):
+        self.jobseeker.highschool_name = "Example High School"
+        self.jobseeker.highschool_start_date = "2018-09-01"
+        self.jobseeker.highschool_end_date = "2022-06-30"
+        self.jobseeker.highschool_grades = "A, B, C"
+        self._assert_jobseeker_is_valid()
+
+    def test_null_highschool_fields_valid(self):
+        self.jobseeker.highschool_name = None
+        self.jobseeker.highschool_start_date = None
+        self.jobseeker.highschool_end_date = None
+        self.jobseeker.highschool_grades = None
+        self._assert_jobseeker_is_valid()
+
+    def test_blank_highschool_fields_valid(self):
+        self.jobseeker.highschool_name = ""
+        self.jobseeker.highschool_start_date = ""
+        self.jobseeker.highschool_end_date = ""
+        self.jobseeker.highschool_grades = ""
+        self._assert_jobseeker_is_valid()
+
+    """University field"""
+
+    def test_valid_university_fields(self):
+        self.jobseeker.university_name = "University"
+        self.jobseeker.university_degree = "BSc Computer Science"
+        self.jobseeker.university_start_date = "2022-09-01"
+        self.jobseeker.university_end_date = "2025-06-30"
+        self.jobseeker.university_grade = "First Class"
+        self._assert_jobseeker_is_valid()
+
+    def test_null_university_fields_valid(self):
+        self.jobseeker.university_name = None
+        self.jobseeker.university_degree = None
+        self.jobseeker.university_start_date = None
+        self.jobseeker.university_end_date = None
+        self.jobseeker.university_grade = None
+        self._assert_jobseeker_is_valid()
+
+    def test_blank_university_fields_valid(self):
+        self.jobseeker.university_degree = ""
+        self.jobseeker.university_degree = ""
+        self.jobseeker.university_start_date = ""
+        self.jobseeker.university_end_date = ""
+        self.jobseeker.university_grade = ""
+        self._assert_jobseeker_is_valid()
+
+    def test_jobseeker_cv_is_valid(self):
+        test_cv_path = os.path.join(settings.MEDIA_ROOT, 'cv_files')
+        os.makedirs(test_cv_path, exist_ok=True)
+
+        cv_file = Canvas("hello.pdf")
+        cv_file.setFont("Times-Roman", 18)
+        cv_file.drawString(72, 72, "Hello, World!")
+        cv_file.save()
+
+        self.jobseeker.cv_file = File(open("hello.pdf", "rb"))
+        self.jobseeker.save()
+        self.jobseeker.parse_cv()
+        self.assertEqual("Hello, World!\n", self.jobseeker.parsed_cv_data)
+        
+        os.remove("hello.pdf")
+        self.jobseeker.cv_file.delete()
+
+    def test_dummy_cv_parsed_data_is_exception_string(self):
+        test_cv_path = os.path.join(settings.MEDIA_ROOT, 'cv_files')
+        os.makedirs(test_cv_path, exist_ok=True)
+
+        self.jobseeker.cv_file = SimpleUploadedFile("resume.pdf", b"dummy content", content_type="application/pdf")
+        self.jobseeker.save()
+        self.jobseeker.parse_cv()
+        self.assertIn("Error parsing CV: ", self.jobseeker.parsed_cv_data)
+        
+        self.jobseeker.cv_file.delete()
+    
+    """Addtional information field"""
+    def test_jobseeker_aditional_information_valid(self):
+        self.jobseeker.aditional_information = "Additonal information"
+        self._assert_jobseeker_is_valid()
+
+    def test_jobseeker_blank_aditional_information_valid(self):
+        self.jobseeker.aditional_information = ""
+        self._assert_jobseeker_is_valid()
 
     """Helpers"""
 
