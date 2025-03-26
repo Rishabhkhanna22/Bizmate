@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic.list import ListView
+from django.views.generic.detail import DetailView
 
 from hiring.models import Message, Conversation
 from hiring.helpers import UserIsAuthenticatedMixin
@@ -26,21 +27,32 @@ class MessageListView(UserIsAuthenticatedMixin, ListView):
 
         return conversation_data
 
-@login_required
-def conversation_detail(request, user_id):
-    other_user = get_object_or_404(User, id=user_id)
-    conversation = Conversation.objects.filter(participants=request.user).filter(participants=other_user).first()
-    
-    if not conversation or request.user not in conversation.participants.all():
-        raise PermissionDenied("You do not have permission to access this conversation.")
-   
-    messages = Message.objects.filter(conversation=conversation).order_by('timestamp')
+class ConversationDetailView(UserIsAuthenticatedMixin, DetailView):
+    model = Conversation
+    template_name = 'conversation_detail.html'
 
-    return render(request, 'conversation_detail.html', {
-        'conversation': conversation, 
-        'messages': messages,
-        'other_user': other_user
-    })
+    def get_other_user(self):
+        return get_object_or_404(User, id=self.kwargs['user_id'])
+    
+    def get_queryset(self):
+        other_user = self.get_other_user()
+        return Conversation.objects.filter(participants=self.request.user).filter(participants=other_user)
+
+    # Get conversation object as id not passed in url parameters
+    def get_object(self):
+        conversation =self.get_queryset().first()
+
+        if not conversation or self.request.user not in conversation.participants.all():
+            raise PermissionDenied("You do not have permission to access this conversation.")
+        
+        return conversation
+
+    def get_messages(self):
+        return Message.objects.filter(conversation=self.object).order_by('timestamp')
+    
+    def get_context_data(self, **kwargs):
+        return {**super().get_context_data(**kwargs), 'messages': self.get_messages(), 'other_user': self.get_other_user()}
+
 
 @login_required
 def send_message(request, user_id):
