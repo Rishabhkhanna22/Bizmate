@@ -59,10 +59,10 @@ class CompanySignUpForm(UserSignUpForm, forms.ModelForm):
         return company_name
         
     def save(self, commit=True):
-        user = super().save()
+        user = super().save(commit)
         company_name = self.cleaned_data['str_company'].strip()
         company = Company.objects.create(name=company_name, description='/')
-        employer = Employer(user=user, company_name=company, about='/', is_manager=True)
+        employer = Employer.objects.create(user=user, company_name=company, about='/', is_manager=True)
         if commit: 
             employer.save()
         return employer
