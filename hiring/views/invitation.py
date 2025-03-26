@@ -5,9 +5,9 @@ from django.contrib import messages
 from hiring.models.user import Jobseeker
 from hiring.models.job import JobPosting
 from hiring.models.notification import Notification
+from hiring.helpers import UserIsEmployerMixin 
 
-
-class InviteJobView(ListView):
+class InviteJobView(UserIsEmployerMixin, ListView):
     template_name = 'invite_job.html'
     context_object_name = 'job_postings'
 
@@ -24,7 +24,7 @@ class InviteJobView(ListView):
         return context
 
 
-class SendJobInviteView(View):
+class SendJobInviteView(UserIsEmployerMixin, View):
     def post(self, request, jobseeker_id, job_id):
         jobseeker = get_object_or_404(Jobseeker, pk=jobseeker_id)
         job = get_object_or_404(JobPosting, pk=job_id)
