@@ -6,7 +6,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from hiring.views import (
     available_slots,
-    schedule_interview,
+    schedule,
     interview_confirmation,
     resume_feedback,
     jobseeker_stats_dashboard
@@ -113,7 +113,7 @@ urlpatterns = [
 
     path('employer/<int:employer_id>/available_slots/', available_slots, name='available_slots'),
 
-    path('schedule/<int:application_id>/', schedule_interview, name='schedule_interview'),
+    path('schedule/<int:application_id>/', schedule, name='schedule'),
 
     path('interview_confirmation/<int:interview_id>/', interview_confirmation, name='interview_confirmation'),
 

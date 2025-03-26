@@ -52,7 +52,7 @@ class InterviewSchedulingTest(TestCase):
 
     def test_schedule_interview_success(self):
         """Test successful interview scheduling"""
-        url = reverse('schedule_interview', args=[self.application.id])
+        url = reverse('schedule', args=[self.application.id])
         response = self.client.post(url, {
             'employer_id': self.employer.id,
             'slot_id': self.slot.id
@@ -76,7 +76,7 @@ class InterviewSchedulingTest(TestCase):
         self.slot.available = False
         self.slot.save()
 
-        url = reverse('schedule_interview', args=[self.application.id])
+        url = reverse('schedule', args=[self.application.id])
         response = self.client.post(url, {
             'employer_id': self.employer.id,
             'slot_id': self.slot.id
@@ -89,7 +89,7 @@ class InterviewSchedulingTest(TestCase):
         """Test scheduling with invalid employer"""
         invalid_id = self.employer.id + 999  # Non-existent ID
 
-        url = reverse('schedule_interview', args=[self.application.id])
+        url = reverse('schedule', args=[self.application.id])
         response = self.client.post(url, {
             'employer_id': invalid_id,
             'slot_id': self.slot.id

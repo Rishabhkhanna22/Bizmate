@@ -13,7 +13,7 @@ def available_slots(request, employer_id):
     return render(request, 'available_slots.html', {'employer': employer, 'slots': slots})
 
 @login_required
-def schedule_interview(request, application_id):
+def schedule(request, application_id):
     # Validate required parameters first
     employer_id = request.POST.get('employer_id')
     slot_id = request.POST.get('slot_id')
