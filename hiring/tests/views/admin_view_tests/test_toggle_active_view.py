@@ -130,11 +130,7 @@ class ToggleActiveViewTestCase(TestCase):
         response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, '/home/')
-<<<<<<< HEAD:hiring/tests/views/test_toggle_active_view.py
 
-=======
-    
->>>>>>> beta:hiring/tests/views/admin_view_tests/test_toggle_active_view.py
     def test_invalid_for_employer(self):
         self.client.logout()
         self.client.login(username='@johndoe', password='Password123')
@@ -143,8 +139,4 @@ class ToggleActiveViewTestCase(TestCase):
 
         response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
-<<<<<<< HEAD:hiring/tests/views/test_toggle_active_view.py
         self.assertRedirects(response, '/home/')
-=======
-        self.assertRedirects(response, '/home/')
->>>>>>> beta:hiring/tests/views/admin_view_tests/test_toggle_active_view.py

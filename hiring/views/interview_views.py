@@ -1,8 +1,8 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from django.http import HttpResponse
+from django.http import HttpResponse, Http404
 from django.utils import timezone
 from datetime import datetime
-from hiring.models import Interview, InterviewSlot, Jobseeker, Employer
+from hiring.models import Interview, InterviewSlot, Jobseeker, Employer, Application
 from django.contrib.auth.decorators import login_required
 
 @login_required
@@ -13,9 +13,25 @@ def available_slots(request, employer_id):
     return render(request, 'available_slots.html', {'employer': employer, 'slots': slots})
 
 @login_required
-def schedule_interview(request, jobseeker_id, slot_id):
-    jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
-    employer = get_object_or_404(Employer, id=request.POST.get('employer_id'))
+def schedule_interview(request, application_id):
+    # Validate required parameters first
+    employer_id = request.POST.get('employer_id')
+    slot_id = request.POST.get('slot_id')
+
+    if not employer_id or not slot_id:
+        return HttpResponse("Error: Missing required parameters", status=400)
+
+    # Get application or 404
+    application = get_object_or_404(Application, id=application_id)
+    jobseeker = application.jobseeker
+
+    # Get employer or let it raise 404
+    try:
+        employer = Employer.objects.get(id=employer_id)
+    except Employer.DoesNotExist:
+        raise Http404("Employer not found")
+
+    # Get slot or 404
     slot = get_object_or_404(InterviewSlot, id=slot_id)
 
     if not slot.available:

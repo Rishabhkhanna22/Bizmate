@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.contrib.auth import get_user_model
 from django.db.models import Count
 
-from hiring.models import Jobseeker, JobPosting, Application, Favourite, Sector
+from hiring.models import Jobseeker, JobPosting, Application, Favourite, Sector, Company
 
 
 class JobSearchStatsDashboardTest(TestCase):
@@ -15,11 +15,11 @@ class JobSearchStatsDashboardTest(TestCase):
         )
         self.jobseeker = Jobseeker.objects.create(user=user)
 
-        self.sector = Sector.objects.create(name="Software Engineering") 
+        self.sector = Sector.objects.create(name="Software Engineering")
 
         self.job_posting1 = JobPosting.objects.create(
             title="Software Engineer",
-            company="Tech Corp",
+            company=Company.objects.create(name="Tech Corp"),
             description="A great job",
             salary=60000,
             sector=self.sector,
@@ -34,7 +34,7 @@ class JobSearchStatsDashboardTest(TestCase):
 
         self.job_posting2 = JobPosting.objects.create(
             title="Data Scientist",
-            company="Data Inc.",
+            company=Company.objects.create(name="Data Inc."),
             description="Another great job",
             salary=70000,
             sector=self.sector,

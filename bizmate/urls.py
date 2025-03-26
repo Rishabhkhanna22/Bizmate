@@ -113,7 +113,7 @@ urlpatterns = [
 
     path('employer/<int:employer_id>/available_slots/', available_slots, name='available_slots'),
 
-    path('schedule_interview/<int:jobseeker_id>/<int:slot_id>/', schedule_interview, name='schedule_interview'),
+    path('schedule/<int:application_id>/', schedule_interview, name='schedule_interview'),
 
     path('interview_confirmation/<int:interview_id>/', interview_confirmation, name='interview_confirmation'),
 

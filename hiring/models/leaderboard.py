@@ -30,6 +30,3 @@ class Leaderboard(models.Model):
                                 self.jobseeker.experience, self.jobseeker.skills, self.jobseeker.cv_file])
             self.profile_completion_percentage = (fields_filled / total_fields) * 100
         self.save()
-
-    def __str__(self):
-        return f"{self.jobseeker.user.username} - {self.points} points"

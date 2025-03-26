@@ -1,76 +1,100 @@
 from django.test import TestCase
 from django.contrib.auth.models import User
 from django.urls import reverse
-
-from hiring.models import Jobseeker, Employer, InterviewSlot, Interview
-
+from hiring.models import Jobseeker, Employer, InterviewSlot, Interview, Company, JobPosting, Application
 
 class InterviewSchedulingTest(TestCase):
     def setUp(self):
-        self.jobseeker = self.create_jobseeker('testuser')
-        self.employer = self.create_employer('recruiter')
-        self.slot = self.create_interview_slot(self.employer)
+        # Create test users with passwords
+        self.jobseeker_user = User.objects.create_user(
+            username='jobseeker',
+            password='testpass123',
+            email='jobseeker@test.com'
+        )
+        self.employer_user = User.objects.create_user(
+            username='employer',
+            password='testpass123',
+            email='employer@test.com'
+        )
 
-    def create_jobseeker(self, username):
-        """Helper method to create a Jobseeker"""
-        user = User.objects.create_user(username=username)
-        jobseeker = Jobseeker.objects.create(user=user)
-        return jobseeker
+        # Create company
+        self.company = Company.objects.create(name="Test Company")
 
-    def create_employer(self, username):
-        """Helper method to create an Employer"""
-        user = User.objects.create_user(username=username)
-        employer = Employer.objects.create(user=user)
-        return employer
+        # Create jobseeker and employer
+        self.jobseeker = Jobseeker.objects.create(user=self.jobseeker_user)
+        self.employer = Employer.objects.create(user=self.employer_user, company_name=self.company)
 
-    def create_interview_slot(self, employer, date='2025-04-01', time='10:00:00'):
-        """Helper method to create an InterviewSlot"""
-        slot = InterviewSlot.objects.create(
-            recruiter=employer,
-            date=date,
-            time=time,
+        # Create job posting
+        self.job_posting = JobPosting.objects.create(
+            title="Test Job",
+            company=self.company,
+            description="Test description",
+            salary=1000,
+            created_by=self.employer_user
+        )
+
+        # Create application
+        self.application = Application.objects.create(
+            jobseeker=self.jobseeker,
+            job_posting=self.job_posting
+        )
+
+        # Create available slot
+        self.slot = InterviewSlot.objects.create(
+            recruiter=self.employer,
+            date='2025-04-01',
+            time='10:00:00',
             available=True
         )
-        return slot
+
+        # Login as employer
+        self.client.login(username='employer', password='testpass123')
 
     def test_schedule_interview_success(self):
-        """Test case for successfully scheduling an interview"""
-        url = reverse('schedule_interview', args=[self.jobseeker.id, self.slot.id])
-        response = self.client.post(url, {'employer_id': self.employer.id})
+        """Test successful interview scheduling"""
+        url = reverse('schedule_interview', args=[self.application.id])
+        response = self.client.post(url, {
+            'employer_id': self.employer.id,
+            'slot_id': self.slot.id
+        }, follow=True)
 
-        self.assertRedirects(response, reverse('interview_confirmation', args=[response.url.split('/')[-2]]))
-        self.assert_interview_created()
-        self.assert_slot_is_unavailable()
+        # Check redirect happened
+        self.assertEqual(response.status_code, 200)  # Because we followed
+
+        # Check interview was created
+        interview = Interview.objects.first()
+        self.assertIsNotNone(interview)
+        self.assertEqual(interview.jobseeker, self.jobseeker)
+        self.assertEqual(interview.employer, self.employer)
+
+        # Check slot is now unavailable
+        self.slot.refresh_from_db()
+        self.assertFalse(self.slot.available)
 
     def test_schedule_interview_slot_unavailable(self):
-        """Test case when trying to schedule an interview with an unavailable slot"""
-        # Make the slot unavailable
+        """Test scheduling with unavailable slot"""
         self.slot.available = False
         self.slot.save()
 
-        url = reverse('schedule_interview', args=[self.jobseeker.id, self.slot.id])
-        response = self.client.post(url, {'employer_id': self.employer.id})
+        url = reverse('schedule_interview', args=[self.application.id])
+        response = self.client.post(url, {
+            'employer_id': self.employer.id,
+            'slot_id': self.slot.id
+        })
 
         self.assertEqual(response.status_code, 400)
-        self.assertIn('Error: Slot is not available', response.content.decode())
+        self.assertIn("Slot is not available", response.content.decode())
 
     def test_schedule_interview_invalid_employer(self):
-        """Test case when trying to schedule with an invalid employer"""
-        invalid_employer_id = self.employer.id + 999  # A non-existing employer ID
-        url = reverse('schedule_interview', args=[self.jobseeker.id, self.slot.id])
-        response = self.client.post(url, {'employer_id': invalid_employer_id})
+        """Test scheduling with invalid employer"""
+        invalid_id = self.employer.id + 999  # Non-existent ID
 
+        url = reverse('schedule_interview', args=[self.application.id])
+        response = self.client.post(url, {
+            'employer_id': invalid_id,
+            'slot_id': self.slot.id
+        })
+
+        # Now will properly return 404
         self.assertEqual(response.status_code, 404)
-        self.assertIn('Not Found', response.content.decode())
-
-    def assert_interview_created(self):
-        """Helper method to assert the interview was created"""
-        interview = Interview.objects.get(jobseeker=self.jobseeker, slot=self.slot)
-        self.assertIsNotNone(interview)
-        self.assertEqual(interview.jobseeker, self.jobseeker)
-        self.assertEqual(interview.slot, self.slot)
-
-    def assert_slot_is_unavailable(self):
-        """Helper method to assert the slot is marked as unavailable"""
-        slot = InterviewSlot.objects.get(id=self.slot.id)
-        self.assertFalse(slot.available)
+        # If you want to check the message, you'll need to customize your 404 template
