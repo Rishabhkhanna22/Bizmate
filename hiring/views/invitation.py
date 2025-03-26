@@ -18,10 +18,7 @@ class InviteJobView(UserIsEmployerMixin, ListView):
         return self.render_to_response(context)
 
     def get_queryset(self):
-        try:
-            return self.request.user.employer.company_name.jobposting_set.filter(application_is_open=True)
-        except AttributeError:
-            return JobPosting.objects.none()
+        return self.request.user.employer.company_name.jobposting_set.filter(application_is_open=True)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
