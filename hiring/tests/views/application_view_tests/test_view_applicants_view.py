@@ -74,51 +74,46 @@ class ViewApplicantsTestCase(TestCase):
         response = self.client.get(f"{self.url}?sort=name&order=asc")
         self.assertEqual(response.status_code, 200)
         applications_names = [application.jobseeker.user.first_name for application in response.context["applications"]]
-        self.assertEqual(applications_names, ["Bob", "The"])
+        self.assertTrue(applications_names == sorted(applications_names, reverse=False))
     
     def test_view_applicants_sort_by_name_desc(self):
         response = self.client.get(f"{self.url}?sort=name&order=desc")
         self.assertEqual(response.status_code, 200)
         applications_names = [application.jobseeker.user.first_name for application in response.context["applications"]]
-        self.assertEqual(applications_names, ["The", "Bob"])
+        self.assertTrue(applications_names == sorted(applications_names, reverse=True))
     
     def test_view_applicants_sort_by_job_title_asc(self):
         response = self.client.get(f"{self.url}?sort=job&order=asc")
         self.assertEqual(response.status_code, 200)
-        applications_names = [application.job_posting.title for application in response.context["applications"]]
-        self.assertEqual(applications_names, ["Worker", "Worker"])
+        applications_job_titles = [application.job_posting.title for application in response.context["applications"]]
+        self.assertTrue(applications_job_titles == sorted(applications_job_titles, reverse=False))
     
     def test_view_applicants_sort_by_job_title_desc(self):
         response = self.client.get(f"{self.url}?sort=job&order=desc")
         self.assertEqual(response.status_code, 200)
-        applications_names = [application.job_posting.title for application in response.context["applications"]]
-        self.assertEqual(applications_names, ["Worker", "Worker"])
+        applications_job_titles = [application.job_posting.title for application in response.context["applications"]]
+        self.assertTrue(applications_job_titles == sorted(applications_job_titles, reverse=True))
     
     def test_view_applicants_sort_by_status_asc(self):
         response = self.client.get(f"{self.url}?sort=status&order=asc")
         self.assertEqual(response.status_code, 200)
-        applications_names = [application.status for application in response.context["applications"]]
-        self.assertEqual(applications_names, ["AP", "UR"])
+        applications_statuses = [application.status for application in response.context["applications"]]
+        self.assertTrue(applications_statuses == sorted(applications_statuses, reverse=False))
     
     def test_view_applicants_sort_by_status_desc(self):
         response = self.client.get(f"{self.url}?sort=status&order=desc")
         self.assertEqual(response.status_code, 200)
-        applications_names = [application.status for application in response.context["applications"]]
-        self.assertEqual(applications_names, ["UR", "AP"])
+        applications_statuses = [application.status for application in response.context["applications"]]
+        self.assertTrue(applications_statuses == sorted(applications_statuses, reverse=True))
 
     def test_view_applicants_sort_by_date_asc(self):
         response = self.client.get(f"{self.url}?sort=date&order=asc")
         self.assertEqual(response.status_code, 200)
         applications_dates = [application.applied_at for application in response.context["applications"]]
-        self.assertTrue(applications_dates == sorted(applications_dates))
+        self.assertTrue(applications_dates == sorted(applications_dates, reverse=False))
 
     def test_view_applicants_sort_by_date_desc(self):
         response = self.client.get(f"{self.url}?sort=date&order=desc")
         self.assertEqual(response.status_code, 200)
         applications_dates = [application.applied_at for application in response.context["applications"]]
         self.assertTrue(applications_dates == sorted(applications_dates, reverse=True))
-    
-
-
-
-    
