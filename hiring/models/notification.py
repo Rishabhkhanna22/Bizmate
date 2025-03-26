@@ -17,21 +17,21 @@ class Notification(models.Model):
     recipient = models.ForeignKey(User, on_delete=models.CASCADE)
     type = models.CharField(max_length=20, choices=NOTIFICATION_TYPES)
 
-    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
-    object_id = models.PositiveIntegerField()
-    context = GenericForeignKey('content_type', 'object_id')
+    job_posting = models.ForeignKey("JobPosting", on_delete=models.CASCADE, null=True, blank=True)
+    Application = models.ForeignKey("Application", on_delete=models.CASCADE, null=True, blank=True)
+    message = models.ForeignKey("Message", on_delete=models.CASCADE, null=True, blank=True)
 
     is_read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        if self.type == self.MESSAGE and isinstance(self.context, Message):
-            return f"You have received a message from {self.context.sender.username}"
+        if self.type == self.MESSAGE:
+            return f"You have received a message from {self.message.sender.username}"
 
-        elif self.type == self.INVITE and isinstance(self.context, JobPosting):
-            return f"You have received an invite from {self.context.company.name} to apply for {self.context.title}"
+        elif self.type == self.INVITE:
+            return f"You have received an invite from {self.job_posting.company} to apply for {self.job_posting.title}"
 
-        elif self.type == self.STATUS_UPDATE and isinstance(self.context, Application):
-            return f"There is a status update for your application to {self.context.job_posting.title}"
+        elif self.type == self.STATUS_UPDATE:
+            return f"There is a status update on your application for {self.application.job_posting.title} at {self.application.job_posting.company}"
 
-        return f"{self.recipient.username} - {self.get_type_display()}"
+        return f"Notification type is not recognised"

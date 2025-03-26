@@ -24,12 +24,12 @@
                             </form>
                         {% endif %}
 
-                        {% if notification.type == 'message' and notification.context %}
-                            <a href="{% url 'message_detail' notification.context.id %}" class="btn btn-sm btn-secondary">View Message</a>
-                        {% elif notification.type == 'invite' and notification.context %}
-                            <a href="{% url 'job_detail' notification.context.id %}" class="btn btn-sm btn-success">View Job</a>
-                        {% elif notification.type == 'status_update' and notification.context %}
-                            <a href="{% url '' notification.context.id %}" class="btn btn-sm btn-info">View Status</a>
+                        {% if notification.type == 'message' %}
+                            <a href="{% url 'message_detail' notification.message.id %}" class="btn btn-sm btn-secondary">View Message</a>
+                        {% elif notification.type == 'invite' %}
+                            <a href="{% url 'job_detail' notification.job_posting.id %}" class="btn btn-sm btn-success">View Job</a>
+                        {% elif notification.type == 'status_update'%}
+                            <a href="{% url 'applications'%}" class="btn btn-sm btn-info">View Status</a>
                         {% endif %}
                     </td>
                 </tr>

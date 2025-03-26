@@ -1,41 +1,26 @@
 {% extends 'base.html' %}
-{% block title %}Invite To Job{% endblock %}
+{% block title %}Select Job to Invite{% endblock %}
 {% block content %}
-<section class="d-flex vh-100 w-50 mx-auto mb-3">
-    <div class="w-100">
-        <h5 class="m-3">Select a job to invite this jobseeker to:</h5>
-        <hr class="m-3">
-        <ul class="d-flex flex-column justify-content-center align-items-center list-unstyled">
-            {% for jobseeker in jobseekers %}
-            <div class="card mb-3 w-75">
-                <div class="card-body">
-                    <h5 class="card-title">{{ job.title }}</h5>
-                    <div class="d-flex text-muted">
-                        <p class="card-text badge border border-secondary text-secondary">
-                            <i class="bi bi-geo-alt-fill"></i>
-                            {{ job.location }}
-                        </p>
-                        <p class="card-text badge border border-secondary text-secondary">
-                            <i class="bi bi-currency-pound"></i>
-                            {{ jobseeker.salary }}
-                        </p>
-                        <p class="card-text">
-                            <i class="bi bi-calendar"></i>
-                            {{ job.type }}
-                        </p>
-                    </div>
-                    <p class="card-text">{{ job.description }}</p>
-                    <form method="post" action="{% url 'send_job_invite' jobseeker.id job.id %}">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-primary"> Invite </button>
-                    </form>
-                </div>
-            </div>
-            {% empty %}
-                <p>You have no jobs posted.</p>
-            {% endfor %}
-        </ul>
-        {% include "partials/paginator.html" %}
-    </div>
-</section>
-{% endblock %}
+ <div class="container">
+     <h3 class="mt-5">Select a Job to Invite {{ jobseeker.user.first_name }} {{ jobseeker.user.last_name }}</h3>
+     <div class="row mt-4">
+         {% for job in job_postings %}
+             <div class="col-md-6 mb-3">
+                 <div class="card">
+                     <div class="card-body">
+                         <h5 class="card-title">{{ job.title }}</h5>
+                         <p class="card-text">{{ job.description|truncatewords:30 }}</p>
+                         <p class="card-text"><strong>Salary:</strong> ${{ job.salary }}</p>
+                         <form method="post" action="{% url 'send_job_invite' jobseeker.id job.id %}">
+                             {% csrf_token %}
+                             <button type="submit" class="btn btn-success">Invite</button>
+                         </form>
+                     </div>
+                 </div>
+             </div>
+         {% empty %}
+             <p>You have no job listings.</p>
+         {% endfor %}
+     </div>
+ </div>
+ {% endblock %}
