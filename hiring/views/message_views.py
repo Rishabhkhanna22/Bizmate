@@ -5,7 +5,7 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic.list import ListView
 from django.views.generic.detail import DetailView
-from django.views.generic import View
+from django.views.generic import View, TemplateView
 
 from hiring.models import Message, Conversation
 from hiring.helpers import UserIsAuthenticatedMixin
@@ -88,12 +88,15 @@ class SendMessageView(UserIsAuthenticatedMixin, View):
         })
 
 
-@login_required
-def start_conversation(request):
-    query = request.GET.get("query", "")
-    users = User.objects.exclude(id=request.user.id)
+class StartConversationView(UserIsAuthenticatedMixin, TemplateView):
 
-    if query:
-        users = users.filter(username__icontains=query)
+    template_name = "start_conversation.html"
 
-    return render(request, "start_conversation.html", {"users": users})
+    def get_query(self):
+        return self.request.GET.get("query", "")
+    
+    def get_users(self):
+        return User.objects.exclude(id=self.request.user.id).filter(username__icontains=self.get_query())
+    
+    def get_context_data(self, **kwargs):
+        return {**super().get_context_data(**kwargs), "users": self.get_users()}
