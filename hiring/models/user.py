@@ -48,7 +48,8 @@ class Jobseeker(BaseUser):
     aditional_information = models.TextField(blank=True)
     cv_file = models.FileField(upload_to='cv_files/', null=True, blank=True, verbose_name="CV File", validators=[FileExtensionValidator(allowed_extensions=["pdf"])])
     parsed_cv_data = models.TextField(blank=True, null=True)
-    profile_completed = models.BooleanField(default=False)
+
+
 
     class Meta:
         verbose_name = 'Jobseeker'
@@ -114,10 +115,6 @@ class Jobseeker(BaseUser):
             except Exception as e:
                 self.parsed_cv_data = f"Error parsing CV: {e}"
 
-    def get_profile_completion_percentage(self):
-        required_fields = [self.sector, self.availability, self.location, self.highest_education_achieved, self.experience, self.skills, self.cv_file]
-        completed_fields = sum(1 for field in required_fields if field)
-        return (completed_fields / len(required_fields)) * 100
 
 
     def get_fullname(self):

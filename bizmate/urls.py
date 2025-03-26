@@ -9,7 +9,7 @@ from hiring.views import (
     schedule,
     interview_confirmation,
     resume_feedback,
-    jobseeker_stats_dashboard
+    jobseeker_stats_dashboard,
 )
 
 from hiring.views import PasswordResetConfirmViewWithMessage
@@ -120,7 +120,6 @@ urlpatterns = [
 
     path('resume-feedback/', resume_feedback, name='resume_feedback'),
 
-    path('profile_status/', views.jobseeker_profile_status, name='profile_status'),
 
     path('statistics/', jobseeker_stats_dashboard, name='statistics'),
 
