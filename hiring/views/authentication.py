@@ -26,9 +26,7 @@ class HireView(UserIsNotAuthenticatedMixin, TemplateView):
 class RegisterView(UserIsNotAuthenticatedMixin, FormView):
     """Abstract class for register views. Not meant to be used directly."""
     def form_valid(self, form):
-        user_type = form.save(commit=False)
-        user_type.user.is_active = False
-        user_type.user.save()
+        user_type = form.save()
         send_verification_email(self.request, user_type.user)
         return render(self.request, 'email_sent.html', {'email': user_type.user.email})
 

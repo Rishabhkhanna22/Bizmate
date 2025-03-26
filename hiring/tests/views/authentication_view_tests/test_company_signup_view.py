@@ -16,7 +16,7 @@ class CompanySignUpViewTestCase(TestCase):
             'email': 'employer@example.com',
             'password': 'P@ssw0rd123',
             'password_confirmation': 'P@ssw0rd123',
-            #'fullname': 'employer name',
+            'fullname': 'employer name',
             'str_company': 'Tech Corp'
         }
 
