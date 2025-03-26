@@ -153,6 +153,5 @@ def recommend_jobseekers(user, top_n=5):
 
     recommended_jobseekers = jobseeker_df.sort_values("final_score", ascending=False).head(top_n)
 
-    print("Final Recommended Jobseekers:", recommended_jobseekers[["id", "final_score"]].to_dict(orient="records"))
 
     return Jobseeker.objects.filter(id__in=recommended_jobseekers["id"].tolist())
