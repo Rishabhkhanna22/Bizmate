@@ -101,5 +101,38 @@ class MessageViewTests(TestCase):
         response = self.client.get(reverse("message_list"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "You have no active conversations.")
+    
+    def test_start_conversation_view_with_query(self):
+        """Test start conversation with user with no previous messages shared between them"""
+        self.url = f'{reverse('start_conversation')}?query={self.user2.username}'
+
+        response = self.client.get(self.url)
+
+        self.assertTemplateUsed("start_conversation.html")
+        self.assertIn('users', response.context)
+        self.assertNotContains(response, 'user1')
+        self.assertContains(response, 'user2')
+    
+    def test_start_conversation_view_with_no_query(self):
+        """Test start conversation with user with no query"""
+        self.url = reverse('start_conversation')
+
+        response = self.client.get(self.url)
+
+        self.assertTemplateUsed("start_conversation.html")
+        self.assertIn('users', response.context)
+        self.assertNotContains(response, 'user1')
+        self.assertContains(response, 'user2')
+        self.assertContains(response, 'user3')
+    
+    def test_unauthenticated_user_cannot_start_conversation(self):
+        """Test start conversation with not logged in is invalid"""
+        self.client.logout()
+        
+        self.url = reverse('start_conversation')
+        response = self.client.get(self.url)
+
+        expected_redirect_url = f'{reverse('sign_in')}?next={self.url}'
+        self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
 
