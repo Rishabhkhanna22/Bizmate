@@ -79,7 +79,7 @@ urlpatterns = [
 
     path('messages/', views.MessageListView.as_view(), name='message_list'),
     path('messages/<int:user_id>/', views.ConversationDetailView.as_view(), name='message_detail'),
-    path('messages/send/<int:user_id>/', views.send_message, name='send_message'),
+    path('messages/send/<int:user_id>/', views.SendMessageView.as_view(), name='send_message'),
     path('messages/start/', views.start_conversation, name='start_conversation'),
 
     path('chatbot/', views.ChatbotView.as_view(), name='chatbot'),

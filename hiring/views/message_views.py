@@ -5,6 +5,7 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic.list import ListView
 from django.views.generic.detail import DetailView
+from django.views.generic import View
 
 from hiring.models import Message, Conversation
 from hiring.helpers import UserIsAuthenticatedMixin
@@ -26,6 +27,7 @@ class MessageListView(UserIsAuthenticatedMixin, ListView):
                 })
 
         return conversation_data
+    
 
 class ConversationDetailView(UserIsAuthenticatedMixin, DetailView):
     model = Conversation
@@ -54,25 +56,37 @@ class ConversationDetailView(UserIsAuthenticatedMixin, DetailView):
         return {**super().get_context_data(**kwargs), 'messages': self.get_messages(), 'other_user': self.get_other_user()}
 
 
-@login_required
-def send_message(request, user_id):
-    sender = request.user
-    recipient = get_object_or_404(User, id=user_id)
+class SendMessageView(UserIsAuthenticatedMixin, View):
+    model = Message
 
-    conversation = Conversation.objects.filter(participants=sender).filter(participants=recipient).first()
-    if not conversation:
-        conversation = Conversation.objects.create()
-        conversation.participants.set([sender, recipient])  
-
-    if request.method == "POST":
+    def get_sender(self):
+        return self.request.user
+    
+    def get_recipient(self):
+        return get_object_or_404(User, id=self.kwargs['user_id'])
+    
+    def get_conversation(self, sender, recipient):
+        conversation = Conversation.objects.filter(participants=sender).filter(participants=recipient).first()
+        if not conversation:
+            conversation = Conversation.objects.create()
+            conversation.participants.set([sender, recipient])  
+            
+        return conversation
+    
+    def post(self, request, *args, **kwargs):
+        sender = self.get_sender()
+        recipient = self.get_recipient()
+        conversation = self.get_conversation(sender, recipient)
         if content := request.POST.get("content"):
             Message.objects.create(conversation=conversation, sender=sender, receiver=recipient, content=content)
             return redirect("message_detail", user_id=recipient.id)
+    
+    def get(self, request, *args, **kwargs):
+        return render(request, "send_message.html", {
+            "recipient": self.get_recipient(), 
+            "conversation": self.get_conversation(self.get_sender(), self.get_recipient())
+        })
 
-    return render(request, "send_message.html", {
-        "recipient": recipient, 
-        "conversation": conversation
-    })
 
 @login_required
 def start_conversation(request):
