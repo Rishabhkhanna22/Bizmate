@@ -374,6 +374,7 @@ class Command(BaseCommand):
         all_admin_users = User.objects.filter(is_staff=True)
         action_types = [a[0] for a in AdminActivityLog.ACTION_TYPES]
         logs_to_create = []
+        models_admin_accessible = Jobseeker, JobPosting, Employer, Company
         # For each admin user...
         for i, user in enumerate(all_admin_users, start=1):
             # Create some random activity logs
@@ -383,7 +384,7 @@ class Command(BaseCommand):
                 log = AdminActivityLog(
                     admin_user=user,
                     action_type=random.choice(action_types),
-                    object_repr=random.choice(self.models).__name__,
+                    object_repr=random.choice(models_admin_accessible).__name__,
                 )
                 logs_to_create.append(log)
                 clear_line()
