@@ -366,19 +366,6 @@ class JobPostingTestCase(TestCase):
             self.posting.created_at = True
             self.posting.full_clean()
 
-    # Will only work after setting created_at field to noneditable
-    '''
-    def test_posting_created_at_auto_now_add(self):
-        posting = JobPosting.objects.create(title="test", company=Company.objects.get(name="Doe Company"), description="test", salary=0, location=Location.objects.get(code=1), created_by=self.user)
-        self.assertIsNotNone(posting.created_at)
-        original_created_at = posting.created_at
-        new_datetime = datetime.now()
-        posting.created_at = new_datetime
-        posting.save()
-        posting.refresh_from_db()
-        self.assertEqual(posting.created_at, original_created_at)
-    '''
-
     """Updated at field"""
 
     def test_posting_updated_at_is_datetime(self):

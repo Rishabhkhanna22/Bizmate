@@ -93,20 +93,6 @@ class FavouriteTestCase(TestCase):
             self.favourite.saved_on = True
             self.favourite.full_clean()
 
-    # Will only work after setting saved_on field to noneditable
-    '''
-    def test_favourite_saved_on_auto_now_add(self):
-        user = User.objects.get(username="@zuck")
-        favourite = Favourite.objects.create(job_seeker=Jobseeker.objects.create(user=user), job_posting=JobPosting.objects.get(company=2))
-        self.assertIsNotNone(favourite.saved_on)
-        original_saved_on = favourite.saved_on
-        new_datetime = datetime.now()
-        favourite.saved_on = new_datetime
-        favourite.save()
-        favourite.refresh_from_db()
-        self.assertEqual(favourite.saved_on, original_saved_on)
-    '''
-
     """Helpers"""
 
     def _assert_favourite_is_valid(self):

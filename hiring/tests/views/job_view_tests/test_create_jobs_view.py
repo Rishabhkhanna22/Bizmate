@@ -77,21 +77,3 @@ class CreateJobTestCase(TestCase):
         form = response.context['form']
         self.assertTrue(isinstance(form, CreateJobForm))
         self.assertTrue(form.is_bound)
-
-"""
-    #TODO: Fix test not going to the exception pathway by creating an integrity error.
-    def test_post_non_unique(self):
-        before_count = JobPosting.objects.count()
-        self.form_input['title'] = 'Worker'
-        response = self.client.post(self.url, self.form_input, follow = True)
-        after_count = JobPosting.objects.count()
-        self.assertEqual(after_count, before_count)
-
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'post.html')
-
-        self.assertIn('form', response.context)
-        form = response.context['form']
-        self.assertTrue(isinstance(form, CreateJobForm))
-        self.assertTrue(form.is_bound)
-"""
