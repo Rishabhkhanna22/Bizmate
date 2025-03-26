@@ -8,7 +8,6 @@ class AdminCreationFormTestCase(TestCase):
 
     def setUp(self):
         self.form_data = {
-            "username": "adminuser",
             "first_name": "Admin",
             "last_name": "User",
             "email": "adminuser@example.com",
@@ -35,7 +34,6 @@ class AdminCreationFormTestCase(TestCase):
             "first_name": forms.CharField,
             "last_name": forms.CharField,
             "email": forms.EmailField,
-            "username": forms.CharField,
             "password1": forms.CharField,
             "password2": forms.CharField,
         }
@@ -55,7 +53,7 @@ class AdminCreationFormTestCase(TestCase):
         user = form.save()
         after_count = User.objects.count()
         self.assertEqual(before_count + 1, after_count)
-        self.assertEqual(user.username, self.form_data["username"])
+        self.assertEqual(user.email, self.form_data["email"])
 
     def test_blank_first_name_invalid(self):
         self.assertFieldInvalid(field="first_name", value="")
@@ -65,9 +63,6 @@ class AdminCreationFormTestCase(TestCase):
 
     def test_blank_email_invalid(self):
         self.assertFieldInvalid(field="email", value="")
-
-    def test_blank_username_invalid(self):
-        self.assertFieldInvalid(field="username", value="")
 
     def test_mismatched_passwords_invalid(self):
         self.form_data["password2"] = "differentpassword"

@@ -13,6 +13,7 @@ class CompanySignUpFormTestCase(TestCase):
     def setUp(self):
         self.company_form_data = {
             'str_company': 'New Tech Corp',
+            'fullname': 'New Tech',
             'email': 'newtechcorp@example.com',
             'password': 'q1p0w2o9',
             'password_confirmation': 'q1p0w2o9',
@@ -32,6 +33,8 @@ class CompanySignUpFormTestCase(TestCase):
         self.assertTrue(isinstance(form.fields['password_confirmation'], forms.CharField))
         self.assertIn("str_company", form.fields)
         self.assertTrue(isinstance(form.fields['str_company'], forms.CharField))
+        self.assertIn("fullname", form.fields)
+        self.assertTrue(isinstance(form.fields['fullname'], forms.CharField))
     
     def test_no_password_confirmation_is_invalid(self):
         self.company_form_data['password_confirmation'] = ""

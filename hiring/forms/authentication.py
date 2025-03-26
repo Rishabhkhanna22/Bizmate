@@ -5,10 +5,15 @@ from hiring.models import Employer, Jobseeker, Company
 
 
 class UserSignUpForm(forms.Form):
+    fullname = forms.CharField(label="Full Name", max_length=100)
     email = forms.EmailField(max_length=100, required=True)
     password = forms.CharField(max_length=100, widget=forms.PasswordInput)
     password_confirmation = forms.CharField(max_length=100, widget=forms.PasswordInput)
 
+    def _split_fullname(self, fullname):
+        first_name, _, last_name = fullname.partition(' ')
+        return first_name, last_name
+        
     def clean_email(self):
         email = self.cleaned_data.get('email')
         if email and User.objects.filter(email=email).exists():
@@ -32,18 +37,23 @@ class UserSignUpForm(forms.Form):
         return cleaned_data
 
     def save(self, commit=True):
+        fullname = self.cleaned_data['fullname'].strip()
+        first_name, last_name = self._split_fullname(fullname)
         user = User.objects.create_user(
-        username=self.cleaned_data['email'],
-        email=self.cleaned_data['email'],
-        password=self.cleaned_data['password']
-    )
+            username=self.cleaned_data['email'],
+            email=self.cleaned_data['email'],
+            password=self.cleaned_data['password'],
+            first_name=first_name,
+            last_name=last_name
+        )
+
         user.is_active = False
         if commit:
             user.save()
         return user
 
-# Company sign-up form
-class CompanySignUpForm(UserSignUpForm, forms.ModelForm):
+class BaseEmployerSignUpForm(UserSignUpForm):
+    is_manager = True
     str_company = forms.CharField(max_length=100, label="Company Name")
     
     class Meta:
@@ -54,33 +64,38 @@ class CompanySignUpForm(UserSignUpForm, forms.ModelForm):
         company_name = self.cleaned_data.get('str_company', '').strip()
         if not company_name:
             raise forms.ValidationError("Company name cannot be empty.")
-        if Company.objects.filter(name=company_name).exists():
-            raise forms.ValidationError("Company already exists.")
         return company_name
-        
+
     def save(self, commit=True):
-        user = super().save()
+        user = super().save(commit)
         company_name = self.cleaned_data['str_company'].strip()
-        company = Company.objects.create(name=company_name, description='/')
-        employer = Employer(user=user, company_name=company, about='/', is_manager=True)
-        if commit: 
+        company = self._get_company(company_name)
+        employer = Employer(user=user, company_name=company, about='/', is_manager=self.is_manager)
+        if commit:
+            company.save()
             employer.save()
         return employer
 
-# Employer sign-up form
-class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
-    str_company = forms.CharField(max_length=100, label="Company Name")
-    access_token = forms.CharField(max_length=100, required=False, label="Company Access Token")
-    fullname = forms.CharField(max_length=100, label="Full Name")
+    def _get_company(self, company_name):
+        return Company(name=company_name, description='/')
 
-    class Meta:
-        model = Employer
-        fields = []
-        
+# Company sign-up form
+class CompanySignUpForm(BaseEmployerSignUpForm):
+    
     def clean_str_company(self):
-        company_name = self.cleaned_data.get('str_company', '').strip()
-        if not company_name:
-            raise forms.ValidationError("Company name cannot be empty.")
+        company_name = super().clean_str_company()
+        if Company.objects.filter(name=company_name).exists():
+            raise forms.ValidationError("Company already exists.")
+        return company_name
+
+
+# Employer sign-up form
+class EmployerSignUpForm(BaseEmployerSignUpForm):
+    is_manager = False
+    access_token = forms.CharField(max_length=100, required=False, label="Company Access Token")
+
+    def clean_str_company(self):
+        company_name = super().clean_str_company()
         if not Company.objects.filter(name=company_name).exists():
             raise forms.ValidationError("Company does not exist.")
         return company_name
@@ -94,33 +109,20 @@ class EmployerSignUpForm(UserSignUpForm, forms.ModelForm):
         if company_name and not Company.objects.filter(name=company_name, access_token=token).exists():
             raise forms.ValidationError("Invalid access token for this company.")
         return token
-        
-    def save(self, commit=True):
-        user = super().save()
-        fullname = self.cleaned_data['fullname'].strip()
-        user.first_name, user.last_name = fullname.split(' ', 1)
-        company_name = self.cleaned_data['str_company'].strip()
-        company = Company.objects.get(name=company_name)
-        employer = Employer.objects.create(user=user, company_name=company, about='/', is_manager=False)
-        return employer
+
+    def _get_company(self, company_name):
+        return Company.objects.get(name=company_name)
 
 # Jobseeker sign-up form
-class JobseekerSignUpForm(UserSignUpForm, forms.ModelForm):
-    fullname = forms.CharField(max_length=100)
+class JobseekerSignUpForm(UserSignUpForm):
     
     class Meta:
         model = Jobseeker
         fields = []
 
-    # Split full name into first name and last name
-    def _split_fullname(self, fullname):
-        first_name, _, last_name = fullname.partition(' ')
-        return first_name, last_name
-
     def save(self, commit=True):
-        user = super().save()
-        fullname = self.cleaned_data['fullname'].strip()
-        user.first_name, user.last_name = self._split_fullname(fullname)
-        user.save()
-        jobseeker = Jobseeker.objects.create(user=user)
+        user = super().save(commit)
+        jobseeker = Jobseeker(user=user)
+        if commit:
+            jobseeker.save()
         return jobseeker

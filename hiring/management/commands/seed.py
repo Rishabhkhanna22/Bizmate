@@ -97,7 +97,7 @@ class Command(BaseCommand):
         self.seed_job_postings()
         self.seed_job_posting_availabilities()
         self.seed_favourites()
-        self.seed_invitations()
+        #self.seed_invitations()
         self.seed_applications()
         self.seed_ratings()
         self.seed_admin_activity_logs()
