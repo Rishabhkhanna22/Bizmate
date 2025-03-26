@@ -14,7 +14,7 @@ def recommend_jobseekers(user, top_n=5):
     # Fetch saved and invited jobseekers
     saved_jobseekers = employer.saved_jobseekers.all()
     invite_notifications = Notification.objects.filter(
-        type__icontains="invited you to apply",
+        type=Notification.INVITE,
         recipient__jobseeker__isnull=False,
         job_posting__created_by=employer.user
     )
@@ -71,7 +71,7 @@ def recommend_jobseekers(user, top_n=5):
         for emp in all_employers:
             saved_ids = emp.saved_jobseekers.values_list("id",flat=True)
             invited_ids = Notification.objects.filter(
-                type__icontains="invited you to apply",
+                type=Notification.INVITE,
                 recipient__jobseeker__isnull=False,
                 job_posting__created_by=emp.user
             ).values_list("recipient",flat=True)

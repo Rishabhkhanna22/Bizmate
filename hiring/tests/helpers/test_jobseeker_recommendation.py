@@ -64,8 +64,8 @@ class RecommendJobseekersTest(TestCase):
     def test_invited_only(self):
         Notification.objects.create(
             recipient=self.jobseeker1.user,
-            type="invited you to apply",
-            job=self.job
+            type=Notification.INVITE,
+            job_posting=self.job
         )
         result = recommend_jobseekers(self.employer.user)
         result_ids = self.extract_ids(result)
@@ -80,8 +80,8 @@ class RecommendJobseekersTest(TestCase):
     def test_saved_and_invited(self):
         Notification.objects.create(
             recipient=self.jobseeker1.user,
-            type="invited you to apply",
-            job=self.job
+            type=Notification.INVITE,
+            job_posting=self.job
         )
         self.employer.saved_jobseekers.add(self.jobseeker2)
         result = recommend_jobseekers(self.employer.user)
@@ -106,6 +106,4 @@ class RecommendJobseekersTest(TestCase):
         self.employer.saved_jobseekers.add(self.jobseeker1, self.jobseeker2)
         result = recommend_jobseekers(self.employer.user)
         result_ids = self.extract_ids(result)
-        self.assertGreaterEqual(len(result_ids), 0)\
-        
-    
+        self.assertGreaterEqual(len(result_ids), 0)
