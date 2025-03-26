@@ -5,7 +5,7 @@ from hiring.models import Employer, Jobseeker, Company
 
 
 class UserSignUpForm(forms.Form):
-    fullname = forms.CharField(max_length=100)
+    fullname = forms.CharField(label="Full Name", max_length=100)
     email = forms.EmailField(max_length=100, required=True)
     password = forms.CharField(max_length=100, widget=forms.PasswordInput)
     password_confirmation = forms.CharField(max_length=100, widget=forms.PasswordInput)
@@ -110,7 +110,6 @@ class EmployerSignUpForm(BaseEmployerSignUpForm):
         company = Company.objects.get(name=company_name)
         employer = Employer(user=user, company_name=company, about='/', is_manager=False)
         if commit:
-            company.save()
             employer.save()
         return employer
 
