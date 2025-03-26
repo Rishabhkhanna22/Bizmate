@@ -53,6 +53,7 @@ class UserSignUpForm(forms.Form):
         return user
 
 class BaseEmployerSignUpForm(UserSignUpForm):
+    is_manager = True
     str_company = forms.CharField(max_length=100, label="Company Name")
     
     class Meta:
@@ -65,6 +66,19 @@ class BaseEmployerSignUpForm(UserSignUpForm):
             raise forms.ValidationError("Company name cannot be empty.")
         return company_name
 
+    def save(self, commit=True):
+        user = super().save(commit)
+        company_name = self.cleaned_data['str_company'].strip()
+        company = self._get_company(company_name)
+        employer = Employer(user=user, company_name=company, about='/', is_manager=self.is_manager)
+        if commit:
+            company.save()
+            employer.save()
+        return employer
+
+    def _get_company(self, company_name):
+        return Company(name=company_name, description='/')
+
 # Company sign-up form
 class CompanySignUpForm(BaseEmployerSignUpForm):
     
@@ -73,19 +87,11 @@ class CompanySignUpForm(BaseEmployerSignUpForm):
         if Company.objects.filter(name=company_name).exists():
             raise forms.ValidationError("Company already exists.")
         return company_name
-        
-    def save(self, commit=True):
-        user = super().save(commit)
-        company_name = self.cleaned_data['str_company'].strip()
-        company = Company(name=company_name, description='/')
-        employer = Employer(user=user, company_name=company, about='/', is_manager=True)
-        if commit:
-            company.save()
-            employer.save()
-        return employer
+
 
 # Employer sign-up form
 class EmployerSignUpForm(BaseEmployerSignUpForm):
+    is_manager = False
     access_token = forms.CharField(max_length=100, required=False, label="Company Access Token")
 
     def clean_str_company(self):
@@ -103,15 +109,9 @@ class EmployerSignUpForm(BaseEmployerSignUpForm):
         if company_name and not Company.objects.filter(name=company_name, access_token=token).exists():
             raise forms.ValidationError("Invalid access token for this company.")
         return token
-        
-    def save(self, commit=True):
-        user = super().save()
-        company_name = self.cleaned_data['str_company'].strip()
-        company = Company.objects.get(name=company_name)
-        employer = Employer(user=user, company_name=company, about='/', is_manager=False)
-        if commit:
-            employer.save()
-        return employer
+
+    def _get_company(self, company_name):
+        return Company.objects.get(name=company_name)
 
 # Jobseeker sign-up form
 class JobseekerSignUpForm(UserSignUpForm):
