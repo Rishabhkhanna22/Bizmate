@@ -21,7 +21,7 @@ This software was made and developed by:
 
 The following libraries and external codebases were employed or referenced during development:
 1. Bootstrap v5.x
-
+2. Django Docs - https://docs.djangoproject.com/en/5.1/
 
 ## Deployment Location
 
