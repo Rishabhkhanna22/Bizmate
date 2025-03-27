@@ -140,3 +140,31 @@ class ToggleActiveViewTestCase(TestCase):
         response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, '/home/')
+    
+    def test_get_activate_jobseeker_instance_invalid(self):
+        self.url = reverse('toggle_active', args=[Jobseeker.objects.last().user.id, 'activate'])
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, '/admin_dashboard/')
+    
+    def test_get_activate_employer_instance_invalid(self):
+        self.url = reverse('toggle_active', args=[Employer.objects.last().user.id, 'activate'])
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, '/admin_dashboard/')
+    
+    def test_get_deactivate_jobseeker_instance_invalid(self):
+        self.url = reverse('toggle_active', args=[Jobseeker.objects.last().user.id, 'deactivate'])
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, '/admin_dashboard/')
+    
+    def test_get_deactivate_employer_instance_invalid(self):
+        self.url = reverse('toggle_active', args=[Employer.objects.last().user.id, 'deactivate'])
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, '/admin_dashboard/')
