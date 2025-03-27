@@ -14,22 +14,27 @@ from hiring.forms import AdminCreationForm
 from hiring.helpers import get_company_counts, get_sector_counts, log_admin_action, UserIsAdminMixin, send_admin_email
 from hiring.models import Jobseeker, Employer, JobPosting, Application, Company, AdminActivityLog, Rating
 
+# Admin dashbiard view displaying main statistics and visualizations
 class AdminDashboard(UserIsAdminMixin, TemplateView):
     template_name = "admin_dashboard.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
+        # Get total counts for each model
         for model in [Jobseeker, Employer, JobPosting, Application, Company]:
             context[f'{model.__name__}_total'] = model.objects.count()
         
+        # Get counts for each sector and company
         context['jobseeker_sector_counts'] = get_sector_counts(Jobseeker)
         context['job_posting_sector_counts'] = get_sector_counts(JobPosting)
         context['employer_company_counts'] = get_company_counts()
 
         return context
 
+# View for deleting an instance of a model
 class DeleteInstanceView(UserIsAdminMixin, View):
+    # Mapping of model names to model classes
     model_mapping = {
         'jobseeker': Jobseeker,
         'employer': Employer,
@@ -39,6 +44,7 @@ class DeleteInstanceView(UserIsAdminMixin, View):
         'company': Company,
     }
 
+    # Mapping of model names to success urls
     success_url_mapping = {
         'jobseeker': reverse_lazy('search_jobseeker'),  
         'employer': reverse_lazy('employer_list'),      
@@ -49,11 +55,14 @@ class DeleteInstanceView(UserIsAdminMixin, View):
     }
 
     def post(self, request, model, id):
+        # Check if model is valid, redirect to dashboard if not
         if model not in self.model_mapping:
             return redirect('admin_dashboard')
 
+        # Get object to delete
         object = get_object_or_404(self.model_mapping[model], id=id)
 
+        # Log deletion activity 
         log_admin_action(request.user, 'DELETE', object)
         
         if model == 'employer' or model == 'jobseeker':
@@ -71,10 +80,13 @@ class DeleteInstanceView(UserIsAdminMixin, View):
     def get(self, request, *args, **kwargs):
         return redirect('admin_dashboard')
 
+# View to toggle a user's active/inactive status
 class ToggleActiveView(UserIsAdminMixin, View):
 
     def post(self, request, user_id, choice):
         user = get_object_or_404(User, id=user_id)
+
+        # Activate or deactivate user based on choice
         if choice == 'activate':
             user.is_active = True
             message = "User made active"
@@ -85,10 +97,12 @@ class ToggleActiveView(UserIsAdminMixin, View):
 
         send_admin_email(user, choice)
 
+        # Log activity
         log_admin_action(request.user, choice.upper(), getattr(user, 'jobseeker', None) or getattr(user, 'employer', None))
 
         messages.success(request, message)
 
+        # Redirect based on user type
         if getattr(user, 'jobseeker', None) != None:
             return redirect('search_jobseeker')
         else:
@@ -97,12 +111,14 @@ class ToggleActiveView(UserIsAdminMixin, View):
     def get(self, request, *args, **kwargs):
         return redirect('admin_dashboard')
 
+# View to display the activity log
 class ActivityLogView(UserIsAdminMixin, ListView):
     model = AdminActivityLog
     paginate_by = 25
     template_name = "activity_log.html"
     ordering = ["-timestamp"]
 
+# View to display a list of admins
 class AdminListView(UserIsAdminMixin, ListView):
     model = User
     paginate_by = 25
@@ -123,6 +139,7 @@ class AdminListView(UserIsAdminMixin, ListView):
     def get_context_data(self):
         return {**super().get_context_data(), "form": True}
 
+# View to create a new admin user
 class AdminCreateView(UserIsAdminMixin, CreateView):
     model = User
     form_class = AdminCreationForm
@@ -130,5 +147,6 @@ class AdminCreateView(UserIsAdminMixin, CreateView):
     success_url = reverse_lazy('admin_list')
 
     def form_valid(self, form):
+        # Set user as staff
         form.instance.is_staff = True
         return super().form_valid(form)
