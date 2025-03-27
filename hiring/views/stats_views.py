@@ -2,6 +2,7 @@ from django.shortcuts import render
 from hiring.models import Jobseeker, Application, Sector
 from hiring.helpers import redirect_if_user_not_jobseeker
 
+"""View to show jobseeker stats"""
 @redirect_if_user_not_jobseeker
 def jobseeker_stats_dashboard(request):
     jobseeker = Jobseeker.objects.get(user=request.user)

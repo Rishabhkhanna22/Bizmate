@@ -11,6 +11,7 @@ from hiring.helpers import (
     UserIsJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin, UserIsAuthenticatedMixin,
 )
 
+"""View to rate a company"""
 class RatingFormView(UserIsJobseekerMixin, FormView):
     template_name = "rating_form.html"
     model = Rating
@@ -40,9 +41,11 @@ class RatingFormView(UserIsJobseekerMixin, FormView):
         
         return form_kwargs
 
+"""View to shown the detailed ratings of a company"""
 class RatingDetailView(UserIsAuthenticatedMixin, DetailView):
     queryset = Rating.objects.all()
 
+"""View to sort and filter all the ratings"""
 class RatingListView(UserIsAuthenticatedMixin, ListView):
     model = Rating
     paginate_by = 25
@@ -69,6 +72,7 @@ class RatingListView(UserIsAuthenticatedMixin, ListView):
     def get_context_data(self, **kwargs):
         return {**super().get_context_data(), "form": FilterRatingForm(self.request.GET), "show_jobseeker_name": True}
 
+"""View to show all ratings of a company"""
 class CompanyRatingListView(UserIsEmployerMixin, RatingListView):
 
     def get_queryset(self):
@@ -77,6 +81,7 @@ class CompanyRatingListView(UserIsEmployerMixin, RatingListView):
     def get_context_data(self, **kwargs):
         return {**super().get_context_data(), "title": f'Ratings for {self.request.user.employer.company_name.name}'}
 
+"""View to list rating of a jobseeker"""
 class JobseekerRatingListView(UserIsJobseekerMixin, RatingListView):
 
     def get_queryset(self):
@@ -85,6 +90,7 @@ class JobseekerRatingListView(UserIsJobseekerMixin, RatingListView):
     def get_context_data(self, **kwargs):
         return {**super().get_context_data(), "title": "My Ratings", "show_jobseeker_name": False}
 
+"""View to delete the ratings"""
 class DeleteRatingView(UserIsNotEmployerMixin, DeleteView):
     model = Rating
     success_url = reverse_lazy('list_rating')

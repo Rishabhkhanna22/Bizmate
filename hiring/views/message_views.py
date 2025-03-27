@@ -10,7 +10,7 @@ from django.views.generic import View, TemplateView
 from hiring.models import Message, Conversation, Notification
 from hiring.helpers import UserIsAuthenticatedMixin
 
-
+"""View to list conversations of a user"""
 class MessageListView(UserIsAuthenticatedMixin, ListView):
     model = Conversation
     template_name = "message_list.html"
@@ -28,7 +28,7 @@ class MessageListView(UserIsAuthenticatedMixin, ListView):
                 })
         return conversation_data
 
-
+"""View to show the messages of a conversation"""
 class ConversationDetailView(UserIsAuthenticatedMixin, DetailView):
     model = Conversation
     template_name = 'conversation_detail.html'
@@ -65,7 +65,7 @@ class ConversationDetailView(UserIsAuthenticatedMixin, DetailView):
             'other_user': self.get_other_user()
         }
 
-
+"""View to send a message from one user to another"""
 class SendMessageView(UserIsAuthenticatedMixin, View):
     model = Message
 
@@ -117,7 +117,7 @@ class SendMessageView(UserIsAuthenticatedMixin, View):
             "conversation": self.get_conversation(self.get_sender(), self.get_recipient())
         })
 
-
+"""View for a user to start a conversation with another user"""
 class StartConversationView(UserIsAuthenticatedMixin, TemplateView):
     template_name = "start_conversation.html"
 

@@ -5,7 +5,7 @@ from django.shortcuts import reverse, redirect, get_object_or_404
 from hiring.models import Notification
 from hiring.helpers import UserIsAuthenticatedMixin
 
-
+"""View to list a user's notifications"""
 class NotificationListView(UserIsAuthenticatedMixin, ListView):
     model = Notification
     paginate_by = 25
@@ -14,7 +14,7 @@ class NotificationListView(UserIsAuthenticatedMixin, ListView):
     def get_queryset(self):
         return super().get_queryset().filter(recipient=self.request.user)
 
-
+"""View to show if a notification has been read"""
 class ReadNotificationView(UserIsAuthenticatedMixin, View):
     def post(self, request, notification_id):
         notification = get_object_or_404(Notification, id=notification_id)

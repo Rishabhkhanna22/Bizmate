@@ -17,7 +17,7 @@ from hiring.helpers import (
     UserIsAuthenticatedMixin, UserIsJobseekerMixin, UserIsNotJobseekerMixin, UserIsEmployerMixin, UserIsNotEmployerMixin,
 )
 
-
+"""View to add a job to the users favourite jobs"""
 class AddToFavouriteView(UserIsJobseekerMixin, View):
     def post(self, request, job_id):
         job = get_object_or_404(JobPosting, id=job_id)
@@ -25,7 +25,7 @@ class AddToFavouriteView(UserIsJobseekerMixin, View):
         messages.success(request, f"{job} added to favourites!")
         return redirect('job_detail', pk=job_id)
 
-
+"""View to remove a job from the users favourite jobs"""
 class RemoveFromFavouriteView(UserIsJobseekerMixin, View):
     def post(self, request, job_id):
         job = get_object_or_404(JobPosting, id=job_id)
@@ -33,7 +33,7 @@ class RemoveFromFavouriteView(UserIsJobseekerMixin, View):
         messages.error(request, f"{job} removed from favourites.")
         return redirect('job_detail', pk=job_id)
 
-
+"""View to list all the favourite jobs"""
 class FavouriteJobPostingListView(UserIsJobseekerMixin, ListView):
     model = JobPosting
     paginate_by = 25
@@ -45,7 +45,7 @@ class FavouriteJobPostingListView(UserIsJobseekerMixin, ListView):
     def get_context_data(self, **kwargs):
         return {**super().get_context_data(**kwargs), "title": "Favourites"}
 
-
+"""View for employer to create a job posting"""
 class JobCreateView(UserIsEmployerMixin, CreateView):
     model = JobPosting
     form_class = CreateJobForm
@@ -59,7 +59,7 @@ class JobCreateView(UserIsEmployerMixin, CreateView):
         form.save_m2m()
         return redirect(self.get_success_url())
 
-
+"""View for user with employer or staff status to update a job posting"""
 class JobUpdateView(UserIsNotJobseekerMixin, UpdateView):
     model = JobPosting
     form_class = CreateJobForm
@@ -73,7 +73,7 @@ class JobUpdateView(UserIsNotJobseekerMixin, UpdateView):
         else:
             return queryset.filter(company=self.request.user.employer.company_name)
 
-
+"""View for user with employer or staff status to delete a job posting"""
 class JobDeleteView(UserIsNotJobseekerMixin, DeleteView):
     model = JobPosting
     success_url = reverse_lazy('list_employer_jobs')
@@ -86,7 +86,7 @@ class JobDeleteView(UserIsNotJobseekerMixin, DeleteView):
         else:
             return queryset.filter(company=self.request.user.employer.company_name)
 
-
+"""View for public job posting list view with filtering, sorting, and searching"""
 class JobPostingListView(ListView):
     model = JobPosting
     paginate_by = 25
@@ -124,7 +124,7 @@ class JobPostingListView(ListView):
 
         return context
 
-
+"""View for listing only the employer’s job postings"""
 class EmployerJobPostingListView(UserIsEmployerMixin, JobPostingListView):
     def get_queryset(self):
         return super().get_queryset().filter(company=self.request.user.employer.company_name)
@@ -135,6 +135,6 @@ class EmployerJobPostingListView(UserIsEmployerMixin, JobPostingListView):
         context["title"] = "My Job Postings"
         return context
 
-
+"""View to show details of a single job posting"""
 class JobPostingDetailView(DetailView):
     model = JobPosting

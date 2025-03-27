@@ -11,6 +11,7 @@ from django.views.generic.edit import FormView
 from django.urls import reverse
 from django.views.generic.base import RedirectView
 
+"""View to show the profile page"""
 class ProfileFormView(UserIsAuthenticatedMixin, FormView):
     template_name = "profile.html"
     success_url = "home"
@@ -59,12 +60,14 @@ class ProfileFormView(UserIsAuthenticatedMixin, FormView):
 
 @login_required
 @redirect_if_user_not_jobseeker
+# To download the cv if user is a jobseeker
 def download_cv(request):
     jobseeker = get_object_or_404(Jobseeker, user=request.user)
     if not jobseeker.cv_file or not jobseeker.cv_file.name:
         return HttpResponse("No CV uploaded", status=404)
     return FileResponse(jobseeker.cv_file.open(), as_attachment=True)
 
+"""View to delete your profile and account"""
 class DeleteAccountView(UserIsAuthenticatedMixin, RedirectView):
     pattern_name = "profile"
 

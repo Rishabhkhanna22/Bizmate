@@ -10,18 +10,20 @@ from hiring.forms import SearchJobseekerForm
 from hiring.models import Jobseeker
 from hiring.helpers import UserIsNotJobseekerMixin, UserIsEmployerMixin
 
-
+"""View to search for jobseekers"""
 class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
     model = Jobseeker
     context_object_name = "jobseekers"
     paginate_by = 25
-
+    
+    # Sorting options
     def get_ordering(self):
         if self.request.GET.get("sort_by") == "name":
             return ("user__first_name", "user__last_name")
         else:
             return ("-availability",)
-
+    
+    # Custom queryset to handle search filters and keyword-based search
     def get_queryset(self):
         queryset = super().get_queryset()
         if query := self.request.GET.get("query", "").strip():
@@ -44,7 +46,8 @@ class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
             queryset = queryset.filter(user__is_active=True)
 
         return queryset.distinct()
-
+    
+    # Add form and saved jobseeker info to context
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["form"] = SearchJobseekerForm(self.request.GET)
@@ -54,28 +57,28 @@ class SearchJobseekerView(UserIsNotJobseekerMixin, ListView):
             context["saved_jobseeker_ids"] = list(self.request.user.employer.saved_jobseekers.values_list("id", flat=True))
         return context
 
-
+"""View to save a jobseeker for employer"""
 class SaveJobseekerView(UserIsEmployerMixin, View):
     def post(self, request, jobseeker_id):
         jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
         request.user.employer.saved_jobseekers.add(jobseeker)
         return redirect(reverse("search_jobseeker"))
 
-
+"""View to unsave a jobseeker for employer"""
 class UnsaveJobseekerView(UserIsEmployerMixin, View):
     def post(self, request, jobseeker_id):
         jobseeker = get_object_or_404(Jobseeker, id=jobseeker_id)
         request.user.employer.saved_jobseekers.remove(jobseeker)
         return redirect(reverse("saved_jobseekers"))
 
-
+"""View to list only saved jobseekers """
 class SavedJobseekerListView(SearchJobseekerView):
     template_name = "saved_jobseekers.html"
 
     def get_queryset(self):
         return super().get_queryset().filter(saved_by_employers=self.request.user.employer)
 
-
+"""View to show details of jobseeker profile page"""
 class JobseekerDetailView(UserIsNotJobseekerMixin, DetailView):
     model = Jobseeker
 
