@@ -4,16 +4,21 @@ from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 
 class Notification(models.Model):
+    """Model for notifications"""
+
+    # Notification types
     INVITE = 'invite'
     MESSAGE = 'message'
     STATUS_UPDATE = 'status_update'
 
+    # Notification type choices
     NOTIFICATION_TYPES = [
         (INVITE, 'Invite'),
         (MESSAGE, 'Message'),
         (STATUS_UPDATE, 'Status Update'),
     ]
 
+    # Notification fields
     recipient = models.ForeignKey(User, on_delete=models.CASCADE)
     type = models.CharField(max_length=20, choices=NOTIFICATION_TYPES)
 

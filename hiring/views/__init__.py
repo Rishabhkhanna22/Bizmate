@@ -10,4 +10,7 @@ from hiring.views.profile import *
 from hiring.views.rating_views import *
 from hiring.views.chatbot_view import *
 from hiring.views.company_views import *
-from hiring.views.message_views import * 
+from hiring.views.message_views import *
+from hiring.views.interview_views import *
+from hiring.views.feedback_views import *
+from hiring.views.stats_views import *

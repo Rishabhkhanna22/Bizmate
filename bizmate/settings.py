@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
 from pathlib import Path
+from dotenv import load_dotenv
 import os
 import logging 
 
@@ -30,6 +31,9 @@ SECRET_KEY = 'django-insecure-89s10o5=irpk==l&gq4!c$afygy+z1y5=v94sbfr6@=yy=0#ev
 DEBUG = True
 
 ALLOWED_HOSTS = ["*"]
+
+load_dotenv()
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
 
 # Application definition
@@ -131,7 +135,7 @@ STATICFILES_DIRS = [
 ]
 
 # Media files
-MEDIA_URL = '/media/'  
+MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 # Default primary key field type
@@ -143,6 +147,20 @@ LOGIN_REDIRECT_URL = '/home/'  # Replace '/home/' with your desired URL
 
 LOGIN_URL = '/sign_in/'
 
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+
+
+EMAIL_HOST = "smtp.office365.com"
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = "teamcypher2025@outlook.com"
+EMAIL_HOST_PASSWORD = "crkscljqmbxmevyc"  # Use App Password if 2FA enabled
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+
+
+# Comma separator for numbers
+USE_THOUSAND_SEPARATOR = True
 # Convert Django ERROR messages to Bootstrap DANGER messages
 MESSAGE_TAGS = {
     messages.ERROR: "danger",

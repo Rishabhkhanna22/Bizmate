@@ -16,7 +16,7 @@ class ToggleActiveViewTestCase(TestCase):
 
     def setUp(self):
         self.client.login(username='@admin', password='Password123')
-    
+
     def test_deactivate_jobseeker_instance(self):
         self.url = reverse('toggle_active', args=[Jobseeker.objects.first().user.id, 'deactivate'])
 
@@ -36,7 +36,7 @@ class ToggleActiveViewTestCase(TestCase):
         messages = list(get_messages(response.wsgi_request))
         self.assertEqual(len(messages), 1)
         self.assertEqual(str(messages[0]), 'User made inactive')
-    
+
     def test_deactivate_employer_instance(self):
         self.url = reverse('toggle_active', args=[Employer.objects.first().user.id, 'deactivate'])
 
@@ -56,7 +56,7 @@ class ToggleActiveViewTestCase(TestCase):
         messages = list(get_messages(response.wsgi_request))
         self.assertEqual(len(messages), 1)
         self.assertEqual(str(messages[0]), 'User made inactive')
-    
+
     def test_activate_jobseeker_instance(self):
         self.url = reverse('toggle_active', args=[Jobseeker.objects.last().user.id, 'activate'])
 
@@ -76,7 +76,7 @@ class ToggleActiveViewTestCase(TestCase):
         messages = list(get_messages(response.wsgi_request))
         self.assertEqual(len(messages), 1)
         self.assertEqual(str(messages[0]), 'User made active')
-    
+
     def test_activate_employer_instance(self):
         self.url = reverse('toggle_active', args=[Employer.objects.last().user.id, 'activate'])
 
@@ -96,7 +96,7 @@ class ToggleActiveViewTestCase(TestCase):
         messages = list(get_messages(response.wsgi_request))
         self.assertEqual(len(messages), 1)
         self.assertEqual(str(messages[0]), 'User made active')
-    
+
     def test_deactivate_non_existent_user_instance_invalid(self):
         self.url = reverse('toggle_active', args=[9999, 'deactivate'])
 
@@ -108,7 +108,7 @@ class ToggleActiveViewTestCase(TestCase):
         users_after_count = User.objects.count()
 
         self.assertEqual(users_before_count, users_after_count)
-    
+
     def test_activate_non_existent_user_instance_invalid(self):
         self.url = reverse('toggle_active', args=[9999, 'activate'])
 
@@ -120,7 +120,7 @@ class ToggleActiveViewTestCase(TestCase):
         users_after_count = User.objects.count()
 
         self.assertEqual(users_before_count, users_after_count)
-    
+
     def test_invalid_for_jobseeker(self):
         self.client.logout()
         self.client.login(username='@bobsmith', password='Password123')
@@ -130,7 +130,7 @@ class ToggleActiveViewTestCase(TestCase):
         response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, '/home/')
-    
+
     def test_invalid_for_employer(self):
         self.client.logout()
         self.client.login(username='@johndoe', password='Password123')

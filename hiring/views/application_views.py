@@ -15,17 +15,18 @@ from hiring.helpers import redirect_if_user_not_employer, redirect_if_user_not_j
 from hiring.helpers.notification import create_application_status_change_notification
 
 
+
 # View for jobseeker to apply for a job
 class ApplyForJobView(UserIsJobseekerMixin, FormView):
     template_name = 'apply_for_job.html'
     form_class = JobseekerProfileForm
 
+    @method_decorator(login_required, name="dispatch")
+    @method_decorator(redirect_if_user_not_jobseeker, name="dispatch")
     def dispatch(self, request, *args, **kwargs):
-        # Ensure that the user is a jobseeker
         if not hasattr(request.user, "jobseeker"):
             return self.handle_no_permission()
 
-        # Retrieve job and jobseeker
         self.job = get_object_or_404(JobPosting, id=kwargs['job_id'])
         self.jobseeker = request.user.jobseeker
 
@@ -69,7 +70,6 @@ class ViewApplicantsListView(UserIsEmployerMixin, ListView):
         user = self.request.user
         employer = get_object_or_404(Employer, user=user)
         
-        # Get applications related to employer's job postings
         job_postings = JobPosting.objects.filter(company=employer.company_name)
         applications = Application.objects.filter(
             job_posting__in=job_postings

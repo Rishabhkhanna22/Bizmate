@@ -96,6 +96,7 @@ class FilterJobPostingsForm(forms.Form):
 
 
 class FilterRatingForm(forms.Form):
+    """Form for filtering and sorting ratings in RatingListView."""
 
     value__gte = forms.IntegerField(min_value=0, max_value=5, step_size=1, label="Min Rating", required=False)
     value__lte = forms.IntegerField(min_value=0, max_value=5, step_size=1, label="Max Rating", required=False)

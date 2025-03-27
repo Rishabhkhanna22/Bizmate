@@ -4,6 +4,8 @@ from django.core.validators import MinLengthValidator
 
 
 class JobPosting(models.Model):
+    """Model for Job Posting"""
+
     title = models.CharField(max_length=50, validators=[MinLengthValidator(4)])
     company = models.ForeignKey("Company", on_delete=models.CASCADE)
     description = models.TextField(max_length=5000)
@@ -26,6 +28,8 @@ class JobPosting(models.Model):
 
 
 class Favourite(models.Model):
+    """Model for Favourite Job Postings"""
+
     job_seeker = models.ForeignKey("Jobseeker", on_delete=models.CASCADE)
     job_posting = models.ForeignKey(JobPosting, on_delete=models.CASCADE)
     saved_on = models.DateTimeField(auto_now_add=True)
@@ -38,13 +42,14 @@ class Favourite(models.Model):
 
 
 class Application(models.Model):
+    """Model for Job Applications"""
     class Status(models.TextChoices):
+        """Choices for Application Status"""
         APPLIED = "AP", "Applied"
         UNDER_REVIEW = "UR", "Under Review"
         INTERVIEW = "IN", "Interview Scheduled"
         OFFERED = "OF", "Offered"
         REJECTED = "RJ", "Rejected"
-
 
     jobseeker = models.ForeignKey("Jobseeker", on_delete=models.CASCADE)
     job_posting = models.ForeignKey(JobPosting, on_delete=models.CASCADE)
