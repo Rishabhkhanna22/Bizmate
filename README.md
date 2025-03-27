@@ -29,7 +29,7 @@ The software is deployed at https://team-cypher.onrender.com
 
 ## Access Credentials
 Admin: email-`john@example.com` password-`Password123`   
-Employer: email-`zuck@example.com` password-`Password123`
+Employer: email-`zuck@example.com` password-`Password123`   
 Jobseeker: email-`bob@example.com` password-`Password123`
 
 ## Project Summary
