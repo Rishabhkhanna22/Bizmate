@@ -11,7 +11,7 @@ from hiring.models import Employer, Company
 from hiring.helpers import redirect_if_user_not_employer, UserIsAuthenticatedMixin, UserIsEmployerMixin, UserIsNotEmployerMixin
 
 
-# Public view for listing companies
+"""Public view for listing companies"""
 class CompanyListView(UserIsNotEmployerMixin, ListView):
     model = Company
     paginate_by = 25
@@ -23,11 +23,11 @@ class CompanyListView(UserIsNotEmployerMixin, ListView):
             return super().get_queryset().filter(name__icontains=query)
         return super().get_queryset()
 
-# Authenticated users can view company details
+"""Authenticated users can view company details"""
 class CompanyDetailView(UserIsAuthenticatedMixin, DetailView):
     model = Company
 
-# List all employers in the company
+"""List all employers in the company"""
 class EmployerListView(ListView):
     model = Employer
     paginate_by = 25
@@ -57,11 +57,11 @@ class EmployerListView(ListView):
         context["is_manager"] = hasattr(self.request.user, "employer")
         return context
 
-# View to see employer profile details
+"""View to see employer profile details"""
 class EmployerDetailView(UserIsNotEmployerMixin, DetailView):
     model = Employer
 
-# View to remove an employer
+"""View to remove an employer"""
 class RemoveEmployerView(UserIsEmployerMixin, View):
     def post(self, request, employer_id):
         # Only a manager can remove another employer

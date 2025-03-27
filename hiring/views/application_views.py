@@ -16,7 +16,7 @@ from hiring.helpers.notification import create_application_status_change_notific
 
 
 
-# View for jobseeker to apply for a job
+"""View for jobseeker to apply for a job"""
 class ApplyForJobView(UserIsJobseekerMixin, FormView):
     template_name = 'apply_for_job.html'
     form_class = JobseekerProfileForm
@@ -59,7 +59,7 @@ class ApplyForJobView(UserIsJobseekerMixin, FormView):
         context['profile_form'] = context.get('form')
         return context
 
-# View for employer to view applicants for a job
+"""View for employer to view applicants for a job"""
 class ViewApplicantsListView(UserIsEmployerMixin, ListView):
     model = Application
     context_object_name = "applications"
@@ -129,7 +129,7 @@ class ViewApplicantsListView(UserIsEmployerMixin, ListView):
         })
         return context
 
-# View for employer to view a single application
+"""View for employer to view a single application"""
 class ApplicationDetailView(UserIsEmployerMixin, DetailView):
     model = Application
     context_object_name = "application"
@@ -150,7 +150,7 @@ class ApplicationDetailView(UserIsEmployerMixin, DetailView):
             create_application_status_change_notification(application)
         return application
 
-# Base view for accepting and rejecting applications
+"""Base view for accepting and rejecting applications"""
 class EmployerInteractApplicationView(RedirectView):
     """Not intended to be used directly, but as a base view for accepting and rejecting applications"""
     application_status = Application.Status.APPLIED
@@ -178,17 +178,16 @@ class EmployerInteractApplicationView(RedirectView):
             job_posting__in=self.request.user.employer.company_name.jobposting_set.all()
         )
 
-# Views to accept applications
+"""Views to accept applications"""
 class AcceptApplicationView(EmployerInteractApplicationView):
     application_status = Application.Status.OFFERED
     success_message = "Application has been accepted."
 
-# Views to reject applications
+"""Views to reject applications"""
 class RejectApplicationView(EmployerInteractApplicationView):
     application_status = Application.Status.REJECTED
     success_message = "Application has been rejected."
 
-# View to schedule an interview
 @login_required
 @redirect_if_user_not_employer
 def schedule_interview(request, application_id):
@@ -220,7 +219,7 @@ def schedule_interview(request, application_id):
 
     return render(request, "schedule_interview.html", {"application": application})
 
-# View to view applications
+"""View to view applications"""
 class ApplicationsView(UserIsJobseekerMixin, ListView):
     model = Application
     paginate_by = 25

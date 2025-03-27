@@ -5,12 +5,14 @@ from datetime import datetime
 from hiring.models import Interview, InterviewSlot, Jobseeker, Employer, Application
 from django.contrib.auth.decorators import login_required
 
+"""View to list all available interview slots for a specific employer"""
 @login_required
 def available_slots(request, employer_id):
     employer = get_object_or_404(Employer, id=employer_id)
     slots = InterviewSlot.objects.filter(recruiter=employer, available=True)
     return render(request, 'available_slots.html', {'employer': employer, 'slots': slots})
 
+"""View to schedule an interview based on selected application and slot"""
 @login_required
 def schedule(request, application_id):
     # Validate required parameters first
@@ -54,6 +56,7 @@ def schedule(request, application_id):
 
     return redirect('interview_confirmation', interview_id=interview.id)
 
+"""View to confirm an interview"""
 @login_required
 def interview_confirmation(request, interview_id):
     interview = get_object_or_404(Interview, id=interview_id)

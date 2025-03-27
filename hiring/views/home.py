@@ -6,7 +6,7 @@ from django.shortcuts import render
 from hiring.helpers import recommend_jobseekers, recommend_jobs, recommend_employers, redirect_if_user_is_admin
 from django.contrib.auth.decorators import login_required
 
-
+"""Home view for logged-in users, dynamically renders content based on user type"""
 @login_required
 @redirect_if_user_is_admin
 def home(request):

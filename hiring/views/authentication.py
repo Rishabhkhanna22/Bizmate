@@ -16,15 +16,15 @@ from hiring.models import Profile
 from hiring.forms import UserSignInForm, EmployerSignUpForm, JobseekerSignUpForm, CompanySignUpForm
 from hiring.helpers import UserIsNotAuthenticatedMixin, send_verification_email
 
-# View for the landing page for non-authenticated users
+"""View for the landing page for non-authenticated users"""
 class LandingView(UserIsNotAuthenticatedMixin, TemplateView):
     template_name = "landing.html"
 
-# "Hire" landing page for employers before they sign up
+""""Hire" landing page for employers before they sign up"""
 class HireView(UserIsNotAuthenticatedMixin, TemplateView):
     template_name = "hire.html"
 
-# Custom login view using a form
+"""Custom login view using a form"""
 class CustomLoginView(UserIsNotAuthenticatedMixin, FormView):
     template_name = "sign_in.html"
     form_class = UserSignInForm
@@ -36,31 +36,30 @@ class CustomLoginView(UserIsNotAuthenticatedMixin, FormView):
         login(self.request, user)
         return super().form_valid(form)
 
-# Abstract base class for all user registration views
+"""Abstract base class for all user registration views"""
 class RegisterView(UserIsNotAuthenticatedMixin, FormView):
-    """Abstract class for register views. Not meant to be used directly."""
     def form_valid(self, form):
         # Save user instance and send verification email
         user_type = form.save()
         send_verification_email(self.request, user_type.user)
         return render(self.request, 'email_sent.html', {'email': user_type.user.email})
 
-# Company registration view
+"""Company registration view"""
 class RegisterCompanyView(RegisterView):
     template_name = "register_company.html"
     form_class = CompanySignUpForm
 
-# Employer registration view
+"""Employer registration view"""
 class RegisterEmployerView(RegisterView):
     template_name = "register_employer.html"
     form_class = EmployerSignUpForm
 
-# Jobseeker registration view
+"""Jobseeker registration view"""
 class RegisterJobseekerView(RegisterView):
     template_name = "register_jobseeker.html"
     form_class = JobseekerSignUpForm
 
-# Handle email verification when user clicks on the verification link in the email
+"""Handle email verification when user clicks on the verification link in the email"""
 def verify_email(request, uidb64, token):
     try:
         # Decode user ID
@@ -80,6 +79,6 @@ def verify_email(request, uidb64, token):
     else:
         return render(request, 'email_invalid.html')
 
-# Custom password reset view with a success message
+"""Custom password reset view with a success message"""
 class PasswordResetConfirmViewWithMessage(SuccessMessageMixin, PasswordResetConfirmView):
     success_message = "Your password has been reset successfully. Please log in with your new password."

@@ -14,7 +14,7 @@ from hiring.forms import AdminCreationForm
 from hiring.helpers import get_company_counts, get_sector_counts, log_admin_action, UserIsAdminMixin, send_admin_email
 from hiring.models import Jobseeker, Employer, JobPosting, Application, Company, AdminActivityLog, Rating
 
-# Admin dashbiard view displaying main statistics and visualizations
+"""Admin dashbiard view displaying main statistics and visualizations"""
 class AdminDashboard(UserIsAdminMixin, TemplateView):
     template_name = "admin_dashboard.html"
 
@@ -32,7 +32,7 @@ class AdminDashboard(UserIsAdminMixin, TemplateView):
 
         return context
 
-# View for deleting an instance of a model
+"""View for deleting an instance of a model"""
 class DeleteInstanceView(UserIsAdminMixin, View):
     # Mapping of model names to model classes
     model_mapping = {
@@ -80,7 +80,7 @@ class DeleteInstanceView(UserIsAdminMixin, View):
     def get(self, request, *args, **kwargs):
         return redirect('admin_dashboard')
 
-# View to toggle a user's active/inactive status
+""" View to toggle a user's active/inactive status"""
 class ToggleActiveView(UserIsAdminMixin, View):
 
     def post(self, request, user_id, choice):
@@ -111,14 +111,14 @@ class ToggleActiveView(UserIsAdminMixin, View):
     def get(self, request, *args, **kwargs):
         return redirect('admin_dashboard')
 
-# View to display the activity log
+"""View to display the activity log"""
 class ActivityLogView(UserIsAdminMixin, ListView):
     model = AdminActivityLog
     paginate_by = 25
     template_name = "activity_log.html"
     ordering = ["-timestamp"]
 
-# View to display a list of admins
+"""View to display a list of admins"""
 class AdminListView(UserIsAdminMixin, ListView):
     model = User
     paginate_by = 25
@@ -139,7 +139,7 @@ class AdminListView(UserIsAdminMixin, ListView):
     def get_context_data(self):
         return {**super().get_context_data(), "form": True}
 
-# View to create a new admin user
+"""View to create a new admin user"""
 class AdminCreateView(UserIsAdminMixin, CreateView):
     model = User
     form_class = AdminCreationForm

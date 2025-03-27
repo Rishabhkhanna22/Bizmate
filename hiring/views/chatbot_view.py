@@ -2,7 +2,7 @@ from django.views.generic.base import TemplateView
 
 from hiring.helpers import UserIsJobseekerMixin, get_chatbot_response
 
-# View for rendering and handling the FAQ chatbot page
+"""View for rendering and handling the FAQ chatbot page"""
 class ChatbotView(UserIsJobseekerMixin, TemplateView):
     """View for FAQ chatbot page."""
     template_name = "chatbot.html"
