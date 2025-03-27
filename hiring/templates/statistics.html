@@ -1,35 +1,35 @@
+{% extends 'base.html' %}
 {% block title %}Statistics{% endblock %}
 
 {% block content %}
-<h1>Your Job Search Stats</h1>
+    <div class="container mt-3">
+        <h1>Your Job Search Stats</h1>
 
-<p>Total Jobs Applied: {{ total_jobs_applied }}</p>
-<p>Total Jobs Saved: {{ total_jobs_saved }}</p>
-<p>Average Response Rate: {{ average_response_rate }}%</p>
+        <p>Total Jobs Applied: {{ total_jobs_applied }}</p>
+        <p>Total Jobs Saved: {{ total_jobs_saved }}</p>
+        <p>Average Response Rate: {{ average_response_rate }}%</p>
 
-<!-- Add space between the lines -->
-<h2>Top Industries Applied For:</h2>
-<ul>
-  {% for industry in top_industries %}
-    <li>{{ industry.sector__name }} ({{ industry.sector_count }})</li>
-  {% empty %}
-    <li>No industry data available.</li>
-  {% endfor %}
-</ul>
+        <h2>Top Industries Applied For:</h2>
+        <ul>
+            {% for industry in top_industries %}
+                <li>{{ industry.sector__name }} ({{ industry.sector_count }})</li>
+            {% empty %}
+                <li>No industry data available.</li>
+            {% endfor %}
+        </ul>
 
-<!-- Add space between the lines -->
-<h3>Your Job Application Comparison</h3>
-<p>Your Response Rate: {{ user_response_rate }}%</p>
-<p>Overall Average Response Rate: {{ overall_average_response_rate }}%</p>
+        <h3>Your Job Application Comparison</h3>
+        <p>Your Response Rate: {{ user_response_rate }}%</p>
+        <p>Overall Average Response Rate: {{ overall_average_response_rate }}%</p>
 
-<div>
-    {% if user_response_rate > overall_average_response_rate %}
-        <p>You are performing better than the average!</p>
-    {% else %}
-        <p>Try improving your response rate to outperform the average!</p>
-    {% endif %}
-</div>
+        <div>
+            {% if user_response_rate > overall_average_response_rate %}
+                <p>You are performing better than the average!</p>
+            {% else %}
+                <p>Try improving your response rate to outperform the average!</p>
+            {% endif %}
+        </div>
 
-<p><strong>Response Rate Comparison</strong></p>
-
+        <p><strong>Response Rate Comparison</strong></p>
+    </div>
 {% endblock %}

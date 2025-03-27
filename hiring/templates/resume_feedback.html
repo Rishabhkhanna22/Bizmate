@@ -1,9 +1,9 @@
-<html>
-<head>
-    <title>Resume Feedback</title>
-</head>
-<body>
+{% extends 'base.html' %}
 
+{% block title %}Resume Feedback{% endblock %}
+
+{% block content %}
+<div class="container mt-3">
     <h2>AI-Powered Resume Feedback</h2>
 
     {% if not feedback_parts %}
@@ -34,6 +34,5 @@
         <h4>Improvements</h4>
         <p>{{ feedback_parts.improvements }}</p>
     {% endif %}
-
-</body>
-</html>
+</div>
+{% endblock %}
