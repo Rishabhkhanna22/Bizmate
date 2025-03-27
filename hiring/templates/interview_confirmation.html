@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Interview Scheduled{% endblock %}
+{% block content %}
+    <div class="container mt-3">
+        <h1>Interview Scheduled Successfully</h1>
+        <p>Your interview with {{ interview.employer.company_name }} is scheduled for {{ interview.scheduled_time }}.</p>
+        <div class="d-flex justify-content-center">
+            <a href="{% url 'home' %}" class="btn btn-secondary">Back to Home</a>
+        </div>
+    </div>
+{% endblock %}

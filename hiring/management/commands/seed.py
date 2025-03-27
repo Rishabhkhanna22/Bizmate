@@ -12,6 +12,8 @@ from django.core.management.commands import loaddata
 from django.conf import settings
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
+from datetime import timedelta
+from django.utils import timezone
 
 from hiring.models import (
     Jobseeker, Employer, Company, Rating, JobPosting, Application, Favourite,
@@ -391,6 +393,65 @@ class Command(BaseCommand):
         print(f"Inserting admin activity logs into database...", end="\r")
         AdminActivityLog.objects.bulk_create(logs_to_create, ignore_conflicts=True)
         clear_line()
+
+    def seed_interviews(self):
+        """Seed interviews."""
+        self.print_success("Seeding interviews...")
+
+        jobseekers = Jobseeker.objects.all()
+        employers = Employer.objects.all()
+
+        if not InterviewSlot.objects.exists():
+            for employer in employers:
+                for i in range(5):  # Create 5 slots per employer as an example
+                    random_date = timezone.now().date() + timedelta(days=random.randint(1, 30))
+                    random_time = timezone.now().replace(hour=random.randint(9, 17), minute=random.randint(0, 59)).time()
+                    InterviewSlot.objects.create(
+                        recruiter=employer,
+                        date=random_date,
+                        time=random_time,
+                        available=True,
+                    )
+
+        available_slots = list(InterviewSlot.objects.filter(available=True))
+
+
+        interviews_to_create = []
+        for i, jobseeker in enumerate(jobseekers, start=1):
+                employer = random.choice(employers)
+                slot = random.choice(available_slots)
+                random_time = timezone.now() + timedelta(days=random.randint(1, 30))
+
+                interview = Interview(
+                    jobseeker=jobseeker,
+                    employer=employer,
+                    slot=slot,
+                    scheduled_time=random_time,
+                    status=random.choice(["Scheduled", "Completed", "Canceled"]),
+                )
+                interviews_to_create.append(interview)
+
+                # Mark slot as unavailable after assigning it, but leave some slots available for testing
+                slot.available = False
+                slot.save()
+                available_slots.remove(slot)
+
+                print(f"Generating interview {i}/{len(jobseekers)}", end="\r")
+                clear_line()
+
+        #Manually create some available slots for testing
+        if len(available_slots) < 5:
+            for employer in employers:
+                for _ in range(5):
+                    random_date = timezone.now().date() + timedelta(days=random.randint(1, 30))
+                    random_time = timezone.now().replace(hour=random.randint(9, 17), minute=random.randint(0, 59)).time()
+                    InterviewSlot.objects.create(
+                        recruiter=employer,
+                        date=random_date,
+                        time=random_time,
+                        available=True,
+                    )
+
 
 
     """Helpers"""

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from hiring.models import JobPosting, Jobseeker, Favourite, Application, Notification, Employer, Sector, Availability, Location, Education, Company, AdminActivityLog
+from hiring.models import JobPosting, Jobseeker, Favourite, Application, Notification, Employer, Sector, Availability, Location, Education, Company, AdminActivityLog, Interview, InterviewSlot
 
 
 admin.site.register(Favourite)
@@ -28,6 +28,8 @@ admin.site.register(Availability)
 admin.site.register(Location)
 admin.site.register(Education)
 admin.site.register(AdminActivityLog)
+admin.site.register(Interview)
+admin.site.register(InterviewSlot)
 
 # Custom admin for JobPosting model
 @admin.register(JobPosting)
@@ -37,3 +39,6 @@ class JobAdmin(admin.ModelAdmin):
     list_filter = ("application_is_open", "availabilities")
     ordering = ("-created_at",)  # Order by newest jobs first
     filter_horizontal = ("availabilities",)  # For ManyToMany fields
+
+class EmployerAdmin(admin.ModelAdmin):
+    list_display = ("employer_id")

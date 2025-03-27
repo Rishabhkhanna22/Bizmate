@@ -2,15 +2,21 @@ import fitz
 
 from django.db import models
 from django.contrib.auth.models import User
+from django.db.models import Count
 from django.core.validators import FileExtensionValidator
+import fitz
+import uuid
 
 from hiring.models.job import JobPosting
+from hiring.models.preferences import Sector, Availability, Location, Education
 
 
 class BaseUser(models.Model):
     """Abstract base model for users."""
 
     user = models.OneToOneField(User, on_delete=models.CASCADE)
+    is_verified = models.BooleanField(default=False)
+    verification_token = models.UUIDField(default=uuid.uuid4, unique=True,  editable=False)  #generates unique token for verification
     profile_picture = models.ImageField(upload_to='profile_pics/', null=True, blank=True, verbose_name="Profile Picture")
 
     class Meta:
@@ -43,6 +49,8 @@ class Jobseeker(BaseUser):
     cv_file = models.FileField(upload_to='cv_files/', null=True, blank=True, verbose_name="CV File", validators=[FileExtensionValidator(allowed_extensions=["pdf"])])
     parsed_cv_data = models.TextField(blank=True, null=True)
 
+
+
     class Meta:
         verbose_name = 'Jobseeker'
         verbose_name_plural = 'Jobseekers'
@@ -65,6 +73,28 @@ class Jobseeker(BaseUser):
         """Returns the jobs applied to by the jobseeker."""
         return JobPosting.objects.filter(application__jobseeker=self)
 
+    @property
+    def total_jobs_applied(self):
+        return self.applied_jobs.count()
+
+    @property
+    def total_jobs_saved(self):
+        return self.favourite_jobs.count()
+
+    @property
+    def average_response_rate(self):
+        applied_count = self.total_jobs_applied
+        interview_count = self.applied_jobs.filter(application__status='IN').count()
+        return (interview_count / applied_count) * 100 if applied_count > 0 else 0
+
+    @property
+    def top_industries(self):
+        return (
+        self.applied_jobs.exclude(sector__isnull=True)  # Exclude jobs without sectors
+        .values('sector__name')  # Fetch sector name instead of ID
+        .annotate(sector_count=Count('sector'))
+        )
+
     def get_skills_list(self):
         """Returns a list of skills from the skills field."""
         return [skill.strip() for skill in self.skills.split(",")] if self.skills else []
@@ -84,9 +114,7 @@ class Jobseeker(BaseUser):
                 self.save()
             except Exception as e:
                 self.parsed_cv_data = f"Error parsing CV: {e}"
-
-
-
+                
 class Employer(BaseUser):
     """Employer model inheriting from BaseUser."""
 

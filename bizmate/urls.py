@@ -3,8 +3,16 @@ from django.urls import path, include, reverse_lazy
 from django.contrib.auth import views as auth_views
 from django.conf import settings
 from django.conf.urls.static import static
+from hiring.views import (
+    available_slots,
+    schedule,
+    interview_confirmation,
+    resume_feedback,
+    jobseeker_stats_dashboard,
+)
 
-from hiring.views.application_views import ApplyForJobView, ViewApplicantsListView
+from hiring.views import PasswordResetConfirmViewWithMessage
+
 from hiring import views
 
 urlpatterns = [
@@ -31,10 +39,10 @@ urlpatterns = [
     path('profile/change_password/', auth_views.PasswordChangeView.as_view(template_name='change_password.html', success_url='/profile/'), name='change_password'),
     path('download_cv/', views.download_cv, name='download_cv'),
 
-    path('create_job/',views.JobCreateView.as_view(), name='create_job'),
+    path('create_job/', views.JobCreateView.as_view(), name='create_job'),
     path('job_postings/', views.JobPostingListView.as_view(), name='job_postings'),
     path('jobs/<int:pk>/', views.JobPostingDetailView.as_view(), name='job_detail'),
-    path('job/<int:pk>/update/',views.JobUpdateView.as_view(), name='edit_job'),
+    path('job/<int:pk>/update/', views.JobUpdateView.as_view(), name='edit_job'),
     path('job/<int:pk>/delete/', views.JobDeleteView.as_view(), name='delete_job'),
 
     path('list_employer_jobs/', views.EmployerJobPostingListView.as_view(), name='list_employer_jobs'),
@@ -55,8 +63,8 @@ urlpatterns = [
     path('jobs/<int:job_id>/remove_from_favourites/', views.RemoveFromFavouriteView.as_view(), name='remove_from_favourites'),
     path('favourites/', views.FavouriteJobPostingListView.as_view(), name='view_favourites'),
 
-    path('jobs/<int:job_id>/apply/', ApplyForJobView.as_view(), name='apply_for_job'),
-    path('view_applicants/', ViewApplicantsListView.as_view(), name='view_applicants'),
+    path('jobs/<int:job_id>/apply/', views.ApplyForJobView.as_view(), name='apply_for_job'),
+    path('view_applicants/', views.ViewApplicantsListView.as_view(), name='view_applicants'),
     path("application/<int:pk>/", views.ApplicationDetailView.as_view(), name="view_application"),
     path("application/<int:application_id>/reject/", views.RejectApplicationView.as_view(), name="reject_application"),
     path("application/<int:application_id>/schedule_interview/", views.schedule_interview, name="schedule_interview"),
@@ -105,6 +113,18 @@ urlpatterns = [
         name='password_reset_complete'),
 
     path('delete_account/', views.DeleteAccountView.as_view(), name='delete_account'),
+
+    path('employer/<int:employer_id>/available_slots/', available_slots, name='available_slots'),
+
+    path('schedule/<int:application_id>/', schedule, name='schedule'),
+
+    path('interview_confirmation/<int:interview_id>/', interview_confirmation, name='interview_confirmation'),
+
+    path('resume-feedback/', resume_feedback, name='resume_feedback'),
+
+
+    path('statistics/', jobseeker_stats_dashboard, name='statistics'),
+
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
