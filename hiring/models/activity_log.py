@@ -3,6 +3,9 @@ from django.contrib.auth.models import User
 from django.utils.timezone import now
 
 class AdminActivityLog(models.Model):
+    """Model to log admin activities"""
+
+    # Choices for action types
     ACTION_TYPES = [
         ('DELETE', 'Delete'),
         ('EDIT', 'Edit'),
