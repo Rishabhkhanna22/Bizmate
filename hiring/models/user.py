@@ -108,14 +108,7 @@ class Jobseeker(BaseUser):
                 self.save()
             except Exception as e:
                 self.parsed_cv_data = f"Error parsing CV: {e}"
-
-
-
-    def get_fullname(self):
-        return f"{self.user.first_name} {self.user.last_name}"
-
-
-
+                
 class Employer(BaseUser):
     """Employer model inheriting from BaseUser."""
 
