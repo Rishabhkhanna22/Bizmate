@@ -201,3 +201,40 @@ class DeleteInstanceViewTestCase(TestCase):
         response = self.client.post(self.url)
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, '/home/')
+    
+    def test_get_delete_jobseeker_instance_invalid(self):
+        self.url = reverse('delete', args=['jobseeker', Jobseeker.objects.first().id])
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, '/admin_dashboard/')
+    
+    def test_get_delete_employer_instance_invalid(self):
+        self.url = reverse('delete', args=['employer', Employer.objects.first().id])
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, '/admin_dashboard/')
+    
+    def test_get_delete_rating_instance_invalid(self):
+        Rating.objects.create(jobseeker=Jobseeker.objects.first(), company=Employer.objects.first().company_name, value=5)
+        Rating.objects.create(jobseeker=Jobseeker.objects.first(), company=Employer.objects.last().company_name, value=3)
+        self.url = reverse('delete', args=['rating', Rating.objects.first().id])
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, '/admin_dashboard/')
+
+    def test_get_delete_job_posting_instance_invalid(self):
+        self.url = reverse('delete', args=['job_posting', JobPosting.objects.first().id])
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, '/admin_dashboard/')
+    
+    def test_get_delete_company_instance_invalid(self):
+        self.url = reverse('delete', args=['company', Company.objects.first().id])
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, '/admin_dashboard/')
