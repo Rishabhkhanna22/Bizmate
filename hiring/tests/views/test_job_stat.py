@@ -15,7 +15,7 @@ class JobSearchStatsDashboardTest(TestCase):
         )
         self.jobseeker = Jobseeker.objects.create(user=user)
 
-        self.sector = Sector.objects.create(name="Software Engineering")
+        self.sector = Sector.objects.create(name=Sector.SectorChoices.TECHNOLOGY)
 
         self.job_posting1 = JobPosting.objects.create(
             title="Software Engineer",
@@ -66,7 +66,7 @@ class JobSearchStatsDashboardTest(TestCase):
         self.assertContains(response, "Total Jobs Applied: 1")
         self.assertContains(response, "Total Jobs Saved: 1")
         self.assertContains(response, "Average Response Rate: 100.0%")
-        self.assertContains(response, "Software Engineering")
+        self.assertContains(response, "Technology")
 
         self.client.logout()
 
