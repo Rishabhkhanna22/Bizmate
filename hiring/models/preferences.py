@@ -1,8 +1,9 @@
 from django.db import models
 
-
 class Sector(models.Model):
+    """Sector model for job preferences"""
     class SectorChoices(models.TextChoices):
+        """Choices for sector model"""
         EDUCATION = "ED", "Education"
         FINANCE = "FI", "Finance"
         GOVERNMENT = "GO", "Government"
@@ -21,7 +22,9 @@ class Sector(models.Model):
 
 
 class Availability(models.Model):
+    """Availability model for job preferences"""
     class AvailabilityChoices(models.TextChoices):
+        """Choices for availability model"""
         FULL_TIME = "FT", "Full-Time"
         PART_TIME = "PT", "Part-Time"
         INTERNSHIP = "IN", "Internship"
@@ -35,7 +38,9 @@ class Availability(models.Model):
 
 
 class Location(models.Model):
+    """Location model for job preferences"""
     class LocationChoices(models.IntegerChoices):
+        """Choices for location model"""
         REMOTE = 1, "Remote"
         BIRMINGHAM = 2, "Birmingham"
         BRISTOL = 3, "Bristol"
@@ -56,7 +61,9 @@ class Location(models.Model):
 
 
 class Education(models.Model):
+    """Education model for job preferences"""
     class EducationChoices(models.IntegerChoices):
+        """Choices for education model"""
         GCSE = 1, "GCSE"
         A_LEVEL = 2, "A-level"
         FOUNDATION = 3, "Foundation Degree"
