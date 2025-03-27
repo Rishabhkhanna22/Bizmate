@@ -7,7 +7,7 @@
         <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
             <h3>Profile Information</h3>
-            {% include "partials/form_fields.html" with form=profile_form %}
+            {% include "partials/form_fields.html" %}
             <button type="submit" class="btn btn-primary">Confirm & Apply</button>
             <a href="{% url 'job_detail' job.id %}" class="btn btn-secondary">Cancel</a>
         </form>
