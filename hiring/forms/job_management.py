@@ -1,8 +1,9 @@
 from django import forms
 from hiring.models import JobPosting, Application, Company
 
-
 class CreateJobForm(forms.ModelForm):
+    """Form for creating a job posting."""
+
     class Meta:
         model = JobPosting
         fields = [
@@ -20,6 +21,7 @@ class CreateJobForm(forms.ModelForm):
         }
 
     def clean(self):
+        """Check if minimum criteria is lower than desired criteria."""
         minimum_criteria = self.cleaned_data.get("minimum_criteria")
         desired_criteria = self.cleaned_data.get("desired_criteria")
         if minimum_criteria is not None and desired_criteria is not None:
@@ -36,6 +38,8 @@ class CreateJobForm(forms.ModelForm):
 
 
 class ApplicationForm(forms.ModelForm):
+    """Form for creating an application."""
+    
     class Meta:
         model = Application
         fields = ['jobseeker', 'job_posting']
