@@ -10,7 +10,6 @@ from hiring.models.job import JobPosting
 class BaseUser(models.Model):
     """Abstract base model for users."""
 
-    # User fields
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     profile_picture = models.ImageField(upload_to='profile_pics/', null=True, blank=True, verbose_name="Profile Picture")
 
@@ -21,7 +20,6 @@ class BaseUser(models.Model):
 class Jobseeker(BaseUser):
     """Jobseeker model inheriting from BaseUser."""
 
-    # Jobseeker fields
     sector = models.ForeignKey("Sector", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Preferred Sector")
     availability = models.ForeignKey("Availability", on_delete=models.SET_NULL, null=True, blank=True)
     location = models.ForeignKey("Location", on_delete=models.SET_NULL, null=True, blank=True)
@@ -39,9 +37,9 @@ class Jobseeker(BaseUser):
     university_grade = models.CharField(max_length=100, blank=True, null=True, verbose_name="Grade Achieved/Expected")
 
     experience = models.TextField(blank=True)
-
     skills = models.TextField(blank=True, null=True)
     aditional_information = models.TextField(blank=True)
+
     cv_file = models.FileField(upload_to='cv_files/', null=True, blank=True, verbose_name="CV File", validators=[FileExtensionValidator(allowed_extensions=["pdf"])])
     parsed_cv_data = models.TextField(blank=True, null=True)
 
@@ -77,8 +75,9 @@ class Jobseeker(BaseUser):
 
     def parse_cv(self):
         """Parses the CV file and saves the parsed data to the parsed_cv_data field."""
-        if self.cv_file:
+        if self.cv_file: # Check if the jobseeker has uploaded a CV file
             try:
+                # Open the CV file and extract the text from each page
                 doc = fitz.open(self.cv_file.path)
                 text = "\n".join([page.get_text() for page in doc])
                 self.parsed_cv_data = text
