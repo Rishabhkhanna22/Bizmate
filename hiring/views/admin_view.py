@@ -68,6 +68,9 @@ class DeleteInstanceView(UserIsAdminMixin, View):
 
         return redirect(self.success_url_mapping.get(model, 'admin_dashboard'))
 
+    def get(self, request, *args, **kwargs):
+        return redirect('admin_dashboard')
+
 class ToggleActiveView(UserIsAdminMixin, View):
 
     def post(self, request, user_id, choice):
@@ -90,6 +93,9 @@ class ToggleActiveView(UserIsAdminMixin, View):
             return redirect('search_jobseeker')
         else:
             return redirect('employer_list')
+    
+    def get(self, request, *args, **kwargs):
+        return redirect('admin_dashboard')
 
 class ActivityLogView(UserIsAdminMixin, ListView):
     model = AdminActivityLog
