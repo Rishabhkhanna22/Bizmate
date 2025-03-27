@@ -9,6 +9,8 @@ def generate_access_token():
     return token_urlsafe()
 
 class Company(models.Model):
+    """Model representing a company."""
+
     name = models.CharField(max_length=100)
     description = models.TextField(max_length=10000)
     access_token = models.CharField(max_length=100, default=generate_access_token)
@@ -18,6 +20,7 @@ class Company(models.Model):
 
     @property
     def get_avg_rating(self):
+        """Get average rating of the company."""
         return self.company_ratings.aggregate(Avg("value", default=0))["value__avg"]
 
     def get_stars_display(self):
@@ -30,6 +33,7 @@ class Company(models.Model):
 
 
 class Rating(models.Model):
+    """Model representing a rating of a jobseeker for a company."""
     jobseeker = models.ForeignKey("Jobseeker", on_delete=models.CASCADE, related_name="jobseeker_ratings", editable=False)
     company = models.ForeignKey("Company", on_delete=models.CASCADE, related_name="company_ratings", editable=False)
     value = models.PositiveSmallIntegerField(validators=[MaxValueValidator(5)])
@@ -43,6 +47,7 @@ class Rating(models.Model):
 
     @classmethod
     def from_db(cls, db, field_names, values):
+        """Override the default method to store the loaded values."""
         instance = super().from_db(db, field_names, values)
         instance._loaded_values = dict(
             zip(field_names, (value for value in values if value is not models.DEFERRED))
@@ -50,6 +55,7 @@ class Rating(models.Model):
         return instance
 
     def save(self, **kwargs):
+        """Override the default save method to prevent updating the values of jobseeker, company and created_at."""
         if (not self._state.adding):
             if (self.jobseeker_id != self._loaded_values["jobseeker_id"]):
                 raise ValueError("Updating the value of jobseeker is not allowed")
@@ -60,4 +66,5 @@ class Rating(models.Model):
         super().save(**kwargs)
 
     def get_absolute_url(self):
+        """Return the url to access a detail record for this rating."""
         return reverse('rating_view', args=[self.pk])
