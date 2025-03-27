@@ -4,6 +4,7 @@ import django.core.validators
 import django.db.models.deletion
 import django.utils.timezone
 import hiring.models.company
+import uuid
 from django.conf import settings
 from django.db import migrations, models
 
@@ -73,6 +74,33 @@ class Migration(migrations.Migration):
             ],
         ),
         migrations.CreateModel(
+            name='Employer',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('is_verified', models.BooleanField(default=False)),
+                ('verification_token', models.UUIDField(default=uuid.uuid4, editable=False, unique=True)),
+                ('profile_picture', models.ImageField(blank=True, null=True, upload_to='profile_pics/', verbose_name='Profile Picture')),
+                ('about', models.TextField(max_length=500)),
+                ('is_manager', models.BooleanField(default=False)),
+                ('company_name', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='hiring.company')),
+                ('user', models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL)),
+            ],
+            options={
+                'verbose_name': 'Employer',
+                'verbose_name_plural': 'Employers',
+            },
+        ),
+        migrations.CreateModel(
+            name='InterviewSlot',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('date', models.DateField()),
+                ('time', models.TimeField()),
+                ('available', models.BooleanField(default=True)),
+                ('recruiter', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='hiring.employer')),
+            ],
+        ),
+        migrations.CreateModel(
             name='JobPosting',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
@@ -95,6 +123,8 @@ class Migration(migrations.Migration):
             name='Jobseeker',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('is_verified', models.BooleanField(default=False)),
+                ('verification_token', models.UUIDField(default=uuid.uuid4, editable=False, unique=True)),
                 ('profile_picture', models.ImageField(blank=True, null=True, upload_to='profile_pics/', verbose_name='Profile Picture')),
                 ('highschool_name', models.CharField(blank=True, max_length=255, null=True, verbose_name='HighSchool Name')),
                 ('highschool_start_date', models.DateField(blank=True, null=True, verbose_name='HighSchool Start Date')),
@@ -122,20 +152,20 @@ class Migration(migrations.Migration):
             },
         ),
         migrations.CreateModel(
-            name='Employer',
+            name='Interview',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('profile_picture', models.ImageField(blank=True, null=True, upload_to='profile_pics/', verbose_name='Profile Picture')),
-                ('about', models.TextField(max_length=500)),
-                ('is_manager', models.BooleanField(default=False)),
-                ('company_name', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='hiring.company')),
-                ('user', models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL)),
-                ('saved_jobseekers', models.ManyToManyField(blank=True, related_name='saved_by_employers', to='hiring.jobseeker')),
+                ('scheduled_time', models.DateTimeField()),
+                ('status', models.CharField(default='Scheduled', max_length=20)),
+                ('employer', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='hiring.employer')),
+                ('slot', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='hiring.interviewslot')),
+                ('jobseeker', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='hiring.jobseeker')),
             ],
-            options={
-                'verbose_name': 'Employer',
-                'verbose_name_plural': 'Employers',
-            },
+        ),
+        migrations.AddField(
+            model_name='employer',
+            name='saved_jobseekers',
+            field=models.ManyToManyField(blank=True, related_name='saved_by_employers', to='hiring.jobseeker'),
         ),
         migrations.CreateModel(
             name='Application',

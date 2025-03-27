@@ -5,3 +5,4 @@ from hiring.forms.search_and_filters import SearchJobseekerForm,  FilterJobPosti
 from hiring.forms.ratings import RatingForm
 from hiring.forms.admin import AdminCreationForm
 from hiring.forms.conversation import MessageForm
+from hiring.forms.interview_form import InterviewForm
