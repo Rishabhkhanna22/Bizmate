@@ -11,30 +11,33 @@
             <h5 class="card-subtitle text-body-secondary mt-4"> Location:
                 <i class="bi bi-geo-alt"></i> {{ jobseeker.location }}
             </h5>
-            <h5 class="card-text mt-4"><strong>Skills:</strong> 
+            <h5 class="card-text mt-4">
+                <i class="bi bi-mortarboard text-primary"></i>
+                <strong>Education:</strong>
+                {{ jobseeker.highest_education_achieved }}
+            </h5>
+            <h5 class="card-text mt-4">
+                <i class="bi bi-tools text-primary"></i>
+                <strong>Skills:</strong>
                 {% for skill in jobseeker.get_skills_list %}
-                    <span class="badge rounded-pill bg-info text-bg-info">{{ skill }}</span>
+                    <span class="badge border border-secondary text-secondary" title="{{ skill }}">{{ skill|truncatechars:"25" }}</span>
                 {% empty %}
-                    <span class="text-muted">Not specified</span> 
+                    <span class="text-muted">None specified</span> 
                 {% endfor %}
             </h5>
-            <h5 class="card-text mt-4"><strong>Experience:</strong> 
+            <h5 class="card-text mt-4">
+                <i class="bi bi-briefcase text-primary"></i>
+                <strong>Experience:</strong>
                 {% for experience in jobseeker.get_experience_list %}
-                    <span class="badge rounded-pill bg-info text-bg-info">{{ experience }}</span>
+                    <span class="badge border border-secondary text-secondary" title="{{ experience }}">{{ experience|truncatechars:"25" }}</span>
                 {% empty %}
-                    <span class="text-muted">Not specified</span> 
+                    <span class="text-muted">None specified</span> 
                 {% endfor %}
             </h5>
             <h5 class="card-text mt-4">
-                <strong>Education:</strong> 
-                {% if jobseeker.highest_education_achieved %} 
-                    {{ jobseeker.highest_education_achieved }}
-                {% else %}
-                    <span class="text-muted">Not specified</span> 
-                {% endif %}
-            </h5>
-            <h5 class="card-text mt-4">
-                <strong>Availability:</strong> <span class="badge rounded-pill bg-warning text-bg-info">{{ jobseeker.availability }}</span>
+                <i class="bi bi-calendar text-primary"></i>
+                <strong>Availability:</strong> 
+                <span class="badge border border-secondary text-secondary">{{ jobseeker.availability }}</span>
             </h5>
             {% if not request.user.jobseeker %}
                 <div class="btn-group gap-2 mt-3" role="group" aria-label="Jobseeker actions">

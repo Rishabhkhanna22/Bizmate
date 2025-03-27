@@ -26,6 +26,13 @@ class DownloadCVTestCase(TestCase):
         expected_redirect_url = f'{reverse('sign_in')}?next=/download_cv/'
         self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
 
+    def test_get_download_cv_as_employer(self):
+        self.client.logout()
+        self.client.login(username="@johndoe", password="Password123")
+        response = self.client.get(self.url, follow=True)
+        expected_redirect_url = reverse('home')
+        self.assertRedirects(response, expected_redirect_url, status_code=302, target_status_code=200)
+
     def test_jobseeker_download_cv(self):
         self.jobseeker.cv_file = SimpleUploadedFile("resume.pdf", b"dummy content", content_type="application/pdf")
         self.jobseeker.save()

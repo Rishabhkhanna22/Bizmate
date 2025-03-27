@@ -78,8 +78,6 @@ class JobDeleteView(UserIsNotJobseekerMixin, DeleteView):
     model = JobPosting
     success_url = reverse_lazy('list_employer_jobs')
     context_object_name = 'job'
-    #May need to add separate redirect urls for admin and employer as employer_list_jobs only
-    #works for employers, not admin
 
     def get_queryset(self):
         queryset = super().get_queryset()

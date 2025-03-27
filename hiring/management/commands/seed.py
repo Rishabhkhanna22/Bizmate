@@ -37,13 +37,14 @@ class Command(BaseCommand):
     JOB_POSTINGS_PER_COMPANY = 30
     LOGS_PER_ADMIN = 50
 
+
     # Use // 2 to calculate some constants since it would be unusual if
     #     e.g. a job seeker favourited all job postings
     MAX_SAVED_JOBSEEKERS_PER_EMPLOYER = min(50, JOBSEEKER_COUNT // 2)
     MAX_AVAILABILITIES_PER_JOB_POSTING = min(3, len(Availability.AvailabilityChoices.choices))
     TOTAL_JOB_POSTINGS = COMPANY_COUNT * JOB_POSTINGS_PER_COMPANY
     MAX_FAVOURITES_PER_JOBSEEKER = min(250, TOTAL_JOB_POSTINGS // 2)
-    MAX_INVITATIONS_PER_JOBSEEKER = min(100, TOTAL_JOB_POSTINGS // 2)
+    MAX_INVITATIONS_PER_JOBSEEKER = min(5, TOTAL_JOB_POSTINGS // 2)
     MAX_APPLICATIONS_PER_JOBSEEKER = min(150, TOTAL_JOB_POSTINGS // 2)
 
     DEFAULT_PASSWORD = "Password123"
@@ -97,7 +98,7 @@ class Command(BaseCommand):
         self.seed_job_postings()
         self.seed_job_posting_availabilities()
         self.seed_favourites()
-        #self.seed_invitations()
+        self.seed_invitations()
         self.seed_applications()
         self.seed_ratings()
         self.seed_admin_activity_logs()
@@ -317,9 +318,10 @@ class Command(BaseCommand):
                 # Add invite
                 n = Notification(
                     recipient=user,
-                    type=f"{job_posting.company.name} invited you to apply for a {job_posting.title} position.",
-                    job=job_posting,
+                    type=Notification.INVITE,
+                    job_posting=job_posting
                 )
+
                 invitations_to_create.append(n)
                 clear_line()
         print(f"Inserting invitations into database...", end="\r")
@@ -374,6 +376,7 @@ class Command(BaseCommand):
         all_admin_users = User.objects.filter(is_staff=True)
         action_types = [a[0] for a in AdminActivityLog.ACTION_TYPES]
         logs_to_create = []
+        models_admin_accessible = Jobseeker, JobPosting, Employer, Company
         # For each admin user...
         for i, user in enumerate(all_admin_users, start=1):
             # Create some random activity logs
@@ -383,7 +386,7 @@ class Command(BaseCommand):
                 log = AdminActivityLog(
                     admin_user=user,
                     action_type=random.choice(action_types),
-                    object_repr=random.choice(self.models).__name__,
+                    object_repr=random.choice(models_admin_accessible).__name__,
                 )
                 logs_to_create.append(log)
                 clear_line()

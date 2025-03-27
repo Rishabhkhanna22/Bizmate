@@ -1,19 +1,34 @@
 from django import forms
+from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from hiring.models import Employer, Jobseeker, Company
 
 
+class UserSignInForm(forms.Form):
+    email = forms.EmailField(max_length=100, required=True)
+    password = forms.CharField(max_length=100, widget=forms.PasswordInput())
+
+    def clean(self):
+        super().clean()
+        email = self.cleaned_data.get("email")
+        password = self.cleaned_data.get("password")
+        # Check email (username) and password is correct
+        if (user := authenticate(username=email, password=password)) is None:
+            raise forms.ValidationError("Email or password incorrect or account is deactivated.")
+        self.cleaned_data["user"] = user
+
+
 class UserSignUpForm(forms.Form):
     fullname = forms.CharField(label="Full Name", max_length=100)
     email = forms.EmailField(max_length=100, required=True)
-    password = forms.CharField(max_length=100, widget=forms.PasswordInput)
-    password_confirmation = forms.CharField(max_length=100, widget=forms.PasswordInput)
+    password = forms.CharField(max_length=100, widget=forms.PasswordInput())
+    password_confirmation = forms.CharField(max_length=100, widget=forms.PasswordInput())
 
     def _split_fullname(self, fullname):
         first_name, _, last_name = fullname.partition(' ')
         return first_name, last_name
-        
+
     def clean_email(self):
         email = self.cleaned_data.get('email')
         if email and User.objects.filter(email=email).exists():

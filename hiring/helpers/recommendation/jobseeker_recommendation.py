@@ -14,7 +14,7 @@ def recommend_jobseekers(user, top_n=5):
     # Fetch saved and invited jobseekers
     saved_jobseekers = employer.saved_jobseekers.all()
     invite_notifications = Notification.objects.filter(
-        type__icontains="invited you to apply",
+        type=Notification.INVITE,
         recipient__jobseeker__isnull=False,
         job_posting__created_by=employer.user
     )
@@ -71,7 +71,7 @@ def recommend_jobseekers(user, top_n=5):
         for emp in all_employers:
             saved_ids = emp.saved_jobseekers.values_list("id",flat=True)
             invited_ids = Notification.objects.filter(
-                type__icontains="invited you to apply",
+                type=Notification.INVITE,
                 recipient__jobseeker__isnull=False,
                 job_posting__created_by=emp.user
             ).values_list("recipient",flat=True)
@@ -100,8 +100,6 @@ def recommend_jobseekers(user, top_n=5):
                         similar_jobseeker_scores[similar_js_id] = 1-distances[0][i]
 
             jobseeker_df["collab_score"] = jobseeker_df["id"].map(similar_jobseeker_scores).fillna(0)
-        else:
-            jobseeker_df["collab_score"] = 0
 
         # Collect saved & invited preferences
         saved_prefs = {
@@ -153,6 +151,5 @@ def recommend_jobseekers(user, top_n=5):
 
     recommended_jobseekers = jobseeker_df.sort_values("final_score", ascending=False).head(top_n)
 
-    print("Final Recommended Jobseekers:", recommended_jobseekers[["id", "final_score"]].to_dict(orient="records"))
 
     return Jobseeker.objects.filter(id__in=recommended_jobseekers["id"].tolist())

@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q, F
 from django.shortcuts import render, redirect, get_object_or_404
+from django.views.generic.edit import FormView
 from django.views.generic.list import ListView
 from django.views.generic.detail import DetailView
 from django.views.generic.base import RedirectView
@@ -13,80 +14,110 @@ from hiring.models import Jobseeker, Employer, JobPosting, Application
 from hiring.helpers import redirect_if_user_not_employer, redirect_if_user_not_jobseeker, UserIsJobseekerMixin, UserIsEmployerMixin
 from hiring.helpers.notification import create_application_status_change_notification
 
-@login_required
-@redirect_if_user_not_jobseeker
-def apply_for_job(request, job_id):
-    job = get_object_or_404(JobPosting, id=job_id)
-    jobseeker = get_object_or_404(Jobseeker, user=request.user)
 
-    if Application.objects.filter(jobseeker=jobseeker, job_posting=job).exists():
-        messages.info(request, "You have already applied for this job.")
-        return redirect('job_detail', pk=job_id)
+class ApplyForJobView(UserIsJobseekerMixin, FormView):
+    template_name = 'apply_for_job.html'
+    form_class = JobseekerProfileForm
 
-    if request.method == "POST":
-        profile_form = JobseekerProfileForm(request.POST, request.FILES, instance=jobseeker)
-        if profile_form.is_valid():
-            profile_form.save()
-            Application.objects.create(
-                jobseeker=jobseeker,
-                job_posting=job,
-                applied_at=now(),
-                status="AP"
-            )
-            messages.success(request, "Your application has been submitted successfully.")
-            return redirect('job_detail', pk=job_id)
-    else:
-        profile_form = JobseekerProfileForm(instance=jobseeker)
+    def dispatch(self, request, *args, **kwargs):
+        if not hasattr(request.user, "jobseeker"):
+            return self.handle_no_permission()
 
-    return render(request, 'apply_for_job.html', {'profile_form': profile_form, 'job': job,})
+        self.job = get_object_or_404(JobPosting, id=kwargs['job_id'])
+        self.jobseeker = request.user.jobseeker
 
-@login_required
-def view_applicants(request):
-    """Display all applications for jobs created by the logged-in employer with search and sorting."""
+        if Application.objects.filter(jobseeker=self.jobseeker, job_posting=self.job).exists():
+            messages.info(request, "You have already applied for this job.")
+            return redirect('job_detail', pk=self.job.id)
 
-    employer = get_object_or_404(Employer, user=request.user)
-    job_postings = JobPosting.objects.filter(company=employer.company_name)
-    applications = Application.objects.filter(job_posting__in=job_postings).select_related('jobseeker', 'job_posting', 'jobseeker__user')
+        return super().dispatch(request, *args, **kwargs)
 
-    # Filters
-    if query := request.GET.get("query", "").strip():
-        applications = applications.filter(
-            Q(jobseeker__user__first_name__icontains=query) |
-            Q(jobseeker__user__last_name__icontains=query) |
-            Q(job_posting__title__icontains=query)
+    def get_form(self, form_class=None):
+        return self.form_class(instance=self.jobseeker, **self.get_form_kwargs())
+
+    def form_valid(self, form):
+        form.save()
+        Application.objects.create(
+            jobseeker=self.jobseeker,
+            job_posting=self.job,
+            applied_at=now(),
+            status="AP"
         )
-    if job_id := request.GET.get("job_id"):
-        applications = applications.filter(job_posting_id=job_id)
-    if status := request.GET.get("status"):
-        applications = applications.filter(status=status)
-    # Sort
-    sort_by = request.GET.get("sort", "date")
-    order = request.GET.get("order", "desc")
+        messages.success(self.request, "Your application has been submitted successfully.")
+        return redirect('job_detail', pk=self.job.id)
 
-    sort_mapping = {
-        "name": "jobseeker__user__first_name",
-        "job": "job_posting__title",
-        "status": "status",
-        "date": "applied_at"
-    }
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['job'] = self.job
+        context['profile_form'] = context.get('form')
+        return context
 
-    if sort_by in sort_mapping:
-        field = sort_mapping[sort_by]
-        if order == "asc":
-            applications = applications.order_by(F(field).asc())
-        else:
-            applications = applications.order_by(F(field).desc())
+class ViewApplicantsListView(UserIsEmployerMixin, ListView):
+    model = Application
+    context_object_name = "applications"
+    template_name = "view_applicants.html"
+    paginate_by = 20
 
-    return render(request, 'view_applicants.html', {
-        "applications": applications,
-        "job_postings": job_postings,
-        "query": query,
-        "selected_job": job_id,
-        "selected_status": status,
-        "filters": True,
-        "sort_by": sort_by,
-        "order": order,
-    })
+    def get_queryset(self):
+        user = self.request.user
+        employer = get_object_or_404(Employer, user=user)
+        
+        job_postings = JobPosting.objects.filter(company=employer.company_name)
+        applications = Application.objects.filter(
+            job_posting__in=job_postings
+        ).select_related('jobseeker', 'job_posting', 'jobseeker__user')
+
+        applications = self.apply_filters(applications)
+        applications = self.apply_sorting(applications)
+
+        return applications
+
+    def apply_filters(self, queryset):
+        query = self.request.GET.get("query", "").strip()
+        job_id = self.request.GET.get("job_id")
+        status = self.request.GET.get("status")
+
+        if query:
+            queryset = queryset.filter(
+                Q(jobseeker__user__first_name__icontains=query) |
+                Q(jobseeker__user__last_name__icontains=query) |
+                Q(job_posting__title__icontains=query)
+            )
+        if job_id:
+            queryset = queryset.filter(job_posting_id=job_id)
+        if status:
+            queryset = queryset.filter(status=status)
+        return queryset
+
+    def apply_sorting(self, queryset):
+        sort_by = self.request.GET.get("sort", "date")
+        order = self.request.GET.get("order", "desc")
+
+        sort_mapping = {
+            "name": "jobseeker__user__first_name",
+            "job": "job_posting__title",
+            "status": "status",
+            "date": "applied_at"
+        }
+
+        if sort_by in sort_mapping:
+            field = sort_mapping[sort_by]
+            queryset = queryset.order_by(
+                F(field).asc() if order == "asc" else F(field).desc()
+            )
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update({
+            "job_postings": JobPosting.objects.filter(company=self.request.user.employer.company_name),
+            "query": self.request.GET.get("query", "").strip(),
+            "selected_job": self.request.GET.get("job_id"),
+            "selected_status": self.request.GET.get("status"),
+            "sort_by": self.request.GET.get("sort", "date"),
+            "order": self.request.GET.get("order", "desc"),
+        })
+        return context
 
 class ApplicationDetailView(UserIsEmployerMixin, DetailView):
     model = Application

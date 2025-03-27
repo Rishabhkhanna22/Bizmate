@@ -22,7 +22,7 @@ class EmailVerificationViewTest(TestCase):
         response = self.client.get(reverse('verify_email', kwargs={'uidb64': uid, 'token': token}))
         self.user.refresh_from_db()
         self.assertTrue(self.user.is_active)
-        self.assertContains(response, "Your email has been verified")
+        self.assertContains(response, "Your email address has been verified")
 
     def test_verify_email_invalid_token(self):
         uid = urlsafe_base64_encode(force_bytes(self.user.pk))
@@ -31,8 +31,9 @@ class EmailVerificationViewTest(TestCase):
         self.user.refresh_from_db()
         self.assertFalse(self.user.is_active)
         expected_link = reverse("sign_in")
-        expected_text = f'Sorry, this verification link is invalid or has expired. Please <a href="{expected_link}">sign in</a> and request a new verification email.'
+        expected_text = 'Oops! It looks like this verification link is no longer valid.'
         self.assertContains(response, expected_text, html=True)
+        self.assertContains(response, expected_link)
     
     def test_verify_email_invalid_user(self):
         uid = urlsafe_base64_encode(force_bytes(9999))
@@ -41,5 +42,6 @@ class EmailVerificationViewTest(TestCase):
         self.user.refresh_from_db()
         self.assertFalse(self.user.is_active)
         expected_link = reverse("sign_in")
-        expected_text = f'Sorry, this verification link is invalid or has expired. Please <a href="{expected_link}">sign in</a> and request a new verification email.'
+        expected_text = 'Oops! It looks like this verification link is no longer valid.'
         self.assertContains(response, expected_text, html=True)
+        self.assertContains(response, expected_link)

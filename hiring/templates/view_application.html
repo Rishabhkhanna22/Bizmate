@@ -25,17 +25,6 @@
 
         <hr>
 
-        {% if application.why_company %}
-            <h5><i class="bi bi-question-circle"></i> Default Questions</h5>
-            <p><strong>Why do you want to work at this company?</strong></p>
-            <p>{{ application.why_company }}</p>
-
-            <p><strong>Why did you apply for this position?</strong></p>
-            <p>{{ application.why_position }}</p>
-        {% endif %}
-
-        <hr>
-
         <h5><i class="bi bi-ui-checks"></i> Application Status</h5>
         <p><strong>Status:</strong> <span class="badge bg-info">{{ application.get_status_display }}</span></p>
         <p><strong>Applied On:</strong> {{ application.applied_at|date:"M d, Y - H:i" }}</p>
