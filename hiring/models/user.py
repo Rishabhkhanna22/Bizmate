@@ -93,12 +93,6 @@ class Jobseeker(BaseUser):
         )
 
     def get_skills_list(self):
-        return [skill.strip() for skill in self.skills.split(",")] if self.skills else None
-
-    def get_experience_list(self):
-        return [experience.strip() for experience in self.experience.split(",")] if self.experience else None
-
-    def get_skills_list(self):
         return [skill.strip() for skill in self.skills.split(",")] if self.skills else []
 
     def get_experience_list(self):
