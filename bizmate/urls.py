@@ -4,7 +4,6 @@ from django.contrib.auth import views as auth_views
 from django.conf import settings
 from django.conf.urls.static import static
 
-from hiring.views.application_views import ApplyForJobView, ViewApplicantsListView
 from hiring import views
 
 urlpatterns = [
@@ -55,8 +54,8 @@ urlpatterns = [
     path('jobs/<int:job_id>/remove_from_favourites/', views.RemoveFromFavouriteView.as_view(), name='remove_from_favourites'),
     path('favourites/', views.FavouriteJobPostingListView.as_view(), name='view_favourites'),
 
-    path('jobs/<int:job_id>/apply/', ApplyForJobView.as_view(), name='apply_for_job'),
-    path('view_applicants/', ViewApplicantsListView.as_view(), name='view_applicants'),
+    path('jobs/<int:job_id>/apply/', views.ApplyForJobView.as_view(), name='apply_for_job'),
+    path('view_applicants/', views.ViewApplicantsListView.as_view(), name='view_applicants'),
     path("application/<int:pk>/", views.ApplicationDetailView.as_view(), name="view_application"),
     path("application/<int:application_id>/reject/", views.RejectApplicationView.as_view(), name="reject_application"),
     path("application/<int:application_id>/schedule_interview/", views.schedule_interview, name="schedule_interview"),
