@@ -15,7 +15,7 @@
             <select name="job_id" class="form-select">
                 <option value="">All Jobs</option>
                 {% for job in job_postings %}
-                    <option value="{{ job.id }}" {% if selected_job == job.id|stringformat:"s" %}selected{% endif %}>
+                    <option value="{{ job.id }}" {% if selected_job == job.id %}selected{% endif %}>
                         {{ job.title }}
                     </option>
                 {% endfor %}
@@ -95,8 +95,6 @@
             </tbody>
         </table>
     </div>
-
-    <!-- Include Pagination -->
     {% include "partials/paginator.html" %}
 </div>
 {% endblock %}
