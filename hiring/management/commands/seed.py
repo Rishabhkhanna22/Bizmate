@@ -17,7 +17,8 @@ from django.utils import timezone
 
 from hiring.models import (
     Jobseeker, Employer, Company, Rating, JobPosting, Application, Favourite,
-    Sector, Availability, Location, Education, Notification, AdminActivityLog,
+    Sector, Availability, Location, Education, Notification, AdminActivityLog, 
+    InterviewSlot, Interview
 )
 
 

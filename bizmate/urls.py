@@ -3,13 +3,6 @@ from django.urls import path, include, reverse_lazy
 from django.contrib.auth import views as auth_views
 from django.conf import settings
 from django.conf.urls.static import static
-from hiring.views import (
-    available_slots,
-    schedule,
-    interview_confirmation,
-    resume_feedback,
-    jobseeker_stats_dashboard,
-)
 
 from hiring.views import PasswordResetConfirmViewWithMessage
 
@@ -114,16 +107,16 @@ urlpatterns = [
 
     path('delete_account/', views.DeleteAccountView.as_view(), name='delete_account'),
 
-    path('employer/<int:employer_id>/available_slots/', available_slots, name='available_slots'),
+    path('employer/<int:employer_id>/available_slots/', views.available_slots, name='available_slots'),
 
-    path('schedule/<int:application_id>/', schedule, name='schedule'),
+    path('schedule/<int:application_id>/', views.schedule, name='schedule'),
 
-    path('interview_confirmation/<int:interview_id>/', interview_confirmation, name='interview_confirmation'),
+    path('interview_confirmation/<int:interview_id>/', views.interview_confirmation, name='interview_confirmation'),
 
-    path('resume-feedback/', resume_feedback, name='resume_feedback'),
+    path('resume-feedback/', views.resume_feedback, name='resume_feedback'),
 
 
-    path('statistics/', jobseeker_stats_dashboard, name='statistics'),
+    path('statistics/', views.jobseeker_stats_dashboard, name='statistics'),
 
 ]
 
