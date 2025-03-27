@@ -10,6 +10,7 @@ from hiring.models.job import JobPosting
 class BaseUser(models.Model):
     """Abstract base model for users."""
 
+    # User fields
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     profile_picture = models.ImageField(upload_to='profile_pics/', null=True, blank=True, verbose_name="Profile Picture")
 
@@ -20,6 +21,7 @@ class BaseUser(models.Model):
 class Jobseeker(BaseUser):
     """Jobseeker model inheriting from BaseUser."""
 
+    # Jobseeker fields
     sector = models.ForeignKey("Sector", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Preferred Sector")
     availability = models.ForeignKey("Availability", on_delete=models.SET_NULL, null=True, blank=True)
     location = models.ForeignKey("Location", on_delete=models.SET_NULL, null=True, blank=True)
@@ -52,24 +54,29 @@ class Jobseeker(BaseUser):
 
     @property
     def _get_fullname(self):
+        """Returns the full name of the jobseeker."""
         return f"{self.user.first_name} {self.user.last_name}"
 
     @property
     def favourite_jobs(self):
+        """Returns the job postings favourited by the jobseeker."""
         return JobPosting.objects.filter(favourite__job_seeker=self)
 
     @property
     def applied_jobs(self):
+        """Returns the jobs applied to by the jobseeker."""
         return JobPosting.objects.filter(application__jobseeker=self)
 
     def get_skills_list(self):
+        """Returns a list of skills from the skills field."""
         return [skill.strip() for skill in self.skills.split(",")] if self.skills else []
 
     def get_experience_list(self):
+        """Returns a list of experiences from the experience field."""
         return [experience.strip() for experience in self.experience.split(",")] if self.experience else []
 
     def parse_cv(self):
-        # Extracts data from the uploaded CV file
+        """Parses the CV file and saves the parsed data to the parsed_cv_data field."""
         if self.cv_file:
             try:
                 doc = fitz.open(self.cv_file.path)
@@ -98,9 +105,12 @@ class Employer(BaseUser):
 
     @property
     def full_name(self):
+        """Returns the full name of the employer."""
         return f"{self.user.first_name} {self.user.last_name}"
 
 class Profile(models.Model):
+    """Profile model for user profile."""
+
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     email_verified = models.BooleanField(default=False)
 
