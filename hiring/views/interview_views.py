@@ -9,7 +9,6 @@ from django.contrib.auth.decorators import login_required
 def available_slots(request, employer_id):
     employer = get_object_or_404(Employer, id=employer_id)
     slots = InterviewSlot.objects.filter(recruiter=employer, available=True)
-
     return render(request, 'available_slots.html', {'employer': employer, 'slots': slots})
 
 @login_required
